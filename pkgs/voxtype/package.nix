@@ -4,13 +4,14 @@
   stdenv,
   rustPlatform,
   fetchFromGitHub,
-  fetchurl,
   gh,
-  stdenvNoCC,
   updaters,
   versionCheckHook,
   clang,
   cmake,
+  curl,
+  dbus,
+  bubblewrap,
   gitMinimal,
   installShellFiles,
   libclang,
@@ -22,19 +23,20 @@
   oniguruma,
   openssl,
   pciutils,
+  python3,
   sqlite,
   wl-clipboard,
   wtype,
   which,
   xclip,
   xdotool,
-  xz,
   installManPages ? stdenv.buildPlatform.canExecute stdenv.hostPlatform,
   installShellCompletions ? stdenv.buildPlatform.canExecute stdenv.hostPlatform,
   vulkanSupport ? false,
   shaderc,
   vulkan-headers,
   vulkan-loader,
+  spirv-headers,
   onnxSupport ? false,
   onnxruntime,
   waylandSupport ? stdenv.hostPlatform.isLinux,
@@ -51,33 +53,10 @@
 }: let
   source = lib.importJSON ./source.json;
   inherit (source) version;
-  webgpuRuntimeHash = "e7271056b10dc2fec4b1bcc5bb9ac28a5f288de0a1f9c24c389c95566a487549";
-  webgpuRuntime = stdenvNoCC.mkDerivation {
-    pname = "onnxruntime-webgpu";
-    version = "1.24.2";
-
-    src = fetchurl {
-      url = "https://cdn.pyke.io/0/pyke:ort-rs/ms@1.24.2/aarch64-apple-darwin+wgpu.tar.lzma2";
-      hash = "sha256-5ycQVrENwv7EsbzFu5rCil8ojeCh+cJMOJyVVmpIdUk=";
-    };
-
-    nativeBuildInputs = [xz];
-    dontUnpack = true;
-
-    installPhase = ''
-      runHook preInstall
-
-      mkdir -p "$out/lib" "$out/dfbin/aarch64-apple-darwin"
-      xz --format=raw --lzma2=dict=64MiB --decompress --stdout "$src" \
-        | tar -xf - -C "$out/lib"
-      ln -s "$out/lib" \
-        "$out/dfbin/aarch64-apple-darwin/${webgpuRuntimeHash}"
-
-      runHook postInstall
-    '';
-  };
+  inherit (stdenv.hostPlatform) isDarwin isLinux isx86_64;
   dynamicOnnxSupport = onnxSupport && stdenv.hostPlatform.isLinux;
-  webgpuOnnxSupport = onnxSupport && stdenv.hostPlatform.isDarwin;
+  ggufSupport = onnxSupport;
+  rustflags = lib.optionalString (isLinux && isx86_64) "-C target-cpu=x86-64-v3";
   infoPlist = builtins.toFile "Info.plist" (
     builtins.replaceStrings ["@version@"] [version] (builtins.readFile ./Info.plist)
   );
@@ -87,34 +66,70 @@
     rev = source.revision;
     inherit (source) hash;
   };
+
+  # Cargo.lock pins four crates from one openvino-rs Git revision, and
+  # fetchCargoVendor (cargoHash) cannot copy that checkout: a submodule
+  # contains a symlink loop, and fetchCargoVendor follows it until the path
+  # is too long. importCargoLock fetches the repository with fetchgit, which
+  # keeps the symlink as is.
+  cargoDeps = rustPlatform.importCargoLock {
+    lockFile = ./Cargo.lock;
+    outputHashes = {
+      "openvino-finder-0.11.0" = "sha256-nQWeHNdLlRk+owh3B6VpArAG2dr66HeBI2RHfDhyvvU=";
+      "openvino-genai-0.11.0" = "sha256-nQWeHNdLlRk+owh3B6VpArAG2dr66HeBI2RHfDhyvvU=";
+      "openvino-genai-sys-0.11.0" = "sha256-nQWeHNdLlRk+owh3B6VpArAG2dr66HeBI2RHfDhyvvU=";
+      "openvino-sys-0.11.0" = "sha256-nQWeHNdLlRk+owh3B6VpArAG2dr66HeBI2RHfDhyvvU=";
+    };
+  };
+
+  ggufWorker = rustPlatform.buildRustPackage {
+    pname = "voxtype-gguf-worker";
+    inherit version src cargoDeps;
+
+    cargoBuildFlags = ["-p" "voxtype-gguf-worker"];
+    buildFeatures =
+      lib.optional isLinux "vulkan"
+      ++ lib.optional isDarwin "metal";
+    doCheck = false;
+
+    nativeBuildInputs =
+      [cmake gitMinimal pkg-config]
+      ++ lib.optionals isLinux [shaderc vulkan-headers];
+    buildInputs = lib.optionals isLinux [spirv-headers vulkan-headers vulkan-loader];
+
+    env = {
+      LIBCLANG_PATH = "${lib.getLib libclang}/lib";
+      RUSTFLAGS = rustflags;
+    };
+    preBuild = ''
+      export CMAKE_BUILD_PARALLEL_LEVEL=$NIX_BUILD_CORES
+    '';
+  };
 in
   rustPlatform.buildRustPackage {
     pname = "voxtype";
-    inherit version src;
+    inherit version src cargoDeps;
 
-    # Cargo.lock pins four crates from one openvino-rs Git revision, and
-    # fetchCargoVendor (cargoHash) cannot copy that checkout: a submodule
-    # contains a symlink loop, and fetchCargoVendor follows it until the path
-    # is too long. importCargoLock fetches the repository with fetchgit, which
-    # keeps the symlink as is.
-    cargoLock = {
-      lockFile = ./Cargo.lock;
-      outputHashes = {
-        "openvino-finder-0.11.0" = "sha256-nQWeHNdLlRk+owh3B6VpArAG2dr66HeBI2RHfDhyvvU=";
-        "openvino-genai-0.11.0" = "sha256-nQWeHNdLlRk+owh3B6VpArAG2dr66HeBI2RHfDhyvvU=";
-        "openvino-genai-sys-0.11.0" = "sha256-nQWeHNdLlRk+owh3B6VpArAG2dr66HeBI2RHfDhyvvU=";
-        "openvino-sys-0.11.0" = "sha256-nQWeHNdLlRk+owh3B6VpArAG2dr66HeBI2RHfDhyvvU=";
-      };
-    };
+    nativeCheckInputs =
+      [curl python3 which]
+      ++ lib.optionals isLinux [bubblewrap dbus];
 
-    checkFlags = lib.optionals stdenv.hostPlatform.isDarwin [
-      "--skip=setup::binary::tests::running_variant_reads_the_live_process_not_the_symlink"
-    ];
+    # A child forked by another test can keep the OAuth listener's port open
+    # between the test's first connection and its attempt to bind again.
+    dontUseCargoParallelTests = true;
+
+    checkFlags =
+      [
+        "--skip=meeting::assistant::tests::codex_runs_in_a_jail_that_hides_home"
+      ]
+      ++ lib.optionals isDarwin [
+        "--skip=setup::binary::tests::running_variant_reads_the_live_process_not_the_symlink"
+      ];
 
     buildFeatures =
       lib.optionals stdenv.hostPlatform.isDarwin ["gpu-metal"]
       ++ lib.optionals vulkanSupport ["gpu-vulkan"]
-      ++ lib.optionals webgpuOnnxSupport ["parakeet-webgpu"]
+      ++ lib.optionals ggufSupport ["gguf" "parakeet-gguf"]
       ++ lib.optionals dynamicOnnxSupport [
         "parakeet-load-dynamic"
         "moonshine"
@@ -147,22 +162,12 @@ in
         vulkan-loader
       ]
       ++ lib.optional dynamicOnnxSupport onnxruntime
-      ++ lib.optional onnxSupport oniguruma
-      ++ lib.optional webgpuOnnxSupport webgpuRuntime;
+      ++ lib.optional dynamicOnnxSupport oniguruma;
 
-    env =
-      {
-        LIBCLANG_PATH = "${lib.getLib libclang}/lib";
-        RUSTFLAGS = lib.concatStringsSep " " (
-          lib.optional (
-            stdenv.hostPlatform.isLinux && stdenv.hostPlatform.isx86_64
-          ) "-C target-cpu=x86-64-v3"
-          ++ lib.optional webgpuOnnxSupport "-C link-arg=-Wl,-rpath,${webgpuRuntime}/lib"
-        );
-      }
-      // lib.optionalAttrs webgpuOnnxSupport {
-        ORT_CACHE_DIR = webgpuRuntime;
-      };
+    env = {
+      LIBCLANG_PATH = "${lib.getLib libclang}/lib";
+      RUSTFLAGS = rustflags;
+    };
 
     preBuild =
       ''
@@ -179,6 +184,9 @@ in
       ''
         install -Dm644 config/default.toml \
           "$out/share/voxtype/default-config.toml"
+      ''
+      + lib.optionalString ggufSupport ''
+        ln -s ${ggufWorker}/bin/voxtype-gguf-worker "$out/bin/voxtype-gguf-worker"
       ''
       + lib.optionalString stdenv.hostPlatform.isLinux ''
         install -Dm644 packaging/io.voxtype.Voxtype.desktop \
@@ -200,7 +208,7 @@ in
                 ++ lib.optionals x11Support x11RuntimePackages
               ))
             ]
-            ++ lib.optionals onnxSupport [
+            ++ lib.optionals dynamicOnnxSupport [
               "--set"
               "ORT_DYLIB_PATH"
               "${lib.getLib onnxruntime}/lib/libonnxruntime.so"
@@ -218,19 +226,12 @@ in
         install -Dm644 ${infoPlist} "$app/Info.plist"
         install -Dm644 assets/icon.png "$app/Resources/AppIcon.png"
 
-        ${lib.optionalString webgpuOnnxSupport ''
-          install -Dm755 ${webgpuRuntime}/lib/libwebgpu_dawn.dylib \
-            "$out/lib/libwebgpu_dawn.dylib"
-          install_name_tool -add_rpath "$out/lib" "$out/bin/voxtype"
-
-          install -Dm755 ${webgpuRuntime}/lib/libwebgpu_dawn.dylib \
-            "$app/Frameworks/libwebgpu_dawn.dylib"
-          install_name_tool -add_rpath '@executable_path/../Frameworks' \
-            "$app/MacOS/voxtype-bin"
+        ${lib.optionalString ggufSupport ''
+          install -Dm755 ${ggufWorker}/bin/voxtype-gguf-worker "$app/MacOS/voxtype-gguf-worker"
         ''}
       ''
       + lib.optionalString installManPages ''
-        installManPage target/debug/build/voxtype-*/out/man/*
+        installManPage target/${stdenv.hostPlatform.rust.rustcTarget}/release/build/voxtype-*/out/man/*
       ''
       + lib.optionalString installShellCompletions ''
         installShellCompletion packaging/completions/voxtype.{bash,zsh,fish}

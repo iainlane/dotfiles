@@ -1,14 +1,15 @@
 # Voxtype settings shared by the darwin and Linux modules. Each of those adds
 # the parts that only apply to its platform.
-{pkgs}: {
+{pkgs}: let
+  model = pkgs.parakeet-tdt-gguf;
+in {
   engine = "parakeet";
 
+  hotkey.mode = "push_to_talk";
+
   parakeet = {
-    model = "${pkgs.parakeet-unified-onnx}";
-    streaming = true;
-    streaming_chunk_secs = 0.32;
-    streaming_left_context_secs = 5.6;
-    streaming_right_context_secs = 0.32;
+    model = "${model}/${model.modelFile}";
+    streaming = false;
   };
 
   output.notification.on_transcription = false;

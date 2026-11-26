@@ -4,7 +4,7 @@
 
 OWNER="iainlane"
 REPO="voxtype"
-BRANCH="dotfiles"
+BRANCH="dotfiles-v1.3.1"
 
 echo "Discovering latest version..." >&2
 revision="$(gh api "repos/${OWNER}/${REPO}/commits/${BRANCH}" --jq .sha)"

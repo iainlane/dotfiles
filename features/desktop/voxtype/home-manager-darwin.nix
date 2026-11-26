@@ -26,10 +26,9 @@
   # the base settings of home-manager's services.voxtype module.
   settings =
     lib.recursiveUpdate {
-      hotkey = {
-        key = "FN";
-        mode = "toggle";
-      };
+      hotkey.key = "RIGHTALT";
+
+      parakeet.gguf_backend = "metal";
 
       audio = {
         device = "default";

@@ -1,7 +1,6 @@
-# `voxtype-onnx` is the daemon with the ONNX speech-recognition backends
-# built in. `pkgs/voxtype-osd-gtk4` takes its `src` and `cargoDeps` from this
-# attribute. The frontend and the daemon talk over a socket whose protocol
-# changes between versions, so both must be built from the same revision.
+# The GTK4 frontend takes its source and vendored crates from this variant.
+# Both packages must use the same revision because their socket protocol
+# can change between releases.
 _: final: _prev: {
   voxtype-onnx = final.voxtype.override {onnxSupport = true;};
 }

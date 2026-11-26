@@ -1,5 +1,6 @@
 {
   config,
+  hostConfig,
   inputs,
   lib,
   pkgs,
@@ -53,8 +54,12 @@ in {
       hotkey = {
         enabled = true;
         backend = "portal";
-        mode = "toggle";
       };
+
+      parakeet.gguf_backend =
+        if hostConfig.name == "bonington"
+        then "vulkan"
+        else "auto";
 
       output = {
         # The default driver chain starts with wtype, which needs the
