@@ -5,6 +5,7 @@ vim.cmd("filetype on")
 local tidal = require("tidal")
 local state = require("tidal.core.state")
 local marker = require("tidal.highlighting.marker")
+local ghci = require("tidal.repl.ghci")
 tidal.setup()
 
 for _, file in ipairs({ "bootfiles/BootTidal.hs", "tidal/playstate.hs" }) do
@@ -12,9 +13,31 @@ for _, file in ipairs({ "bootfiles/BootTidal.hs", "tidal/playstate.hs" }) do
 	assert(path == plugin .. "/" .. file, "Missing packaged runtime file: " .. file)
 end
 
+local notifications = {}
+local notify = vim.notify
+vim.notify = function(message)
+	notifications[#notifications + 1] = message
+end
+local probe = ghci:new({
+	cmd = vim.v.progpath,
+	args = { "--headless", "-u", "NONE", "-i", "NONE", "-c", "qa!" },
+})
+local started = probe:start()
+local startupNotifications = vim.deepcopy(notifications)
+local reaped = vim.wait(5000, function()
+	return probe.proc == nil
+end)
+vim.notify = notify
+assert(started == probe, "REPL process failed to start")
+assert(reaped, "REPL probe did not exit")
+assert(
+	vim.deep_equal(startupNotifications, {}),
+	"Unexpected REPL startup notification: " .. vim.inspect(startupNotifications)
+)
+
 local writes = {}
 local exited = false
-local repl = require("tidal.repl.ghci"):new()
+local repl = ghci:new()
 repl.stdin = {
 	is_closing = function()
 		return false

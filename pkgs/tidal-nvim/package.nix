@@ -18,6 +18,11 @@
       hash = "sha256-abvmMn8pi/bQS/EeB653K+IZyMFjGEuDkhc4tVIMdcY=";
     };
 
+    postPatch = ''
+      substituteInPlace lua/tidal/repl/repl.lua \
+        --replace-fail $'\n  vim.notify("[tidal] " .. self.opts.cmd .. " started (pipe mode)", vim.log.levels.INFO)\n' ""
+    '';
+
     nvimRequireCheck = "tidal";
 
     passthru = {
