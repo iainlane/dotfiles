@@ -27,6 +27,7 @@ in {
         ])
         features.base.ssh.hosts
         features.git
+        features.rustel
         features.tidal
       ]
       ++ [

@@ -1,0 +1,17 @@
+{
+  "platforms": {
+    "aarch64-darwin": {
+      "hash": "sha256-/qMXV0p9nLQhExx4TJ3deSQe0R+lsghPut/KwIJbPV8=",
+      "url": "https://github.com/tzfm/rustel/releases/download/v0.1.9/rustel_v0.1.9_darwin_arm64.tar.gz"
+    },
+    "aarch64-linux": {
+      "hash": "sha256-Piqw+flFBvJXTVtDQ890r6Om0hqbQQMHVgbVdHCC+Kw=",
+      "url": "https://github.com/tzfm/rustel/releases/download/v0.1.9/rustel_v0.1.9_linux_arm64.tar.gz"
+    },
+    "x86_64-linux": {
+      "hash": "sha256-mCg73gPopFIsgNDRqWaLf/XdbscXIVf70pQffu8m9gU=",
+      "url": "https://github.com/tzfm/rustel/releases/download/v0.1.9/rustel_v0.1.9_linux_amd64.tar.gz"
+    }
+  },
+  "version": "0.1.9"
+}
