@@ -38,6 +38,13 @@ class InputAttempt:
     updated_inputs: frozenset[str] = frozenset()
 
 
+@dataclass(frozen=True)
+class PackageUpdate:
+    name: str
+    args: list[str]
+    providers: list[str]
+
+
 class DirtyPathsError(ValueError):
     def __init__(self, paths: list[str]) -> None:
         listing = "".join(f"{path}\n" for path in paths)
@@ -128,6 +135,15 @@ class Snapshot:
         )
         if new:
             git(self.root, "add", "--intent-to-add", "--", *new)
+
+    def discard_removed_new_files(self) -> None:
+        removed = sorted(
+            name
+            for name in files(self.root, self.scopes, indexed=True) - self.indexed
+            if not os.path.lexists(self.root / name)
+        )
+        if removed:
+            git(self.root, "update-index", "--force-remove", "--", *removed)
 
     def restore(self) -> None:
         added_index = files(self.root, self.scopes, indexed=True) - self.indexed
@@ -299,20 +315,50 @@ class Runner:
         self.executor = executor
         self.stage = stage
         self.outcomes: list[Outcome] = []
+        self._metadata: dict[str, Operation] | None = None
+        self._plan: MaintenancePlan | None = None
 
     def metadata(self) -> dict[str, Operation]:
+        if self._metadata is not None:
+            return self._metadata
         result = self.executor.run(
             ["nix", "eval", "--json", f".#legacyPackages.{self.system}.updaterMetadata"]
         )
         if result.returncode:
             raise ValueError("Could not evaluate updater metadata.")
-        return json.loads(result.stdout)
+        metadata: dict[str, Operation] = json.loads(result.stdout)
+        self._metadata = metadata
+        return metadata
 
     def plan(self) -> MaintenancePlan:
+        if self._plan is not None:
+            return self._plan
         result = self.executor.run(["nix", "run", ".#update-plan", "--", "describe"])
         if result.returncode:
             raise ValueError("Could not determine maintenance order.")
-        return json.loads(result.stdout)
+        plan: MaintenancePlan = json.loads(result.stdout)
+        self._plan = plan
+        return plan
+
+    def invalidate(self) -> None:
+        self._metadata = None
+        self._plan = None
+
+    def restore(self, snapshot: Snapshot) -> None:
+        self.invalidate()
+        snapshot.restore()
+
+    def include_changes(self, snapshot: Snapshot) -> list[str]:
+        changed = snapshot.changed_files()
+        if changed:
+            self.invalidate()
+            snapshot.include_new_files()
+        return changed
+
+    def evaluate(self) -> bool:
+        return (
+            self.executor.run(["bash", "scripts/check-evaluation.bash"]).returncode == 0
+        )
 
     def execute(self, name: str, args: list[str]) -> Outcome:
         metadata = self.metadata()
@@ -343,12 +389,11 @@ class Runner:
             message = f"Updater exited with status {result.returncode}; see the diagnostic logs."
         return Outcome(name, result.returncode, message)
 
-    def accept(self, snapshot: Snapshot) -> list[str]:
-        changed = snapshot.changed_files()
+    def accept(self, snapshot: Snapshot, changed: list[str]) -> None:
         snapshot.include_new_files()
+        snapshot.discard_removed_new_files()
         if self.stage and changed:
             git(self.root, "add", "--", *changed)
-        return changed
 
     def dependent_refreshes(self, name: str) -> list[str]:
         plan = self.plan()
@@ -384,7 +429,7 @@ class Runner:
             results.append(result)
             if result.status:
                 break
-            snapshot.include_new_files()
+            self.include_changes(snapshot)
         return results
 
     def update_inputs(self, groups: list[list[str]]) -> None:
@@ -423,14 +468,18 @@ class Runner:
         group: list[str],
         updater: str | None = None,
         args: list[str] | None = None,
+        *,
+        finalize: bool = True,
     ) -> Outcome:
-        return self._attempt_inputs(group, updater, args).outcome
+        return self._attempt_inputs(group, updater, args, finalize=finalize).outcome
 
     def _attempt_inputs(
         self,
         inputs: list[str],
         updater: str | None = None,
         args: list[str] | None = None,
+        *,
+        finalize: bool = True,
     ) -> InputAttempt:
         metadata = self.metadata()
         scopes = ["flake.lock", "flake.nix"] + [
@@ -457,10 +506,9 @@ class Runner:
                 raise ValueError(
                     message or "The input could not be relocked; see diagnostic logs."
                 )
-            changed_files = snapshot.changed_files()
+            changed_files = self.include_changes(snapshot)
             if not changed_files:
                 return InputAttempt(Outcome(name, message=message))
-            snapshot.include_new_files()
             after = LockGraph.read(lock)
             changed_inputs = before.changes(after)
             names = (
@@ -472,28 +520,31 @@ class Runner:
             failed = next((result for result in refreshed if result.status), None)
             if failed:
                 raise ValueError(f"{failed.name}: {failed.message}")
-            evaluation = self.executor.run(["bash", "scripts/check-evaluation.bash"])
-            if evaluation.returncode:
+            if finalize and not self.evaluate():
                 raise ValueError(
                     "The candidate input update failed the no-build evaluation gate."
                 )
             updated_inputs = frozenset(before.changes(after, follow_aliases=False))
-            changed = self.accept(snapshot)
+            changed = snapshot.changed_files()
+            if finalize:
+                self.accept(snapshot, changed)
             self.outcomes.extend(result for result in refreshed if result.message)
             return InputAttempt(
                 Outcome(name, message=message, changed=bool(changed)), updated_inputs
             )
         except (ValueError, OSError, KeyError, subprocess.CalledProcessError) as error:
-            snapshot.restore()
+            self.restore(snapshot)
             return InputAttempt(Outcome(name, 1, str(error)))
 
-    def package_transaction(self, name: str, args: list[str]) -> Outcome:
+    def package_transaction(
+        self, name: str, args: list[str], *, finalize: bool = True
+    ) -> Outcome:
         metadata = self.metadata()
         operation = metadata[name]
         if operation["input"] is not None:
             lock = json.loads((self.root / "flake.lock").read_text())
             group = input_groups(lock, [operation["input"]])[0]
-            return self.input_transaction(group, name, args)
+            return self.input_transaction(group, name, args, finalize=finalize)
         dependents = self.dependent_refreshes(name)
         scopes = operation["paths"] + [
             path for dependent in dependents for path in metadata[dependent]["paths"]
@@ -503,34 +554,99 @@ class Runner:
         try:
             result = self.execute(name, args)
             if result.status:
-                snapshot.restore()
+                self.restore(snapshot)
                 return result
-            snapshot.include_new_files()
-            if snapshot.changed_files():
+            if self.include_changes(snapshot):
                 refreshed = self.refresh(dependents)
                 failed = next(
                     (refresh for refresh in refreshed if refresh.status), None
                 )
                 if failed:
                     raise ValueError(f"{failed.name}: {failed.message}")
-                evaluation = self.executor.run(
-                    ["bash", "scripts/check-evaluation.bash"]
-                )
-                if evaluation.returncode:
+                if finalize and not self.evaluate():
                     raise ValueError(
                         "The candidate package update failed the no-build evaluation gate."
                     )
-            changed = self.accept(snapshot)
+            changed = snapshot.changed_files()
+            if finalize:
+                self.accept(snapshot, changed)
             self.outcomes.extend(refresh for refresh in refreshed if refresh.message)
             return Outcome(name, message=result.message, changed=bool(changed))
         except (ValueError, OSError, subprocess.CalledProcessError) as error:
-            snapshot.restore()
+            self.restore(snapshot)
             return Outcome(name, 1, str(error))
+
+    def _run_packages(
+        self, updates: list[PackageUpdate], failed: set[str], *, finalize: bool
+    ) -> None:
+        for update in updates:
+            if failed.intersection(update.providers):
+                result = Outcome(
+                    update.name, 1, "Skipped because a required provider failed."
+                )
+            else:
+                result = self.package_transaction(
+                    update.name, update.args, finalize=finalize
+                )
+            if result.status:
+                failed.add(update.name)
+            self.outcomes.append(result)
+
+    def _attempt_packages(
+        self, updates: list[PackageUpdate], failed: set[str]
+    ) -> str | None:
+        metadata = self.metadata()
+        selected = {update.name for update in updates}
+        has_input = any(metadata[name]["input"] is not None for name in selected)
+        scopes = {"flake.lock", "flake.nix"} if has_input else set()
+        scopes.update(
+            path
+            for name, operation in metadata.items()
+            if name in selected or operation["refresh"]
+            for path in operation["paths"]
+        )
+        snapshot = Snapshot(self.root, sorted(scopes))
+        outcome_start = len(self.outcomes)
+        batch_failed = failed.copy()
+        accepted = False
+        try:
+            self._run_packages(updates, batch_failed, finalize=False)
+            changed = snapshot.changed_files()
+            if changed and not self.evaluate():
+                raise ValueError(
+                    "The package batch failed the no-build evaluation gate."
+                )
+            self.accept(snapshot, changed)
+            accepted = True
+        except (ValueError, OSError, KeyError, subprocess.CalledProcessError) as error:
+            return str(error)
+        finally:
+            if not accepted:
+                self.restore(snapshot)
+                del self.outcomes[outcome_start:]
+        failed.update(batch_failed)
+        return None
+
+    def _update_packages(self, updates: list[PackageUpdate], failed: set[str]) -> None:
+        if len(updates) <= 1:
+            self._run_packages(updates, failed, finalize=True)
+            return
+
+        error = self._attempt_packages(updates, failed)
+        if error is None:
+            return
+        print(
+            f"Splitting failed batch of {len(updates)} package updates: {error}",
+            file=sys.stderr,
+        )
+        middle = len(updates) // 2
+        self._update_packages(updates[:middle], failed)
+        self._update_packages(updates[middle:], failed)
 
     def packages(self, refresh: bool, maintain_lockfiles: bool = False) -> None:
         plan = self.plan()
         metadata = self.metadata()
-        failed: set[str] = set()
+        updates = []
         for name in plan["refreshOrder" if refresh else "order"]:
             if refresh:
                 args = ["--refresh"]
@@ -538,13 +654,8 @@ class Runner:
                 args = ["--maintain-lockfile"]
             else:
                 args = []
-            if failed.intersection(plan["dependencies"][name]):
-                result = Outcome(name, 1, "Skipped because a required provider failed.")
-            else:
-                result = self.package_transaction(name, args)
-            if result.status:
-                failed.add(name)
-            self.outcomes.append(result)
+            updates.append(PackageUpdate(name, args, plan["dependencies"][name]))
+        self._update_packages(updates, set())
 
 
 def main() -> int:

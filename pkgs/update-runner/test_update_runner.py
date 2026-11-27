@@ -263,8 +263,8 @@ class TransactionTest(unittest.TestCase):
         )
         (self.root / "librechat-password").write_text("unrelated")
 
-    def runner(self, nix: FakeNix) -> Runner:
-        return Runner(self.root, SYSTEM, nix, stage=False)
+    def runner(self, nix: FakeNix, *, stage: bool = False) -> Runner:
+        return Runner(self.root, SYSTEM, nix, stage=stage)
 
     def lock(self) -> dict[str, str]:
         lock = json.loads((self.root / "flake.lock").read_text())
@@ -279,6 +279,12 @@ class TransactionTest(unittest.TestCase):
 
     def write(self, name: str, source: str) -> None:
         (self.root / f"pkgs/{name}/source").write_text(source)
+
+    def staged(self) -> list[str]:
+        return subprocess.check_output(
+            ["git", "-C", str(self.root), "diff", "--cached", "--name-only"],
+            text=True,
+        ).splitlines()
 
     def test_combined_run_stages_flake_refresh_before_package_maintenance(self) -> None:
         def update(args: list[str]) -> tuple[int, str]:
@@ -702,26 +708,28 @@ class TransactionTest(unittest.TestCase):
 
             return run
 
-        runner = self.runner(
-            FakeNix(
-                self.root,
-                {
-                    "order": ["caddy", "pi"],
-                    "refreshOrder": ["caddy", "pi"],
-                    "dependencies": {"caddy": [], "pi": []},
-                },
-                {
-                    "caddy": update("caddy", []),
-                    "pi": update("pi", [["--maintain-lockfile"]]),
-                },
-                maintained=("pi",),
-            )
+        nix = FakeNix(
+            self.root,
+            {
+                "order": ["caddy", "pi"],
+                "refreshOrder": ["caddy", "pi"],
+                "dependencies": {"caddy": [], "pi": []},
+            },
+            {
+                "caddy": update("caddy", []),
+                "pi": update("pi", [["--maintain-lockfile"]]),
+            },
+            maintained=("pi",),
         )
+        runner = self.runner(nix)
         runner.packages(False, maintain_lockfiles=True)
         self.assertEqual(
             {
                 "outcomes": runner.outcomes,
                 "sources": {name: self.source(name) for name in ["caddy", "pi"]},
+                "evaluations": nix.commands.count(
+                    ["bash", "scripts/check-evaluation.bash"]
+                ),
             },
             {
                 "outcomes": [
@@ -729,8 +737,194 @@ class TransactionTest(unittest.TestCase):
                     Outcome("pi", changed=True),
                 ],
                 "sources": {"caddy": "updated", "pi": "maintained"},
+                "evaluations": 1,
             },
         )
+
+    def test_batch_stages_package_and_input_changes_after_evaluation(self) -> None:
+        gate_index = []
+        new_file = self.root / "pkgs/caddy/generated"
+        replaced_file = self.root / "pkgs/caddy/replaced"
+        staged = self.staged
+
+        def update_caddy(args: list[str]) -> tuple[int, str]:
+            if args == ["--refresh"]:
+                replaced_file.unlink()
+            else:
+                new_file.write_text("generated")
+                replaced_file.write_text("replaced")
+            return 0, ""
+
+        def update_input(args: list[str]) -> tuple[int, str]:
+            result = nix.run(["nix", "flake", "update", "nixpkgs"])
+            nix.plan["inputDependencies"]["caddy"] = ["nixpkgs"]
+            nix.metadata["caddy"]["program"] = "refresh-caddy"
+            return result.returncode, ""
+
+        class InspectingNix(FakeNix):
+            def invalid(self) -> bool:
+                git_tracked = subprocess.check_output(
+                    ["git", "-C", str(self.root), "ls-files", "pkgs/caddy/generated"],
+                    text=True,
+                ).splitlines()
+                gate_index.append((staged(), git_tracked))
+                return super().invalid()
+
+        nix = InspectingNix(
+            self.root,
+            {
+                "order": ["caddy", "nixpkgs"],
+                "refreshOrder": ["caddy"],
+                "dependencies": {"caddy": [], "nixpkgs": []},
+                "inputDependencies": {"caddy": []},
+            },
+            {"caddy": update_caddy, "nixpkgs": update_input},
+        )
+        nix.metadata["nixpkgs"].update(
+            input="nixpkgs", paths=["flake.nix", "flake.lock"], refresh=False
+        )
+        runner = self.runner(nix, stage=True)
+        runner.packages(False)
+        self.assertEqual(
+            (
+                runner.outcomes,
+                gate_index,
+                subprocess.check_output(
+                    [
+                        "git",
+                        "-C",
+                        str(self.root),
+                        "status",
+                        "--porcelain",
+                        "--",
+                        "pkgs/caddy",
+                        "flake.lock",
+                    ],
+                    text=True,
+                ).splitlines(),
+            ),
+            (
+                [Outcome("caddy", changed=True), Outcome("nixpkgs", changed=True)],
+                [([], ["pkgs/caddy/generated"])],
+                ["M  flake.lock", "A  pkgs/caddy/generated"],
+            ),
+        )
+
+    def test_failed_batch_replays_after_rolling_back_new_files(self) -> None:
+        bad_file = self.root / "pkgs/caddy/generated"
+        accepted_file = self.root / "pkgs/independent/generated"
+        (self.root / "unrelated").write_text("already staged")
+        subprocess.run(["git", "-C", str(self.root), "add", "unrelated"], check=True)
+        observed = []
+        source = self.source
+
+        class StateAwareNix(FakeNix):
+            def run(self, args: list[str]) -> subprocess.CompletedProcess[str]:
+                self.metadata["independent"]["program"] = (
+                    f"independent-{source('caddy')}"
+                )
+                return super().run(args)
+
+        def caddy(args: list[str]) -> tuple[int, str]:
+            observed.append(("caddy", accepted_file.exists()))
+            self.write("caddy", "invalid")
+            bad_file.write_text("generated")
+            return 0, ""
+
+        def pi(args: list[str]) -> tuple[int, str]:
+            observed.append(("pi", self.source("caddy")))
+            self.write("pi", "updated")
+            return 0, "Tentative notice."
+
+        def independent(args: list[str]) -> tuple[int, str]:
+            observed.append(("independent", self.source("caddy")))
+            accepted_file.write_text("generated")
+            return 0, ""
+
+        names = ["independent", "caddy", "pi"]
+        nix = StateAwareNix(
+            self.root,
+            {
+                "order": names,
+                "refreshOrder": names,
+                "dependencies": {"caddy": [], "pi": ["caddy"], "independent": []},
+            },
+            {"caddy": caddy, "pi": pi, "independent": independent},
+        )
+        runner = self.runner(nix, stage=True)
+        runner.packages(False)
+        self.assertEqual(
+            {
+                "outcomes": runner.outcomes,
+                "staged": self.staged(),
+                "newFile": bad_file.exists(),
+                "sources": [self.source(name) for name in ["caddy", "pi"]],
+                "observed": observed,
+            },
+            {
+                "outcomes": [
+                    Outcome("independent", changed=True),
+                    Outcome(
+                        "caddy",
+                        1,
+                        "The candidate package update failed the no-build evaluation gate.",
+                    ),
+                    Outcome("pi", 1, "Skipped because a required provider failed."),
+                ],
+                "staged": ["pkgs/independent/generated", "unrelated"],
+                "newFile": False,
+                "sources": ["old", "old"],
+                "observed": [
+                    ("independent", "old"),
+                    ("caddy", True),
+                    ("pi", "invalid"),
+                    ("pi", "invalid"),
+                    ("independent", "old"),
+                    ("caddy", True),
+                    ("pi", "invalid"),
+                    ("pi", "invalid"),
+                    ("caddy", True),
+                    ("pi", "invalid"),
+                ],
+            },
+        )
+
+    def test_unchanged_package_batch_reuses_metadata_and_plan(self) -> None:
+        names = ["caddy", "pi"]
+        nix = FakeNix(
+            self.root,
+            {
+                "order": names,
+                "refreshOrder": names,
+                "dependencies": {name: [] for name in names},
+            },
+            {name: lambda args: (0, "") for name in names},
+        )
+        runner = self.runner(nix)
+        runner.packages(False)
+        self.assertEqual(
+            (
+                runner.outcomes,
+                [
+                    command
+                    for command in nix.commands
+                    if command[:2] in (["nix", "run"], ["nix", "eval"])
+                ],
+            ),
+            (
+                [Outcome("caddy"), Outcome("pi")],
+                [
+                    ["nix", "run", ".#update-plan", "--", "describe"],
+                    [
+                        "nix",
+                        "eval",
+                        "--json",
+                        f".#legacyPackages.{SYSTEM}.updaterMetadata",
+                    ],
+                ],
+            ),
+        )
+        self.assertNotIn(["bash", "scripts/check-evaluation.bash"], nix.commands)
 
 
 class LockGraphTest(unittest.TestCase):

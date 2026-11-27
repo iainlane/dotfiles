@@ -420,11 +420,12 @@ maintenance has a different order. LaraPaper's derived web-library pins follow
 its selected composer source, although the final application includes those
 libraries. `update-all --refresh` runs all registered refresh operations.
 
-The shared `update-runner` re-evaluates each executable after earlier updates.
-It snapshots operation-owned files and restores a failed update without deleting
-unrelated files or changing the caller's existing index. Local updates refuse
-pre-existing staged or unstaged changes in their ownership scopes. CI stages
-only accepted changes.
+The shared `update-runner` resolves each executable against the current tree. It
+reuses updater metadata and the maintenance plan until an update, refresh or
+rollback changes that tree. The runner snapshots operation-owned files and
+restores failed updates within their ownership scopes. Local updates refuse
+pre-existing staged or unstaged changes in those paths. CI stages only accepted
+changes.
 
 The dependency update workflow runs daily at 05:00 UTC and can also be started
 manually. It checks for a clean checkout once, relocks flake inputs and
@@ -441,11 +442,14 @@ retries each half in order. It preserves accepted changes when a later batch
 fails. `lanzaboote` and `nixpkgs-measured-boot` are never split because their
 integration requires matching revisions.
 
-A package update also refreshes dependent local packages before acceptance; a
-failed required refresh restores that provider update. Package update batches
-skip dependents of failed providers. Commands return nonzero after reporting any
-failures. The evaluation gate does not build packages; full builds remain
-separate verification.
+A package update refreshes dependent local packages before acceptance. A failed
+updater or required refresh restores that candidate immediately. When running
+several updaters, the runner skips dependents of failed providers and evaluates
+the combined candidate once if any files changed. If evaluation fails, the
+runner restores the batch and retries each half in order. A single updater
+validates its own changes before acceptance. Commands report all failures and
+exit nonzero if any update failed. The evaluation gate only evaluates derivation
+paths. CI builds packages separately.
 
 Updater stdout is optional plain text for the PR description. Progress and
 diagnostics go to stderr, and exit status determines success or failure. The
