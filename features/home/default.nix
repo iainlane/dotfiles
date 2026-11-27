@@ -27,6 +27,7 @@ in {
         ])
         features.base.ssh.hosts
         features.git
+        features.tidal
       ]
       ++ [
         (featureResolver.when featureResolver.isGenericLinux [children.debian])

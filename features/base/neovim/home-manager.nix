@@ -43,6 +43,8 @@
     );
   };
 in {
+  imports = [./plugin-specs.nix];
+
   programs.neovim = {
     enable = true;
     defaultEditor = true;
@@ -69,8 +71,6 @@ in {
   };
 
   xdg = {
-    configFile."nvim".source = ../../../nvim;
-
     # LazyVim's Svelte extra loads the TypeScript plugin from a fixed path
     # under Mason's package directory. Point that path at the plugin inside
     # the Nix-installed svelte-language-server.
