@@ -11,6 +11,10 @@ in {
       enable = true;
       variableLookup = true;
     };
+    rustfmt = {
+      enable = true;
+      package = pkgs.fenix.complete.rustfmt;
+    };
     shellcheck = {
       enable = true;
       severity = "style";
@@ -38,6 +42,8 @@ in {
         includes = ["*.mts" "*.cts"];
         excludes = ["**/package-lock.json" "**/pnpm-lock.yaml"];
       };
+
+      rustfmt.includes = lib.mkForce ["pkgs/agent-vault/**/*.rs"];
 
       shfmt.includes = ["*.zsh"];
 

@@ -1,0 +1,11 @@
+disallowed-methods = [
+  { path = "std::env::args", reason = "Parse command-line arguments with clap" },
+  { path = "std::env::args_os", reason = "Parse command-line arguments with clap" },
+  { path = "std::env::var", reason = "Read configuration from the service credential files" },
+  { path = "std::env::var_os", reason = "Read configuration from the service credential files" },
+  { path = "std::env::vars", reason = "Read configuration from the service credential files" },
+  { path = "std::env::vars_os", reason = "Read configuration from the service credential files" },
+  { path = "std::process::exit", reason = "Return the exit status from main" },
+  { path = "std::thread::sleep", reason = "Use the asynchronous runtime for waits" },
+  { path = "std::time::Instant::now", reason = "Use the Tokio clock so a test can advance time" },
+]

@@ -18,6 +18,7 @@ in {
     motd = halls.ancaster;
     features = [
       features.adsb
+      features.agent-vault
       features.agentsview
       features.agentsview.embeddings
       features.agentsview-server
@@ -80,6 +81,8 @@ in {
           piaware.expose.domain = "piaware.orangesquash.org.uk";
           fr24.expose.domain = "fr24.orangesquash.org.uk";
         };
+
+        agentVault.secretsFile = "ancaster/host-agent-vault.yaml";
 
         agentsviewServer.expose = {
           domain = "agents.orangesquash.org.uk";

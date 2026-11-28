@@ -1,0 +1,69 @@
+[package]
+name = "agent-vault"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+license = "GPL-3.0-only"
+publish = false
+description = "Headless access to a dedicated Bitwarden vault through Agent Access"
+repository = "https://github.com/iainlane/dotfiles"
+readme = "../../features/agent-vault/README.md"
+keywords = ["bitwarden", "credentials", "agent-access"]
+categories = ["authentication", "command-line-utilities"]
+
+[dependencies]
+anyhow = "1.0.105"
+ap-client = { git = "https://github.com/bitwarden/agent-access", rev = "3b000d15af71be5ddcf8893b099f3a66d386be9d", version = "0.11.0" }
+ap-noise = { git = "https://github.com/bitwarden/agent-access", rev = "3b000d15af71be5ddcf8893b099f3a66d386be9d", version = "0.11.0" }
+ap-proxy-client = { git = "https://github.com/bitwarden/agent-access", rev = "3b000d15af71be5ddcf8893b099f3a66d386be9d", version = "0.11.0", default-features = false }
+ap-proxy-protocol = { git = "https://github.com/bitwarden/agent-access", rev = "3b000d15af71be5ddcf8893b099f3a66d386be9d", version = "0.11.0" }
+async-trait = "0.1.92"
+bitwarden-api-api = { git = "https://github.com/bitwarden/sdk-internal", rev = "3dd0ef5c866cae13775848e3fde58720d6ad16ec", version = "4.0.0" }
+bitwarden-core = { git = "https://github.com/bitwarden/sdk-internal", rev = "3dd0ef5c866cae13775848e3fde58720d6ad16ec", version = "4.0.0", features = ["internal", "internal-test-utils"] }
+bitwarden-crypto-sync-handler = { git = "https://github.com/bitwarden/sdk-internal", rev = "3dd0ef5c866cae13775848e3fde58720d6ad16ec", version = "4.0.0" }
+bitwarden-pm = { git = "https://github.com/bitwarden/sdk-internal", rev = "3dd0ef5c866cae13775848e3fde58720d6ad16ec", version = "4.0.0" }
+bitwarden-sync = { git = "https://github.com/bitwarden/sdk-internal", rev = "3dd0ef5c866cae13775848e3fde58720d6ad16ec", version = "4.0.0" }
+bitwarden-vault = { git = "https://github.com/bitwarden/sdk-internal", rev = "3dd0ef5c866cae13775848e3fde58720d6ad16ec", version = "4.0.0" }
+clap = { version = "4.6.10", features = ["derive"] }
+opentelemetry = { version = "0.33.1", default-features = false, features = ["trace"] }
+opentelemetry_sdk = { version = "0.33.1", default-features = false, features = ["trace"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["form", "json"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+tempfile = "3.27.0"
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "time", "net", "sync"] }
+tracing = "0.1.44"
+tracing-opentelemetry = { version = "0.34.0", default-features = false }
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
+uuid = "1.29.3"
+zeroize = "1.9.2"
+
+[dev-dependencies]
+ap-proxy = { git = "https://github.com/bitwarden/agent-access", rev = "3b000d15af71be5ddcf8893b099f3a66d386be9d", default-features = false }
+assert_matches = "1.5.0"
+bitwarden-crypto = { git = "https://github.com/bitwarden/sdk-internal", rev = "3dd0ef5c866cae13775848e3fde58720d6ad16ec" }
+pretty_assertions = "1.4.1"
+rstest = "0.29.0"
+wiremock = "0.6.5"
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+pedantic = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+cognitive_complexity = "warn"
+dbg_macro = "warn"
+disallowed_methods = "warn"
+multiple_crate_versions = "allow"
+print_stderr = "warn"
+print_stdout = "warn"
+todo = "warn"
+undocumented_unsafe_blocks = "warn"
+unimplemented = "warn"
+unwrap_used = "deny"
