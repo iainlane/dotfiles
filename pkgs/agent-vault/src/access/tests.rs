@@ -1,4 +1,4 @@
-use std::{fs, sync::Arc};
+use std::{fs, os::unix::fs::PermissionsExt, sync::Arc};
 
 use ap_proxy::server::ProxyServer;
 use assert_matches::assert_matches;
@@ -21,12 +21,17 @@ fn pairing_requires_the_current_one_time_token(
     #[case] psk_id: Option<&str>,
     #[case] expected: (bool, Option<&str>),
 ) {
-    let mut gate = outstanding.map(str::to_owned);
+    let mut gate = outstanding.map_or(PairingGate::Closed, |id| PairingGate::Psk(id.to_owned()));
     let admitted = Incoming::HandshakeInit {
         psk_id: psk_id.map(str::to_owned),
     }
     .permits(&mut gate);
-    assert_eq!((admitted, gate.as_deref()), expected);
+    let remaining = match &gate {
+        PairingGate::Psk(id) => Some(id.as_str()),
+        PairingGate::Closed => None,
+        PairingGate::Rendezvous => panic!("PSK pairing enabled rendezvous"),
+    };
+    assert_eq!((admitted, remaining), expected);
 }
 
 struct TestVault(Arc<Mutex<Option<String>>>);
@@ -81,9 +86,16 @@ async fn listener_restores_access_after_restart(#[case] reset_pairing: bool) -> 
         let listener_path = listener_path.clone();
         Task(tokio::spawn(async move {
             let state = State::open(&listener_path).expect("Open listener state");
-            serve(&state, relay, initiator, &pairing_path, TestVault(secret))
-                .await
-                .expect("Run the test listener");
+            serve(
+                &state,
+                relay,
+                initiator,
+                &pairing_path,
+                None,
+                TestVault(secret),
+            )
+            .await
+            .expect("Run the test listener");
         }))
     };
 
@@ -180,4 +192,114 @@ async fn wait_for_pairing_token(path: &Path) -> Result<String> {
     })
     .await
     .context("The listener did not publish a pairing token")
+}
+
+#[rstest]
+#[case::matching_fingerprints(true)]
+#[case::mismatched_listener_fingerprint(false)]
+#[tokio::test]
+async fn rendezvous_requires_fingerprint_confirmation(#[case] matches: bool) -> Result<()> {
+    use crate::rendezvous::Operator;
+
+    let directory = tempdir()?;
+    fs::set_permissions(directory.path(), fs::Permissions::from_mode(0o700))?;
+    let listener_path = directory.path().join("listener");
+    let agent_path = directory.path().join("agent");
+    let pairing_path = directory.path().join("pairing-token");
+    let socket = directory.path().join("rendezvous.sock");
+    let bind = TcpListener::bind("127.0.0.1:0").await?;
+    let address = bind.local_addr()?;
+    let relay = format!("ws://{address}");
+    let _relay_task = Task(tokio::spawn(async move {
+        ProxyServer::new(address)
+            .run_with_listener(bind)
+            .await
+            .expect("Run the test relay");
+    }));
+    let agent_state = State::open(&agent_path)?;
+    let agent = agent_state.fingerprint();
+    let listener = State::open(&listener_path)?.fingerprint();
+    let mut service = tokio::spawn({
+        let relay = relay.clone();
+        let pairing_path = pairing_path.clone();
+        let socket = socket.clone();
+        let listener_path = listener_path.clone();
+        async move {
+            let state = State::open(&listener_path)?;
+            let vault = TestVault(Arc::new(Mutex::new(Some("fresh secret".to_owned()))));
+            serve(&state, relay, agent, &pairing_path, Some(&socket), vault).await
+        }
+    });
+    tokio::select! {
+        result = &mut service => return result?,
+        result = wait_for_pairing_token(&pairing_path) => { result?; }
+    }
+
+    let (mut operator, code) = Operator::connect(&socket).await?;
+    let (send_agent, recv_agent) = oneshot::channel();
+    let (send_listener, recv_listener) = oneshot::channel();
+    let confirm_agent = async |fingerprint: &str| {
+        send_agent
+            .send(fingerprint.to_owned())
+            .ok()
+            .context("Send the agent's fingerprint to the operator")?;
+        let other: String = recv_listener.await?;
+        Ok(other == fingerprint)
+    };
+    let confirm_listener = async {
+        let fingerprint = operator.fingerprint().await?;
+        let reported = recv_agent.await?;
+        assert_eq!(fingerprint, reported);
+        assert!(!listener_path.join("connection.json").exists());
+        assert!(!agent_path.join("connection.json").exists());
+
+        let entered = if matches {
+            reported
+        } else {
+            format!("{:06x}", u32::from_str_radix(&reported, 16)? ^ 1)
+        };
+        let result = operator.verify(&entered).await;
+        send_listener
+            .send(entered)
+            .ok()
+            .context("Send the listener's verification to the agent")?;
+        Ok::<_, anyhow::Error>(result)
+    };
+    let (remote_result, operator_result) = timeout(Duration::from_secs(5), async {
+        tokio::join!(
+            Remote::pair_rendezvous(&agent_state, relay.clone(), None, code, confirm_agent),
+            confirm_listener
+        )
+    })
+    .await?;
+
+    if matches {
+        assert_eq!(remote_result?, listener);
+        operator_result??;
+        let remote = Remote::connect(&agent_state, relay, listener).await?;
+        let credential = remote
+            .read(
+                &CredentialQuery::Search("test item".into()),
+                Duration::from_secs(2),
+            )
+            .await?;
+        assert_eq!(
+            credential.password.map(|value| value.to_string()),
+            Some("fresh secret".to_owned())
+        );
+        assert!(!socket.exists());
+        assert!(!pairing_path.exists());
+        service.abort();
+    } else {
+        assert!(remote_result.is_err());
+        assert!(operator_result?.is_err());
+        assert!(
+            timeout(Duration::from_secs(2), &mut service)
+                .await??
+                .is_err()
+        );
+        assert!(!listener_path.join("connection.json").exists());
+        assert!(!agent_path.join("connection.json").exists());
+    }
+    Ok(())
 }

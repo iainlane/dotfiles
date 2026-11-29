@@ -1,6 +1,6 @@
 use std::{
     ffi::OsString,
-    io::Write,
+    io::{self, Write},
     path::Path,
     process::{Command as Process, ExitCode, ExitStatus, Stdio},
     time::Duration,
@@ -16,6 +16,7 @@ use crate::{
     access::{self, Remote},
     cli::{Arguments, Command, Field, Read, RelayUrl},
     files::read_value,
+    rendezvous::Operator,
     state::State,
     vault::{Bitwarden, SYNC_DEADLINE},
 };
@@ -29,33 +30,92 @@ pub(crate) async fn run(args: Arguments, mut output: impl Write) -> Result<ExitC
         Command::Serve {
             credentials_directory,
             pairing_file,
+            rendezvous_socket,
         } => {
             let state = State::open(&args.state_directory)?;
-            Box::pin(serve(&state, &credentials_directory, &pairing_file)).await?;
+            Box::pin(serve(
+                &state,
+                &credentials_directory,
+                &pairing_file,
+                rendezvous_socket.as_deref(),
+            ))
+            .await?;
         }
         Command::ResetPairing => {
             State::reset_pairing(&args.state_directory)?;
             tracing::info!("Cleared the Agent Access pairing");
         }
+        Command::Rendezvous { socket } => {
+            let (mut operator, code) = Operator::connect(&socket).await?;
+            writeln!(output, "Rendezvous code {code} (expires in five minutes)")?;
+            output.flush()?;
+            let fingerprint = operator.fingerprint().await?;
+            let entered = read_handshake_fingerprint(&mut output, &fingerprint)?;
+            operator.verify(&entered).await?;
+            writeln!(output, "Listener paired")?;
+        }
         Command::Pair {
             relay,
             listener,
-            token_file,
+            pairing,
         } => {
             let state = State::open(&args.state_directory)?;
-            let token = Zeroizing::new(read_value(&token_file)?);
-            Remote::connect(&state, relay.into(), listener)
-                .await?
-                .pair(&token)
-                .await?;
+            match (pairing.token_file, pairing.rendezvous_code) {
+                (Some(file), None) => {
+                    let listener =
+                        listener.context("Specify the listener fingerprint for token pairing")?;
+                    let token = Zeroizing::new(read_value(&file)?);
+                    Remote::connect(&state, relay.into(), listener)
+                        .await?
+                        .pair(&token)
+                        .await?;
+                }
+                (None, Some(code)) => {
+                    let listener = Remote::pair_rendezvous(
+                        &state,
+                        relay.into(),
+                        listener,
+                        code,
+                        async |fingerprint| {
+                            Ok(
+                                fingerprint.eq_ignore_ascii_case(&read_handshake_fingerprint(
+                                    &mut output,
+                                    fingerprint,
+                                )?),
+                            )
+                        },
+                    )
+                    .await?;
+                    writeln!(
+                        output,
+                        "Agent pairing saved. Listener identity {}",
+                        listener.to_hex()
+                    )?;
+                }
+                _ => bail!("Specify one pairing method"),
+            }
         }
         Command::Run(request) => return read(State::open(&args.state_directory)?, request).await,
     }
     Ok(ExitCode::SUCCESS)
 }
 
+fn read_handshake_fingerprint(output: &mut impl Write, fingerprint: &str) -> Result<String> {
+    writeln!(output, "Local handshake fingerprint {fingerprint}")?;
+    write!(output, "Enter the fingerprint shown on the other device: ")?;
+    output.flush()?;
+    let mut input = String::new();
+    io::stdin().read_line(&mut input)?;
+    Ok(input.trim().to_owned())
+}
+
 #[tracing::instrument(skip_all)]
-async fn serve(state: &State, credentials: &Path, pairing_file: &Path) -> Result<()> {
+async fn serve(
+    state: &State,
+    credentials: &Path,
+    pairing_file: &Path,
+    rendezvous_socket: Option<&Path>,
+) -> Result<()> {
     let relay = read_value(&credentials.join("relay-url"))?.parse::<RelayUrl>()?;
     let fingerprint = read_value(&credentials.join("agent-fingerprint"))?;
     let agent =
@@ -68,7 +128,15 @@ async fn serve(state: &State, credentials: &Path, pairing_file: &Path) -> Result
             .context("Read listener identity")?,
     );
     let vault = Bitwarden::login(credentials, device_id, SYNC_DEADLINE).await?;
-    access::serve(state, relay.into(), agent, pairing_file, vault).await
+    access::serve(
+        state,
+        relay.into(),
+        agent,
+        pairing_file,
+        rendezvous_socket,
+        vault,
+    )
+    .await
 }
 
 #[tracing::instrument(skip_all)]

@@ -1,9 +1,11 @@
 use std::{ffi::OsString, path::PathBuf, str::FromStr};
 
-use ap_proxy_protocol::IdentityFingerprint;
+use ap_proxy_protocol::{IdentityFingerprint, RendezvousCode};
 use clap::{Parser, Subcommand, ValueEnum};
 use reqwest::Url;
 use uuid::Uuid;
+
+use crate::rendezvous;
 
 #[derive(Parser)]
 #[command(about = "Read credentials through Bitwarden Agent Access")]
@@ -24,20 +26,36 @@ pub(crate) enum Command {
         credentials_directory: PathBuf,
         #[arg(long)]
         pairing_file: PathBuf,
+        #[arg(long)]
+        rendezvous_socket: Option<PathBuf>,
     },
     /// Clear a stopped listener's pairing and retain its identity.
     ResetPairing,
-    /// Pair with a listener using a one-time token.
+    /// Generate a short code and verify the agent on the listener.
+    Rendezvous {
+        #[arg(long, default_value = "/run/agent-vault/rendezvous.sock")]
+        socket: PathBuf,
+    },
+    /// Pair with a listener using a one-time token or a short code.
     Pair {
         #[arg(long)]
         relay: RelayUrl,
         #[arg(long, value_parser = IdentityFingerprint::from_hex)]
-        listener: IdentityFingerprint,
-        #[arg(long)]
-        token_file: PathBuf,
+        listener: Option<IdentityFingerprint>,
+        #[command(flatten)]
+        pairing: Pairing,
     },
     /// Read a field and pass it to a command on standard input.
     Run(Read),
+}
+
+#[derive(clap::Args)]
+#[group(required = true, multiple = false)]
+pub(crate) struct Pairing {
+    #[arg(long, requires = "listener")]
+    pub(crate) token_file: Option<PathBuf>,
+    #[arg(long, value_parser = rendezvous::parse_code)]
+    pub(crate) rendezvous_code: Option<RendezvousCode>,
 }
 
 #[derive(clap::Args)]
@@ -86,5 +104,36 @@ impl FromStr for RelayUrl {
 impl From<RelayUrl> for String {
     fn from(value: RelayUrl) -> Self {
         Self::from(value.0)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use pretty_assertions::assert_eq;
+    use rstest::rstest;
+
+    use super::*;
+
+    #[rstest]
+    #[case::short_code(&["--rendezvous-code", "abc-123-xyz"], None)]
+    #[case::invalid_code(&["--rendezvous-code", "abc123xyz"], Some(clap::error::ErrorKind::ValueValidation))]
+    #[case::token_without_listener(&["--token-file", "token"], Some(clap::error::ErrorKind::MissingRequiredArgument))]
+    #[case::neither_method(&[], Some(clap::error::ErrorKind::MissingRequiredArgument))]
+    fn pair_parses_one_pairing_method(
+        #[case] method: &[&str],
+        #[case] expected: Option<clap::error::ErrorKind>,
+    ) {
+        let args = [
+            "agent-vault",
+            "--state-directory",
+            "state",
+            "pair",
+            "--relay",
+            "wss://relay.example",
+        ];
+        let error = Arguments::try_parse_from(args.into_iter().chain(method.iter().copied()))
+            .err()
+            .map(|error| error.kind());
+        assert_eq!(error, expected);
     }
 }

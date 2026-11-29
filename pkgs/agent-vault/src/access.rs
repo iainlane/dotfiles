@@ -4,24 +4,28 @@ use anyhow::{Context, Result, ensure};
 use ap_client::{
     ClientError, CredentialData, CredentialQuery, CredentialRequestReply, DefaultProxyClient,
     FingerprintVerificationReply, MemoryIdentityProvider, ProxyClient, PskToken, RemoteClient,
-    RemoteClientHandle, UserClient, UserClientNotification, UserClientRequest,
+    RemoteClientFingerprintReply, RemoteClientHandle, RemoteClientRequest, UserClient,
+    UserClientHandle, UserClientNotification, UserClientRequest,
 };
 use ap_proxy_client::IncomingMessage;
 use ap_proxy_protocol::{IdentityFingerprint, IdentityKeyPair, RendezvousCode};
 use async_trait::async_trait;
 use serde::Deserialize;
 use tokio::{
+    io::{AsyncReadExt, AsyncWriteExt},
+    net::UnixStream,
     sync::{Mutex, mpsc, oneshot},
     time::timeout,
 };
 use zeroize::Zeroizing;
 
 use crate::{
-    state::{State, write_private},
+    rendezvous::{self, CODE_LIFETIME, Socket, VERIFY_TIMEOUT},
+    state::{ConnectionFile, State, write_private},
     telemetry,
 };
 
-const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
+pub(crate) const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 const VAULT_TIMEOUT: Duration = Duration::from_secs(30);
 
 pub(crate) trait Vault {
@@ -34,12 +38,20 @@ pub(crate) async fn serve(
     relay: String,
     agent: IdentityFingerprint,
     pairing_file: &Path,
+    rendezvous_socket: Option<&Path>,
     vault: impl Vault,
 ) -> Result<()> {
     remove_pairing_file(pairing_file)?;
+    if let Some(socket) = rendezvous_socket {
+        ensure!(
+            socket != pairing_file,
+            "Use separate paths for the pairing token and rendezvous socket"
+        );
+        Socket::prepare(socket)?;
+    }
     let connection = state.connections(agent)?;
     let needs_pairing = !connection.has_connection();
-    let gate = Arc::new(Mutex::new(None));
+    let gate = Arc::new(Mutex::new(PairingGate::Closed));
     let proxy = PairedProxy {
         inner: DefaultProxyClient::from_url(relay),
         agent,
@@ -58,31 +70,139 @@ pub(crate) async fn serve(
     .await
     .context("Timed out connecting to the Agent Access relay")??;
 
-    if needs_pairing {
+    let mut operator = if needs_pairing {
+        let socket = rendezvous_socket.map(Socket::bind).transpose()?;
         let token = Zeroizing::new(handle.client.get_psk_token(None, false).await?);
-        *gate.lock().await = Some(PskToken::parse(&token)?.psk().id());
+        *gate.lock().await = PairingGate::Psk(PskToken::parse(&token)?.psk().id());
         write_private(pairing_file, token.as_bytes())
             .context("Write the one-time pairing token")?;
         tracing::info!("Waiting for the configured agent to pair");
+        socket
     } else {
         tracing::info!("Listening for the paired agent");
-    }
+        None
+    };
 
     loop {
-        tokio::select! {
+        let operator_ack = tokio::select! {
             request = handle.requests.recv() => {
                 handle_request(&vault, agent, request.context("Agent Access request channel closed")?).await;
+                continue;
             }
             notification = handle.notifications.recv() => {
                 if let UserClientNotification::HandshakeFingerprint { identity, .. } =
                     notification.context("Agent Access notification channel closed")?
                     && identity == agent
                 {
-                    remove_pairing_file(pairing_file)?;
-                    tracing::info!("Agent paired");
+                    None
+                } else {
+                    continue;
                 }
             }
+            stream = Socket::accept(operator.as_ref()) => {
+                let mut stream = stream?;
+                if !gate.lock().await.disable_psk() {
+                    continue;
+                }
+                remove_pairing_file(pairing_file)?;
+                pair_listener(&mut handle, agent, &gate, &mut stream).await?;
+                Some(stream)
+            }
+        };
+        operator = None;
+        remove_pairing_file(pairing_file)?;
+        tracing::info!("Agent paired");
+        if let Some(mut stream) = operator_ack {
+            let _ = stream.write_u8(b'1').await;
         }
+    }
+}
+
+#[tracing::instrument(skip_all)]
+async fn pair_listener(
+    handle: &mut UserClientHandle,
+    agent: IdentityFingerprint,
+    gate: &Mutex<PairingGate>,
+    operator: &mut UnixStream,
+) -> Result<()> {
+    let code = timeout(CONNECT_TIMEOUT, handle.client.get_rendezvous_token(None))
+        .await
+        .context("Timed out requesting a rendezvous code")??;
+    rendezvous::parse_code(code.as_str()).map_err(anyhow::Error::msg)?;
+    *gate.lock().await = PairingGate::Rendezvous;
+    rendezvous::write_line(operator, code.as_str()).await?;
+
+    let verification = timeout(CODE_LIFETIME, async {
+        loop {
+            if let UserClientRequest::VerifyFingerprint {
+                fingerprint,
+                identity,
+                reply,
+            } = handle
+                .requests
+                .recv()
+                .await
+                .context("Agent Access request channel closed")?
+                && identity == agent
+            {
+                return Ok::<_, anyhow::Error>((fingerprint, reply));
+            }
+        }
+    });
+    let (fingerprint, reply) = tokio::select! {
+        result = verification => result.context("Rendezvous code expired before the agent paired")??,
+        _ = operator.read_u8() => anyhow::bail!("The rendezvous operator left before the handshake"),
+    };
+
+    rendezvous::write_line(operator, &fingerprint).await?;
+    let entered = timeout(VERIFY_TIMEOUT, rendezvous::read_line::<6>(operator))
+        .await
+        .context("Timed out waiting for the agent's fingerprint")??;
+    let approved = fingerprint.eq_ignore_ascii_case(&entered);
+    ensure!(
+        reply
+            .send(FingerprintVerificationReply {
+                approved,
+                name: None
+            })
+            .is_ok(),
+        "The listener stopped waiting for fingerprint verification"
+    );
+    ensure!(approved, "The agent's handshake fingerprint did not match");
+
+    timeout(CONNECT_TIMEOUT, async {
+        loop {
+            match handle
+                .notifications
+                .recv()
+                .await
+                .context("Agent Access notification channel closed")?
+            {
+                UserClientNotification::FingerprintVerified {} => return Ok(()),
+                UserClientNotification::Error { .. } => {
+                    anyhow::bail!("The listener could not save the rendezvous pairing")
+                }
+                _ => (),
+            }
+        }
+    })
+    .await
+    .context("Timed out waiting for the listener to save the rendezvous pairing")?
+}
+
+enum PairingGate {
+    Closed,
+    Psk(String),
+    Rendezvous,
+}
+
+impl PairingGate {
+    fn disable_psk(&mut self) -> bool {
+        if !matches!(self, Self::Psk(_)) {
+            return false;
+        }
+        *self = Self::Closed;
+        true
     }
 }
 
@@ -143,7 +263,7 @@ fn remove_pairing_file(path: &Path) -> Result<()> {
 struct PairedProxy {
     inner: DefaultProxyClient,
     agent: IdentityFingerprint,
-    gate: Arc<Mutex<Option<String>>>,
+    gate: Arc<Mutex<PairingGate>>,
 }
 
 #[derive(Deserialize)]
@@ -154,15 +274,18 @@ enum Incoming {
 }
 
 impl Incoming {
-    fn permits(self, gate: &mut Option<String>) -> bool {
+    fn permits(self, gate: &mut PairingGate) -> bool {
         match self {
             Self::CredentialRequest => true,
             Self::HandshakeInit { psk_id } => {
                 // The SDK accepts a cached peer's handshake without a PSK.
-                // Pairing must prove possession of the one-time token before
-                // replacing keys.
-                if psk_id.is_some() && psk_id == *gate {
-                    gate.take();
+                // Keep the gate closed once the listener has paired.
+                if match (&*gate, psk_id) {
+                    (PairingGate::Psk(expected), Some(id)) => *expected == id,
+                    (PairingGate::Rendezvous, None) => true,
+                    _ => false,
+                } {
+                    *gate = PairingGate::Closed;
                     return true;
                 }
                 false
@@ -193,23 +316,25 @@ impl ProxyClient for PairedProxy {
                 let Some(message) = message else {
                     break;
                 };
-                let IncomingMessage::Send {
-                    source, payload, ..
-                } = &message
-                else {
-                    continue;
-                };
-                if *source == listener && payload.is_empty() {
-                    if let Some(confirm) = confirm.take() {
-                        let _ = confirm.send(());
+                let forward = match &message {
+                    IncomingMessage::RendezvousInfo(_) => true,
+                    IncomingMessage::Send {
+                        source, payload, ..
+                    } if *source == listener && payload.is_empty() => {
+                        if let Some(confirm) = confirm.take() {
+                            let _ = confirm.send(());
+                        }
+                        false
                     }
-                    continue;
-                }
-                if *source == agent
-                    && let Ok(kind) = serde_json::from_slice::<Incoming>(payload)
-                    && kind.permits(&mut *gate.lock().await)
-                    && send.send(message).is_err()
-                {
+                    IncomingMessage::Send {
+                        source, payload, ..
+                    } if *source == agent => match serde_json::from_slice::<Incoming>(payload) {
+                        Ok(kind) => kind.permits(&mut *gate.lock().await),
+                        Err(_) => false,
+                    },
+                    _ => false,
+                };
+                if forward && send.send(message).is_err() {
                     break;
                 }
             }
@@ -257,18 +382,25 @@ impl Remote {
         relay: String,
         listener: IdentityFingerprint,
     ) -> Result<Self> {
-        let handle = timeout(
+        let handle = Self::connect_with(state, relay, state.connections(listener)?).await?;
+        Ok(Self { handle, listener })
+    }
+
+    async fn connect_with(
+        state: &State,
+        relay: String,
+        connection: ConnectionFile,
+    ) -> Result<RemoteClientHandle> {
+        Ok(timeout(
             CONNECT_TIMEOUT,
             RemoteClient::connect(
                 Box::new(MemoryIdentityProvider::from_keypair(state.identity())),
-                Box::new(state.connections(listener)?),
+                Box::new(connection),
                 Box::new(DefaultProxyClient::from_url(relay)),
             ),
         )
         .await
-        .context("Timed out connecting to the Agent Access relay")??;
-
-        Ok(Self { handle, listener })
+        .context("Timed out connecting to the Agent Access relay")??)
     }
 
     #[tracing::instrument(skip_all)]
@@ -285,6 +417,42 @@ impl Remote {
         .await
         .context("Pairing timed out")??;
         Ok(())
+    }
+
+    #[tracing::instrument(skip_all)]
+    pub(crate) async fn pair_rendezvous(
+        state: &State,
+        relay: String,
+        listener: Option<IdentityFingerprint>,
+        code: RendezvousCode,
+        verify: impl AsyncFnOnce(&str) -> Result<bool>,
+    ) -> Result<IdentityFingerprint> {
+        let connection = match listener {
+            Some(listener) => state.connections(listener)?,
+            None => state.discover_connection(),
+        };
+        let mut handle = Self::connect_with(state, relay, connection).await?;
+        let pair = handle.client.pair_with_handshake(code.to_string(), true);
+        tokio::pin!(pair);
+        let RemoteClientRequest::VerifyFingerprint { fingerprint, reply } = tokio::select! {
+            result = &mut pair => {
+                result?;
+                anyhow::bail!("The remote client did not request fingerprint verification");
+            }
+            request = handle.requests.recv() => request.context("The remote client stopped before fingerprint verification")?,
+        };
+        let approved = verify(&fingerprint).await?;
+        ensure!(
+            reply
+                .send(RemoteClientFingerprintReply { approved })
+                .is_ok(),
+            "The remote client stopped waiting for fingerprint verification"
+        );
+        ensure!(
+            approved,
+            "The listener's handshake fingerprint did not match"
+        );
+        Ok(pair.await?)
     }
 
     #[tracing::instrument(skip_all)]

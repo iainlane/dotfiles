@@ -18,19 +18,49 @@ from one configured Agent Access identity. Neither side requires `aac` or `bw`.
    `dotfiles.agentVault.apiUrl` and `dotfiles.agentVault.identityUrl` for
    another Bitwarden deployment. Update the flake's secrets input and deploy
    Ancaster.
-3. Transfer the one-time pairing token from the root-readable file
-   `/run/agent-vault/pairing-token` to a temporary file readable only by the
-   agent. The suffix after the underscore in the token is the listener's
-   fingerprint. Run the following command as the agent, then delete the
-   temporary file:
+3. Pair the agent using the one-time token or the short rendezvous code.
 
-   ```sh
-   agent-vault --state-directory "$HOME/.local/state/agent-vault" pair \
-     --relay "$relay" --listener "$listener" --token-file "$token_file"
-   ```
+### One-time token
 
-   The service removes the token after pairing. If the token expires before
-   pairing, restart `agent-vault.service` to generate a new token.
+Transfer the one-time pairing token from the root-readable file
+`/run/agent-vault/pairing-token` to a temporary file readable only by the agent.
+The suffix after the underscore in the token is the listener's fingerprint. Run
+the following command as the agent, then delete the temporary file:
+
+```sh
+agent-vault --state-directory "$HOME/.local/state/agent-vault" pair \
+  --relay "$relay" --listener "$listener" --token-file "$token_file"
+```
+
+The service removes the token after pairing. If the token expires before
+pairing, restart `agent-vault.service` to generate a new token.
+
+### Short rendezvous code
+
+On Ancaster, use the running, unpaired listener to request a code:
+
+```sh
+sudo "$(command -v agent-vault)" --state-directory /var/lib/agent-vault rendezvous
+```
+
+Keep that command open. Give the agent the code and relay URL. The code expires
+after five minutes and the relay lets the agent redeem it once. Run this command
+as the agent:
+
+```sh
+agent-vault --state-directory "$HOME/.local/state/agent-vault" pair \
+  --relay "$relay" --rendezvous-code "$code"
+```
+
+Each command prints a six-character handshake fingerprint. Exchange the two
+fingerprints over a channel you already trust. Enter the fingerprint from the
+other device at each prompt. Both commands must succeed. Save the listener
+identity that the agent command prints for `run --listener`.
+
+Requesting a code invalidates the outstanding token. If the code expires,
+verification fails, or you cancel, systemd restarts the listener and issues a
+new token. You can then request another code. Pairing is the only step that
+requires fingerprint confirmation.
 
 [relay documented by Bitwarden]:
   https://github.com/bitwarden/agent-access/blob/3b000d15af71be5ddcf8893b099f3a66d386be9d/CONTRIBUTING.md

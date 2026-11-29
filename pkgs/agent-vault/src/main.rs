@@ -5,6 +5,7 @@ mod app;
 mod cli;
 mod files;
 mod oauth;
+mod rendezvous;
 mod state;
 mod telemetry;
 mod vault;

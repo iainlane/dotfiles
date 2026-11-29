@@ -65,7 +65,7 @@
         requires = ["sops-install-secrets.service"];
         after = ["network-online.target" "sops-install-secrets.service"];
         serviceConfig = {
-          ExecStart = "${lib.getExe pkgs.agent-vault} --state-directory %S/agent-vault serve --credentials-directory %d --pairing-file %t/agent-vault/pairing-token";
+          ExecStart = "${lib.getExe pkgs.agent-vault} --state-directory %S/agent-vault serve --credentials-directory %d --pairing-file %t/agent-vault/pairing-token --rendezvous-socket %t/agent-vault/rendezvous.sock";
           LoadCredential =
             endpointCredentials
             ++ lib.mapAttrsToList (id: _: "${id}:${config.sops.secrets.${secretName id}.path}") keys;

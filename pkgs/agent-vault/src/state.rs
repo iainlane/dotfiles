@@ -123,9 +123,17 @@ impl State {
         };
         Ok(ConnectionFile {
             path,
-            peer,
+            peer: Some(peer),
             connection,
         })
+    }
+
+    pub(crate) fn discover_connection(&self) -> ConnectionFile {
+        ConnectionFile {
+            path: self.directory.join(CONNECTION_FILE),
+            peer: None,
+            connection: None,
+        }
     }
 }
 
@@ -144,7 +152,7 @@ pub(crate) fn write_private(path: &Path, bytes: &[u8]) -> Result<()> {
 
 pub(crate) struct ConnectionFile {
     path: PathBuf,
-    peer: IdentityFingerprint,
+    peer: Option<IdentityFingerprint>,
     connection: Option<ConnectionInfo>,
 }
 
@@ -198,7 +206,7 @@ impl ConnectionStore for ConnectionFile {
     }
 
     async fn save(&mut self, connection: ConnectionInfo) -> Result<(), ClientError> {
-        if connection.fingerprint != self.peer {
+        if self.peer.is_some_and(|peer| peer != connection.fingerprint) {
             return Err(ClientError::ConnectionCache(
                 "Unexpected peer identity".into(),
             ));
@@ -210,6 +218,7 @@ impl ConnectionStore for ConnectionFile {
             write_private(&self.path, &Zeroizing::new(serialized?))
         };
         persist().map_err(|error| ClientError::ConnectionCache(error.to_string()))?;
+        self.peer = Some(connection.fingerprint);
         self.connection = Some(connection);
         Ok(())
     }
