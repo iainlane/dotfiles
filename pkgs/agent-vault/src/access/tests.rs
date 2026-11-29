@@ -7,6 +7,7 @@ use pretty_assertions::assert_eq;
 use rstest::rstest;
 use tempfile::tempdir;
 use tokio::{net::TcpListener, task::JoinHandle};
+use tracing::instrument::WithSubscriber;
 
 use super::*;
 
@@ -34,6 +35,8 @@ fn pairing_requires_the_current_one_time_token(
     assert_eq!((admitted, remaining), expected);
 }
 
+const TEST_ITEM_ID: &str = "89a837be-4607-4147-8d00-96f72cd8f279";
+
 struct TestVault(Arc<Mutex<Option<String>>>);
 
 impl Vault for TestVault {
@@ -44,10 +47,80 @@ impl Vault for TestVault {
             totp: None,
             uri: None,
             notes: None,
-            credential_id: Some("test-item".into()),
+            credential_id: Some(TEST_ITEM_ID.into()),
             domain: None,
         }))
     }
+}
+
+#[rstest]
+#[case::authorised(true, Some("synthetic audit password"), None, None)]
+#[case::no_match(true, None, Some("no_accessible_item"), None)]
+#[case::no_match_by_id(true, None, Some("no_accessible_item"), Some(TEST_ITEM_ID))]
+#[case::unpaired(false, Some("synthetic audit password"), Some("unpaired_agent"), None)]
+#[tokio::test]
+async fn audits_read_decisions(
+    #[case] paired: bool,
+    #[case] password: Option<&str>,
+    #[case] denial_reason: Option<&str>,
+    #[case] requested_id: Option<&str>,
+) -> Result<()> {
+    const QUERY: &str = "synthetic private search text";
+    let agent = IdentityKeyPair::generate().identity().fingerprint();
+    let vault = TestVault(Arc::new(Mutex::new(password.map(str::to_owned))));
+    let directory = tempdir()?;
+    let path = directory.path().join("audit.jsonl");
+    let subscriber = tracing_subscriber::fmt()
+        .json()
+        .with_writer(std::sync::Mutex::new(fs::File::create(&path)?))
+        .finish();
+    let (reply, response) = oneshot::channel();
+    handle_request(
+        &vault,
+        paired.then_some(agent),
+        UserClientRequest::CredentialRequest {
+            query: requested_id.map_or_else(
+                || CredentialQuery::Domain(QUERY.into()),
+                |id| CredentialQuery::Id(id.into()),
+            ),
+            identity: agent,
+            reply,
+        },
+    )
+    .with_subscriber(subscriber)
+    .await;
+
+    let approved = denial_reason.is_none();
+    let reply = response.await?;
+    assert_eq!(
+        (reply.approved, reply.credential_id.as_deref()),
+        (approved, approved.then_some(TEST_ITEM_ID))
+    );
+    let log = fs::read_to_string(path)?;
+    let fields = log
+        .lines()
+        .map(|line| {
+            serde_json::from_str::<serde_json::Value>(line).map(|event| event["fields"].clone())
+        })
+        .collect::<serde_json::Result<Vec<_>>>()?;
+    let mut expected = serde_json::json!({
+        "message": "Credential request decided",
+        "decision": if approved { "authorised" } else { "denied" },
+        "agent_fingerprint": agent.to_hex(),
+        "query_kind": if requested_id.is_some() { "id" } else { "domain" },
+    });
+    if let Some(reason) = denial_reason {
+        expected["denial_reason"] = reason.into();
+    } else {
+        expected["credential_id"] = TEST_ITEM_ID.into();
+    }
+    if let Some(id) = requested_id {
+        expected["requested_id"] = id.into();
+    }
+    assert_eq!(fields, [expected]);
+    assert!(!log.contains(QUERY));
+    assert!(!log.contains("synthetic audit password"));
+    Ok(())
 }
 
 struct Task(JoinHandle<()>);

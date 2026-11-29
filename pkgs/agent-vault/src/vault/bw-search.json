@@ -14,7 +14,8 @@
           "uri": "https://only-first.test",
           "match": 5
         }
-      ]
+      ],
+      "password": "synthetic password"
     },
     {
       "id": "e9d92711-d7ec-4173-a368-e55bc7425ba2",
@@ -29,7 +30,8 @@
           "uri": "https://regex-only.test",
           "match": 4
         }
-      ]
+      ],
+      "password": "synthetic password"
     },
     {
       "id": "f9d92711-d7ec-4173-a368-e55bc7425ba3",
@@ -41,7 +43,8 @@
           "uri": "https://archived-only.test"
         }
       ],
-      "archived": true
+      "archived": true,
+      "password": "synthetic password"
     },
     {
       "id": "c9d92711-d7ec-4173-a368-e55bc7425ba4",
@@ -53,7 +56,8 @@
           "uri": "https://deleted-only.test"
         }
       ],
-      "deleted": true
+      "deleted": true,
+      "password": "synthetic password"
     },
     {
       "id": "d9d92711-d7ec-4173-a368-e55bc7425ba5",
@@ -64,7 +68,8 @@
         {
           "uri": "https://München.example/login"
         }
-      ]
+      ],
+      "password": "synthetic password"
     },
     {
       "id": "b9d92711-d7ec-4173-a368-e55bc7425ba6",
@@ -81,7 +86,13 @@
         {
           "uri": "https://unique-login.test"
         }
-      ]
+      ],
+      "password": "synthetic password"
+    },
+    {
+      "id": "b9d92711-d7ec-4173-a368-e55bc7425ba8",
+      "name": "Placeholder login",
+      "uris": []
     }
   ],
   "cases": [
@@ -164,6 +175,12 @@
       "query": "secure memorandum",
       "outcome": "denied",
       "id": null
+    },
+    {
+      "query": "placeholder login",
+      "outcome": "found",
+      "id": "b9d92711-d7ec-4173-a368-e55bc7425ba8",
+      "metadata_only": true
     }
   ]
 }

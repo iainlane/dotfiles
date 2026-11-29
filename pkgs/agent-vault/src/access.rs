@@ -17,6 +17,7 @@ use tokio::{
     sync::{Mutex, mpsc, oneshot},
     time::timeout,
 };
+use uuid::Uuid;
 use zeroize::Zeroizing;
 
 use crate::{
@@ -99,13 +100,17 @@ pub(crate) async fn serve(
                 continue;
             }
             notification = handle.notifications.recv() => {
-                if let UserClientNotification::HandshakeFingerprint { identity, .. } =
-                    notification.context("Agent Access notification channel closed")?
-                    && identity == agent
-                {
-                    None
-                } else {
-                    continue;
+                match notification.context("Agent Access notification channel closed")? {
+                    UserClientNotification::HandshakeFingerprint { identity, .. } if identity == agent => None,
+                    UserClientNotification::ClientDisconnected {} => {
+                        tracing::warn!("Disconnected from the Agent Access relay");
+                        continue;
+                    }
+                    UserClientNotification::Reconnected {} => {
+                        tracing::info!("Reconnected to the Agent Access relay");
+                        continue;
+                    }
+                    _ => continue,
                 }
             }
             stream = Socket::accept(operator.as_ref()) => {
@@ -222,6 +227,24 @@ impl PairingGate {
     }
 }
 
+enum ReadDenial {
+    UnpairedAgent,
+    NoAccessibleItem,
+    LookupFailed,
+    LookupTimedOut,
+}
+
+impl ReadDenial {
+    const fn as_str(&self) -> &'static str {
+        match self {
+            Self::UnpairedAgent => "unpaired_agent",
+            Self::NoAccessibleItem => "no_accessible_item",
+            Self::LookupFailed => "lookup_failed",
+            Self::LookupTimedOut => "lookup_timed_out",
+        }
+    }
+}
+
 #[tracing::instrument(parent = None, skip_all, fields(trace_id = tracing::field::Empty))]
 async fn handle_request(
     vault: &impl Vault,
@@ -231,6 +254,7 @@ async fn handle_request(
     telemetry::record_trace_id();
     match request {
         UserClientRequest::VerifyFingerprint { reply, .. } => {
+            tracing::warn!("Rejected fingerprint verification outside rendezvous pairing");
             let _ = reply.send(FingerprintVerificationReply {
                 approved: false,
                 name: None,
@@ -241,29 +265,51 @@ async fn handle_request(
             identity,
             reply,
         } => {
-            let credential = if paired == Some(identity) {
+            let result = if paired == Some(identity) {
                 match timeout(VAULT_TIMEOUT, vault.lookup(&query)).await {
-                    Ok(Ok(result)) => result,
+                    Ok(Ok(credential)) => credential.ok_or(ReadDenial::NoAccessibleItem),
                     Ok(Err(error)) => {
                         tracing::warn!(%error, "Vault lookup failed");
-                        None
+                        Err(ReadDenial::LookupFailed)
                     }
-                    Err(_) => {
-                        tracing::warn!("Vault lookup timed out");
-                        None
-                    }
+                    Err(_) => Err(ReadDenial::LookupTimedOut),
                 }
             } else {
-                None
+                Err(ReadDenial::UnpairedAgent)
             };
+            let (query_kind, requested_id) = match query {
+                CredentialQuery::Domain(_) => ("domain", None),
+                CredentialQuery::Id(id) => ("id", Uuid::parse_str(&id).ok()),
+                CredentialQuery::Search(_) => ("search", None),
+            };
+            let approved = result.is_ok();
+            let denial_reason = result.as_ref().err().map(ReadDenial::as_str);
+            let credential = result.ok();
             let credential_id = credential
                 .as_ref()
                 .and_then(|item| item.credential_id.clone());
-            let _ = reply.send(CredentialRequestReply {
-                approved: credential.is_some(),
-                credential,
-                credential_id,
-            });
+            let logged_id = credential_id
+                .as_deref()
+                .and_then(|id| Uuid::parse_str(id).ok());
+            tracing::info!(
+                decision = if approved { "authorised" } else { "denied" },
+                agent_fingerprint = identity.to_hex(),
+                query_kind,
+                denial_reason,
+                requested_id = requested_id.as_ref().map(tracing::field::display),
+                credential_id = logged_id.as_ref().map(tracing::field::display),
+                "Credential request decided"
+            );
+            if reply
+                .send(CredentialRequestReply {
+                    approved,
+                    credential,
+                    credential_id,
+                })
+                .is_err()
+            {
+                tracing::warn!("The Agent Access request closed before the listener could reply");
+            }
         }
     }
 }

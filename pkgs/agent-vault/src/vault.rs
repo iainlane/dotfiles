@@ -281,6 +281,7 @@ impl Session {
             self.connection.sync_deadline,
         );
         *self = connection.unlock(snapshot, passphrase).await?;
+        tracing::info!("Upgraded the active Bitwarden session to V2 keys");
         Ok(())
     }
 
@@ -387,7 +388,6 @@ impl Vault for Bitwarden {
         if matches!(query, CredentialQuery::Domain(_))
             && matching.as_ref().is_none_or(|view| view.login.is_none())
         {
-            tracing::info!("No vault login matched the domain request");
             return Ok(None);
         }
         Ok(matching.and_then(|item| to_credential(item, account_can_use_totp)))
@@ -408,7 +408,8 @@ impl SyncHandler for Snapshot {
 }
 
 fn to_credential(view: CipherView, account_can_use_totp: bool) -> Option<CredentialData> {
-    if view.partial || view.deleted_date.is_some() {
+    if view.partial || view.deleted_date.is_some() || (view.login.is_none() && view.notes.is_none())
+    {
         return None;
     }
     let id = view.id?;
@@ -439,20 +440,11 @@ fn to_credential(view: CipherView, account_can_use_totp: bool) -> Option<Credent
         }
         None => (None, None, None, None),
     };
-    let notes = view.notes;
-    if username.is_none()
-        && password.is_none()
-        && notes.is_none()
-        && totp.is_none()
-        && uri.is_none()
-    {
-        return None;
-    }
     let domain = uri.as_deref().and_then(aac_domain);
     Some(CredentialData {
         username,
         password,
-        notes,
+        notes: view.notes,
         totp,
         uri,
         credential_id: Some(id.to_string()),

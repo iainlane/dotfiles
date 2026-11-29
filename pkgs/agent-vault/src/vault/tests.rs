@@ -310,6 +310,7 @@ struct SearchItem {
     id: Uuid,
     name: String,
     user: Option<String>,
+    password: Option<String>,
     notes: Option<String>,
     uris: Vec<SearchUri>,
     kind: Option<u8>,
@@ -351,7 +352,7 @@ impl SearchItem {
                 .collect::<Result<Vec<_>>>()?;
             item["login"] = json!({
                 "username": self.user.as_deref().map(encrypt).transpose()?,
-                "password": encrypt("synthetic password")?,
+                "password": self.password.as_deref().map(encrypt).transpose()?,
                 "uris": uris,
             });
         } else if kind == 3 {
@@ -368,6 +369,8 @@ struct SearchResult {
     query: String,
     outcome: SearchOutcome,
     id: Option<String>,
+    #[serde(default)]
+    metadata_only: bool,
 }
 
 #[derive(Debug, Deserialize, PartialEq, Eq)]
@@ -416,8 +419,8 @@ async fn matches_the_bitwarden_cli_search_fixture() -> Result<()> {
         let lookup = vault
             .lookup(&CredentialQuery::Domain(case.query.clone()))
             .await;
-        let (outcome, id) = match lookup {
-            Ok(Some(credential)) => (SearchOutcome::Found, credential.credential_id),
+        let (outcome, credential) = match lookup {
+            Ok(Some(credential)) => (SearchOutcome::Found, Some(credential)),
             Ok(None) => (SearchOutcome::Denied, None),
             Err(error) if error.is::<AmbiguousItem>() => (SearchOutcome::Ambiguous, None),
             Err(error) => return Err(error),
@@ -425,7 +428,15 @@ async fn matches_the_bitwarden_cli_search_fixture() -> Result<()> {
         observed.push(SearchResult {
             query: case.query.clone(),
             outcome,
-            id,
+            metadata_only: credential.as_ref().is_some_and(|item| {
+                item.username.is_none()
+                    && item.password.is_none()
+                    && item.notes.is_none()
+                    && item.totp.is_none()
+                    && item.uri.is_none()
+                    && item.domain.is_none()
+            }),
+            id: credential.and_then(|item| item.credential_id),
         });
     }
     assert_eq!(observed, cases);
@@ -592,6 +603,7 @@ fn item_fixture(id: &str, name: &str, notes: Option<&str>, kind: Option<u8>) -> 
         id: id.parse()?,
         name: name.into(),
         user: None,
+        password: Some("synthetic password".into()),
         notes: notes.map(str::to_owned),
         uris: vec![],
         kind,
