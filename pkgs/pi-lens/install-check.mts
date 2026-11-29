@@ -154,8 +154,13 @@ assert.deepStrictEqual(result, {
         line: 1,
         endLine: 3,
         column: 1,
+        nameLine: 1,
+        nameColumn: 16,
         signature: undefined,
-        isExported: false,
+        // pi-lens 4.5.3 reports visibility as unknown (undefined) for
+        // languages like Lua, where it cannot be read from the
+        // declaration, instead of false.
+        isExported: undefined,
       },
     ],
     refs: [],
