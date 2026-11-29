@@ -9,7 +9,9 @@ use bitwarden_crypto::{
     Kdf, KeyEncryptable, MasterKey, PublicKey, SymmetricCryptoKey, SymmetricKeyAlgorithm,
     UnsignedSharedKey,
 };
+use bitwarden_vault::LoginView;
 use pretty_assertions::assert_eq;
+use serde::Deserialize;
 use serde_json::{Value, json};
 use tempfile::tempdir;
 use wiremock::{
@@ -24,6 +26,8 @@ const PASSWORD: &str = "synthetic master password";
 const USER: &str = "7045e926-f986-421c-8658-b5717edc9283";
 const ITEM: &str = "Build API";
 const ITEM_ID: &str = "a9d92711-d7ec-4173-a368-e55bc7425ba1";
+const OTHER_ITEM_ID: &str = "3097f0b8-009c-4f65-8c45-5e3ca87614a5";
+const ITEM_URI: &str = "https://www.build.example/login";
 const ORGANISATION: &str = "d970c74d-18a9-41af-a53e-3f1052c30d97";
 
 struct Account {
@@ -66,6 +70,10 @@ async fn startup_fails_when_the_initial_sync_stalls() -> Result<()> {
 
 #[tokio::test]
 async fn reads_organisation_items_with_version_one_account_keys() -> Result<()> {
+    verify_reads(version_one_account()?).await
+}
+
+fn version_one_account() -> Result<Account> {
     const ITERATIONS: u32 = 600_000;
     let kdf = Kdf::PBKDF2 {
         iterations: NonZeroU32::new(ITERATIONS).context("Fixture iterations")?,
@@ -78,13 +86,12 @@ async fn reads_organisation_items_with_version_one_account_keys() -> Result<()> 
         .parse::<PublicKey>()
         .ok()
         .context("Read fixture RSA public key")?;
-    verify_reads(Account {
+    Ok(Account {
         profile: json!({"id": USER, "email": EMAIL, "premium": true, "privateKey": pair.private.to_string()}),
         unlock: json!({"kdf": {"kdfType": 0, "iterations": ITERATIONS}, "salt": EMAIL,
             "masterKeyEncryptedUserKey": wrapped_user_key.to_string()}),
         public_key,
     })
-    .await
 }
 
 #[tokio::test]
@@ -165,11 +172,20 @@ async fn verify_reads(account: Account) -> Result<()> {
             .encrypt_with_key(&organisation_key)
             .map(|value| value.to_string())
     };
+    let mut login: LoginView = serde_json::from_value(json!({"uris": [{"uri": ITEM_URI}]}))?;
+    login.generate_checksums();
+    let checksum = login
+        .uris
+        .as_deref()
+        .and_then(|uris| uris.first())
+        .and_then(|uri| uri.uri_checksum.as_deref())
+        .context("Generate the fixture URI checksum")?;
     let make_response = |login| -> Result<_> {
         let items = if let Some((password, seed, organisation_use_totp)) = login {
             vec![
                 json!({"id": ITEM_ID, "organizationId": ORGANISATION, "type": 1,
-                "name": encrypt(ITEM)?, "login": {"password": encrypt(password)?, "totp": encrypt(seed)?},
+                "name": encrypt(ITEM)?, "login": {"password": encrypt(password)?, "totp": encrypt(seed)?,
+                    "uris": [{"uri": encrypt(ITEM_URI)?, "uriChecksum": encrypt(checksum)?}]},
                 "viewPassword": true, "organizationUseTotp": organisation_use_totp,
                 "creationDate": "2026-01-01T00:00:00Z", "revisionDate": "2026-01-01T00:00:00Z"}),
             ]
@@ -178,11 +194,22 @@ async fn verify_reads(account: Account) -> Result<()> {
         };
         Ok(json!({"profile": profile, "ciphers": items}))
     };
+    let mut ambiguous = make_response(Some(("first token", "otpauth://totp/fixture", true)))?;
+    let items = ambiguous["ciphers"]
+        .as_array_mut()
+        .context("Fixture items")?;
+    let mut other = items.first().context("Fixture login")?.clone();
+    other["id"] = json!(OTHER_ITEM_ID);
+    items.push(other);
+    let mut with_archive = ambiguous.clone();
+    with_archive["ciphers"][1]["archivedDate"] = json!("2026-01-01T00:00:00Z");
     let replies = [
         make_response(None)?,
         make_response(Some(("first token", "otpauth://totp/fixture", true)))?,
+        with_archive,
         make_response(Some(("rotated token", "JBSWY3DPEHPK3PXP", false)))?,
         make_response(None)?,
+        ambiguous,
     ];
     let sync_calls = AtomicUsize::new(0);
     Mock::given(method("GET"))
@@ -196,7 +223,7 @@ async fn verify_reads(account: Account) -> Result<()> {
                     |reply| ResponseTemplate::new(200).set_body_json(reply),
                 )
         })
-        .expect(5)
+        .expect(7)
         .mount(&mock)
         .await;
 
@@ -207,8 +234,9 @@ async fn verify_reads(account: Account) -> Result<()> {
 async fn assert_read_results(vault: &Bitwarden) -> Result<()> {
     let by_name = CredentialQuery::Search(ITEM.into());
     let by_id = CredentialQuery::Id(ITEM_ID.into());
+    let by_domain = CredentialQuery::Domain("build.example".into());
     let mut observed = Vec::new();
-    for query in [&by_name, &by_name, &by_id, &by_id] {
+    for query in [&by_name, &by_name, &by_domain, &by_id, &by_id] {
         let value = vault.lookup(query).await?.map(|data| {
             (
                 data.password.map(|password| password.to_string()),
@@ -222,10 +250,16 @@ async fn assert_read_results(vault: &Bitwarden) -> Result<()> {
         [
             None,
             Some((Some("first token".into()), None)),
+            Some((Some("first token".into()), None)),
             Some((Some("rotated token".into()), Some(6))),
             None
         ]
     );
+    let error = vault
+        .lookup(&by_domain)
+        .await
+        .expect_err("An ambiguous query must not pick a login");
+    assert_matches!(error.downcast_ref::<AmbiguousItem>(), Some(AmbiguousItem));
     let error = vault
         .lookup(&by_id)
         .await
@@ -234,6 +268,136 @@ async fn assert_read_results(vault: &Bitwarden) -> Result<()> {
         error.downcast_ref::<RefreshError>(),
         Some(RefreshError::HttpStatus(503))
     );
+    Ok(())
+}
+
+#[derive(Deserialize)]
+struct SearchFixture {
+    items: Vec<SearchItem>,
+    cases: Vec<SearchResult>,
+}
+
+#[derive(Deserialize)]
+struct SearchItem {
+    id: Uuid,
+    name: String,
+    user: Option<String>,
+    notes: Option<String>,
+    uris: Vec<SearchUri>,
+    kind: Option<u8>,
+    #[serde(default)]
+    archived: bool,
+    #[serde(default)]
+    deleted: bool,
+}
+
+#[derive(Deserialize)]
+struct SearchUri {
+    uri: String,
+    #[serde(rename = "match")]
+    match_type: Option<u8>,
+}
+
+impl SearchItem {
+    fn encrypted(&self, key: &SymmetricCryptoKey) -> Result<Value> {
+        const DATE: &str = "2026-01-01T00:00:00Z";
+        let encrypt = |value: &str| value.encrypt_with_key(key).map(|result| result.to_string());
+        let kind = self.kind.unwrap_or(1);
+        let mut item = json!({
+            "id": self.id,
+            "organizationId": ORGANISATION,
+            "type": kind,
+            "name": encrypt(&self.name)?,
+            "notes": self.notes.as_deref().map(encrypt).transpose()?,
+            "viewPassword": true,
+            "creationDate": DATE,
+            "revisionDate": DATE,
+            "archivedDate": self.archived.then_some(DATE),
+            "deletedDate": self.deleted.then_some(DATE),
+        });
+        if kind == 1 {
+            let uris = self
+                .uris
+                .iter()
+                .map(|entry| Ok(json!({"uri": encrypt(&entry.uri)?, "match": entry.match_type})))
+                .collect::<Result<Vec<_>>>()?;
+            item["login"] = json!({
+                "username": self.user.as_deref().map(encrypt).transpose()?,
+                "password": encrypt("synthetic password")?,
+                "uris": uris,
+            });
+        } else {
+            item["secureNote"] = json!({"type": 0});
+        }
+        Ok(item)
+    }
+}
+
+#[derive(Debug, Deserialize, PartialEq, Eq)]
+struct SearchResult {
+    query: String,
+    outcome: SearchOutcome,
+    id: Option<String>,
+}
+
+#[derive(Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+enum SearchOutcome {
+    Found,
+    Denied,
+    Ambiguous,
+}
+
+#[tokio::test]
+async fn matches_the_bitwarden_cli_search_fixture() -> Result<()> {
+    let SearchFixture { items, cases } = serde_json::from_str(include_str!("bw-search.json"))?;
+    let Account {
+        mut profile,
+        unlock,
+        public_key,
+    } = version_one_account()?;
+    let organisation_key = SymmetricCryptoKey::make(SymmetricKeyAlgorithm::Aes256CbcHmac);
+    #[expect(deprecated, reason = "The fixture uses a legacy RSA organisation key")]
+    let wrapped = UnsignedSharedKey::encapsulate_key_unsigned(&organisation_key, &public_key)?;
+    profile["organizations"] = json!([{"id": ORGANISATION, "key": wrapped.to_string()}]);
+    let items = items
+        .iter()
+        .map(|item| item.encrypted(&organisation_key))
+        .collect::<Result<Vec<_>>>()?;
+    let mock = MockServer::start().await;
+    let directory = tempdir()?;
+    write_credentials(directory.path(), &mock)?;
+    Mock::given(method("POST"))
+        .and(path("/connect/token"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "access_token": "conformance-fixture", "expires_in": 3600,
+        })))
+        .mount(&mock)
+        .await;
+    Mock::given(method("GET")).and(path("/sync"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "profile": profile, "userDecryption": {"masterPasswordUnlock": unlock}, "ciphers": items,
+        }))).mount(&mock).await;
+
+    let vault = Bitwarden::login(directory.path(), Uuid::nil(), SYNC_DEADLINE).await?;
+    let mut observed = Vec::with_capacity(cases.len());
+    for case in &cases {
+        let lookup = vault
+            .lookup(&CredentialQuery::Domain(case.query.clone()))
+            .await;
+        let (outcome, id) = match lookup {
+            Ok(Some(credential)) => (SearchOutcome::Found, credential.credential_id),
+            Ok(None) => (SearchOutcome::Denied, None),
+            Err(error) if error.is::<AmbiguousItem>() => (SearchOutcome::Ambiguous, None),
+            Err(error) => return Err(error),
+        };
+        observed.push(SearchResult {
+            query: case.query.clone(),
+            outcome,
+            id,
+        });
+    }
+    assert_eq!(observed, cases);
     Ok(())
 }
 

@@ -23,11 +23,14 @@ use tokio::{sync::Mutex, time::timeout};
 use uuid::Uuid;
 use zeroize::Zeroizing;
 
+use self::search::Selection;
 use crate::{
     access::Vault,
     files::read_value,
     oauth::{ApiKeyTokens, BITWARDEN_CLIENT_VERSION},
 };
+
+mod search;
 
 #[cfg(test)]
 mod tests;
@@ -47,6 +50,10 @@ enum RefreshError {
     #[error("Bitwarden sync returned no snapshot")]
     MissingSnapshot,
 }
+
+#[derive(Debug, thiserror::Error)]
+#[error("More than one vault item matched")]
+struct AmbiguousItem;
 
 pub(crate) struct Bitwarden {
     client: PasswordManagerClient,
@@ -241,11 +248,10 @@ impl Bitwarden {
 impl Vault for Bitwarden {
     #[tracing::instrument(skip_all)]
     async fn lookup(&self, query: &CredentialQuery) -> Result<Option<CredentialData>> {
-        let id = match query {
-            CredentialQuery::Id(id) => Some(Uuid::parse_str(id).context("Invalid vault item ID")?),
-            CredentialQuery::Search(_) => None,
-            CredentialQuery::Domain(_) => return Ok(None),
+        let Some(selection) = Selection::from_query(query)? else {
+            return Ok(None);
         };
+        let id = selection.id();
         let snapshot = self.refresh().await?;
         self.initialize_organisations(&snapshot).await?;
         let account_can_use_totp = snapshot.profile.as_ref().is_some_and(|profile| {
@@ -258,7 +264,10 @@ impl Vault for Bitwarden {
         let mut matching = None;
 
         for raw in items {
-            if raw.deleted_date.is_some() || id.is_some_and(|id| raw.id != Some(id)) {
+            if raw.deleted_date.is_some()
+                || id.is_some_and(|id| raw.id != Some(id))
+                || (selection.ignores_archived() && raw.archived_date.is_some())
+            {
                 continue;
             }
             let cipher = Cipher::try_from(raw)
@@ -269,15 +278,21 @@ impl Vault for Bitwarden {
                 .await
                 .ok()
                 .context("Could not decrypt a vault item")?;
-            if let CredentialQuery::Search(name) = query
-                && view.name != *name
-            {
+            if !selection.matches(&view) {
                 continue;
             }
-            ensure!(matching.is_none(), "More than one vault item matched");
+            if matching.is_some() {
+                return Err(AmbiguousItem.into());
+            }
             matching = Some(view);
         }
 
+        if matches!(query, CredentialQuery::Domain(_))
+            && matching.as_ref().is_none_or(|view| view.login.is_none())
+        {
+            tracing::info!("No vault login matched the domain request");
+            return Ok(None);
+        }
         Ok(matching.and_then(|item| to_credential(item, account_can_use_totp)))
     }
 }

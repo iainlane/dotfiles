@@ -70,9 +70,14 @@ requires fingerprint confirmation.
 
 ## Use
 
-Request a credential field by exact item name or UUID. The client sends the
-value to the consumer's standard input. For example, `docker login` accepts a
-registry password on standard input:
+The agent can request a login with `aac connect --domain` on its saved session.
+The listener applies the [Bitwarden CLI's item search] to vault data from the
+dedicated account. If several items match, use `aac connect --id` with the
+intended item's UUID.
+
+With `agent-vault run`, request a credential field by exact item name or UUID.
+The client sends the value to the consumer's standard input. For example,
+`docker login` accepts a registry password on standard input:
 
 ```sh
 agent-vault --state-directory "$HOME/.local/state/agent-vault" run \
@@ -83,6 +88,9 @@ agent-vault --state-directory "$HOME/.local/state/agent-vault" run \
 Each request uses a fresh Bitwarden sync. Manage item access in Bitwarden. To
 replace the paired agent, change `agent_fingerprint` in the secrets file and
 deploy Ancaster. The service will issue a token for the new identity.
+
+[Bitwarden CLI's item search]:
+  https://github.com/bitwarden/clients/blob/cli-v2026.11.1/libs/common/src/vault/services/search.service.ts#L97-L156
 
 ## Reset pairing
 

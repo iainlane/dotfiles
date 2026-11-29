@@ -1,0 +1,169 @@
+{
+  "reference": "bw 2026.11.1 get item, projected through the AAC Bitwarden provider",
+  "items": [
+    {
+      "id": "a9d92711-d7ec-4173-a368-e55bc7425ba1",
+      "name": "Vídeo shared",
+      "user": "Ada",
+      "notes": "blue team",
+      "uris": [
+        {
+          "uri": "https://www.netflix.com/login"
+        },
+        {
+          "uri": "https://only-first.test",
+          "match": 5
+        }
+      ]
+    },
+    {
+      "id": "e9d92711-d7ec-4173-a368-e55bc7425ba2",
+      "name": "Secondary",
+      "user": "Bob",
+      "notes": "blue team",
+      "uris": [
+        {
+          "uri": "https://netflix.com.example.org/login"
+        },
+        {
+          "uri": "https://regex-only.test",
+          "match": 4
+        }
+      ]
+    },
+    {
+      "id": "f9d92711-d7ec-4173-a368-e55bc7425ba3",
+      "name": "Vídeo archive",
+      "user": "Ada",
+      "notes": "blue team",
+      "uris": [
+        {
+          "uri": "https://archived-only.test"
+        }
+      ],
+      "archived": true
+    },
+    {
+      "id": "c9d92711-d7ec-4173-a368-e55bc7425ba4",
+      "name": "Vídeo deleted",
+      "user": "Ada",
+      "notes": "blue team",
+      "uris": [
+        {
+          "uri": "https://deleted-only.test"
+        }
+      ],
+      "deleted": true
+    },
+    {
+      "id": "d9d92711-d7ec-4173-a368-e55bc7425ba5",
+      "name": "Portal",
+      "user": "Cleo",
+      "notes": "green group",
+      "uris": [
+        {
+          "uri": "https://München.example/login"
+        }
+      ]
+    },
+    {
+      "id": "b9d92711-d7ec-4173-a368-e55bc7425ba6",
+      "name": "Secure memorandum",
+      "notes": "ambiguous-with-login",
+      "uris": [],
+      "kind": 2
+    },
+    {
+      "id": "b9d92711-d7ec-4173-a368-e55bc7425ba7",
+      "name": "ambiguous-with-login",
+      "user": "Dee",
+      "uris": [
+        {
+          "uri": "https://unique-login.test"
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "query": "netflix.com",
+      "outcome": "ambiguous",
+      "id": null
+    },
+    {
+      "query": "NETFLIX.COM blue",
+      "outcome": "ambiguous",
+      "id": null
+    },
+    {
+      "query": "VíDEO ada",
+      "outcome": "found",
+      "id": "a9d92711-d7ec-4173-a368-e55bc7425ba1"
+    },
+    {
+      "query": "netflix.com.example.org",
+      "outcome": "found",
+      "id": "e9d92711-d7ec-4173-a368-e55bc7425ba2"
+    },
+    {
+      "query": "only-first.test",
+      "outcome": "found",
+      "id": "a9d92711-d7ec-4173-a368-e55bc7425ba1"
+    },
+    {
+      "query": "regex-only.test",
+      "outcome": "denied",
+      "id": null
+    },
+    {
+      "query": "a9d92711",
+      "outcome": "found",
+      "id": "a9d92711-d7ec-4173-a368-e55bc7425ba1"
+    },
+    {
+      "query": "a9d92711-d7ec-4173-a368-e55bc7425ba1",
+      "outcome": "found",
+      "id": "a9d92711-d7ec-4173-a368-e55bc7425ba1"
+    },
+    {
+      "query": "MÜNCHEN.EXAMPLE",
+      "outcome": "found",
+      "id": "d9d92711-d7ec-4173-a368-e55bc7425ba5"
+    },
+    {
+      "query": "archived-only.test",
+      "outcome": "denied",
+      "id": null
+    },
+    {
+      "query": "deleted-only.test",
+      "outcome": "denied",
+      "id": null
+    },
+    {
+      "query": "missing.test",
+      "outcome": "denied",
+      "id": null
+    },
+    {
+      "query": "   ",
+      "outcome": "denied",
+      "id": null
+    },
+    {
+      "query": "ambiguous-with-login",
+      "outcome": "ambiguous",
+      "id": null
+    },
+    {
+      "query": "unique-login.test",
+      "outcome": "found",
+      "id": "b9d92711-d7ec-4173-a368-e55bc7425ba7"
+    },
+    {
+      "query": "secure memorandum",
+      "outcome": "denied",
+      "id": null
+    }
+  ]
+}
