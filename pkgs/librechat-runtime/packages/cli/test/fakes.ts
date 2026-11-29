@@ -74,6 +74,14 @@ export class FakeAccounts implements AccountAccess {
       existing === undefined ? { name, password } : { ...existing, name },
     );
   }
+  async resetPassword(email: string, password: string): Promise<void> {
+    this.available();
+    const existing = this.accounts.get(email);
+    if (existing === undefined) {
+      throw new DeploymentUnreachableError();
+    }
+    this.accounts.set(email, { ...existing, password });
+  }
 }
 
 export class FakeFiles implements FileAccess {

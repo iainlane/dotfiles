@@ -32,6 +32,12 @@ account. All commands accept `--yes` before or after the command. This option
 accepts confirmations only; it does not supply missing inputs or skip password
 verification. Use `librechatctl --help` for commands and examples.
 
+To reset the bound account's password, run `librechatctl reset-password` while
+LibreChat is running. The command prompts twice for the new password. For
+non-interactive use, pass `--password-file /private/password`. Pass `--email` if
+you want the command to check the expected account address. The reset revokes
+existing sessions and removes registered passkeys.
+
 Bootstrap also repairs the legacy `Ollama` provider value to LibreChat's
 canonical `ollama` identifier. The repair preserves the existing agent ID and
 its other settings.

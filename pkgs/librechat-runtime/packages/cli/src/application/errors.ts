@@ -104,6 +104,34 @@ export class BootstrapOptionsRequiredError extends UsageError {
   }
 }
 
+export class PasswordResetFileRequiredError extends UsageError {
+  override readonly message =
+    "Non-interactive password reset requires --password-file. Run in a terminal to enter the new password interactively.";
+}
+
+export class PersonalAccountRequiredError extends OperationalError {
+  override readonly message =
+    "This deployment has no bound account. Run librechatctl bootstrap first.";
+}
+
+export class PasswordResetOperationError extends OperationalError {
+  override readonly message =
+    "Could not reset the LibreChat password. Check that the LibreChat services are running and consult their logs.";
+
+  constructor(cause: unknown) {
+    super({ cause });
+  }
+}
+
+export class PasswordResetRevocationError extends OperationalError {
+  override readonly message =
+    "The password changed, but credential revocation did not complete. Check the service logs and retry the reset.";
+
+  constructor(cause: unknown) {
+    super({ cause });
+  }
+}
+
 export class ResetOptionsRequiredError extends UsageError {
   readonly options: readonly ("--conversation" | "--yes")[];
 
@@ -202,9 +230,11 @@ export class AccountInspectionOperationError extends OperationalError {
 }
 
 export class AccountBindingMismatchError extends OperationalError {
-  constructor(cause: BootstrapAccountMismatchError) {
+  constructor(cause?: BootstrapAccountMismatchError) {
     super({ cause });
-    this.message = cause.message;
+    this.message =
+      cause?.message ??
+      "This deployment is already bound to another personal account.";
   }
 }
 

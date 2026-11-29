@@ -14,6 +14,7 @@ export interface AccountAccess {
   inspect(email: string): Promise<AccountSummary>;
   passwordIssue(password: string): PasswordPolicyIssue | undefined;
   bootstrap(input: BootstrapInput): Promise<void>;
+  resetPassword(email: string, password: string): Promise<void>;
 }
 
 export interface TextRequest {

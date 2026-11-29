@@ -4,6 +4,7 @@ import type {
   PasswordPolicyIssue,
 } from "@dotfiles/librechat-runtime/bootstrap";
 import {
+  AccountBindingMismatchError,
   BootstrapOptionsRequiredError,
   CancelledError,
   InvalidConversationError,
@@ -13,6 +14,8 @@ import {
   PasswordFileReadError,
   PasswordFileRequiredError,
   PasswordRejectedError,
+  PasswordResetFileRequiredError,
+  PersonalAccountRequiredError,
   PasswordTooLongError,
   PasswordTooShortError,
   ResetOptionsRequiredError,
@@ -29,6 +32,7 @@ import {
   displayNameSchema,
   emailSchema,
   type BootstrapOptions,
+  type PasswordResetOptions,
 } from "#cli/definitions/commands";
 
 type ValidationError = new (cause: unknown) => UsageError;
@@ -95,8 +99,8 @@ async function readPasswordFile(
   }
 }
 
-async function passwordInput(
-  options: BootstrapOptions,
+export async function passwordInput(
+  options: Pick<BootstrapOptions, "passwordFile">,
   {
     accounts,
     files,
@@ -182,6 +186,30 @@ export async function resolveBootstrapInputs(
     ? undefined
     : await passwordInput(options, dependencies);
   return { input: { email, name, password }, existing: summary.exists };
+}
+
+export function requirePasswordResetOptions(
+  options: PasswordResetOptions,
+  prompts: Prompts,
+): void {
+  if (!prompts.interactive && options.passwordFile === undefined) {
+    throw new PasswordResetFileRequiredError();
+  }
+}
+
+export async function passwordResetEmail(
+  options: PasswordResetOptions,
+  accounts: AccountAccess,
+): Promise<string> {
+  const binding = await accounts.binding();
+  if (binding === null) {
+    throw new PersonalAccountRequiredError();
+  }
+  const email = binding.email.toLowerCase();
+  if (options.email !== undefined && options.email !== email) {
+    throw new AccountBindingMismatchError();
+  }
+  return email;
 }
 
 export async function resolveWorkspaceInput(

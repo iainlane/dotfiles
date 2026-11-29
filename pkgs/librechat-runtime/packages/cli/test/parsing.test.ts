@@ -82,6 +82,7 @@ it.each([
     args: [],
     examples: [
       "librechatctl bootstrap",
+      "librechatctl reset-password",
       "librechatctl reset --conversation CONVERSATION_UUID --yes",
     ],
   },
@@ -90,6 +91,7 @@ it.each([
     args: ["--help"],
     examples: [
       "librechatctl bootstrap",
+      "librechatctl reset-password",
       "librechatctl reset --conversation CONVERSATION_UUID --yes",
     ],
   },
@@ -114,6 +116,7 @@ it.each([
     args: [],
     examples: [
       "librechat-runtime bootstrap ./manifest.json",
+      "librechat-runtime reset-password ./manifest.json",
       "librechat-runtime reset ./manifest.json --conversation CONVERSATION_UUID --yes",
     ],
   },

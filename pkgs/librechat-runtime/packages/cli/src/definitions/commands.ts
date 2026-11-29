@@ -35,13 +35,14 @@ const yes = toggle(
   name("yes"),
   description("Accept confirmations; missing inputs are still required."),
 );
+const accountEmailOption = option(
+  name("email"),
+  description("Email address for your personal account."),
+  schema(emailSchema.optional()),
+);
 const bootstrapOptions = extend(
   yes,
-  option(
-    name("email"),
-    description("Email address for your personal account."),
-    schema(emailSchema.optional()),
-  ),
+  accountEmailOption,
   option(
     name("name"),
     description("Your display name (3 to 80 characters)."),
@@ -54,6 +55,19 @@ const bootstrapOptions = extend(
     ),
     schema(fileSchema.optional()),
   ),
+);
+const passwordResetOptions = extend(
+  accountEmailOption,
+  option(
+    name("passwordFile"),
+    description(
+      "UTF-8 file with the new password. Required without a terminal.",
+    ),
+    schema(fileSchema.optional()),
+  ),
+);
+const passwordResetDescription = description(
+  "Reset your personal account password and revoke its existing sessions and passkeys.",
 );
 const resetOptions = extend(
   yes,
@@ -78,6 +92,11 @@ const publicDefinition = command(
   version("0.1.0"),
   yes,
   command(name("bootstrap"), bootstrapDescription, bootstrapOptions),
+  command(
+    name("reset-password"),
+    passwordResetDescription,
+    passwordResetOptions,
+  ),
   command(name("reset"), resetDescription, resetOptions),
 );
 
@@ -98,6 +117,12 @@ const runtimeDefinition = command(
     name("bootstrap"),
     bootstrapDescription,
     bootstrapOptions,
+    argument(name("manifest"), schema(fileSchema)),
+  ),
+  command(
+    name("reset-password"),
+    passwordResetDescription,
+    passwordResetOptions,
     argument(name("manifest"), schema(fileSchema)),
   ),
   command(
@@ -166,9 +191,18 @@ export interface BootstrapOptions {
   yes: boolean;
 }
 
+export interface PasswordResetOptions {
+  email: string | undefined;
+  passwordFile: string | undefined;
+}
+
 export type CommandIntent =
   | { kind: "help" | "version"; text: string }
   | ({ kind: "bootstrap"; manifest: string | undefined } & BootstrapOptions)
+  | ({
+      kind: "reset-password";
+      manifest: string | undefined;
+    } & PasswordResetOptions)
   | {
       kind: "reset";
       manifest: string | undefined;
@@ -220,11 +254,16 @@ function examples(entry: EntryPoint, routeName: string): string[] {
   const commands: Readonly<Record<string, string[]>> = {
     "/": [
       `${program} bootstrap${manifest}`,
+      `${program} reset-password${manifest}`,
       `${program} reset${manifest} --conversation CONVERSATION_UUID --yes`,
     ],
     "/bootstrap": [
       `${program} bootstrap${manifest}`,
       `${program} bootstrap${manifest} --email you@example.com --name 'Your Name' --password-file ./password`,
+    ],
+    "/reset-password": [
+      `${program} reset-password${manifest}`,
+      `${program} reset-password${manifest} --password-file ./password`,
     ],
     "/reset": [
       `${program} reset${manifest}`,
@@ -297,6 +336,17 @@ export function parseCommand(args: string[], entry: EntryPoint): CommandIntent {
         name: result.model.name,
         passwordFile: result.model.passwordFile,
         yes: result.model.yes || result.models["/"].yes,
+      };
+    case "/reset-password":
+      return {
+        kind: "reset-password",
+        manifest:
+          "manifest" in result.model &&
+          typeof result.model.manifest === "string"
+            ? result.model.manifest
+            : undefined,
+        email: result.model.email,
+        passwordFile: result.model.passwordFile,
       };
     case "/reset":
       return {

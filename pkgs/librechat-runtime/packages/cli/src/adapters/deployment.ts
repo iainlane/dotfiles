@@ -8,6 +8,8 @@ import {
   NativeApiIncompatibleError,
   OperationalError,
   PasswordPolicyUnavailableError,
+  PasswordResetOperationError,
+  PasswordResetRevocationError,
   ResetRefusedError,
 } from "#cli/application/errors";
 import type { Deployment, FileAccess } from "#cli/application/ports";
@@ -23,7 +25,10 @@ export async function openDeployment(
     await import("@dotfiles/librechat-runtime/account-inspection");
   const native = await import("@dotfiles/librechat-runtime/native-bootstrap");
 
-  async function accountOperation<T>(operation: () => Promise<T>): Promise<T> {
+  async function accountOperation<T>(
+    operation: () => Promise<T>,
+    Failure: new (cause: unknown) => OperationalError = BootstrapOperationError,
+  ): Promise<T> {
     try {
       return await operation();
     } catch (cause) {
@@ -39,7 +44,10 @@ export async function openDeployment(
       if (cause instanceof native.BootstrapExportError) {
         throw new NativeApiIncompatibleError(cause);
       }
-      throw new BootstrapOperationError(cause);
+      if (cause instanceof native.NativePasswordResetRevocationError) {
+        throw new PasswordResetRevocationError(cause);
+      }
+      throw new Failure(cause);
     }
   }
 
@@ -66,6 +74,12 @@ export async function openDeployment(
       bootstrap: async (input) =>
         await accountOperation(
           async () => await native.bootstrapAccount(manifest, input),
+        ),
+      resetPassword: async (email, password) =>
+        await accountOperation(
+          async () =>
+            await native.resetAccountPassword(manifest, email, password),
+          PasswordResetOperationError,
         ),
     },
     url: `http://127.0.0.1:${manifest.ports.librechat}`,

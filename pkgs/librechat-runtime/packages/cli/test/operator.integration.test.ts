@@ -59,6 +59,7 @@ it.for([
   { args: [] },
   { args: ["--help"] },
   { args: ["bootstrap", "--help"] },
+  { args: ["reset-password", "--help"] },
   { args: ["--version"] },
 ])(
   "prints public help and version without deployment access: $args",
@@ -133,6 +134,17 @@ it.for([
     });
   },
 );
+
+it("requires a password file for a non-interactive password reset", async ({
+  signal,
+}) => {
+  expect(await run(["reset-password"], { signal })).toStrictEqual({
+    status: 2,
+    stdout: "",
+    stderr:
+      "Error: Non-interactive password reset requires --password-file. Run in a terminal to enter the new password interactively.\n",
+  });
+});
 
 it("keeps hook stdin and stdout exclusively for the protocol with --yes", async ({
   signal,

@@ -59,6 +59,7 @@ function fixture(
     deployment?: FakeDeployment;
     terminal?: FakeTerminal;
     services?: Partial<RuntimeServices>;
+    files?: FakeFiles;
   } = {},
 ) {
   const presentation =
@@ -71,7 +72,7 @@ function fixture(
     manifest: "/manifest.json",
     presentation,
     services: { ...services, ...options.services },
-    files: new FakeFiles(),
+    files: options.files ?? new FakeFiles(),
     openDeployment: async (file: string): Promise<Deployment> => {
       if (options.deployment === undefined || file !== "/manifest.json") {
         throw new DeploymentFileMissingError(file);
@@ -161,6 +162,99 @@ it("does not expose native error messages or claim success on failure", async ()
     screen: [
       "Error: Could not bootstrap LibreChat. Check that the LibreChat services are running and consult their logs.",
     ],
+  });
+});
+
+it("resets the bound account from a password file in batch mode", async () => {
+  const accounts = new FakeAccounts({
+    bound: "you@example.com",
+    accounts: { "you@example.com": { name: "Your Name" } },
+  });
+  const { dependencies, output, screen } = fixture({
+    deployment: new FakeDeployment(accounts),
+    files: new FakeFiles({ "/password": "new test password\n" }),
+  });
+
+  const result = await runCommand(
+    ["reset-password", "--password-file", "/password"],
+    "public",
+    dependencies,
+  );
+
+  expect({
+    result,
+    output: output(),
+    screen,
+    accounts: [...accounts.accounts],
+  }).toStrictEqual({
+    result: { status: 0, forceExit: true },
+    output: "LibreChat password reset.\n",
+    screen: [],
+    accounts: [
+      ["you@example.com", { name: "Your Name", password: "new test password" }],
+    ],
+  });
+});
+
+it("confirms the new password for the bound account in a terminal", async () => {
+  const accounts = new FakeAccounts({
+    bound: "you@example.com",
+    accounts: { "you@example.com": { name: "Your Name" } },
+  });
+  const { dependencies, screen } = fixture({
+    deployment: new FakeDeployment(accounts),
+    terminal: new FakeTerminal({
+      answers: {
+        Password: ["new test password"],
+        "Repeat password": ["different password", "new test password"],
+      },
+    }),
+  });
+  const result = await runCommand(["reset-password"], "public", dependencies);
+
+  expect({ result, screen, accounts: [...accounts.accounts] }).toStrictEqual({
+    result: { status: 0, forceExit: true },
+    screen: [
+      "┌ Reset LibreChat password",
+      "Password reset for you@example.com will revoke existing sessions and passkeys.",
+      "? Password (hidden)",
+      "? Repeat password (hidden)",
+      "! The passwords did not match.",
+      "… Resetting the account password",
+      "└ LibreChat password reset.",
+    ],
+    accounts: [
+      ["you@example.com", { name: "Your Name", password: "new test password" }],
+    ],
+  });
+});
+
+it("rejects a password reset for another email before reading the password file", async () => {
+  const accounts = new FakeAccounts({
+    bound: "you@example.com",
+    accounts: { "you@example.com": { name: "Your Name" } },
+  });
+  const { dependencies, screen } = fixture({
+    deployment: new FakeDeployment(accounts),
+  });
+  const result = await runCommand(
+    [
+      "reset-password",
+      "--email",
+      "other@example.com",
+      "--password-file",
+      "/missing",
+    ],
+    "public",
+    dependencies,
+  );
+
+  expect({ result, screen, accounts: [...accounts.accounts] }).toStrictEqual({
+    result: { status: 1, forceExit: true },
+    screen: [
+      "Error: This deployment is already bound to another personal account.",
+    ],
+    accounts: [["you@example.com", { name: "Your Name" }]],
   });
 });
 

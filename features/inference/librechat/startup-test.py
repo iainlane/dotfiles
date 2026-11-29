@@ -573,6 +573,66 @@ def verify_agent_selection(
         LOG.info("agent_selection_succeeded")
 
 
+def verify_password_reset(
+    runtime: Path,
+    manifest: Path,
+    state_directory: Path,
+    environment: dict[str, str],
+    base_url: str,
+    old_token: str,
+) -> None:
+    connection = DatabaseConnection.model_validate_json(
+        (state_directory / "connection.json").read_text()
+    )
+    account = BootstrapAccount.model_validate_json(
+        (state_directory / "account.json").read_text()
+    )
+    new_password = "LibreChat-startup-replacement-2026!"
+    user_query = {"user": ObjectId(account.user_id)}
+    with MongoClient[dict[str, object]](connection.mongo_uri) as client:
+        database = client["LibreChat"]
+        assert database["sessions"].count_documents(user_query) > 0
+        database["passkeys"].insert_one(
+            {**user_query, "credentialId": "startup-password-reset-fixture"}
+        )
+        password_file = manifest.parent / "replacement-password"
+        password_file.touch(mode=0o600)
+        password_file.write_text(new_password + "\n")
+        result = subprocess.run(
+            [
+                str(runtime),
+                "reset-password",
+                str(manifest),
+                "--password-file",
+                str(password_file),
+            ],
+            cwd=manifest.parent,
+            env=environment,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=60,
+        )
+        assert result.returncode == 0, result.stderr + result.stdout
+        assert result.stdout.splitlines()[-1] == "LibreChat password reset."
+        assert {
+            collection: database[collection].count_documents(user_query)
+            for collection in ("sessions", "passkeys")
+        } == {"sessions": 0, "passkeys": 0}
+
+    login_url = base_url + "/api/auth/login"
+    old_password_status, _ = response(login_url, {"email": EMAIL, "password": PASSWORD})
+    old_token_status, _ = response(base_url + "/api/prompts/default", token=old_token)
+    new_password_status, body = response(
+        login_url, {"email": EMAIL, "password": new_password}
+    )
+    statuses = (old_password_status, old_token_status, new_password_status)
+    assert statuses == (404, 401, 200), statuses
+    login = LoginResponse.model_validate_json(body)
+    assert login.user.model_dump() == {"email": EMAIL, "role": "ADMIN", "name": NAME}
+    LOG.info("password_reset_succeeded")
+
+
 def run(configuration: StartupConfiguration) -> None:
     with (
         tempfile.TemporaryDirectory(prefix="librechat-startup-") as temporary,
@@ -621,6 +681,7 @@ def run(configuration: StartupConfiguration) -> None:
             "ANTHROPIC_MODELS": fixture.model,
             "DOMAIN_SERVER": base_url,
             "DOMAIN_CLIENT": base_url,
+            "LOGIN_MAX": "20",
         }
         original_launcher = str(manifest.programs.librechat)
         launcher = home / "librechat-server"
@@ -833,6 +894,15 @@ def run(configuration: StartupConfiguration) -> None:
                                 check=True,
                             )
                             LOG.info("nonblocking_mcp_flow_succeeded")
+                        if phase == "upgraded-restart":
+                            verify_password_reset(
+                                configuration.runtime,
+                                fixture_manifest,
+                                manifest.state_directory,
+                                environment,
+                                base_url,
+                                login.token,
+                            )
                     finally:
                         stop(process)
         except Exception:

@@ -18,6 +18,8 @@ const accountSchema = z
 const messages = {
   state:
     "The LibreChat deployment is not initialised. Start its services and check its account state.",
+  unbound:
+    "This deployment has no bound account. Run librechatctl bootstrap first.",
   email: "This deployment is already bound to another personal account.",
   identity:
     "The bound personal account does not match the database. Check the deployment's account state.",

@@ -5,7 +5,10 @@ import {
   UsageError,
 } from "#cli/application/errors";
 import {
+  passwordInput,
+  passwordResetEmail,
   requireBootstrapOptions,
+  requirePasswordResetOptions,
   resolveBootstrapInputs,
   resolveWorkspaceInput,
 } from "#cli/application/inputs";
@@ -77,6 +80,33 @@ async function execute(
       dependencies.writeOutput("LibreChat account bootstrap completed.\n");
       return;
     }
+    case "reset-password": {
+      requirePasswordResetOptions(intent, presentation);
+      presentation.intro("Reset LibreChat password");
+      const deployment = await dependencies.openDeployment(
+        deploymentFile(intent.manifest, dependencies),
+      );
+      const email = await passwordResetEmail(intent, deployment.accounts);
+      if (presentation.interactive) {
+        presentation.info(
+          `Password reset for ${email} will revoke existing sessions and passkeys.`,
+        );
+      }
+      const password = await passwordInput(intent, {
+        accounts: deployment.accounts,
+        files: dependencies.files,
+        prompts: presentation,
+      });
+      await presentation.progress("Resetting the account password", () =>
+        deployment.accounts.resetPassword(email, password),
+      );
+      if (presentation.interactive) {
+        presentation.outro("LibreChat password reset.");
+        return;
+      }
+      dependencies.writeOutput("LibreChat password reset.\n");
+      return;
+    }
     case "reset": {
       presentation.intro("Reset conversation workspace");
       const conversation = await resolveWorkspaceInput(intent, presentation);
@@ -124,7 +154,7 @@ export async function runCommand(
   try {
     const intent = parseCommand(args, entry);
     logger = logger.with({ command: intent.kind });
-    forceExit = intent.kind === "bootstrap";
+    forceExit = intent.kind === "bootstrap" || intent.kind === "reset-password";
     service = intent.kind === "serve" || intent.kind === "guest";
     if (intent.kind === "bootstrap") {
       failure =

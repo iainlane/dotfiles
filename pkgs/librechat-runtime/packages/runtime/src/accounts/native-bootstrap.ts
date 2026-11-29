@@ -14,7 +14,15 @@ import {
   type BootstrapOwner,
   type StoredAgent,
 } from "#runtime/accounts/bootstrap";
-import { hasEmbeddingProvider, writePrivateJson } from "#runtime/host/config";
+import {
+  AccountInspectionError,
+  readAccountBinding,
+} from "#runtime/accounts/inspection";
+import {
+  hasEmbeddingProvider,
+  readCredential,
+  writePrivateJson,
+} from "#runtime/host/config";
 import type { HostManifest } from "#runtime/host/manifest";
 
 type NativeFunction = (...args: unknown[]) => unknown;
@@ -161,6 +169,129 @@ export function passwordIssue(
   return { kind: "rejected" };
 }
 
+function librechatRequire(root: string): NodeJS.Require {
+  const require = createRequire(join(root, "package.json"));
+  const aliases: unknown = require("module-alias");
+  if (!nativeFunction(aliases)) {
+    throw new BootstrapExportError("module-alias");
+  }
+  aliases({ base: join(root, "api") });
+  return require;
+}
+
+async function readMongoUri(stateDirectory: string): Promise<string> {
+  const connection: unknown = JSON.parse(
+    await readFile(join(stateDirectory, "connection.json"), "utf8"),
+  );
+  return z.object({ mongoUri: z.string() }).parse(connection).mongoUri;
+}
+
+export class NativePasswordResetRevocationError extends Error {
+  constructor(cause: unknown) {
+    super("LibreChat password changed before credential revocation failed", {
+      cause,
+    });
+    this.name = "NativePasswordResetRevocationError";
+  }
+}
+
+export async function resetAccountPassword(
+  manifest: HostManifest,
+  email: string,
+  password: string,
+): Promise<void> {
+  const binding = await readAccountBinding(manifest);
+  if (binding === null) {
+    throw new AccountInspectionError("unbound");
+  }
+  if (binding.email.toLowerCase() !== email) {
+    throw new AccountInspectionError("email");
+  }
+
+  const { stateDirectory, ports, programs } = manifest;
+  const [mongoUri, redisPassword] = await Promise.all([
+    readMongoUri(stateDirectory),
+    readCredential(
+      join(stateDirectory, "secrets", "redis"),
+      "Generated service",
+    ),
+  ]);
+  process.env.MONGO_URI = mongoUri;
+  process.env.LIBRECHAT_LOG_DIR = join(stateDirectory, "logs");
+  process.env.USE_REDIS = "true";
+  process.env.REDIS_URI = `redis://:${redisPassword}@127.0.0.1:${ports.redis}/1`;
+
+  const root = programs.librechatRoot;
+  const require = librechatRequire(root);
+  require(join(root, "api", "db", "models"));
+
+  const api: unknown = require("@librechat/api");
+  const dataSchemas: unknown = require("@librechat/data-schemas");
+  const mongoose: unknown = require("mongoose");
+  const database: unknown = require(join(root, "api", "db", "connect"));
+  const methods: unknown = require(join(root, "api", "models"));
+
+  try {
+    await Promise.resolve(invoke(database, "connectDb"));
+    const owner = ownerSchema
+      .nullable()
+      .parse(
+        await Promise.resolve(
+          invoke(dataSchemas, "runAsSystem", () =>
+            invoke(methods, "findUser", { email }, "_id email tenantId"),
+          ),
+        ),
+      );
+    if (owner === null || owner.userId !== binding.userId) {
+      throw new AccountInspectionError("identity");
+    }
+    const { userId, tenantId } = owner;
+    const hash = z
+      .string()
+      .parse(await Promise.resolve(invoke(api, "hashSecret", password)));
+    const update = invoke(api, "createPasswordResetUpdate", hash);
+    const tenantStorage = member(dataSchemas, "tenantStorage");
+
+    await Promise.resolve(
+      invoke(tenantStorage, "run", { tenantId, userId }, async () => {
+        const updated = await Promise.resolve(
+          invoke(
+            methods,
+            "updateUser",
+            userId,
+            update,
+            { email },
+            { preserveExpiresAt: true },
+          ),
+        );
+        if (updated === null) {
+          throw new AccountInspectionError("identity");
+        }
+        try {
+          const revoke = async (
+            operation: "deleteAllUserSessions" | "deletePasskeysByUser",
+          ) => await Promise.resolve(invoke(methods, operation, userId));
+          const results = await Promise.allSettled([
+            revoke("deleteAllUserSessions"),
+            revoke("deletePasskeysByUser"),
+          ]);
+          await Promise.resolve(
+            invoke(methods, "awaitAuthUserDocEviction", userId),
+          );
+          const failed = results.find((result) => result.status === "rejected");
+          if (failed !== undefined) {
+            throw failed.reason;
+          }
+        } catch (cause) {
+          throw new NativePasswordResetRevocationError(cause);
+        }
+      }),
+    );
+  } finally {
+    await Promise.resolve(invoke(mongoose, "disconnect"));
+  }
+}
+
 export async function bootstrapAccount(
   manifest: HostManifest,
   input: BootstrapInput,
@@ -182,11 +313,7 @@ export async function bootstrapAccount(
     throw new BootstrapAccountMismatchError();
   }
 
-  const connectionRaw: unknown = JSON.parse(
-    await readFile(join(manifest.stateDirectory, "connection.json"), "utf8"),
-  );
-
-  const connection = z.object({ mongoUri: z.string() }).parse(connectionRaw);
+  const mongoUri = await readMongoUri(manifest.stateDirectory);
 
   await mkdir(join(manifest.stateDirectory, "logs"), {
     recursive: true,
@@ -205,21 +332,11 @@ export async function bootstrapAccount(
 
   process.env.CONFIG_PATH = bootstrapConfiguration;
 
-  process.env.MONGO_URI = connection.mongoUri;
+  process.env.MONGO_URI = mongoUri;
 
   process.env.LIBRECHAT_LOG_DIR = join(manifest.stateDirectory, "logs");
 
-  const require = createRequire(
-    `${manifest.programs.librechatRoot}/package.json`,
-  );
-
-  const aliases: unknown = require("module-alias");
-
-  if (!nativeFunction(aliases)) {
-    throw new BootstrapExportError("module-alias");
-  }
-
-  aliases({ base: join(manifest.programs.librechatRoot, "api") });
+  const require = librechatRequire(manifest.programs.librechatRoot);
 
   require(join(manifest.programs.librechatRoot, "api", "db", "models"));
 
