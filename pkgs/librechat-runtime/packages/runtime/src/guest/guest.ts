@@ -4,12 +4,12 @@ import { readFile, stat, chmod } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
 import { mcpErrorResponse } from "#runtime/platform/errors";
-import { writePrivateFile } from "#runtime/host/config";
+import { writePrivateFile } from "#runtime/platform/private-files";
 import { httpService } from "#runtime/http/http-server";
 import { GuestWorkspaceTrust } from "#runtime/guest/guest-trust";
 import { GuestServiceProcess } from "#runtime/guest/guest-service";
 import { SystemdService } from "#runtime/guest/systemd-service";
-import { httpReady } from "#runtime/host/startup";
+import { httpReady } from "#runtime/http/readiness";
 import {
   GuestRunnerConnectionError,
   GuestRunnerUnavailableError,

@@ -1,5 +1,5 @@
 import type { Logger } from "@logtape/logtape";
-import { OperationalError, UsageError } from "#cli/application/errors";
+import { OperationalError, UsageError } from "#cli/application/command-errors";
 import { errorDiagnostic } from "@dotfiles/librechat-runtime/diagnostics";
 
 interface ErrorOutput {

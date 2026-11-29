@@ -14,7 +14,7 @@
       includes = with config.dotfiles.features; [ai agentsview.settings inference.ollama.settings];
 
       checks = [
-        ({pkgs, ...}: {inherit (pkgs) librechat-runtime;})
+        ({pkgs, ...}: {inherit (pkgs) librechat-guest librechat-runtime;})
         (import ./workspace-check.nix)
         (import ./home-manager-check.nix {
           inherit featureResolver;

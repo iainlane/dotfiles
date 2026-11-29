@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
+import type { HttpProbeOptions } from "#runtime/http/readiness";
+export { httpReady } from "#runtime/http/readiness";
 
 export interface SecretStartupDependencies {
   status(): Promise<string>;
@@ -111,11 +113,6 @@ export class ReadinessWaiter {
     }
   }
 }
-interface HttpProbeOptions {
-  fetch?: typeof globalThis.fetch;
-  timeoutMs?: number;
-}
-
 export async function fileServerReady(
   baseURL: string,
   options: HttpProbeOptions & { token: string },
@@ -140,23 +137,6 @@ export async function fileServerReady(
     });
     await anonymous.body?.cancel();
     return anonymous.status === 401;
-  } catch {
-    return false;
-  }
-}
-
-export async function httpReady(
-  url: string,
-  options: HttpProbeOptions = {},
-): Promise<boolean> {
-  try {
-    const response = await (options.fetch ?? globalThis.fetch)(url, {
-      signal: AbortSignal.timeout(options.timeoutMs ?? 500),
-    });
-
-    await response.body?.cancel();
-
-    return response.ok;
   } catch {
     return false;
   }

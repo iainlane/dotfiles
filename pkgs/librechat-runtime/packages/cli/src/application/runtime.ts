@@ -1,11 +1,10 @@
 import { readFile } from "node:fs/promises";
+import { disposeSync, type Logger } from "@logtape/logtape";
 import {
-  configureSync,
-  disposeSync,
-  getLogger,
-  type Logger,
-} from "@logtape/logtape";
-import { diagnosticSink } from "@dotfiles/librechat-runtime/logging";
+  configureLogging,
+  environmentSecrets,
+  writeError,
+} from "#cli/presentation/logging";
 import { ErrorReporter } from "#cli/presentation/errors";
 import { runCommand } from "#cli/application/dispatch";
 import { interactiveMode } from "#cli/application/inputs";
@@ -14,22 +13,6 @@ import { NativeRuntimeServices } from "#cli/adapters/services";
 import type { EntryPoint } from "#cli/definitions/commands";
 import { exitAfterFlushing } from "#cli/presentation/output";
 import { TerminalPresentation } from "#cli/presentation/terminal";
-
-function writeError(text: string): void {
-  process.stderr.write(text);
-}
-
-function environmentSecrets(
-  environment: Record<string, string | undefined>,
-): string[] {
-  return Object.entries(environment)
-    .filter(([key]) =>
-      /password|secret|token|api[_-]?key|private[_-]?key/iu.test(key),
-    )
-    .flatMap(([, value]) =>
-      value === undefined || value.length === 0 ? [] : [value],
-    );
-}
 
 class RuntimeErrorPolicy {
   private readonly commands: ErrorReporter;
@@ -73,24 +56,7 @@ export async function main(
   entry: EntryPoint = "runtime",
 ): Promise<void> {
   const secrets = environmentSecrets(process.env);
-  configureSync({
-    sinks: {
-      stderr: diagnosticSink({
-        write: writeError,
-        terminal: process.stderr.isTTY,
-        secrets,
-      }),
-    },
-    loggers: [
-      { category: ["librechat"], lowestLevel: "info", sinks: ["stderr"] },
-      {
-        category: ["logtape", "meta"],
-        lowestLevel: "warning",
-        sinks: ["stderr"],
-      },
-    ],
-  });
-  const logger = getLogger(["librechat"]).with({ entryPoint: entry });
+  const logger = configureLogging(entry, secrets);
   const errors = new RuntimeErrorPolicy(
     process.env,
     writeError,

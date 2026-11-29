@@ -22,6 +22,14 @@
       "types": "./dist/archive/archive.d.ts",
       "import": "./dist/archive/archive.js"
     },
+    "./archive-arguments": {
+      "types": "./dist/archive/arguments.d.ts",
+      "import": "./dist/archive/arguments.js"
+    },
+    "./private-files": {
+      "types": "./dist/platform/private-files.d.ts",
+      "import": "./dist/platform/private-files.js"
+    },
     "./logging": {
       "types": "./dist/platform/logging.d.ts",
       "import": "./dist/platform/logging.js"

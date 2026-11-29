@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "#cli/*": ["../librechat-runtime/packages/cli/src/*"],
+      "#runtime/*": ["../librechat-runtime/packages/runtime/src/*"],
+      "@dotfiles/librechat-runtime/archive-arguments": [
+        "../librechat-runtime/packages/runtime/src/archive/arguments.ts"
+      ],
+      "@dotfiles/librechat-runtime/diagnostics": [
+        "../librechat-runtime/packages/runtime/src/platform/diagnostics.ts"
+      ],
+      "@dotfiles/librechat-runtime/guest": [
+        "../librechat-runtime/packages/runtime/src/guest/guest.ts"
+      ],
+      "@dotfiles/librechat-runtime/guest-runner": [
+        "../librechat-runtime/packages/runtime/src/guest/guest-runner.ts"
+      ],
+      "@dotfiles/librechat-runtime/logging": [
+        "../librechat-runtime/packages/runtime/src/platform/logging.ts"
+      ],
+      "@dotfiles/librechat-runtime/private-files": [
+        "../librechat-runtime/packages/runtime/src/platform/private-files.ts"
+      ],
+      "@dotfiles/librechat-runtime/processes": [
+        "../librechat-runtime/packages/runtime/src/platform/processes.ts"
+      ]
+    }
+  }
+}

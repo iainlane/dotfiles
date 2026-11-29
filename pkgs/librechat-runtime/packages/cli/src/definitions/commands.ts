@@ -8,33 +8,26 @@ import {
   parse,
   printHelp,
   printVersion,
-  route,
   schema,
-  toggle,
   version,
 } from "@bomb.sh/router";
 import { z } from "zod";
+import { CommandArgumentsError } from "#cli/application/errors";
 import {
-  archiveArguments,
-  ArchiveArgumentsError,
-} from "@dotfiles/librechat-runtime/archive";
-import {
-  ArchiveArgumentsUsageError,
-  CommandArgumentsError,
-} from "#cli/application/errors";
+  archiveQuery,
+  archiveRoute,
+  fileSchema,
+  guestCommand,
+  guestExamples,
+  yes,
+} from "#cli/definitions/guest";
 
 export type EntryPoint = "public" | "runtime";
 
 export const emailSchema = z.email().transform((email) => email.toLowerCase());
 export const displayNameSchema = z.string().trim().min(3).max(80);
 export const conversationSchema = z.uuid();
-const fileSchema = z.string().min(1);
-const countSchema = z.number().int().min(0).max(500);
 
-const yes = toggle(
-  name("yes"),
-  description("Accept confirmations; missing inputs are still required."),
-);
 const accountEmailOption = option(
   name("email"),
   description("Email address for your personal account."),
@@ -100,14 +93,6 @@ const publicDefinition = command(
   command(name("reset"), resetDescription, resetOptions),
 );
 
-const archiveOptions = extend(
-  yes,
-  toggle(
-    name("json"),
-    description("Return the archive broker's JSON response."),
-  ),
-  option(name("limit"), schema(countSchema.min(1).optional())),
-);
 const runtimeDefinition = command(
   name("librechat-runtime"),
   description("Run LibreChat services and guest protocols."),
@@ -137,51 +122,14 @@ const runtimeDefinition = command(
     yes,
     argument(name("file"), schema(fileSchema)),
   ),
-  command(
-    name("guest"),
-    description("Start the guest service."),
-    yes,
-    argument(name("file"), schema(fileSchema)),
-  ),
+  guestCommand,
   command(
     name("hook"),
     description("Process a conversation activity hook."),
     yes,
     argument(name("file"), schema(fileSchema)),
   ),
-  route(
-    name("archive"),
-    description("Query the read-only conversation archive."),
-    yes,
-    route(
-      name("session"),
-      yes,
-      command(
-        name("search"),
-        description("Search archived sessions."),
-        archiveOptions,
-        argument(name("value"), schema(z.string().max(4096).optional())),
-        toggle(name("hybrid")),
-        option(name("context"), schema(countSchema.optional())),
-        option(name("project"), schema(z.string().optional())),
-        option(name("agent"), schema(z.string().optional())),
-        option(name("in"), schema(z.string().optional())),
-        option(name("excludeSession"), schema(z.string().optional())),
-      ),
-      command(
-        name("messages"),
-        description("Read archived session messages."),
-        archiveOptions,
-        argument(name("value"), schema(z.string().max(4096).optional())),
-        option(name("from"), schema(countSchema.optional())),
-        option(name("direction"), schema(z.string().optional())),
-        option(name("around"), schema(countSchema.optional())),
-        option(name("before"), schema(countSchema.optional())),
-        option(name("after"), schema(countSchema.optional())),
-        option(name("role"), schema(z.string().optional())),
-      ),
-    ),
-  ),
+  archiveRoute,
 );
 
 export interface BootstrapOptions {
@@ -212,42 +160,6 @@ export type CommandIntent =
   | { kind: "serve" | "guest" | "hook"; file: string }
   | { kind: "archive"; query: string[] };
 
-function archiveQuery(
-  operation: "search" | "messages",
-  values: Readonly<Record<string, string | number | boolean | undefined>>,
-  literals: Iterable<{ text: string }>,
-): string[] {
-  const escaped = Array.from(literals, (literal) => literal.text);
-  const value = values.value;
-  const positionals = value === undefined ? escaped : [value, ...escaped];
-  const args = ["session", operation];
-
-  for (const [key, supplied] of Object.entries(values)) {
-    if (
-      ["value", "yes", "json"].includes(key) ||
-      supplied === undefined ||
-      supplied === false
-    ) {
-      continue;
-    }
-
-    args.push(`--${key === "excludeSession" ? "exclude-session" : key}`);
-    if (supplied !== true) {
-      args.push(String(supplied));
-    }
-  }
-
-  args.push("--", ...positionals.map(String));
-  try {
-    return archiveArguments(args);
-  } catch (cause) {
-    if (cause instanceof ArchiveArgumentsError) {
-      throw new ArchiveArgumentsUsageError(cause);
-    }
-    throw cause;
-  }
-}
-
 function examples(entry: EntryPoint, routeName: string): string[] {
   const program = entry === "public" ? "librechatctl" : "librechat-runtime";
   const manifest = entry === "public" ? "" : " ./manifest.json";
@@ -270,16 +182,9 @@ function examples(entry: EntryPoint, routeName: string): string[] {
       `${program} --yes reset${manifest} --conversation CONVERSATION_UUID`,
     ],
     "/serve": [`${program} serve ./manifest.json`],
-    "/guest": [`${program} guest ./specification.json`],
     "/hook": [`${program} hook ./configuration.json < hook.json`],
-    "/archive/session/search": [
-      `${program} archive session search 'search text' --limit 50`,
-    ],
-    "/archive/session/messages": [
-      `${program} archive session messages SESSION_ID --limit 50`,
-    ],
   };
-  return commands[routeName] ?? [];
+  return commands[routeName] ?? guestExamples(program, routeName);
 }
 
 export function parseCommand(args: string[], entry: EntryPoint): CommandIntent {

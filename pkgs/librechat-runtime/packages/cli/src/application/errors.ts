@@ -4,23 +4,15 @@ import type {
   BootstrapRegistrationError,
 } from "@dotfiles/librechat-runtime/native-bootstrap";
 
-export abstract class UsageError extends Error {
-  readonly status = 2;
-
-  constructor(options?: ErrorOptions) {
-    super(undefined, options);
-    this.name = new.target.name;
-  }
-}
-
-export abstract class OperationalError extends Error {
-  readonly status = 1;
-
-  constructor(options?: ErrorOptions) {
-    super(undefined, options);
-    this.name = new.target.name;
-  }
-}
+import { OperationalError, UsageError } from "#cli/application/command-errors";
+export { OperationalError, UsageError } from "#cli/application/command-errors";
+export {
+  ArchiveArgumentsUsageError,
+  ArchiveHttpError,
+  ArchiveQueryError,
+  GuestOperationError,
+  GuestStartupError,
+} from "#cli/application/guest-errors";
 
 export class CancelledError extends Error {
   readonly status = 130;
@@ -145,15 +137,6 @@ export class ResetOptionsRequiredError extends UsageError {
 export class HookInputError extends UsageError {
   override readonly message =
     "Invalid conversation hook input. Expected a session_id UUID in JSON.";
-
-  constructor(cause: unknown) {
-    super({ cause });
-  }
-}
-
-export class ArchiveArgumentsUsageError extends UsageError {
-  override readonly message =
-    "Invalid arguments. Run librechat-runtime archive session --help for bounded query options.";
 
   constructor(cause: unknown) {
     super({ cause });
@@ -307,44 +290,6 @@ export class HostStartupError extends OperationalError {
 
   constructor(cause: unknown) {
     super({ cause });
-  }
-}
-
-export class GuestStartupError extends OperationalError {
-  override readonly message =
-    "Could not start the LibreChat guest service. Check its configuration and logs.";
-
-  constructor(cause: unknown) {
-    super({ cause });
-  }
-}
-
-export class GuestOperationError extends OperationalError {
-  override readonly message =
-    "The LibreChat guest operation failed. Check the guest service logs.";
-
-  constructor(cause: unknown) {
-    super({ cause });
-  }
-}
-
-export class ArchiveQueryError extends OperationalError {
-  override readonly message =
-    "The read-only AgentsView archive query failed. Check the archive service.";
-
-  constructor(cause: unknown) {
-    super({ cause });
-  }
-}
-
-export class ArchiveHttpError extends OperationalError {
-  override readonly message =
-    "The read-only AgentsView archive query failed. Check the archive service.";
-  readonly httpStatus: number;
-
-  constructor(httpStatus: number) {
-    super();
-    this.httpStatus = httpStatus;
   }
 }
 

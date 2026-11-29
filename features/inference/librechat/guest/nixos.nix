@@ -16,14 +16,14 @@
 
   # The guest's LibreChat components talk to the host services, so they come
   # from unstable, as the host's do.
-  inherit (pkgs-unstable) librechat-code librechat-runtime;
+  inherit (pkgs-unstable) librechat-code librechat-guest;
   inherit (librechat-code) runtimes runner;
 
   harnesses = import ../../../../lib/ai/harnesses.nix {inherit lib;};
   skillTree = import ../../../../lib/ai/skill-tree.nix {inherit lib pkgs;};
 
   archiveCli = pkgs.writeShellScriptBin "agentsview" ''
-    exec ${lib.getExe librechat-runtime} archive "$@"
+    exec ${lib.getExe librechat-guest} archive "$@"
   '';
 
   guestSkills = harnesses.allowedFor "librechat" agentSkills.skills;
@@ -318,7 +318,7 @@ in {
           environment = lib.optionalAttrs cfg.diagnostics {LIBRECHAT_DIAGNOSTICS = "1";};
           serviceConfig =
             {
-              ExecStart = "${lib.getExe librechat-runtime} guest ${specification}";
+              ExecStart = "${lib.getExe librechat-guest} guest ${specification}";
               RuntimeDirectory = "librechat-guest";
               RuntimeDirectoryMode = "0755";
               Restart = "no";
