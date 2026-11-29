@@ -144,7 +144,8 @@ const runtime = {
         stdio: ["ignore", "pipe", "ignore"],
       }),
   ),
-  memoryMiB: 2048,
+  // Match the production guest when exercising the in-guest Nix builder.
+  memoryMiB: 4096,
   cpus: 2,
 };
 console.log(`workspace accelerator: ${runtime.accelerator}`);
