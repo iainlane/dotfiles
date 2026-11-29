@@ -21,7 +21,7 @@ use zeroize::Zeroizing;
 
 use crate::{
     rendezvous::{self, CODE_LIFETIME, Confirmation, Socket, VERIFY_TIMEOUT},
-    state::{ConnectionFile, State, write_private},
+    state::{ConnectionFile, ConnectionStatus, State, write_private},
     telemetry,
 };
 
@@ -39,7 +39,7 @@ pub(crate) async fn serve(
     agent: IdentityFingerprint,
     pairing_file: &Path,
     rendezvous_socket: Option<&Path>,
-    vault: impl Vault,
+    vault: &impl Vault,
 ) -> Result<()> {
     remove_pairing_file(pairing_file)?;
     if let Some(socket) = rendezvous_socket {
@@ -49,8 +49,9 @@ pub(crate) async fn serve(
         );
         Socket::prepare(socket)?;
     }
-    let connection = state.connections(agent)?;
+    let mut connection = state.connections(agent)?;
     let needs_pairing = !connection.has_connection();
+    let mut connection_status = connection.monitor_listener();
     let gate = Arc::new(Mutex::new(PairingGate::Closed));
     let proxy = PairedProxy {
         inner: DefaultProxyClient::from_url(relay),
@@ -85,8 +86,16 @@ pub(crate) async fn serve(
 
     loop {
         let operator_ack = tokio::select! {
+            failed = async {
+                connection_status.wait_for(|status| *status == ConnectionStatus::Failed).await.map(|_| ())
+            } => {
+                remove_pairing_file(pairing_file)?;
+                failed.context("Agent Access connection store closed")?;
+                anyhow::bail!("The listener could not save the Agent Access connection");
+            }
             request = handle.requests.recv() => {
-                handle_request(&vault, agent, request.context("Agent Access request channel closed")?).await;
+                let paired = (*connection_status.borrow() == ConnectionStatus::Saved).then_some(agent);
+                handle_request(vault, paired, request.context("Agent Access request channel closed")?).await;
                 continue;
             }
             notification = handle.notifications.recv() => {
@@ -216,7 +225,7 @@ impl PairingGate {
 #[tracing::instrument(parent = None, skip_all, fields(trace_id = tracing::field::Empty))]
 async fn handle_request(
     vault: &impl Vault,
-    agent: IdentityFingerprint,
+    paired: Option<IdentityFingerprint>,
     request: UserClientRequest,
 ) {
     telemetry::record_trace_id();
@@ -232,7 +241,7 @@ async fn handle_request(
             identity,
             reply,
         } => {
-            let credential = if identity == agent {
+            let credential = if paired == Some(identity) {
                 match timeout(VAULT_TIMEOUT, vault.lookup(&query)).await {
                     Ok(Ok(result)) => result,
                     Ok(Err(error)) => {

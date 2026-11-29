@@ -133,7 +133,7 @@ async fn serve(
         agent,
         pairing_file,
         rendezvous_socket,
-        vault,
+        &vault,
     )
     .await
 }

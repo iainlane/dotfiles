@@ -92,7 +92,7 @@ async fn listener_restores_access_after_restart(#[case] reset_pairing: bool) -> 
                 initiator,
                 &pairing_path,
                 None,
-                TestVault(secret),
+                &TestVault(secret),
             )
             .await
             .expect("Run the test listener");
@@ -181,6 +181,65 @@ async fn listener_restores_access_after_restart(#[case] reset_pairing: bool) -> 
     Ok(())
 }
 
+#[tokio::test]
+async fn listener_exits_when_token_pairing_cannot_be_saved() -> Result<()> {
+    let fixture = tempdir()?;
+    let listener_path = fixture.path().join("listener");
+    let pairing_path = fixture.path().join("pairing-token");
+    let agent_state = State::open(&fixture.path().join("agent"))?;
+    let initiator = agent_state.fingerprint();
+    let listener_state = State::open(&listener_path)?;
+    let listener = listener_state.fingerprint();
+    let bind = TcpListener::bind("127.0.0.1:0").await?;
+    let address = bind.local_addr()?;
+    let relay = format!("ws://{address}");
+    let _relay_task = Task(tokio::spawn(async move {
+        ProxyServer::new(address)
+            .run_with_listener(bind)
+            .await
+            .expect("Run the test relay");
+    }));
+    let vault = TestVault(Arc::new(Mutex::new(Some("synthetic value".into()))));
+    let service = serve(
+        &listener_state,
+        relay.clone(),
+        initiator,
+        &pairing_path,
+        None,
+        &vault,
+    );
+    let agent = async {
+        let token = wait_for_pairing_token(&pairing_path).await?;
+        fs::create_dir(listener_path.join("connection.json"))?;
+        let remote = Remote::connect(&agent_state, relay, listener).await?;
+        if remote.pair(&token).await.is_ok() {
+            let query = CredentialQuery::Search("test item".into());
+            assert!(
+                remote
+                    .read(&query, Duration::from_millis(250))
+                    .await
+                    .is_err()
+            );
+        }
+        Ok::<_, anyhow::Error>(())
+    };
+
+    let (result, paired) = timeout(Duration::from_secs(5), async {
+        tokio::join!(service, agent)
+    })
+    .await?;
+    paired?;
+    let error = result.expect_err("Failed pairing persistence should stop the listener");
+    assert_eq!(
+        (error.to_string(), pairing_path.exists()),
+        (
+            "The listener could not save the Agent Access connection".into(),
+            false
+        )
+    );
+    Ok(())
+}
+
 async fn wait_for_pairing_token(path: &Path) -> Result<String> {
     timeout(Duration::from_secs(5), async {
         loop {
@@ -227,7 +286,7 @@ async fn rendezvous_requires_fingerprint_confirmation(#[case] matches: bool) -> 
         async move {
             let state = State::open(&listener_path)?;
             let vault = TestVault(Arc::new(Mutex::new(Some("fresh secret".to_owned()))));
-            serve(&state, relay, agent, &pairing_path, Some(&socket), vault).await
+            serve(&state, relay, agent, &pairing_path, Some(&socket), &vault).await
         }
     });
     tokio::select! {

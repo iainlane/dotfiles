@@ -12,6 +12,7 @@ use ap_proxy_protocol::{IdentityFingerprint, IdentityKeyPair};
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use tempfile::NamedTempFile;
+use tokio::sync::watch;
 use zeroize::Zeroizing;
 
 const CONNECTION_FILE: &str = "connection.json";
@@ -125,6 +126,7 @@ impl State {
             path,
             peer: Some(peer),
             connection,
+            listener_status: None,
         })
     }
 
@@ -133,6 +135,7 @@ impl State {
             path: self.directory.join(CONNECTION_FILE),
             peer: None,
             connection: None,
+            listener_status: None,
         }
     }
 }
@@ -150,15 +153,34 @@ pub(crate) fn write_private(path: &Path, bytes: &[u8]) -> Result<()> {
     Ok(())
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ConnectionStatus {
+    Pending,
+    Saved,
+    Failed,
+}
+
 pub(crate) struct ConnectionFile {
     path: PathBuf,
     peer: Option<IdentityFingerprint>,
     connection: Option<ConnectionInfo>,
+    listener_status: Option<watch::Sender<ConnectionStatus>>,
 }
 
 impl ConnectionFile {
     pub(crate) fn has_connection(&self) -> bool {
         self.connection.is_some()
+    }
+
+    pub(crate) fn monitor_listener(&mut self) -> watch::Receiver<ConnectionStatus> {
+        let status = if self.has_connection() {
+            ConnectionStatus::Saved
+        } else {
+            ConnectionStatus::Pending
+        };
+        let (send, receive) = watch::channel(status);
+        self.listener_status = Some(send);
+        receive
     }
 }
 
@@ -217,7 +239,18 @@ impl ConnectionStore for ConnectionFile {
             zeroize::Zeroize::zeroize(&mut record.transport);
             write_private(&self.path, &Zeroizing::new(serialized?))
         };
-        persist().map_err(|error| ClientError::ConnectionCache(error.to_string()))?;
+        let result = persist();
+        if let Some(status) = &self.listener_status {
+            let status_value = match &result {
+                Ok(()) => ConnectionStatus::Saved,
+                Err(error) => {
+                    tracing::error!(%error, path = %self.path.display(), "Could not persist the Agent Access connection");
+                    ConnectionStatus::Failed
+                }
+            };
+            status.send_replace(status_value);
+        }
+        result.map_err(|error| ClientError::ConnectionCache(error.to_string()))?;
         self.peer = Some(connection.fingerprint);
         self.connection = Some(connection);
         Ok(())

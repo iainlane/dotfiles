@@ -6,9 +6,14 @@ from one configured Agent Access identity. Neither side requires `aac` or `bw`.
 
 ## Set up
 
-1. Install `agent-vault` from the flake on the agent's machine. Run
-   `agent-vault --state-directory "$HOME/.local/state/agent-vault" fingerprint`
-   as the agent's operating system user. Keep that state directory between runs.
+1. Generate the identity as the agent's operating system user.
+   - With `agent-vault`, install the flake package and run
+     `agent-vault --state-directory "$HOME/.local/state/agent-vault" fingerprint`.
+     Keep that state directory between runs.
+   - With AAC, run `aac connect` in a terminal and press Esc to exit. The
+     command creates the identity when it starts. Run
+     `aac connections list --client-type remote` and use the fingerprint next to
+     `Your identity`. Keep AAC's state directory between runs.
 2. Create `ancaster/host-agent-vault.yaml` in `dotfiles-secrets` and encrypt it
    for Ancaster's host key. Set `agent_fingerprint` to the fingerprint from the
    previous step. For `relay_url`, use `wss://ap.lesspassword.dev`, the [relay
@@ -18,9 +23,9 @@ from one configured Agent Access identity. Neither side requires `aac` or `bw`.
    `dotfiles.agentVault.apiUrl` and `dotfiles.agentVault.identityUrl` for
    another Bitwarden deployment. Update the flake's secrets input and deploy
    Ancaster.
-3. Pair the agent using the one-time token or the short rendezvous code.
+3. Pair the agent using the same client as in step 1.
 
-### One-time token
+### One-time token with Agent Vault
 
 Transfer the one-time pairing token from the root-readable file
 `/run/agent-vault/pairing-token` to a temporary file readable only by the agent.
@@ -35,7 +40,7 @@ agent-vault --state-directory "$HOME/.local/state/agent-vault" pair \
 The service removes the token after pairing. If the token expires before
 pairing, restart `agent-vault.service` to generate a new token.
 
-### Short rendezvous code
+### Short rendezvous code with Agent Vault
 
 On Ancaster, use the running, unpaired listener to request a code:
 
@@ -63,17 +68,43 @@ for `run --listener`.
 Requesting a code invalidates the outstanding token. If the code expires,
 verification fails, or you cancel, systemd restarts the listener and issues a
 new token. You can then request another code. Pairing is the only step that
-requires fingerprint confirmation.
+requires fingerprint confirmation. If Ancaster cannot save the connection, the
+service restarts. Fix the reported storage error before pairing again.
+
+### Pair with AAC
+
+For a short code, run the Ancaster `rendezvous` command above and keep it open.
+On the agent's machine, run:
+
+```sh
+aac connect --proxy-url "$relay" --verify-fingerprint --token "$code"
+```
+
+Compare the six-character handshake fingerprint on both terminals. Enter the
+matching value on Ancaster and confirm the match in AAC within one minute. Wait
+for both commands to confirm pairing. AAC saves the session under its remote
+client identity.
+
+For a one-time token, start `aac connect --proxy-url "$relay"`. Choose
+`New connection (enter token)` if AAC shows a session picker. Enter the full
+token from `/run/agent-vault/pairing-token` in the prompt.
 
 [relay documented by Bitwarden]:
   https://github.com/bitwarden/agent-access/blob/3b000d15af71be5ddcf8893b099f3a66d386be9d/CONTRIBUTING.md
 
 ## Use
 
-The agent can request a login with `aac connect --domain` on its saved session.
+The agent can request a login on its saved AAC session:
+
+```sh
+aac connect --proxy-url "$relay" --domain example.com
+```
+
 The listener applies the [Bitwarden CLI's item search] to vault data from the
-dedicated account. If several items match, use `aac connect --id` with the
-intended item's UUID.
+dedicated account and skips items restricted by Bitwarden organisation policy.
+If several items match, use `--id` with the intended item's UUID. When AAC has
+several sessions, add `--session` with the listener's fingerprint. The listener
+excludes trashed items from every query, including UUID lookups.
 
 With `agent-vault run`, request a credential field by exact item name or UUID.
 The client sends the value to the consumer's standard input. For example,
@@ -96,8 +127,9 @@ deploy Ancaster. The service will issue a token for the new identity.
 
 If pairing fails after Ancaster has saved its part of the exchange, or the agent
 loses its pairing data, reset the pairing on Ancaster. The command keeps the
-listener's identity and clears its saved connection. Restart the service and use
-the new pairing token with the same agent identity.
+listener's identity and clears its saved connection. Restart the service and
+pair again with the same agent identity. If AAC still has a stale session, use a
+new token or code to pair again. AAC reuses its existing identity.
 
 ```sh
 sudo systemctl stop agent-vault.service

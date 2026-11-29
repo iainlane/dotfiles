@@ -181,30 +181,26 @@ fn join(values: [Option<&str>; 2], separator: &str) -> String {
 // Preserve Unicode and IP spellings because Bitwarden searches the extracted
 // text.
 fn hostname(uri: &str) -> Option<String> {
-    let uri = uri
-        .trim_matches(search_whitespace)
-        .replace(['\t', '\r', '\n'], "");
-    if uri.parse::<Ipv6Addr>().is_ok() {
+    let uri = uri.trim_matches(search_whitespace);
+    if ["about:", "data:", "file:"]
+        .iter()
+        .any(|prefix| uri.starts_with(prefix))
+    {
+        return None;
+    }
+    let uri = uri.replace(['\t', '\r', '\n'], "");
+    if is_ipv6(&uri) {
         return Some(uri.to_lowercase());
     }
-    let (start, standard) = uri_authority(&uri)?;
-    let authority = start
-        .split(|ch| matches!(ch, '/' | '?' | '#') || (standard && ch == '\\'))
-        .next()?;
+    let authority = uri_authority(&uri)?.split(['/', '?', '#']).next()?;
     let host = authority.rsplit('@').next()?;
     if let Some(bracketed) = host.strip_prefix('[') {
         let (address, suffix) = bracketed.split_once(']')?;
-        return (suffix.is_empty() || suffix.starts_with(':'))
-            .then(|| {
-                address
-                    .parse::<Ipv6Addr>()
-                    .ok()
-                    .map(|_| address.to_lowercase())
-            })
-            .flatten();
+        return ((suffix.is_empty() || suffix.starts_with(':')) && is_ipv6(address))
+            .then(|| address.to_lowercase());
     }
     if host.matches(':').count() > 1 {
-        return host.parse::<Ipv6Addr>().ok().map(|_| host.to_lowercase());
+        return is_ipv6(host).then(|| host.to_lowercase());
     }
     let host = host.split(':').next()?.trim_end_matches('.');
     if host.is_empty() || host.encode_utf16().count() > 255 {
@@ -225,37 +221,46 @@ fn hostname(uri: &str) -> Option<String> {
         .then(|| host.to_lowercase())
 }
 
-fn uri_authority(uri: &str) -> Option<(&str, bool)> {
-    if ["//", "\\\\", "/\\", "\\/"]
-        .iter()
-        .any(|prefix| uri.starts_with(prefix))
+fn is_ipv6(address: &str) -> bool {
+    !address.contains('.') && address.parse::<Ipv6Addr>().is_ok()
+}
+
+fn uri_authority(uri: &str) -> Option<&str> {
+    if let Some(authority) = uri.strip_prefix("//") {
+        return Some(authority);
+    }
+    // The CLI treats the first ":/" as a scheme delimiter, even inside a query.
+    if let Some((prefix, _)) = uri.split_once(":/")
+        && !prefix.bytes().all(scheme_byte)
     {
-        return Some((uri.trim_start_matches(['/', '\\']), true));
+        return None;
     }
     let Some((scheme, rest)) = uri.split_once(':').filter(|(prefix, _)| {
-        prefix.starts_with(|ch: char| ch.is_ascii_alphabetic())
-            && prefix
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'+' | b'-' | b'.'))
+        prefix.starts_with(|ch: char| ch.is_ascii_alphabetic()) && prefix.bytes().all(scheme_byte)
     }) else {
-        return Some((uri, true));
+        return Some(uri);
     };
 
-    match scheme.to_ascii_lowercase().as_str() {
-        "about" | "data" | "file" | "javascript" => None,
-        "ftp" | "http" | "https" | "ws" | "wss" => {
-            Some((rest.trim_start_matches(['/', '\\']), true))
+    let special = match scheme.to_ascii_lowercase().as_str() {
+        "ftp" | "http" | "https" | "ws" | "wss" => rest.trim_start_matches(['/', '\\']),
+        "file" if rest.starts_with(['/', '\\']) => {
+            rest.strip_prefix(['/', '\\'])?.strip_prefix(['/', '\\'])?
         }
         _ => {
             if let Some(authority) = rest.strip_prefix("//") {
-                return Some((authority, false));
+                return Some(authority);
             }
             let authority = rest.split(['/', '\\', '?', '#']).next()?;
-            (authority.contains('@')
+            return (authority.contains('@')
                 || (!authority.is_empty() && authority.bytes().all(|byte| byte.is_ascii_digit())))
-            .then_some((uri, true))
+            .then_some(uri);
         }
-    }
+    };
+    special.split('\\').next()
+}
+
+fn scheme_byte(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric() || matches!(byte, b'+' | b'-' | b'.')
 }
 
 fn normalize(value: &str) -> String {
@@ -331,6 +336,23 @@ mod tests {
     #[case::unusual_port("work.example:99999", Some("work.example"))]
     #[case::userinfo("user:pass@service.test/logon", Some("service.test"))]
     #[case::ipv6("https://[0:0:0:0:0:0:0:1]", Some("0:0:0:0:0:0:0:1"))]
+    #[case::mapped_ipv6("http://[::ffff:192.168.0.1]", None)]
+    #[case::file_scheme("file://fileserver/share", None)]
+    #[case::uppercase_file_scheme("FILE://fileserver/share", Some("fileserver"))]
+    #[case::schemeless_redirect("example.net/login?to=https://dest.net", None)]
+    #[case::absolute_redirect("https://example.net/login?to=https://dest.net", Some("example.net"))]
+    #[case::schemeless_query("example.net/login?to=dest.net", Some("example.net"))]
+    #[case::unc_path(r"\\fileserver\share", None)]
+    #[case::relative_backslash(r"fileserver\share", None)]
+    #[case::scheme_relative_backslash(r"//fileserver\share", None)]
+    #[case::file_authority_backslash(r"FILE://fileserver\share", Some("fileserver"))]
+    #[case::file_path("FILE:///fileserver/share", None)]
+    #[case::file_host_and_port("FILE:8443/admin", Some("file"))]
+    #[case::file_host_with_userinfo("FILE:user@fileserver/share", Some("fileserver"))]
+    #[case::file_windows_authority(r"FILE:\\fileserver\share", Some("fileserver"))]
+    #[case::file_mixed_separators(r"FILE:/\fileserver\share", Some("fileserver"))]
+    #[case::file_single_backslash(r"FILE:\fileserver\share", None)]
+    #[case::file_triple_backslash(r"FILE:\\\fileserver\share", None)]
     #[case::bad_dns_label("https://-foo.example", None)]
     #[case::relative_path("/example.com/path", None)]
     #[case::opaque_scheme("mailto:example.com", None)]

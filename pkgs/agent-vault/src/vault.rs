@@ -1,15 +1,19 @@
-use std::{path::Path, sync::Arc, time::Duration};
+use std::{
+    path::{Path, PathBuf},
+    sync::Arc,
+    time::Duration,
+};
 
 use anyhow::{Context, Result, ensure};
 use ap_client::{CredentialData, CredentialQuery};
 use async_trait::async_trait;
-use bitwarden_api_api::models::SyncResponseModel;
+use bitwarden_api_api::models::{CipherDetailsResponseModel, SyncResponseModel};
 use bitwarden_api_base::ApiError;
 use bitwarden_core::{
     Client, ClientSettings, OrganizationId, TimeoutSettings, TransportSettings, UserId,
     auth::ClientManagedTokenHandler,
     key_management::{
-        MasterPasswordUnlockData,
+        MasterPasswordUnlockData, V2UpgradeToken,
         account_cryptographic_state::WrappedAccountCryptographicState,
         crypto::{InitOrgCryptoRequest, InitUserCryptoMethod, InitUserCryptoRequest},
         state_bridge::test_support::InMemoryStateBridge,
@@ -23,13 +27,14 @@ use tokio::{sync::Mutex, time::timeout};
 use uuid::Uuid;
 use zeroize::Zeroizing;
 
-use self::search::Selection;
+use self::{policy::ItemRestrictions, search::Selection};
 use crate::{
     access::Vault,
     files::read_value,
     oauth::{ApiKeyTokens, BITWARDEN_CLIENT_VERSION},
 };
 
+mod policy;
 mod search;
 
 #[cfg(test)]
@@ -56,6 +61,23 @@ enum RefreshError {
 struct AmbiguousItem;
 
 pub(crate) struct Bitwarden {
+    session: Mutex<Session>,
+    settings: Box<ClientSettings>,
+    passphrase: PathBuf,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum KeyVersion {
+    V1,
+    V2,
+}
+
+struct Session {
+    connection: Connection,
+    key_version: KeyVersion,
+}
+
+struct Connection {
     client: PasswordManagerClient,
     sync: SyncClient,
     latest: Arc<Snapshot>,
@@ -70,7 +92,7 @@ impl Bitwarden {
         device: Uuid,
         sync_deadline: Duration,
     ) -> Result<Self> {
-        let settings = ClientSettings {
+        let settings = Box::new(ClientSettings {
             identity_url: read_value(&directory.join("bitwarden-identity-url"))?,
             api_url: read_value(&directory.join("bitwarden-api-url"))?,
             device_identifier: Some(device.to_string()),
@@ -83,12 +105,30 @@ impl Bitwarden {
                 ..TransportSettings::default()
             }),
             ..ClientSettings::default()
-        };
+        });
         let tokens = Arc::new(ApiKeyTokens::new(
             &settings.identity_url,
             directory,
             device,
         )?);
+        let connection = Connection::new(settings.as_ref().clone(), tokens, sync_deadline);
+        let response = connection
+            .refresh()
+            .await
+            .context("Download Bitwarden account keys")?;
+        let passphrase = directory.join("bitwarden-master-passphrase");
+        let session = connection.unlock(&response, &passphrase).await?;
+
+        Ok(Self {
+            session: Mutex::new(session),
+            settings,
+            passphrase,
+        })
+    }
+}
+
+impl Connection {
+    fn new(settings: ClientSettings, tokens: Arc<ApiKeyTokens>, sync_deadline: Duration) -> Self {
         let client = PasswordManagerClient(Client::new_with_token_handler(
             Some(settings),
             ClientManagedTokenHandler::new(tokens.clone()),
@@ -100,24 +140,13 @@ impl Bitwarden {
         let latest = Arc::new(Snapshot::default());
         let sync = client.sync();
         sync.register_sync_handler(latest.clone());
-        let vault = Self {
+        Self {
             client,
             sync,
             latest,
             tokens,
             sync_deadline,
-        };
-        let response = vault
-            .refresh()
-            .await
-            .context("Download Bitwarden account keys")?;
-        let password = Zeroizing::new(read_value(&directory.join("bitwarden-master-passphrase"))?);
-        vault.unlock(&response, &password).await?;
-        vault
-            .sync
-            .register_sync_handler(Arc::new(CryptoSyncHandler::new(vault.client.0.clone())));
-        tracing::debug!("Unlocked the Bitwarden vault");
-        Ok(vault)
+        }
     }
 
     #[tracing::instrument(skip_all)]
@@ -148,15 +177,25 @@ impl Bitwarden {
         Err(error)
     }
 
-    async fn unlock(&self, response: &SyncResponseModel, password: &str) -> Result<()> {
+    async fn unlock(self, response: &SyncResponseModel, passphrase: &Path) -> Result<Session> {
         let profile = response
             .profile
             .as_deref()
             .context("Sync response has no account profile")?;
-        let unlock_model = response
+        let decryption = response
             .user_decryption
             .as_deref()
-            .and_then(|options| options.master_password_unlock.as_deref())
+            .context("Sync response has no user decryption options")?;
+        let upgrade_token = decryption
+            .v2_upgrade_token
+            .as_deref()
+            .map(V2UpgradeToken::try_from)
+            .transpose()
+            .ok()
+            .context("Invalid Bitwarden encryption upgrade token")?;
+        let unlock_model = decryption
+            .master_password_unlock
+            .as_deref()
             .context("Bitwarden did not provide master password unlock data")?;
         let master_password_unlock = MasterPasswordUnlockData::try_from(unlock_model)
             .ok()
@@ -184,6 +223,11 @@ impl Bitwarden {
             .clone()
             .context("Sync response has no account email")?;
 
+        let key_version = match account_cryptographic_state {
+            WrappedAccountCryptographicState::V1 { .. } => KeyVersion::V1,
+            WrappedAccountCryptographicState::V2 { .. } => KeyVersion::V2,
+        };
+        let password = Zeroizing::new(read_value(passphrase)?);
         self.client
             .crypto()
             .initialize_user_crypto(InitUserCryptoRequest {
@@ -192,10 +236,10 @@ impl Bitwarden {
                 kdf_params: master_password_unlock.kdf.clone(),
                 account_cryptographic_state,
                 method: InitUserCryptoMethod::MasterPasswordUnlock {
-                    password: password.to_owned(),
+                    password: password.as_str().to_owned(),
                     master_password_unlock,
                 },
-                upgrade_token: None,
+                upgrade_token,
             })
             .await
             .ok()
@@ -204,6 +248,39 @@ impl Bitwarden {
             self.client.is_unlocked(),
             "Bitwarden login did not unlock the vault"
         );
+        self.sync
+            .register_sync_handler(Arc::new(CryptoSyncHandler::new(self.client.0.clone())));
+        tracing::debug!("Unlocked the Bitwarden vault");
+        Ok(Session {
+            connection: self,
+            key_version,
+        })
+    }
+}
+
+impl Session {
+    async fn apply_upgrade(
+        &mut self,
+        snapshot: &SyncResponseModel,
+        settings: &ClientSettings,
+        passphrase: &Path,
+    ) -> Result<()> {
+        let has_v2_keys = snapshot
+            .profile
+            .as_deref()
+            .and_then(|profile| profile.account_keys.as_deref())
+            .is_some_and(|keys| keys.security_state.is_some());
+        if self.key_version == KeyVersion::V2 || !has_v2_keys {
+            return Ok(());
+        }
+
+        // The native SDK cannot reinitialise an unlocked client's user keys.
+        let connection = Connection::new(
+            settings.clone(),
+            self.connection.tokens.clone(),
+            self.connection.sync_deadline,
+        );
+        *self = connection.unlock(snapshot, passphrase).await?;
         Ok(())
     }
 
@@ -233,7 +310,8 @@ impl Bitwarden {
             })
             .collect::<Result<_>>()?;
 
-        self.client
+        self.connection
+            .client
             .crypto()
             .initialize_org_crypto(InitOrgCryptoRequest {
                 organization_keys: keys,
@@ -243,6 +321,20 @@ impl Bitwarden {
             .context("Could not unlock Bitwarden organisation items")?;
         Ok(())
     }
+
+    async fn decrypt(&self, raw: CipherDetailsResponseModel) -> Result<CipherView> {
+        let cipher = Cipher::try_from(raw)
+            .ok()
+            .context("Bitwarden returned an invalid vault item")?;
+        self.connection
+            .client
+            .vault()
+            .ciphers()
+            .decrypt(cipher)
+            .await
+            .ok()
+            .context("Could not decrypt a vault item")
+    }
 }
 
 impl Vault for Bitwarden {
@@ -251,13 +343,17 @@ impl Vault for Bitwarden {
         let Some(selection) = Selection::from_query(query)? else {
             return Ok(None);
         };
-        let id = selection.id();
-        let snapshot = self.refresh().await?;
-        self.initialize_organisations(&snapshot).await?;
+        let mut session = self.session.lock().await;
+        let snapshot = session.connection.refresh().await?;
+        session
+            .apply_upgrade(&snapshot, &self.settings, &self.passphrase)
+            .await?;
+        session.initialize_organisations(&snapshot).await?;
+        let restrictions = ItemRestrictions::from_snapshot(&snapshot)?;
         let account_can_use_totp = snapshot.profile.as_ref().is_some_and(|profile| {
             profile.premium == Some(true) || profile.premium_from_organization == Some(true)
         });
-        let ciphers = self.client.vault().ciphers();
+        let id = selection.id();
         let items = snapshot
             .ciphers
             .context("Sync response has no items array")?;
@@ -270,15 +366,16 @@ impl Vault for Bitwarden {
             {
                 continue;
             }
-            let cipher = Cipher::try_from(raw)
-                .ok()
-                .context("Bitwarden returned an invalid vault item")?;
-            let view = ciphers
-                .decrypt(cipher)
-                .await
-                .ok()
-                .context("Could not decrypt a vault item")?;
-            if !selection.matches(&view) {
+            let view = match session.decrypt(raw).await {
+                Ok(view) => view,
+                Err(error) if id.is_none() => {
+                    tracing::warn!(%error, "Skipping an unreadable vault item");
+                    continue;
+                }
+                Err(error) => return Err(error),
+            };
+            if !restrictions.permits(view.r#type, view.organization_id) || !selection.matches(&view)
+            {
                 continue;
             }
             if matching.is_some() {
@@ -320,7 +417,8 @@ fn to_credential(view: CipherView, account_can_use_totp: bool) -> Option<Credent
         Some(login) => {
             let uri = login
                 .uris
-                .and_then(|uris| uris.into_iter().find_map(|entry| entry.uri));
+                .and_then(|uris| uris.into_iter().next())
+                .and_then(|entry| entry.uri);
             let totp = if permitted && (account_can_use_totp || view.organization_use_totp) {
                 login.totp.filter(|seed| !seed.is_empty()).and_then(|seed| {
                     let Ok(response) = generate_totp(seed, None) else {
@@ -350,6 +448,7 @@ fn to_credential(view: CipherView, account_can_use_totp: bool) -> Option<Credent
     {
         return None;
     }
+    let domain = uri.as_deref().and_then(aac_domain);
     Some(CredentialData {
         username,
         password,
@@ -357,6 +456,17 @@ fn to_credential(view: CipherView, account_can_use_totp: bool) -> Option<Credent
         totp,
         uri,
         credential_id: Some(id.to_string()),
-        domain: None,
+        domain,
     })
+}
+
+// AAC derives the reply field from the first URI. Its search uses different
+// hostname rules.
+fn aac_domain(uri: &str) -> Option<String> {
+    let authority = uri.split_once("://").map_or(uri, |(_, rest)| rest);
+    let host = authority
+        .split_once('@')
+        .map_or(authority, |(_, rest)| rest);
+    let host = host.split(['/', ':']).next()?;
+    (!host.is_empty()).then(|| host.to_owned())
 }
