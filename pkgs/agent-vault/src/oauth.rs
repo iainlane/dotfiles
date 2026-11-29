@@ -2,6 +2,7 @@ use std::{fmt, path::Path, time::Duration};
 
 use anyhow::{Context, Result};
 use async_trait::async_trait;
+use bitwarden_api_base::new_http_client_builder;
 use bitwarden_core::{DeviceType, auth::ClientManagedTokens};
 use serde::Deserialize;
 use tokio::{sync::Mutex, time::Instant};
@@ -33,8 +34,7 @@ struct TokenResponse {
 impl ApiKeyTokens {
     pub(crate) fn new(identity_url: &str, directory: &Path, device: Uuid) -> Result<Self> {
         Ok(Self {
-            http: reqwest::Client::builder()
-                .https_only(!cfg!(debug_assertions))
+            http: new_http_client_builder()
                 .redirect(reqwest::redirect::Policy::none())
                 .timeout(Duration::from_secs(15))
                 .build()?,

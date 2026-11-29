@@ -14,9 +14,9 @@ rustPlatform.buildRustPackage {
 
   src = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [./Cargo.toml ./Cargo.lock ./clippy.toml ./src];
+    fileset = lib.fileset.unions [./Cargo.toml ./Cargo.lock ./clippy.toml ./src ./tests];
   };
-  cargoHash = "sha256-XI856SMhCaBkwY/AowAeQO/r23ShgnIGEf2L3FWuFZE=";
+  cargoHash = "sha256-VtesL6mXCzDyp+c+SvPnz2HrPv60GKN22192d1hVSIk=";
 
   nativeBuildInputs = [pkg-config];
   nativeCheckInputs = [clippy];

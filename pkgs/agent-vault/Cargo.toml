@@ -19,6 +19,7 @@ ap-proxy-client = { git = "https://github.com/bitwarden/agent-access", rev = "3b
 ap-proxy-protocol = { git = "https://github.com/bitwarden/agent-access", rev = "3b000d15af71be5ddcf8893b099f3a66d386be9d", version = "0.11.0" }
 async-trait = "0.1.92"
 bitwarden-api-api = { git = "https://github.com/bitwarden/sdk-internal", rev = "3dd0ef5c866cae13775848e3fde58720d6ad16ec", version = "4.0.0" }
+bitwarden-api-base = { git = "https://github.com/bitwarden/sdk-internal", rev = "3dd0ef5c866cae13775848e3fde58720d6ad16ec", version = "4.0.0" }
 bitwarden-core = { git = "https://github.com/bitwarden/sdk-internal", rev = "3dd0ef5c866cae13775848e3fde58720d6ad16ec", version = "4.0.0", features = ["internal", "internal-test-utils"] }
 bitwarden-crypto-sync-handler = { git = "https://github.com/bitwarden/sdk-internal", rev = "3dd0ef5c866cae13775848e3fde58720d6ad16ec", version = "4.0.0" }
 bitwarden-pm = { git = "https://github.com/bitwarden/sdk-internal", rev = "3dd0ef5c866cae13775848e3fde58720d6ad16ec", version = "4.0.0" }
