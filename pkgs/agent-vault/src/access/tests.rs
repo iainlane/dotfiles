@@ -149,7 +149,7 @@ async fn listener_restores_access_after_restart(#[case] reset_pairing: bool) -> 
             "reset-pairing".into(),
         ])?;
         assert_eq!(
-            crate::app::run(args, std::io::sink()).await?,
+            crate::app::run(args, std::io::sink(), false).await?,
             std::process::ExitCode::SUCCESS
         );
         assert_eq!(State::open(&listener_path)?.fingerprint(), listener);

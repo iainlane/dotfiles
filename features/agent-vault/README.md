@@ -53,9 +53,12 @@ agent-vault --state-directory "$HOME/.local/state/agent-vault" pair \
 ```
 
 Each command prints a six-character handshake fingerprint. Exchange the two
-fingerprints over a channel you already trust. Enter the fingerprint from the
-other device at each prompt. Both commands must succeed. Save the listener
-identity that the agent command prints for `run --listener`.
+fingerprints over a channel you already trust. Both displays should show the
+same value. Enter the fingerprint from the other device at each prompt. You have
+one minute once the fingerprint appears. In an interactive terminal, the
+countdown switches from the code's lifetime to the confirmation deadline. Both
+commands must succeed. Save the listener identity that the agent command prints
+for `run --listener`.
 
 Requesting a code invalidates the outstanding token. If the code expires,
 verification fails, or you cancel, systemd restarts the listener and issues a

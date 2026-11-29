@@ -12,7 +12,7 @@ use ap_proxy_protocol::{IdentityFingerprint, IdentityKeyPair, RendezvousCode};
 use async_trait::async_trait;
 use serde::Deserialize;
 use tokio::{
-    io::{AsyncReadExt, AsyncWriteExt},
+    io::AsyncReadExt,
     net::UnixStream,
     sync::{Mutex, mpsc, oneshot},
     time::timeout,
@@ -20,7 +20,7 @@ use tokio::{
 use zeroize::Zeroizing;
 
 use crate::{
-    rendezvous::{self, CODE_LIFETIME, Socket, VERIFY_TIMEOUT},
+    rendezvous::{self, CODE_LIFETIME, Confirmation, Socket, VERIFY_TIMEOUT},
     state::{ConnectionFile, State, write_private},
     telemetry,
 };
@@ -113,7 +113,7 @@ pub(crate) async fn serve(
         remove_pairing_file(pairing_file)?;
         tracing::info!("Agent paired");
         if let Some(mut stream) = operator_ack {
-            let _ = stream.write_u8(b'1').await;
+            let _ = Confirmation::Saved.send(&mut stream).await;
         }
     }
 }
@@ -155,9 +155,13 @@ async fn pair_listener(
     };
 
     rendezvous::write_line(operator, &fingerprint).await?;
-    let entered = timeout(VERIFY_TIMEOUT, rendezvous::read_line::<6>(operator))
-        .await
-        .context("Timed out waiting for the agent's fingerprint")??;
+    let entered = match timeout(VERIFY_TIMEOUT, rendezvous::read_line::<6>(operator)).await {
+        Ok(entered) => entered?,
+        Err(error) => {
+            let _ = Confirmation::Expired.send(operator).await;
+            return Err(error).context("Timed out waiting for the agent's fingerprint");
+        }
+    };
     let approved = fingerprint.eq_ignore_ascii_case(&entered);
     ensure!(
         reply
@@ -168,7 +172,10 @@ async fn pair_listener(
             .is_ok(),
         "The listener stopped waiting for fingerprint verification"
     );
-    ensure!(approved, "The agent's handshake fingerprint did not match");
+    if !approved {
+        let _ = Confirmation::Rejected.send(operator).await;
+        anyhow::bail!("The agent's handshake fingerprint did not match");
+    }
 
     timeout(CONNECT_TIMEOUT, async {
         loop {
@@ -441,7 +448,13 @@ impl Remote {
             }
             request = handle.requests.recv() => request.context("The remote client stopped before fingerprint verification")?,
         };
-        let approved = verify(&fingerprint).await?;
+        let approved = tokio::select! {
+            result = &mut pair => {
+                result?;
+                anyhow::bail!("The remote client stopped waiting for fingerprint verification");
+            }
+            result = verify(&fingerprint) => result?,
+        };
         ensure!(
             reply
                 .send(RemoteClientFingerprintReply { approved })

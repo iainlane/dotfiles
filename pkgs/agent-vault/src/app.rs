@@ -1,6 +1,6 @@
 use std::{
     ffi::OsString,
-    io::{self, Write},
+    io::Write,
     path::Path,
     process::{Command as Process, ExitCode, ExitStatus, Stdio},
     time::Duration,
@@ -16,12 +16,17 @@ use crate::{
     access::{self, Remote},
     cli::{Arguments, Command, Field, Read, RelayUrl},
     files::read_value,
+    prompt::Prompt,
     rendezvous::Operator,
     state::State,
     vault::{Bitwarden, SYNC_DEADLINE},
 };
 
-pub(crate) async fn run(args: Arguments, mut output: impl Write) -> Result<ExitCode> {
+pub(crate) async fn run(
+    args: Arguments,
+    mut output: impl Write,
+    interactive: bool,
+) -> Result<ExitCode> {
     match args.command {
         Command::Fingerprint => {
             let state = State::open(&args.state_directory)?;
@@ -47,10 +52,16 @@ pub(crate) async fn run(args: Arguments, mut output: impl Write) -> Result<ExitC
         }
         Command::Rendezvous { socket } => {
             let (mut operator, code) = Operator::connect(&socket).await?;
-            writeln!(output, "Rendezvous code {code} (expires in five minutes)")?;
-            output.flush()?;
-            let fingerprint = operator.fingerprint().await?;
-            let entered = read_handshake_fingerprint(&mut output, &fingerprint)?;
+            let entered = {
+                let mut prompt = Prompt::new(&mut output, interactive)?;
+                prompt.show_code(code.as_str())?;
+                let fingerprint = prompt.wait_for_agent(operator.fingerprint()).await?;
+                tokio::select! {
+                    biased;
+                    reason = operator.confirmation_ended() => return Err(reason),
+                    entered = prompt.confirm(&fingerprint, "agent") => entered?,
+                }
+            };
             operator.verify(&entered).await?;
             writeln!(output, "Listener paired")?;
         }
@@ -77,12 +88,9 @@ pub(crate) async fn run(args: Arguments, mut output: impl Write) -> Result<ExitC
                         listener,
                         code,
                         async |fingerprint| {
-                            Ok(
-                                fingerprint.eq_ignore_ascii_case(&read_handshake_fingerprint(
-                                    &mut output,
-                                    fingerprint,
-                                )?),
-                            )
+                            let mut prompt = Prompt::new(&mut output, interactive)?;
+                            let entered = prompt.confirm(fingerprint, "listener").await?;
+                            Ok(fingerprint.eq_ignore_ascii_case(&entered))
                         },
                     )
                     .await?;
@@ -98,15 +106,6 @@ pub(crate) async fn run(args: Arguments, mut output: impl Write) -> Result<ExitC
         Command::Run(request) => return read(State::open(&args.state_directory)?, request).await,
     }
     Ok(ExitCode::SUCCESS)
-}
-
-fn read_handshake_fingerprint(output: &mut impl Write, fingerprint: &str) -> Result<String> {
-    writeln!(output, "Local handshake fingerprint {fingerprint}")?;
-    write!(output, "Enter the fingerprint shown on the other device: ")?;
-    output.flush()?;
-    let mut input = String::new();
-    io::stdin().read_line(&mut input)?;
-    Ok(input.trim().to_owned())
 }
 
 #[tracing::instrument(skip_all)]

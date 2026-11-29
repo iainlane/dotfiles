@@ -26,6 +26,8 @@ bitwarden-pm = { git = "https://github.com/bitwarden/sdk-internal", rev = "3dd0e
 bitwarden-sync = { git = "https://github.com/bitwarden/sdk-internal", rev = "3dd0ef5c866cae13775848e3fde58720d6ad16ec", version = "4.0.0" }
 bitwarden-vault = { git = "https://github.com/bitwarden/sdk-internal", rev = "3dd0ef5c866cae13775848e3fde58720d6ad16ec", version = "4.0.0" }
 clap = { version = "4.6.10", features = ["derive"] }
+crossterm = { version = "0.29.0", default-features = false, features = ["event-stream"] }
+futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
 opentelemetry = { version = "0.33.1", default-features = false, features = ["trace"] }
 opentelemetry_sdk = { version = "0.33.1", default-features = false, features = ["trace"] }
 reqwest = { version = "0.13.5", default-features = false, features = ["form", "json"] }
@@ -46,6 +48,7 @@ assert_matches = "1.5.0"
 bitwarden-crypto = { git = "https://github.com/bitwarden/sdk-internal", rev = "3dd0ef5c866cae13775848e3fde58720d6ad16ec" }
 pretty_assertions = "1.4.1"
 rstest = "0.29.0"
+tokio = { version = "1.54.1", features = ["process"] }
 wiremock = "0.6.5"
 
 [lints.rust]

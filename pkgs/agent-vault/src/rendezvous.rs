@@ -1,12 +1,12 @@
 use std::{
     fs,
-    io::ErrorKind,
+    io::{self, ErrorKind},
     os::unix::fs::{FileTypeExt, PermissionsExt},
     path::{Path, PathBuf},
     time::Duration,
 };
 
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result, anyhow, bail, ensure};
 use ap_proxy_protocol::RendezvousCode;
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
@@ -16,6 +16,36 @@ use tokio::{
 
 pub(crate) const CODE_LIFETIME: Duration = Duration::from_mins(5);
 pub(crate) const VERIFY_TIMEOUT: Duration = Duration::from_mins(1);
+
+#[repr(u8)]
+pub(crate) enum Confirmation {
+    Saved = b'1',
+    Expired = b'T',
+    Rejected = b'N',
+}
+
+impl Confirmation {
+    pub(crate) async fn send(self, stream: &mut UnixStream) -> io::Result<()> {
+        stream.write_u8(self as u8).await
+    }
+
+    async fn receive(stream: &mut UnixStream) -> Result<()> {
+        let mut response = [0];
+        if stream.read(&mut response).await? == 0 {
+            bail!("Ancaster ended the pairing. Request a new rendezvous code");
+        }
+        match response[0] {
+            status if status == Self::Saved as u8 => Ok(()),
+            status if status == Self::Expired as u8 => {
+                bail!("Fingerprint confirmation expired. Request a new rendezvous code")
+            }
+            status if status == Self::Rejected as u8 => {
+                bail!("The handshake fingerprints did not match. Request a new rendezvous code")
+            }
+            _ => bail!("Invalid pairing confirmation"),
+        }
+    }
+}
 
 pub(crate) fn parse_code(value: &str) -> Result<RendezvousCode, &'static str> {
     let is_code = value.len() == 11
@@ -104,6 +134,14 @@ impl Operator {
         timeout(CODE_LIFETIME, read_line::<6>(&mut self.0))
             .await
             .context("Timed out waiting for the agent to use the rendezvous code")?
+            .context("Ancaster ended the rendezvous before the handshake")
+    }
+
+    pub(crate) async fn confirmation_ended(&mut self) -> anyhow::Error {
+        match Confirmation::receive(&mut self.0).await {
+            Ok(()) => anyhow!("Ancaster confirmed the pairing before receiving a fingerprint"),
+            Err(error) => error,
+        }
     }
 
     pub(crate) async fn verify(self, fingerprint: &str) -> Result<()> {
@@ -112,16 +150,11 @@ impl Operator {
             fingerprint.len() == 6 && fingerprint.bytes().all(|byte| byte.is_ascii_hexdigit()),
             "Enter the six-character fingerprint from the agent"
         );
-        write_line(&mut stream, fingerprint).await?;
-        ensure!(
-            timeout(VERIFY_TIMEOUT, stream.read_u8())
-                .await
-                .context("Timed out waiting for the listener to save the pairing")?
-                .context("The listener did not accept the fingerprint")?
-                == b'1',
-            "The listener did not accept the fingerprint"
-        );
-        Ok(())
+        let sent = write_line(&mut stream, fingerprint).await;
+        timeout(VERIFY_TIMEOUT, Confirmation::receive(&mut stream))
+            .await
+            .context("Timed out waiting for the listener to save the pairing")??;
+        sent
     }
 }
 
