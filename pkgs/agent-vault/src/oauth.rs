@@ -1,6 +1,6 @@
 use std::{fmt, path::Path, time::Duration};
 
-use anyhow::{Context, Result};
+use anyhow::Result;
 use async_trait::async_trait;
 use bitwarden_api_base::new_http_client_builder;
 use bitwarden_core::{DeviceType, auth::ClientManagedTokens};
@@ -10,6 +10,9 @@ use uuid::Uuid;
 use zeroize::Zeroizing;
 
 use crate::files::read_value;
+
+// Bitwarden compares this version with its minimum for V2 account encryption.
+pub(crate) const BITWARDEN_CLIENT_VERSION: &str = "2026.11.1";
 
 pub(crate) struct ApiKeyTokens {
     http: reqwest::Client,
@@ -29,6 +32,40 @@ struct AccessToken {
 struct TokenResponse {
     access_token: String,
     expires_in: u64,
+}
+
+#[derive(Debug, thiserror::Error)]
+enum TokenError {
+    #[error("OAuth server returned HTTP {0}")]
+    HttpStatus(u16),
+    #[error("OAuth request timed out")]
+    Timeout,
+    #[error("Could not connect to the OAuth server")]
+    Connection,
+    #[error("OAuth server returned an invalid token response")]
+    InvalidResponse,
+    #[error("Invalid Bitwarden access token lifetime")]
+    InvalidLifetime,
+    #[error("Could not complete the OAuth request")]
+    Request,
+}
+
+impl From<reqwest::Error> for TokenError {
+    fn from(error: reqwest::Error) -> Self {
+        if let Some(status) = error.status() {
+            return Self::HttpStatus(status.as_u16());
+        }
+        if error.is_timeout() {
+            return Self::Timeout;
+        }
+        if error.is_connect() {
+            return Self::Connection;
+        }
+        if error.is_decode() {
+            return Self::InvalidResponse;
+        }
+        Self::Request
+    }
 }
 
 impl ApiKeyTokens {
@@ -51,11 +88,12 @@ impl ApiKeyTokens {
     }
 
     #[tracing::instrument(skip_all)]
-    async fn request(&self) -> Result<AccessToken> {
+    async fn request(&self) -> Result<AccessToken, TokenError> {
         let device_type = (DeviceType::SDK as u8).to_string();
         let response = self
             .http
             .post(&self.endpoint)
+            .header("Bitwarden-Client-Version", BITWARDEN_CLIENT_VERSION)
             .form(&[
                 ("grant_type", "client_credentials"),
                 ("scope", "api"),
@@ -75,7 +113,7 @@ impl ApiKeyTokens {
         let renew_in = lifetime - 30.min(lifetime / 2);
         let renew_at = Instant::now()
             .checked_add(Duration::from_secs(renew_in))
-            .context("Invalid Bitwarden access token lifetime")?;
+            .ok_or(TokenError::InvalidLifetime)?;
         Ok(AccessToken { value, renew_at })
     }
 }
@@ -97,7 +135,13 @@ impl ClientManagedTokens for ApiKeyTokens {
         {
             return Some(cached.value.to_string());
         }
-        *token = self.request().await.ok();
+        *token = match self.request().await {
+            Ok(value) => Some(value),
+            Err(error) => {
+                tracing::warn!(%error, "Bitwarden OAuth request failed");
+                None
+            }
+        };
         token.as_ref().map(|token| token.value.to_string())
     }
 }

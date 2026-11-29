@@ -232,7 +232,7 @@ async fn assert_read_results(vault: &Bitwarden) -> Result<()> {
         .expect_err("The vault should reject a failed sync");
     assert_matches!(
         error.downcast_ref::<RefreshError>(),
-        Some(RefreshError::SyncFailed)
+        Some(RefreshError::HttpStatus(503))
     );
     Ok(())
 }

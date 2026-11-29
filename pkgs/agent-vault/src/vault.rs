@@ -4,6 +4,7 @@ use anyhow::{Context, Result, ensure};
 use ap_client::{CredentialData, CredentialQuery};
 use async_trait::async_trait;
 use bitwarden_api_api::models::SyncResponseModel;
+use bitwarden_api_base::ApiError;
 use bitwarden_core::{
     Client, ClientSettings, OrganizationId, TimeoutSettings, TransportSettings, UserId,
     auth::ClientManagedTokenHandler,
@@ -16,13 +17,17 @@ use bitwarden_core::{
 };
 use bitwarden_crypto_sync_handler::CryptoSyncHandler;
 use bitwarden_pm::PasswordManagerClient;
-use bitwarden_sync::{SyncClient, SyncHandler, SyncHandlerError, SyncRequest};
+use bitwarden_sync::{SyncClient, SyncError, SyncHandler, SyncHandlerError, SyncRequest};
 use bitwarden_vault::{Cipher, CipherView, generate_totp};
 use tokio::{sync::Mutex, time::timeout};
 use uuid::Uuid;
 use zeroize::Zeroizing;
 
-use crate::{access::Vault, files::read_value, oauth::ApiKeyTokens};
+use crate::{
+    access::Vault,
+    files::read_value,
+    oauth::{ApiKeyTokens, BITWARDEN_CLIENT_VERSION},
+};
 
 #[cfg(test)]
 mod tests;
@@ -35,6 +40,10 @@ enum RefreshError {
     DeadlineElapsed,
     #[error("Bitwarden vault sync failed")]
     SyncFailed,
+    #[error("Bitwarden vault sync returned HTTP {0}")]
+    HttpStatus(u16),
+    #[error("Bitwarden vault sync returned an invalid response")]
+    InvalidResponse,
     #[error("Bitwarden sync returned no snapshot")]
     MissingSnapshot,
 }
@@ -58,6 +67,7 @@ impl Bitwarden {
             identity_url: read_value(&directory.join("bitwarden-identity-url"))?,
             api_url: read_value(&directory.join("bitwarden-api-url"))?,
             device_identifier: Some(device.to_string()),
+            bitwarden_client_version: Some(BITWARDEN_CLIENT_VERSION.into()),
             transport: Some(TransportSettings {
                 timeouts: Some(TimeoutSettings {
                     request_ms: Some(15_000),
@@ -120,6 +130,10 @@ impl Bitwarden {
                     .take()
                     .ok_or(RefreshError::MissingSnapshot);
             }
+            Ok(Err(SyncError::Api(ApiError::Response(response)))) => {
+                RefreshError::HttpStatus(response.status.as_u16())
+            }
+            Ok(Err(SyncError::Api(ApiError::Serde(_)))) => RefreshError::InvalidResponse,
             Ok(Err(_)) => RefreshError::SyncFailed,
             Err(_) => RefreshError::DeadlineElapsed,
         };
