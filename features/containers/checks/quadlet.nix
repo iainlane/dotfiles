@@ -50,12 +50,12 @@
       name = "a path bind preserves Nix's store-path context";
       pass = let
         rendered = quadlet.mount {
-          source.bind = ../../hermes/soul/soul.md;
-          target = "/soul.md";
+          source.bind = ./fixtures/bind-source.txt;
+          target = "/bind-source.txt";
           readOnly = true;
         };
 
-        expected = "${../../hermes/soul/soul.md}:/soul.md:ro";
+        expected = "${./fixtures/bind-source.txt}:/bind-source.txt:ro";
       in
         rendered
         == expected
