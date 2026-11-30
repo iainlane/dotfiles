@@ -87,6 +87,7 @@ interface FakeFlake {
   readonly attributes?: Readonly<Record<string, unknown>>;
   readonly outputs?: Readonly<Record<string, string>>;
   readonly importsFromDerivation?: boolean;
+  readonly evalApply?: string;
 }
 
 const importedDerivation =
@@ -149,6 +150,12 @@ if (command === "eval") {
   const attributes = flake.attributes ?? {};
   if (!(installables[0] in attributes)) {
     fail("flake does not provide attribute '" + installables[0] + "'");
+  }
+  if (flake.evalApply !== undefined) {
+    const apply = args.indexOf("--apply");
+    if (apply === -1 || args[apply + 1] !== flake.evalApply) {
+      fail("expected an evaluation that projects the target manifest");
+    }
   }
   if (flake.importsFromDerivation) {
     if (importFromDerivation !== "true") {
@@ -1319,6 +1326,7 @@ describe("Cupboard strict build ownership", () => {
       writeFileSync(output, "");
       const nix = fakeNix(directory, {
         attributes: { ".#.cupboardPublicOutputs": expectedPublicTargets() },
+        evalApply: "map (target: { inherit (target) system os; })",
         importsFromDerivation,
       });
 
@@ -1383,6 +1391,7 @@ describe("Cupboard strict build ownership", () => {
         target.rootDrvPath.replace(/\.drv$/, "");
       const nix = fakeNix(directory, {
         attributes: { ".#.cupboardPublicOutputs": targets },
+        evalApply: "map (target: { inherit (target) attr system; })",
         outputs: Object.fromEntries(
           targets.map((target) => [target.attr, output(target)]),
         ),

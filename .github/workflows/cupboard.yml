@@ -43,7 +43,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          matrix=$(./scripts/check-evaluation.bash --json .#.cupboardPublicOutputs |
+          matrix=$(./scripts/check-evaluation.bash --json .#.cupboardPublicOutputs \
+            --apply 'map (target: { inherit (target) system os; })' |
             jq --compact-output '{include: (map({system, os}) | unique_by(.system))}')
           printf 'matrix=%s\n' "${matrix}" >> "${GITHUB_OUTPUT}"
 
@@ -167,7 +168,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          nix eval --json .#.cupboardPublicOutputs |
+          nix eval --json .#.cupboardPublicOutputs \
+            --apply 'map (target: { inherit (target) attr system; })' |
             jq --raw-output --arg system "${TARGET_SYSTEM}" \
               '.[] | select(.system == $system) | .attr' > "${RUNNER_TEMP}/targets.txt"
           targets=()
