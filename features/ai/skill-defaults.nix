@@ -57,7 +57,7 @@
     modules = [
       {
         options.skills = lib.mkOption {
-          type = lib.types.attrsOf (import ./skill-type.nix {inherit lib;});
+          type = lib.types.attrsOf (import ../../lib/ai/skill-type.nix {inherit lib;});
         };
         config.skills = skillDefinitions;
       }

@@ -7,7 +7,7 @@
   featureResolver,
 }: let
   inherit (featureResolver) resolveFeatures;
-  inherit (import ./agent-resources.nix {inherit lib featureResolver;}) evalAgentSkills;
+  inherit (import ./ai/agent-resources.nix {inherit lib featureResolver;}) evalAgentSkills;
   inherit (import ./sops.nix {inherit inputs lib;}) mkHomeSopsModule;
   inherit (import ./channels.nix {inherit inputs;}) channelFor;
 

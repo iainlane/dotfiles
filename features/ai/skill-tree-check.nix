@@ -1,7 +1,7 @@
 {pkgs, ...}: let
   inherit (pkgs) lib;
 
-  skillTree = import ./skill-tree.nix {inherit lib pkgs;};
+  skillTree = import ../../lib/ai/skill-tree.nix {inherit lib pkgs;};
 
   # A user-only skill from elsewhere, which brings its own Codex policy.
   directorySkill = pkgs.runCommandLocal "directory-skill" {} ''
@@ -40,7 +40,7 @@
   evalSkills = definitions:
     (lib.evalModules {
       modules = [
-        ./skill-registry.nix
+        ../../lib/ai/skill-registry.nix
         {config.skills = definitions;}
       ];
     }).config.skills;
@@ -72,7 +72,7 @@
     bundle.source.collection = "${skillBundle}";
   };
 
-  harnesses = import ./harnesses.nix {inherit lib;};
+  harnesses = import ../../lib/ai/harnesses.nix {inherit lib;};
 
   selection = evalSkills {
     everywhere.source.collection = "${skillBundle}";

@@ -120,7 +120,7 @@ in {
 
     home.file."${config.programs.claude-code.configDir}/skills" = {
       source = skillTree {
-        skills = (import ../harnesses.nix {inherit lib;}).allowedFor "claude-code" config.dotfiles.ai.skills;
+        skills = (import ../../../lib/ai/harnesses.nix {inherit lib;}).allowedFor "claude-code" config.dotfiles.ai.skills;
         excludes = cfg.excludeSkills;
       };
       recursive = true;

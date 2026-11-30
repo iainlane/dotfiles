@@ -29,7 +29,10 @@
 
     nixos = {
       enable = true;
-      package = import ../../lib/mcp-nixos.nix {inherit inputs pkgs;};
+      package = inputs.mcp-nixos.lib.mkMcpNixos {
+        inherit pkgs;
+        python3Packages = pkgs.mcpPythonPackages;
+      };
       # mcp-nixos checks for updates on startup, which is slow and noisy; turn
       # it off so the server comes up quickly.
       env.FASTMCP_CHECK_FOR_UPDATES = "off";

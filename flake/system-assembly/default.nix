@@ -12,7 +12,7 @@
 }: let
   systemInstances = import ../../lib/system-instances.nix {inherit lib featureResolver;};
   inherit (import ../../lib/channels.nix {inherit inputs;}) channelFor;
-  inherit (import ../../lib/agent-resources.nix {inherit lib featureResolver;}) evalAgentSkills;
+  inherit (import ../../lib/ai/agent-resources.nix {inherit lib featureResolver;}) evalAgentSkills;
   inherit (config.dotfiles) hosts systems;
 
   consumerConditionType = lib.mkOptionType {

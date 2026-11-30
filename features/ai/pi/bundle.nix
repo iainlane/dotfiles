@@ -16,8 +16,8 @@
   proseLintOwners ? ["iainlane" "underwhelmingperformance"],
 }: let
   inherit (pkgs) lib;
-  skillTree = import ../skill-tree.nix {inherit pkgs lib;};
-  piSkills = (import ../harnesses.nix {inherit lib;}).allowedFor "pi" skills;
+  skillTree = import ../../../lib/ai/skill-tree.nix {inherit pkgs lib;};
+  piSkills = (import ../../../lib/ai/harnesses.nix {inherit lib;}).allowedFor "pi" skills;
   runtimePackages =
     if skillRuntimePackages != null
     then skillRuntimePackages

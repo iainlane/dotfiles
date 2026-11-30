@@ -48,9 +48,10 @@ Remote servers use `url` and optional `headers`; local servers use `command`,
 optional `args` and optional `env`. Each harness converts these entries into its
 own configuration format.
 
-The built-in servers are defined in `mcp-server-definitions.nix`. Host-specific
-secret files are declared through sops-nix and read at runtime. Harnesses may
-exclude individual servers; see their guides for the relevant options.
+The built-in servers are defined in `lib/ai/mcp-server-definitions.nix`.
+Host-specific secret files are declared through sops-nix and read at runtime.
+Harnesses may exclude individual servers; see their guides for the relevant
+options.
 
 MCP servers use packages from unstable on both stable and unstable hosts.
 Language tools and wrappers follow the host's channel. Harness packages come

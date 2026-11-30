@@ -15,7 +15,7 @@
       class = "agentSkills";
       inherit specialArgs;
       modules =
-        [../features/ai/skill-registry.nix]
+        [./skill-registry.nix]
         ++ featureResolver.modulesFor {
           class = "agentSkills";
           inherit context;

@@ -4,7 +4,7 @@
   pkgs,
   apiKeyFile,
 }: let
-  inherit (import ../mcp-remote-servers.nix) exa;
+  inherit (import ../../../lib/ai/mcp-remote-servers.nix) exa;
 
   server = pkgs.mkMcpRemoteServer {
     name = "exa";

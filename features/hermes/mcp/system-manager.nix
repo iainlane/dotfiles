@@ -10,7 +10,7 @@
   inherit (pkgs-unstable.mcpServerRegistry) servers serverPackages;
   localNames = ["git" "nixos"];
   cfg = config.dotfiles.hermes;
-  remoteServers = import ../../ai/mcp-remote-servers.nix;
+  remoteServers = import ../../../lib/ai/mcp-remote-servers.nix;
   hasKey = key:
     cfg.secretEnvFile
     != null

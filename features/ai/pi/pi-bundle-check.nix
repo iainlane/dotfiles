@@ -12,7 +12,7 @@
   sharedSkills = lib.evalModules {
     specialArgs = {inherit inputs;};
     modules = [
-      ../skill-registry.nix
+      ../../../lib/ai/skill-registry.nix
       ../shared-skills.nix
       {skills.plain-technical-prose.source.inline.frontmatter.disable-model-invocation = true;}
     ];

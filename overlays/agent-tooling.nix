@@ -5,8 +5,8 @@
   flakeContexts,
   inputs,
 }: final: _prev: let
-  harnessTools = import ../features/ai/harness-tools.nix {pkgs = final;};
-  mcpRemote = import ../features/ai/mcp-remote.nix {
+  harnessTools = import ../lib/ai/harness-tools.nix {pkgs = final;};
+  mcpRemote = import ../lib/ai/mcp-remote.nix {
     inherit (final) lib;
     pkgs = final;
   };
@@ -17,7 +17,7 @@ in {
 
   # Read it from `pkgs-unstable`. The server definitions come from unstable
   # on every channel.
-  mcpServerRegistry = import ../features/ai/mcp-server-definitions.nix {
+  mcpServerRegistry = import ../lib/ai/mcp-server-definitions.nix {
     inherit inputs;
     inherit (flakeContexts.${final.stdenv.hostPlatform.system}) pkgs-stable;
     pkgs = final;

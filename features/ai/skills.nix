@@ -1,13 +1,13 @@
 # Skills for every AI harness.
 #
 # `dotfiles.ai.skills` contains the skills that the host's features contribute
-# through the `agentSkills` class (see ./skill-registry.nix). `ai.skills`
+# through the `agentSkills` class (see lib/ai/skill-registry.nix). `ai.skills`
 # contributes the skills defined under ./skills/, skills published in external
 # repositories and consumed as flake inputs, and one skill per shared output
 # style (see ./output-styles.nix), so the user can adopt a style mid-session in
 # any harness by invoking the skill named after the style's stem. Each
 # directory under ./skills/ has a `default.nix` with the skill's definition
-# (see ./skill-type.nix).
+# (see lib/ai/skill-type.nix).
 #
 # The shared instruction set (./agent-instructions.nix) and the parsed output
 # styles (./output-styles.nix) are supplied to the harness modules as the
@@ -16,7 +16,7 @@
 # `claude-code/managed-settings-common.nix` imports `output-styles.nix`
 # directly.
 #
-# `skillTree` (see ./skill-tree.nix) assembles a set of skills into one
+# `skillTree` (see lib/ai/skill-tree.nix) assembles a set of skills into one
 # directory, leaving out any skill named in `excludes`. The shared set is
 # linked into `~/.agents/skills`, the harness-neutral location. A harness that
 # reads only its own directory links the tree itself, through the `skillTree`
@@ -33,12 +33,12 @@
   defaults = import ./skill-defaults.nix {inherit inputs lib;};
   inherit (defaults) instructions outputStyles;
 
-  harnesses = import ./harnesses.nix {inherit lib;};
+  harnesses = import ../../lib/ai/harnesses.nix {inherit lib;};
 
   # The harnesses that read `~/.agents/skills`.
   sharedReaders = ["antigravity-cli" "codex" "copilot-cli" "crush" "opencode" "pi"];
 
-  skillTree = import ./skill-tree.nix {inherit lib pkgs;};
+  skillTree = import ../../lib/ai/skill-tree.nix {inherit lib pkgs;};
   runtimePackages =
     pkgs-unstable
     // lib.optionalAttrs config.programs.git.enable {git = config.programs.git.package;}
@@ -46,7 +46,7 @@
 in {
   options.dotfiles.ai = {
     skills = lib.mkOption {
-      type = lib.types.attrsOf (import ./skill-type.nix {inherit lib;});
+      type = lib.types.attrsOf (import ../../lib/ai/skill-type.nix {inherit lib;});
       default = {};
       description = "Skills for the AI harnesses, keyed by registration.";
     };

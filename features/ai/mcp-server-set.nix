@@ -6,7 +6,7 @@
   ...
 }: let
   registry = pkgs-unstable.mcpServerRegistry;
-  remoteServers = import ./mcp-remote-servers.nix;
+  remoteServers = import ../../lib/ai/mcp-remote-servers.nix;
 
   # Servers use one common shape (`url` for remote, `command`/`args` for
   # local); this module seeds the set and features add to it, with the module

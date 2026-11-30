@@ -18,8 +18,8 @@
   inherit (pkgs-unstable) librechat-code librechat-runtime;
   inherit (librechat-code) runtimes runner;
 
-  harnesses = import ../../../ai/harnesses.nix {inherit lib;};
-  skillTree = import ../../../ai/skill-tree.nix {inherit lib pkgs;};
+  harnesses = import ../../../../lib/ai/harnesses.nix {inherit lib;};
+  skillTree = import ../../../../lib/ai/skill-tree.nix {inherit lib pkgs;};
 
   archiveCli = pkgs.writeShellScriptBin "agentsview" ''
     exec ${lib.getExe librechat-runtime} archive "$@"
@@ -36,7 +36,7 @@
     // lib.optionalAttrs (name == "playwright") {
       args = (server.args or []) ++ ["--proxy-server" "http://10.0.2.100:3128"];
     })
-  (removeAttrs pkgs-unstable.mcpServerRegistry.servers (lib.attrNames (import ../../../ai/mcp-remote-servers.nix)));
+  (removeAttrs pkgs-unstable.mcpServerRegistry.servers (lib.attrNames (import ../../../../lib/ai/mcp-remote-servers.nix)));
 
   workspaceUid = 200000;
   workspaceGid = 200000;
