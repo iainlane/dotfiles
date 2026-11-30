@@ -3,7 +3,6 @@
   nodes,
   homeConfigurations,
   username,
-  systems,
   checks,
   slowChecks,
   targets,
@@ -11,7 +10,7 @@
   featureResolver,
   ...
 }: let
-  inherit (import ../../../lib/ci.nix) validationSystem;
+  inherit (import ../../../lib/ci.nix) policyOf validationSystem;
   nixbuild = import ../../../lib/nixbuild.nix {inherit lib;};
   operatingSystems = import ../../../lib/operating-systems.nix;
 
@@ -46,12 +45,20 @@
   validationEntry = attr: suffix:
     entry attr validationSystem "${validationSystem}/${suffix}";
 
+  selectedChecks = lib.mapAttrs (system: lib.filterAttrs (_: check: buildable system check && (!(policyOf check).runOnce || system == validationSystem))) checks;
+
   checkEntries = lib.concatLists (lib.mapAttrsToList
     (system: systemChecks:
       map
       (name: entry ".#checks.${system}.${name}" system "${system}/checks-${name}")
-      (lib.attrNames (lib.filterAttrs (_: check: buildable system check && (!(check.ci.runOnce or false) || system == validationSystem)) systemChecks)))
-    checks);
+      (lib.attrNames systemChecks))
+    selectedChecks);
+
+  deploymentChecks = lib.concatLists (lib.mapAttrsToList
+    (system: systemChecks:
+      map (name: ".#checks.${system}.${name}")
+      (lib.attrNames (lib.filterAttrs (_: check: (policyOf check).cohort == "deployment") systemChecks)))
+    selectedChecks);
 
   slowCheckEntries =
     map
@@ -60,7 +67,7 @@
 
   deploymentTargets =
     lib.listToAttrs (profiles ++ deployTools)
-    // lib.genAttrs (map (system: ".#checks.${system}.deploy-activate") (lib.unique (map (hostname: hosts.${hostname}.system) (lib.attrNames nodes)))) (_: true);
+    // lib.genAttrs deploymentChecks (_: true);
 
   required = lib.listToAttrs (
     profiles
@@ -71,10 +78,6 @@
   );
 
   expected = {
-    schema = {
-      availableSystems = lib.optionals (nodes != {}) (lib.sort builtins.lessThan systems);
-      selectedSystems = lib.optional (nodes != {}) validationSystem;
-    };
     coverage = lib.attrNames required;
     policy =
       lib.mapAttrs (attr: target: {
@@ -96,10 +99,6 @@
   };
 
   actual = {
-    schema = {
-      availableSystems = lib.sort builtins.lessThan (lib.filter (system: checks.${system} ? deploy-schema) systems);
-      selectedSystems = map (target: target.system) (lib.filter (target: target.attr == ".#checks.${target.system}.deploy-schema") targets);
-    };
     coverage = lib.sort builtins.lessThan (map (target: target.attr) targets);
     policy = lib.listToAttrs (map
       (target: lib.nameValuePair target.attr (removeAttrs target ["attr" "rootDrvPath"]))
@@ -107,7 +106,7 @@
   };
 in
   {pkgs, ...}: {
-    checks.cupboard-targets =
+    checks.cupboard-targets = assert import ../../../lib/ci.test.nix;
       pkgs.runCommandLocal "cupboard-targets" {
         expected = builtins.toJSON expected;
         actual = builtins.toJSON actual;
@@ -117,7 +116,7 @@ in
         printf '%s' "$expected" >expected.json
         printf '%s' "$actual" >actual.json
 
-        for check in coverage policy schema; do
+        for check in coverage policy; do
           jq --sort-keys ".$check" expected.json >"$check.expected.json"
           jq --sort-keys ".$check" actual.json >"$check.actual.json"
 

@@ -39,7 +39,10 @@ in
               builtins.deepSeq
               (traceEvaluating outputName configurationName drvPath)
               (pkgs.runCommandLocal checkName {} "touch $out");
-            passthru.requiredSystemFeatures = [];
+            passthru = {
+              ci.public = false;
+              requiredSystemFeatures = [];
+            };
           });
 
         systemChecks =

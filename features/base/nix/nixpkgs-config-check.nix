@@ -26,6 +26,9 @@ in {
     derivation = assert lib.assertMsg written "~/.config/nixpkgs/config.nix must contain the settings from lib/nixpkgs-config.nix";
     assert lib.assertMsg accepted "Both nixpkgs channels must accept the settings in lib/nixpkgs-config.nix";
       pkgs.runCommandLocal "nixpkgs-config" {} "touch $out";
-    passthru.requiredSystemFeatures = [];
+    passthru = {
+      ci.public = false;
+      requiredSystemFeatures = [];
+    };
   };
 }

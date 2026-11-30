@@ -41,12 +41,26 @@
     });
     checks = lib.genAttrs systems (system:
       {
-        deploy-activate = fakePackage "activate";
-        deploy-schema = fakePackage "deploy" // {ci.runOnce = true;};
+        deploy-activate =
+          fakePackage "activate"
+          // {
+            ci = {
+              public = false;
+              cohort = "deployment";
+            };
+          };
+        deploy-schema =
+          fakePackage "deploy"
+          // {
+            ci = {
+              runOnce = true;
+              public = false;
+            };
+          };
         example = fakePackage "example";
         global = fakePackage "global" // {ci.runOnce = true;};
-        falcon-kernel-test = fakePackage "falcon";
-        host-evaluation-home-test = fakePackage "host";
+        falcon-kernel-test = fakePackage "falcon" // {ci.public = false;};
+        host-evaluation-home-test = fakePackage "host" // {ci.public = false;};
         prompt-conformance-configuration = fakePackage "configuration";
       }
       // lib.optionalAttrs (lib.hasSuffix "-linux" system) {
@@ -74,14 +88,19 @@
       fixtureConfig.flake
       // {
         deploy = throw "Private deploy profiles were evaluated.";
+        # A private check's policy is readable, and every other attribute
+        # fails when it is evaluated.
         checks = lib.mapAttrs (_: checks:
-          checks
-          // {
-            deploy-activate = throw "A private activation check was evaluated.";
-            deploy-schema = throw "A private deploy check was evaluated.";
-            falcon-kernel-test = throw "A private Falcon check was evaluated.";
-            host-evaluation-home-test = throw "A private host check was evaluated.";
-          })
+          lib.mapAttrs (name: check:
+            if (check.ci.public or true)
+            then check
+            else
+              lib.mapAttrs (attribute: value:
+                if attribute == "ci"
+                then value
+                else throw "The private check ${name} was evaluated.")
+              check)
+          checks)
         fixtureConfig.flake.checks;
       };
   };

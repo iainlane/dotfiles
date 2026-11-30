@@ -471,8 +471,9 @@ updater again. The workflow recreates its branch from main on its next run.
 
 `just check` runs the evaluation gate with import from derivation disabled,
 evaluates all supported systems and builds native checks. Cupboard schedules
-checks according to platform, required system features and `ci.runOnce` policy.
-Host-evaluation checks remain private and lazy during public planning.
+checks according to platform, required system features and each check's
+`passthru.ci` policy, which `lib/ci.nix` defines. Host-evaluation checks declare
+`public = false` and remain lazy during public planning.
 
 The public API includes configuration outputs, package/app/check outputs,
 formatter, deployment, Cupboard targets, updater metadata and rendered Nix

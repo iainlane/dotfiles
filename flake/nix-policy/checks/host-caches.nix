@@ -36,10 +36,16 @@ in
           ++ lib.optional (!(lib.elem cupboardSubstituter substituters)) "${hostname}: cupboard.supply is missing from the substituters")
         nativeHosts);
       in {
-        checks.host-evaluation-caches = pkgs.runCommandLocal "host-evaluation-caches" {} (
-          if failures == []
-          then "touch $out"
-          else throw (lib.concatStringsSep "\n" failures)
-        );
+        checks.host-evaluation-caches = lib.lazyDerivation {
+          derivation = pkgs.runCommandLocal "host-evaluation-caches" {} (
+            if failures == []
+            then "touch $out"
+            else throw (lib.concatStringsSep "\n" failures)
+          );
+          passthru = {
+            ci.public = false;
+            requiredSystemFeatures = [];
+          };
+        };
       }
     ).checks

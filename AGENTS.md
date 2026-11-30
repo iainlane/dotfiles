@@ -26,10 +26,18 @@ builds checks for the native system. CI builds checks for every system through
 the Cupboard target lists. Public validation uses native runners for each
 system; publication uses the configured per-system cohorts and remote builders.
 
-Checks remain available locally on every supported system. A check can set
-`passthru.ci.runOnce = true` when CI should run one instance on the validation
-system defined in `lib/ci.nix`. The deployment schema uses this policy;
-activation checks remain on each host's system.
+Checks remain available locally on every supported system. A check declares its
+CI policy in `passthru.ci`, and `lib/ci.nix` applies the defaults:
+
+- `runOnce = true` runs one instance, on the validation system.
+- `public = false` keeps the check out of public validation. Set it on every
+  check that reads the private secrets input or a host's configuration. Wrap
+  such a check in `lib.lazyDerivation`, so that public planning can read the
+  policy without evaluating the check.
+- `cohort = "deployment"` publishes the check with its system's host outputs.
+
+The deployment schema runs once, and the activation checks remain on each host's
+system, in the deployment cohort.
 
 CI builds Linux checks on nixbuild.net, and `lib/nixbuild.nix` lists the system
 features that it supports on each system. Cupboard leaves out a check that

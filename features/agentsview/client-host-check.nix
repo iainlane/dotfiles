@@ -52,6 +52,9 @@ in {
   "host-evaluation-agentsview-client-${hostConfig.name}" = lib.lazyDerivation {
     derivation = assert lib.assertMsg (actual == expected) "AgentsView client services must allow daemon-backed CLI access without a competing supervised daemon";
       pkgs.runCommandLocal "agentsview-client-startup" {} "touch $out";
-    passthru.requiredSystemFeatures = [];
+    passthru = {
+      ci.public = false;
+      requiredSystemFeatures = [];
+    };
   };
 }

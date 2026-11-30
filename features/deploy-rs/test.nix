@@ -76,11 +76,14 @@
     };
     darwin.system = builtins.getContext "${pkgs.hello}";
   };
+  inherit (import ../../lib/ci.nix) policyOf;
   checkPolicy = system: {
     schema = {
-      inherit ((checks system).deploy-schema) ci requiredSystemFeatures;
+      ci = policyOf (checks system).deploy-schema;
+      inherit ((checks system).deploy-schema) requiredSystemFeatures;
     };
     activate = {
+      ci = policyOf (checks system).deploy-activate;
       inherit ((checks system).deploy-activate) requiredSystemFeatures;
     };
   };
@@ -140,10 +143,21 @@
     };
     policy = lib.genAttrs ["aarch64-darwin" "x86_64-linux"] (_: {
       schema = {
-        ci.runOnce = true;
+        ci = {
+          runOnce = true;
+          public = false;
+          cohort = "default";
+        };
         requiredSystemFeatures = [];
       };
-      activate.requiredSystemFeatures = [];
+      activate = {
+        ci = {
+          runOnce = false;
+          public = false;
+          cohort = "deployment";
+        };
+        requiredSystemFeatures = [];
+      };
     });
     checkNames = {
       withoutHosts = ["deploy-schema"];

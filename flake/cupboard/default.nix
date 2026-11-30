@@ -22,7 +22,6 @@
     (import ./checks/targets.nix {
       inherit lib featureResolver;
       inherit (config.dotfiles) hosts username;
-      inherit (config) systems;
       inherit (config.flake) checks;
       inherit (config.flake.deploy) nodes;
       inherit (config.flake) homeConfigurations;
