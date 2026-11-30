@@ -1,20 +1,35 @@
 import type { ExtensionUIContext } from "@earendil-works/pi-coding-agent";
-import { Container, Input, Text, type Component } from "@earendil-works/pi-tui";
-import { expect, it, vi } from "vitest";
+import {
+  Container,
+  Input,
+  Text,
+  TuiAltScreen,
+  type Component,
+  type TuiMode,
+} from "@earendil-works/pi-tui";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import type { DockVisibility } from "#footer/ui/dock/dock-guard.ts";
 import { DockHost } from "#footer/ui/dock/dock-host.ts";
 import { editorFixture } from "#test/support/editor.ts";
 import { runtimeFixture } from "#test/support/runtime.ts";
 
-async function harness(visibility?: DockVisibility) {
-  const { tui } = editorFixture();
+async function harness(visibility?: DockVisibility, mode: TuiMode = "regular") {
+  const editor = editorFixture();
+  const tui =
+    mode === "fullscreen" ? new TuiAltScreen(editor.tui.terminal) : editor.tui;
   const { context } = await runtimeFixture();
   const theme = context.ui.theme;
   const root = new Container();
   const original = new Input();
   original.setValue("draft 界é");
   root.addChild(original);
-  tui.addChild(root);
+  if (tui instanceof TuiAltScreen) {
+    tui.setLayoutRoot(root);
+    tui.start();
+    onTestFinished(() => tui.stop());
+  } else {
+    tui.addChild(root);
+  }
   tui.setFocus(original);
   const widgetContainer = new Container();
   root.addChild(widgetContainer);
@@ -86,6 +101,8 @@ it("waits for a nested overlay to release its native return target", async () =>
   const popup = new Input();
   const overlay = h.tui.showOverlay(popup);
   h.host.close();
+  h.tui.renderNow();
+  await Promise.resolve();
   expect({
     popup: h.tui.getFocusedComponent() === popup,
     widgets: h.widgets.size,
@@ -96,6 +113,79 @@ it("waits for a nested overlay to release its native return target", async () =>
     focus: h.tui.getFocusedComponent() === h.original,
     widgets: h.widgets.size,
   }).toStrictEqual({ focus: true, widgets: 0 });
+});
+
+describe.each(["regular", "fullscreen"] as const)("%s renderer", (mode) => {
+  it.each([false, true])(
+    "closes after an overlay yields focus to the editor (settled: %s)",
+    async (settled) => {
+      const h = await harness(undefined, mode);
+      const opened = h.host.open(() => new Input());
+      const overlay = h.tui.showOverlay(new Input());
+      if (settled) {
+        await Promise.resolve();
+      }
+      overlay.unfocus({ target: h.original });
+      h.host.close();
+      expect({
+        focus: h.tui.getFocusedComponent() === h.original,
+        overlay: h.tui.hasOverlay(),
+        widgets: h.widgets.size,
+        close: await Promise.race([opened, Promise.resolve("pending")]),
+      }).toStrictEqual({
+        focus: true,
+        overlay: true,
+        widgets: 0,
+        close: undefined,
+      });
+      overlay.hide();
+    },
+  );
+
+  it.each([false, true])(
+    "finishes a deferred close after an overlay yields focus (hidden: %s)",
+    async (hidden) => {
+      const h = await harness(undefined, mode);
+      const opened = h.host.open(() => new Input());
+      const overlay = h.tui.showOverlay(new Input());
+      await Promise.resolve();
+      h.host.close();
+
+      overlay.unfocus({ target: h.original });
+      overlay.setHidden(hidden);
+      h.tui.renderNow();
+      await Promise.resolve();
+      expect({
+        focus: h.tui.getFocusedComponent() === h.original,
+        widgets: h.widgets.size,
+        close: await Promise.race([opened, Promise.resolve("pending")]),
+      }).toStrictEqual({ focus: true, widgets: 0, close: undefined });
+      overlay.hide();
+    },
+  );
+  it.each([false, true])(
+    "redirects focus returned to a removed dock (still owns editor: %s)",
+    async (owned) => {
+      const h = await harness(undefined, mode);
+      const opened = h.host.open(() => new Input());
+      const overlay = h.tui.showOverlay(new Input());
+      overlay.unfocus({ target: h.original });
+      h.host.close();
+      await opened;
+
+      if (!owned) {
+        h.loseOwnership();
+      }
+      overlay.focus();
+      overlay.hide();
+      await Promise.resolve();
+
+      expect({
+        focus: h.tui.getFocusedComponent(),
+        widgets: h.widgets.size,
+      }).toStrictEqual({ focus: owned ? h.original : null, widgets: 0 });
+    },
+  );
 });
 
 it("closes while an overlay opened from another component has focus", async () => {

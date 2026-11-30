@@ -116,7 +116,9 @@ export class Customiser {
     });
     const host = new DockHost(
       ctx.ui,
-      () => active() && ctx.ui.getEditorComponent() === factory,
+      () =>
+        (this.current === undefined || active()) &&
+        ctx.ui.getEditorComponent() === factory,
       {
         keys,
         theme: () => ctx.ui.theme,
