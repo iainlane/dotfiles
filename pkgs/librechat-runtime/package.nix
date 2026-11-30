@@ -55,7 +55,10 @@ in
       runHook postInstallCheck
     '';
 
-    passthru.tests.deployment = callPackage ./deploy.test.nix {inherit pnpm;};
+    passthru = {
+      tests.deployment = callPackage ./deploy.test.nix {inherit pnpm;};
+      vmTestFixtures = ./packages/runtime/test/vm/fixtures;
+    };
 
     meta = {
       description = "Private LibreChat service and conversation VM controller";

@@ -47,7 +47,7 @@
             else "kvm";
         };
       };
-      codeSource = pkgs.callPackage ../../../pkgs/librechat-code/source.nix {};
+      codeSource = pkgs.librechat-code.src;
       bashVersion = builtins.replaceStrings ["p"] ["."] pkgs.librechat-code.runtimes.bash.version;
       bash = lib.getExe guestPkgs.bash;
       coreutils = toString guestPkgs.coreutils;
@@ -61,10 +61,8 @@
     } ''
       export HOME="$TMPDIR/home"
       mkdir -p "$HOME"
-      mkdir -p runtime/test/fixtures
-      cp ${../../../pkgs/librechat-runtime/packages/runtime/test/vm/fixtures/workspace.ts} runtime/test/fixtures/workspace.ts
-      cp ${../../../pkgs/librechat-runtime/packages/runtime/test/vm/fixtures/accelerator.ts} runtime/test/fixtures/accelerator.ts
-      cp ${../../../pkgs/librechat-runtime/packages/runtime/test/vm/fixtures/diagnostics.ts} runtime/test/fixtures/diagnostics.ts
+      mkdir -p runtime/test
+      cp -r ${pkgs.librechat-runtime.vmTestFixtures} runtime/test/fixtures
       ln -s ${pkgs.librechat-runtime}/lib/librechat-runtime/node_modules runtime/node_modules
       cp ${pkgs.librechat-runtime}/lib/librechat-runtime/package.json runtime/package.json
       ${lib.getExe pkgs.nodejs_24} --disable-wasm-trap-handler runtime/test/fixtures/workspace.ts ${configuration}
