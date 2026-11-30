@@ -6,7 +6,7 @@
   upstream = lib.makeOverridable ({extraPackages ? []}: pkgs.runCommand "override-fixture" {inherit extraPackages;} ''touch "$out"'') {};
   modified = call {
     inherit pkgs;
-    path = ../flake/local-packages/checks/modified-package.nix;
+    path = ./local-package.fixture.nix;
     args.upstreamPackage = upstream;
   };
   overridden = modified.override {extraPackages = ["extra"];};
