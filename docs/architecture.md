@@ -319,9 +319,9 @@ exports `legacyPackages.<system>.slowChecks`. The router filters availability
 and rejects flattened-name collisions. The inherited Caddy, LibreChat, Podman
 and Starship VM suites use `slowTests`; their focused package and updater checks
 remain normal checks. On the Linux validation system, CI builds slow suites and
-the `local-packages` aggregate of discovered local packages. A package
-can set `passthru.ci.aggregatePackage` to build a smaller variant in that
-aggregate. The individual package output still provides the full package.
+the `local-packages` aggregate of discovered local packages. A package can set
+`passthru.ci.aggregatePackage` to build a smaller variant in that aggregate. The
+individual package output still provides the full package.
 
 Each package declares `passthru.maintenance.source`: `input`, `release`, `pin`,
 `repository` or `derived`. Input-following packages specify `inputs`; derived

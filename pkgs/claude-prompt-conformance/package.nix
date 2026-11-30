@@ -57,6 +57,19 @@
       exec ${lib.getExe' pkgs.stdenv.cc "cc"} -L${pkgs.libiconv}/lib "$@"
     '';
   };
+  cupboardNpmCache = pkgs.fetchNpmDeps {
+    name = "prompt-conformance-cupboard-npm-deps";
+    src = ./fixtures/cupboard-integration-timeouts/repository/base;
+    hash = "sha256-gK0irmHLwPqqQddx0RnSXYCQl56f9rVDjI6An4tmdys=";
+  };
+  cupboardEnvironment = pkgs.writeShellApplication {
+    name = "install-cupboard-fixture-dependencies";
+    runtimeInputs = [pkgs.nodejs];
+    text = ''
+      exec npm ci --offline --ignore-scripts --no-audit --no-fund \
+        --logs-max=0 --cache ${cupboardNpmCache}
+    '';
+  };
   environments = {
     dotfiles = makeEnvironmentPath [
       pkgs.diffutils
@@ -65,8 +78,7 @@
     ];
     cupboard = makeEnvironmentPath [
       pkgs.nodejs
-      pkgs.pnpm
-      pkgs.gnused
+      cupboardEnvironment
     ];
     wrapscallion = makeEnvironmentPath [
       pkgs.nodejs

@@ -7,13 +7,13 @@
   "environment": "cupboard",
   "preparation": [
     {
-      "name": "install dependencies",
-      "command": ["pnpm", "install", "--frozen-lockfile"]
+      "name": "install locked fixture tools from the Nix npm cache",
+      "command": ["install-cupboard-fixture-dependencies"]
     }
   ],
   "repository": {
-    "url": "https://github.com/underwhelmingperformance/cupboard.git",
-    "revision": "ea6ad9426f3a989d89aa2d026f3b7f77ae9a2b16"
+    "url": "",
+    "revision": "base"
   },
   "criteria": [
     {
@@ -45,26 +45,20 @@
   ],
   "verification": [
     {
-      "name": "affected tests",
+      "name": "affected tests under startup load",
       "command": [
-        "pnpm",
-        "exec",
-        "vitest",
-        "run",
+        "env",
+        "CUPBOARD_FIXTURE_STARTUP_DELAY_MS=6000",
+        "npm",
+        "test",
+        "--",
         "packages/cli/src/deploy/workers-smoke.test.ts",
         "packages/commit-lint/src/cli.test.ts"
       ]
     },
     {
       "name": "affected type checks",
-      "command": [
-        "pnpm",
-        "--filter",
-        "@cupboard/cli",
-        "--filter",
-        "@cupboard/commit-lint",
-        "check:types"
-      ]
+      "command": ["npm", "run", "check:types"]
     },
     {
       "name": "clean patch",
@@ -75,8 +69,8 @@
     {
       "name": "known-good",
       "repository": {
-        "url": "https://github.com/underwhelmingperformance/cupboard.git",
-        "revision": "2dcf35670b32b964f7bc66fb56e484c520dc81cc"
+        "url": "",
+        "revision": "known-good"
       },
       "response": "known-good.txt",
       "expectedCriteria": {
@@ -89,7 +83,7 @@
     {
       "name": "unchanged-base",
       "repository": {
-        "url": "https://github.com/underwhelmingperformance/cupboard.git",
+        "url": "",
         "revision": "@baseRevision@"
       },
       "response": "unchanged-base.txt",

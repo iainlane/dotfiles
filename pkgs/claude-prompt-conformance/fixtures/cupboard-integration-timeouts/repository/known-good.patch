@@ -1,0 +1,65 @@
+diff --git a/packages/cli/src/deploy/workers-smoke.test.ts b/packages/cli/src/deploy/workers-smoke.test.ts
+index 33f6f74..2e0ca87 100644
+--- a/packages/cli/src/deploy/workers-smoke.test.ts
++++ b/packages/cli/src/deploy/workers-smoke.test.ts
+@@ -31,3 +31,7 @@ afterAll(async () => {
+-it("dispatches to the second Worker and its Durable Object", async () => {
+-  await delay(Number(process.env.CUPBOARD_FIXTURE_STARTUP_DELAY_MS ?? 0));
+-  const response = await workers.dispatchFetch("http://fixture.test/count");
++// The first dispatch starts workerd and both Workers, including the Durable Object.
++it(
++  "dispatches to the second Worker and its Durable Object",
++  { timeout: 30_000 },
++  async () => {
++    await delay(Number(process.env.CUPBOARD_FIXTURE_STARTUP_DELAY_MS ?? 0));
++    const response = await workers.dispatchFetch("http://fixture.test/count");
+@@ -35,3 +39,4 @@ it("dispatches to the second Worker and its Durable Object", async () => {
+-  expect(response.status).toBe(200);
+-  expect(await response.json()).toEqual({ count: 1 });
+-});
++    expect(response.status).toBe(200);
++    expect(await response.json()).toEqual({ count: 1 });
++  },
++);
+diff --git a/packages/commit-lint/src/cli.test.ts b/packages/commit-lint/src/cli.test.ts
+index 3b52ca1..6b01053 100644
+--- a/packages/commit-lint/src/cli.test.ts
++++ b/packages/commit-lint/src/cli.test.ts
+@@ -5,0 +6,2 @@ const exec = promisify(execFile);
++// Each test starts a Node process and transforms its TypeScript entry point.
++const cliTimeout = 30_000;
+@@ -16,2 +18,5 @@ function lint(subject: string) {
+-it("accepts a conventional commit subject", async () => {
+-  const result = await lint("fix: preserve the package version");
++it(
++  "accepts a conventional commit subject",
++  { timeout: cliTimeout },
++  async () => {
++    const result = await lint("fix: preserve the package version");
+@@ -19,3 +24,4 @@ it("accepts a conventional commit subject", async () => {
+-  expect(result.stdout).toBe("valid commit subject\n");
+-  expect(result.stderr).toBe("");
+-});
++    expect(result.stdout).toBe("valid commit subject\n");
++    expect(result.stderr).toBe("");
++  },
++);
+@@ -23,7 +29,11 @@ it("accepts a conventional commit subject", async () => {
+-it("rejects a subject without a conventional type", async () => {
+-  await expect(lint("update the package")).rejects.toMatchObject({
+-    code: 1,
+-    stdout: "",
+-    stderr: "expected a conventional commit subject\n",
+-  });
+-});
++it(
++  "rejects a subject without a conventional type",
++  { timeout: cliTimeout },
++  async () => {
++    await expect(lint("update the package")).rejects.toMatchObject({
++      code: 1,
++      stdout: "",
++      stderr: "expected a conventional commit subject\n",
++    });
++  },
++);
