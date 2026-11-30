@@ -34,7 +34,7 @@
       ":"
       (lib.makeBinPath [
         pkgs.nodejs
-        inputs.llm-agents-codex.packages.${system}.codex
+        inputs.llm-agents.packages.${system}.codex
       ])
       "--set-default"
       "CLAUDE_CODE_TMPDIR"
