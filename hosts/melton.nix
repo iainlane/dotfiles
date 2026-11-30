@@ -9,6 +9,7 @@ in {
     features = [
       features.agentsview
       features.ai.claude-code.teamclaude.frontend
+      features.ai.exa-mcp
       features.ai.rea
       features.inference.ollama
       features.inference.librechat

@@ -1,6 +1,6 @@
 {config, ...}: {
   imports = [
-    (import ./mcp-server-set.nix {})
+    ./mcp-server-set.nix
   ];
 
   # Mirror the set into programs.mcp for upstream `enableMcpIntegration`

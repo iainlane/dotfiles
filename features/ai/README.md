@@ -18,10 +18,12 @@ These children are optional:
 | `ai.claude-code.teamclaude`          | Pool Claude accounts through a local proxy   |
 | `ai.claude-code.teamclaude.frontend` | Add Claude API conversion before TeamClaude  |
 | `ai.cloudflare-mcp`                  | Cloudflare account and documentation servers |
+| `ai.exa-mcp`                         | Exa search server, using the host's API key  |
 | `ai.rea`                             | Reverse-engineering tools and workflow       |
 
 The `home` feature includes TeamClaude and the Cloudflare servers on hosts with
-`ai`. Select REA or the TeamClaude frontend explicitly when needed.
+`ai`. Select Exa, REA or the TeamClaude frontend explicitly when needed. Exa
+reads its key from `user-exa.yaml` in the host's secrets directory.
 
 Tool-specific guides:
 

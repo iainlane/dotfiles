@@ -1,10 +1,5 @@
 {
-  declareSopsSecrets ? true,
-  secretPath ? null,
-}: {
   config,
-  hostConfig,
-  inputs,
   lib,
   pkgs,
   pkgs-unstable,
@@ -12,58 +7,6 @@
 }: let
   registry = pkgs-unstable.mcpServerRegistry;
   remoteServers = import ./mcp-remote-servers.nix;
-
-  resolvedSecretPath =
-    if secretPath != null
-    then secretPath
-    else name: config.sops.secrets.${name}.path;
-
-  exaServer = {apiKeyFile}:
-    pkgs.mkMcpRemoteServer {
-      name = "exa";
-      inherit (remoteServers.exa) url;
-      envFiles.EXA_API_KEY = apiKeyFile;
-      headerEnv.${remoteServers.exa.token.header} = "EXA_API_KEY";
-    };
-
-  hostSecretServerDefinitions = {
-    exa = {
-      file = "user-exa.yaml";
-      key = "exa_api_key";
-      server = apiKeyFile: exaServer {inherit apiKeyFile;};
-      nativeServer = apiKeyFile: {
-        inherit (remoteServers.exa) url;
-        sourceCommand = (exaServer {inherit apiKeyFile;}).command;
-        headerFiles.${remoteServers.exa.token.header} = {
-          file = apiKeyFile;
-          prefix = "";
-        };
-      };
-    };
-  };
-
-  availableSecretServers =
-    lib.filterAttrs
-    (_name: definition: builtins.pathExists (inputs.secrets + "/${hostConfig.name}/${definition.file}"))
-    hostSecretServerDefinitions;
-
-  secretServers = {
-    servers = lib.mapAttrs (_name: definition: definition.server (resolvedSecretPath definition.key)) availableSecretServers;
-
-    nativeServers = lib.mapAttrs (_name: definition: definition.nativeServer (resolvedSecretPath definition.key)) availableSecretServers;
-
-    sopsSecrets =
-      lib.optionalAttrs declareSopsSecrets
-      (lib.mapAttrs' (
-          _name: definition:
-            lib.nameValuePair definition.key {
-              sopsFile = inputs.secrets + "/${hostConfig.name}/${definition.file}";
-            }
-        )
-        availableSecretServers);
-  };
-
-  servers = registry.servers // secretServers.servers;
 
   # Servers use one common shape (`url` for remote, `command`/`args` for
   # local); this module seeds the set and features add to it, with the module
@@ -118,22 +61,12 @@ in {
     };
   };
 
-  config = lib.mkMerge [
-    {
-      dotfiles.ai.mcpServers = lib.mkMerge ([servers] ++ lib.mapAttrsToList (_: bundle: bundle.mcpServers) config.dotfiles.ai.bundles);
-      dotfiles.ai.mcpNativeServers =
-        {
-          context7 = {
-            inherit (remoteServers.context7) url;
-            sourceCommand = registry.servers.context7.command;
-            headerFiles = {};
-          };
-        }
-        // secretServers.nativeServers;
-    }
-
-    (lib.mkIf (secretServers.sopsSecrets != {}) {
-      sops.secrets = secretServers.sopsSecrets;
-    })
-  ];
+  config.dotfiles.ai = {
+    mcpServers = lib.mkMerge ([registry.servers] ++ lib.mapAttrsToList (_: bundle: bundle.mcpServers) config.dotfiles.ai.bundles);
+    mcpNativeServers.context7 = {
+      inherit (remoteServers.context7) url;
+      sourceCommand = registry.servers.context7.command;
+      headerFiles = {};
+    };
+  };
 }

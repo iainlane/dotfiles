@@ -9,6 +9,7 @@ in {
     motd = halls.bonington;
     features = [
       features.agentsview
+      features.ai.exa-mcp
       features.base
       features.nixbuild-builder
       features.desktop

@@ -19,6 +19,7 @@ in {
     ./codex
     ./copilot-cli
     ./crush
+    ./exa-mcp
     ./herdr
     ./opencode
     ./pi
@@ -31,7 +32,8 @@ in {
   dotfiles.features.ai = {
     inherit (promptOutputs) apps;
     checks = [promptOutputs.checks ./credentials-check.nix ./mcp-server-check.nix ./skill-tree-check.nix];
-    # Hosts or features must explicitly include claude-desktop and cloudflare-mcp.
+    # Hosts or features must explicitly include claude-desktop, cloudflare-mcp
+    # and exa-mcp.
     includes = with children; [
       antigravity-cli
       copilot-cli
