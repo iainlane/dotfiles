@@ -13,7 +13,7 @@
     inherit pkgs-unstable inputs system;
   };
   toolsSpec = import ./tools.nix {
-    inherit pkgs;
+    inherit pkgs pkgs-unstable;
     inherit (flakeContext) pkgs-stable;
   };
 

@@ -1,11 +1,11 @@
 {
   pkgs,
   pkgs-stable,
+  pkgs-unstable,
 }: {
   inherit
     (pkgs)
     alejandra
-    ansible-lint
     bacon
     deadnix
     delve
@@ -25,6 +25,7 @@
     zizmor
     ;
 
+  inherit (pkgs-unstable) ansible-lint;
   inherit (pkgs-stable) hadolint;
   inherit (pkgs.rubyPackages) htmlbeautifier;
 
