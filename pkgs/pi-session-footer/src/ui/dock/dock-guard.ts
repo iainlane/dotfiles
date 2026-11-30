@@ -62,10 +62,11 @@ export class DockGuard {
     }
     const screen = visibleScreen(this.tui);
     this.unsupported = screen === undefined;
+    const preview = this.options.previewLines();
     if (
       screen &&
       containsRenderedBlock(screen, this.target.lines()) &&
-      containsRenderedBlock(screen, this.options.previewLines())
+      (preview.length === 0 || containsRenderedBlock(screen, preview))
     ) {
       if (this.retrying) {
         this.retrying = false;

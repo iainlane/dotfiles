@@ -294,7 +294,7 @@ export class CustomiserView
     }
     const transaction = this.env.transaction;
     const unsaved =
-      transaction.dirty ||
+      transaction.needsSave ||
       JSON.stringify(transaction.presentation) !==
         JSON.stringify(transaction.document);
     const fallback = this.env.presentationMode() === "fallback";

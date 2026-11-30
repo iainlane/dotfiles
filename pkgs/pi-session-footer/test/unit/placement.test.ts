@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { fitFooterRow } from "#footer/rendering/render.ts";
 import { layoutFooter } from "#test/support/layout.ts";
 import { resolveSettings } from "#footer/configuration/settings.ts";
 import { createSnapshot } from "#footer/domain/state.ts";
@@ -301,3 +302,53 @@ it.each([1, 2, 5, 10, 20])("fits expanded decoration at width %i", (width) => {
   );
   expect(visibleWidth(frame.top.text)).toBeLessThanOrEqual(width);
 });
+
+function singlePartReading(id: "git" | "model", value: string) {
+  return {
+    id,
+    state: "available" as const,
+    reason: "",
+    details: [],
+    parts: [
+      {
+        key: id,
+        variants: [value],
+        tokens: [[{ kind: "text" as const, value }]],
+        priority: 1,
+      },
+    ],
+  };
+}
+it.each([
+  { width: 16, parts: ["aaaaaaaaaa", "bb…"], used: 16 },
+  { width: 11, parts: ["aaaaaaaaaa", ""], used: 10 },
+])(
+  "truncates the last visible part to the width that remains: $width",
+  ({ width, parts, used }) => {
+    const pending = layoutFooter(
+      createSnapshot(0, "/demo"),
+      { top: 80, bottom: 0 },
+      { settings: resolveSettings({}) },
+    );
+    const observation = {
+      ...pending,
+      readings: {
+        ...pending.readings,
+        git: singlePartReading("git", "a".repeat(10)),
+        model: singlePartReading("model", "b".repeat(10)),
+      },
+    };
+    const settings = resolveSettings({
+      "top-left": ["git", "model"],
+      "top-right": [],
+    });
+    const fitted = fitFooterRow(observation, settings, {
+      placement: "top",
+      width,
+    });
+    expect({
+      used: visibleWidth(fitted.row.text),
+      parts: fitted.placements.map((placement) => placement.parts[0]?.value),
+    }).toStrictEqual({ used, parts });
+  },
+);

@@ -57,6 +57,24 @@ it.each([0, 1, 2, 3, 5])(
     );
   },
 );
+it("colours the ellipsis like the last kept run", () => {
+  const painted = paintText([
+    ...p.text(styles.label, "ab").runs,
+    ...p.text(styles.text, "cd").runs,
+  ]);
+  const runs = truncateText(painted, 3).runs.map(({ value, colour }) => ({
+    value,
+    colour,
+  }));
+  const kept = painted.runs[0]?.colour;
+  expect({ kept, runs }).toStrictEqual({
+    kept: "muted",
+    runs: [
+      { value: "ab", colour: kept },
+      { value: "…", colour: kept },
+    ],
+  });
+});
 it("preserves grouped hyperlinks without changing the original text", () => {
   const original = p.symbol(styles.text, "G", " main", { primary: true });
   const linked = p.link(original, "https://example.test/pr/1");

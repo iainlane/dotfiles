@@ -52,7 +52,7 @@ export interface SettingsFileSystem {
   fchmodSync: (descriptor: number, mode: number) => void;
   fsyncSync: (descriptor: number) => void;
   lstatSync: (path: string) => Stats;
-  openSync: (path: string, flags: number, mode: number) => number;
+  openSync: (path: string, flags: number, mode?: number) => number;
   readFileSync: (path: string, encoding: "utf8") => string;
   realpathSync: (path: string) => string;
   renameSync: (oldPath: string, newPath: string) => void;
@@ -403,7 +403,9 @@ export class NodeSettingsStore implements SettingsStore {
       if (checked.kind !== "file" || checked.path !== target.path) {
         throw new SettingsDestinationChangedError(target.path);
       }
-      this.files.renameSync(temporary, target.path);
+      this.updateDirectory(dirname(target.path), () =>
+        this.files.renameSync(temporary, target.path),
+      );
     } catch (error) {
       if (error instanceof SettingsStoreError) {
         throw error;
@@ -414,6 +416,21 @@ export class NodeSettingsStore implements SettingsStore {
         this.files.closeSync(descriptor);
       }
       this.files.rmSync(temporary, { force: true });
+    }
+  }
+
+  // The file flush precedes the rename. The directory flush persists the
+  // rename or removal itself.
+  private updateDirectory(path: string, update: () => void): void {
+    const descriptor = this.files.openSync(
+      path,
+      constants.O_RDONLY | constants.O_DIRECTORY,
+    );
+    try {
+      update();
+      this.files.fsyncSync(descriptor);
+    } finally {
+      this.files.closeSync(descriptor);
     }
   }
 
@@ -430,7 +447,9 @@ export class NodeSettingsStore implements SettingsStore {
     }
     this.current(current.snapshot);
     try {
-      this.files.rmSync(current.user.path);
+      this.updateDirectory(dirname(current.user.path), () =>
+        this.files.rmSync(current.user.path),
+      );
     } catch (error) {
       throw new SettingsRemoveError(current.user.path, { cause: error });
     }
