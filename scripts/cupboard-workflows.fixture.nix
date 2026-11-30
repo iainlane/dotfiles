@@ -166,8 +166,11 @@
         features.inference.librechat = {};
         featureResolver = {};
         modelCatalog = {};
+        guestDefinition = {};
       }) {
         inherit lib system;
+        buildSystem = _: _: throw "Scheduling built the LibreChat guest.";
+        pkgs-stable = {};
         flakeContext = {};
         flakeContexts = lib.genAttrs systems (_: {});
         inputs =

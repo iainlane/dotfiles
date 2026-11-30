@@ -1,29 +1,32 @@
 {
-  inputs,
+  buildSystem,
   lib,
   pkgs,
-  flakeContexts,
   ...
 }: let
-  inherit (import ../../../lib/channels.nix {inherit inputs;}) channelFor;
   architecture = pkgs.stdenv.hostPlatform.parsed.cpu.name;
   workspace = channel: let
-    guestChannel = channelFor {
-      inherit channel;
-      inherit (flakeContexts."${architecture}-linux") pkgs pkgs-stable;
-    };
-    guestPkgs = guestChannel.primary;
-    inherit (guestChannel.unstable) librechat-code librechat-runtime;
-    guest = import ./guest-image.nix {
-      inherit (guestChannel) nixpkgs;
-      inherit librechat-code librechat-runtime;
-      diagnostics = true;
-      pkgs = guestPkgs;
-      servers = {};
-      skills = guestPkgs.emptyDirectory;
-      skillPackages = [];
-      archiveCli = guestPkgs.writeShellScriptBin "agentsview" "exit 1";
-    };
+    instance =
+      (buildSystem "librechat-guest" {
+        system = "${architecture}-linux";
+        inherit channel;
+      }).extendModules {
+        modules = [
+          ({
+            lib,
+            pkgs,
+            ...
+          }: {
+            dotfiles.inference.librechat.guest = {
+              diagnostics = true;
+              mcpServers = lib.mkForce {};
+              skills = lib.mkForce pkgs.emptyDirectory;
+            };
+          })
+        ];
+      };
+    guest = instance.config.system.build.librechat;
+    guestPkgs = instance.pkgs;
     configuration = pkgs.writeText "librechat-workspace-test.json" (builtins.toJSON {
       manifest = {
         programs = {
@@ -45,7 +48,7 @@
         };
       };
       codeSource = pkgs.callPackage ../../../pkgs/librechat-code/source.nix {};
-      bashVersion = builtins.replaceStrings ["p"] ["."] librechat-code.runtimes.bash.version;
+      bashVersion = builtins.replaceStrings ["p"] ["."] pkgs.librechat-code.runtimes.bash.version;
       bash = lib.getExe guestPkgs.bash;
       coreutils = toString guestPkgs.coreutils;
       system = guestPkgs.stdenv.hostPlatform.system;

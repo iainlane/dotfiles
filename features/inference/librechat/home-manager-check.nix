@@ -2,18 +2,21 @@
   features,
   featureResolver,
   modelCatalog,
+  guestDefinition,
 }: {
+  buildSystem,
   inputs,
   lib,
   pkgs,
+  pkgs-stable,
   system,
-  flakeContext,
   flakeContexts,
   ...
 }: let
   mkAssertionCheck = import ../../../lib/assertion-check.nix {inherit lib pkgs;};
-  inherit (import ../../../lib/home.nix {inherit inputs lib featureResolver;}) mkHomeConfiguration;
+  inherit (import ../../../lib/home.nix {inherit inputs lib featureResolver;}) mkHomeConfiguration mkHomeSpecialArgs;
   inherit (import ../../../lib/channels.nix {inherit inputs;}) channelFor;
+  systemInstances = import ../../../lib/system-instances.nix {inherit lib featureResolver;};
 
   hostConfig = {
     name = "librechat-fixture";
@@ -25,31 +28,33 @@
     inherit system;
     channel = "unstable";
     homeDirectory = "/home/fixture";
+    flakePath = "/home/fixture/dotfiles";
     features = [features.inference.librechat];
     excludes = [];
   };
 
-  # The fixture host selects only LibreChat, so give it the shared skills
-  # directly. A real host gets them through `ai.skills`.
-  sharedSkills =
-    (lib.evalModules {
-      specialArgs = {inherit inputs;};
-      modules = [../../ai/skill-registry.nix ../../ai/shared-skills.nix];
-    }).config;
+  guestParameters = host: systemInstances.parametersOf guestDefinition host;
 
   makeHome = extra: let
-    host = hostConfig // (extra.hostConfig or {});
+    record = hostConfig // (extra.hostConfig or {});
+    host =
+      record
+      // {
+        featureNames = featureResolver.featureNames {
+          inherit (record) features excludes;
+          context = featureResolver.contextForHost record;
+        };
+      };
   in
     mkHomeConfiguration {
       homeManager = inputs.home-manager;
       inherit pkgs;
       extraSpecialArgs =
-        {
-          inherit inputs modelCatalog flakeContext flakeContexts;
+        mkHomeSpecialArgs {
           hostConfig = host;
-          defaultModels = modelCatalog.defaults;
-          pkgs-unstable = pkgs;
-          agentSkills = sharedSkills;
+          hostInventory = {};
+          inherit modelCatalog pkgs pkgs-stable flakeContexts;
+          systems.librechat-guest = buildSystem "librechat-guest" (guestParameters host);
         }
         // (extra.specialArgs or {});
       modules =
@@ -73,24 +78,19 @@
   home = makeHome {};
   control = lib.findFirst (package: lib.getName package == "librechatctl") (throw "The LibreChat control wrapper is missing.") home.config.home.packages;
 
-  unusedGuest = {
+  unusedGuest.config.system.build.librechat = {
     image = "/unused/image";
     kernel = "/unused/kernel";
     initrd = "/unused/initrd";
     init = "/unused/init";
+    skills = pkgs.emptyDirectory;
+    localMcpServers = [];
   };
 
   bundleHome = excludeBundles: (makeHome {
-    specialArgs.librechatGuest = unusedGuest;
     modules = [
       {
-        dotfiles.ai.bundles.fixture = {
-          mcpServers.fixture-server.command = "/fixture/bin/server";
-          skills.fixture-skill.source.inline = {
-            frontmatter.description = "Fixture skill.";
-            body = "Fixture skill.\n";
-          };
-        };
+        dotfiles.ai.bundles.fixture.mcpServers.fixture-server.command = "/fixture/bin/server";
         dotfiles.inference.librechat.excludeBundles = excludeBundles;
       }
     ];
@@ -101,24 +101,27 @@
   excludedManifest = excludedBundle.dotfiles.inference.librechat.manifest.value;
 
   startupHome = makeHome {
-    specialArgs.librechatGuest = unusedGuest;
+    specialArgs.systems.librechat-guest = unusedGuest;
     modules = [
       {
-        dotfiles.ai = {
-          mcpServers = lib.mkForce {
+        dotfiles = {
+          ai.mcpServers = lib.mkForce {
             oauth-fixture = {
               url = "https://oauth.fixture.invalid/mcp";
               startup = false;
               requiresOAuth = true;
             };
           };
-          skills = lib.mkForce {};
-        };
-        dotfiles.inference.librechat = {
-          ollamaUrl = null;
-          anthropicKeyFile = toString (pkgs.writeText "librechat-fixture-anthropic-key" "fixture-key");
-          openaiKeyFile = null;
-          openrouterKeyFile = null;
+          # Claude Code's default exclusions list servers that are missing
+          # from the fixture's server set, and its module rejects an exclusion
+          # for a missing server.
+          claudeCode.excludeMcpServers = lib.mkForce [];
+          inference.librechat = {
+            ollamaUrl = null;
+            anthropicKeyFile = toString (pkgs.writeText "librechat-fixture-anthropic-key" "fixture-key");
+            openaiKeyFile = null;
+            openrouterKeyFile = null;
+          };
         };
       }
     ];
@@ -247,27 +250,30 @@ in {
 
   librechat-guest-channel = let
     channels = ["stable" "unstable"];
-    guest = channel: (makeHome {hostConfig = {inherit channel;};}).config.dotfiles.inference.librechat.manifest.value.guest;
 
-    # The guest's `init` is in its system toplevel, whose name ends with the
-    # NixOS version.
-    guestVersion = channel: lib.last (lib.splitString "-" (baseNameOf (dirOf (guest channel).init)));
+    guestChannel = channel: (guestParameters (hostConfig // {inherit channel;})).channel;
+
+    guest = channel: (buildSystem "librechat-guest" (guestParameters (hostConfig // {inherit channel;}))).config;
+
+    guestVersion = channel: (guest channel).system.nixos.version;
 
     nixpkgsVersion = channel:
       (channelFor {
-        inherit channel;
-        inherit (flakeContext) pkgs pkgs-stable;
+        inherit channel pkgs pkgs-stable;
       }).nixpkgs.lib.version;
   in
     mkAssertionCheck {
       name = "librechat-guest-channel";
       assertions = [
         {
-          assertion = lib.genAttrs channels guestVersion == lib.genAttrs channels nixpkgsVersion;
+          assertion =
+            lib.genAttrs channels guestChannel
+            == lib.genAttrs channels lib.id
+            && lib.genAttrs channels guestVersion == lib.genAttrs channels nixpkgsVersion;
           message = "The LibreChat guest system must come from the host's nixpkgs channel.";
         }
         {
-          assertion = lib.all (channel: !builtins.hasContext (guest channel).init) channels;
+          assertion = lib.all (channel: !builtins.hasContext (guest channel).system.build.librechat.init) channels;
           message = "The LibreChat guest init path must not add a host store reference.";
         }
       ];
@@ -275,21 +281,17 @@ in {
 
   librechat-bundle-exclusion = let
     actual = {
-      shared = {
-        server = excludedBundle.dotfiles.ai.mcpServers ? fixture-server;
-        skill = excludedBundle.dotfiles.ai.skills ? fixture-skill;
-      };
-      librechat.server = lib.elem "fixture-server" excludedManifest.localMcpServers;
+      shared = excludedBundle.dotfiles.ai.mcpServers ? fixture-server;
+      librechat = lib.elem "fixture-server" (excludedManifest.localMcpServers ++ lib.attrNames excludedManifest.mcpServers);
       unknownBundleRejected = !(builtins.tryEval (bundleHome ["missing"]).config.home.username).success;
+      unavailableServerRejected = !(builtins.tryEval (bundleHome []).config.home.username).success;
     };
 
     expected = {
-      shared = {
-        server = true;
-        skill = true;
-      };
-      librechat.server = false;
+      shared = true;
+      librechat = false;
       unknownBundleRejected = true;
+      unavailableServerRejected = true;
     };
   in
     mkAssertionCheck {
@@ -297,12 +299,11 @@ in {
       assertions = [
         {
           assertion = actual == expected;
-          message = "LibreChat must leave out every MCP server and skill of an excluded bundle, and the shared registries must keep them.";
+          message = "LibreChat must leave out every MCP server of an excluded bundle, reject a server that neither the host nor the guest provides, and leave the shared registry unchanged.";
         }
       ];
       script = ''
         test -e ${excludedManifest.skillsDirectory}/plain-technical-prose
-        test ! -e ${excludedManifest.skillsDirectory}/fixture-skill
         touch "$out"
       '';
     };

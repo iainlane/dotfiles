@@ -97,6 +97,7 @@
       moduleArgs = {
         inherit inputs;
         inherit (parameters) system;
+        inherit (packageSets) nixpkgs;
         systemParameters = parameters;
         pkgs-stable = packageSets.stable;
         pkgs-unstable = packageSets.unstable;

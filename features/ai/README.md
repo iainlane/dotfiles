@@ -93,12 +93,13 @@ with the same skill name fail the build.
 
 ## Bundles
 
-Use `dotfiles.ai.bundles.<name>` to group related `mcpServers` and `skills`.
-Bundle contents join the shared configuration automatically.
+Use `dotfiles.ai.bundles.<name>` to group related `mcpServers`. Bundle contents
+join the shared configuration automatically.
 
 A harness can exclude a whole bundle if the harness provides an exclusion
 option. For example, `dotfiles.inference.librechat.excludeBundles = ["rea"];`
-excludes both REA's server and its skill from LibreChat.
+excludes REA's server from LibreChat. The LibreChat guest's skills come from its
+own feature selection.
 
 ## Prose linting
 

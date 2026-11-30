@@ -1,13 +1,13 @@
 # Skills for every AI harness.
 #
 # `dotfiles.ai.skills` contains the skills that the host's features contribute
-# through the `agentSkills` class (see ./skill-registry.nix), and the skills of
-# the bundles. `ai.skills` contributes the skills defined under ./skills/,
-# skills published in external repositories and consumed as flake inputs,
-# and one skill per shared output style (see ./output-styles.nix), so the
-# user can adopt a style mid-session in any harness by invoking the skill
-# named after the style's stem. Each directory under ./skills/ has a
-# `default.nix` with the skill's definition (see ./skill-type.nix).
+# through the `agentSkills` class (see ./skill-registry.nix). `ai.skills`
+# contributes the skills defined under ./skills/, skills published in external
+# repositories and consumed as flake inputs, and one skill per shared output
+# style (see ./output-styles.nix), so the user can adopt a style mid-session in
+# any harness by invoking the skill named after the style's stem. Each
+# directory under ./skills/ has a `default.nix` with the skill's definition
+# (see ./skill-type.nix).
 #
 # The shared instruction set (./agent-instructions.nix) and the parsed output
 # styles (./output-styles.nix) are supplied to the harness modules as the
@@ -50,20 +50,10 @@ in {
       default = {};
       description = "Skills for the AI harnesses, keyed by registration.";
     };
-
-    bundles = lib.mkOption {
-      type = lib.types.attrsOf (lib.types.submodule {
-        options.skills = lib.mkOption {
-          type = lib.types.attrsOf (import ./skill-type.nix {inherit lib;});
-          default = {};
-          description = "Skills in the bundle. They are merged into dotfiles.ai.skills.";
-        };
-      });
-    };
   };
 
   config = {
-    dotfiles.ai.skills = lib.mkMerge ([agentSkills.skills] ++ lib.mapAttrsToList (_: bundle: bundle.skills) config.dotfiles.ai.bundles);
+    dotfiles.ai.skills = agentSkills.skills;
 
     home.packages = lib.unique (lib.concatMap (skill: skill.runtimeDependencies runtimePackages) (lib.attrValues config.dotfiles.ai.skills));
 

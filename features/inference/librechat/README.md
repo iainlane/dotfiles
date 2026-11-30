@@ -137,15 +137,16 @@ Bootstrap preserves the tools of existing agents.
 
 ## Tools and skills
 
-The final `dotfiles.ai.mcpServers` and `dotfiles.ai.skills` registries supply
-the server configuration. Native HTTP MCPs run through LibreChat on the host.
-Local stdio MCPs run in the conversation's Linux VM. Standard local definitions
-are re-evaluated for Linux. A custom definition with host paths or credentials
-needs an explicit Linux replacement in `guestMcpServers`.
+The conversation VM is `dotfiles.systems.librechat-guest`, a system with its own
+features: the guest itself, `ai.skills` and `agentsview.skills`. Its skills come
+from those features. Each host uses the guest built for its architecture and
+channel.
 
-To leave a shared bundle out of the guests instead, list its name in
-`excludeBundles`. LibreChat then omits the bundle's MCP servers and skills, and
-the runtime dependencies of those skills.
+Native HTTP MCPs from the host's `dotfiles.ai.mcpServers` run through LibreChat
+on the host. The guest runs the shared registry's stdio servers for Linux,
+except those that the host serves natively. Evaluation fails when a host server
+is neither native nor run by the guest. To leave such a server's bundle out of
+LibreChat, list its name in `excludeBundles`.
 
 `dotfiles.ai.mcpNativeServers` describes native HTTP equivalents of shared stdio
 wrappers. Its `sourceCommand` must match the selected shared definition.
@@ -159,12 +160,11 @@ server's tools after connection. Known tools use tool search and request sign-in
 when called if their credentials have expired. The shared MCP registry does not
 need duplicate tool catalogues or individual tool selections.
 
-Each skill's `runtimeDependencies` chooses its tools from a package set. The
-host installs them from its own packages, and LibreChat chooses the same tools
-from the guest's Linux packages. AgentsView is replaced by a bounded, read-only
-host broker in the guest. Shared skills and scripts are available at
-`/usr/share/agent-skills` inside the guest. Code Interpreter provides Bash,
-Python, Node and Bun for shell and file operations.
+Each skill's `runtimeDependencies` chooses its tools from the guest's Linux
+packages. AgentsView is replaced by a bounded, read-only host broker in the
+guest. Shared skills and scripts are available at `/usr/share/agent-skills`
+inside the guest. Code Interpreter provides Bash, Python, Node and Bun for shell
+and file operations.
 
 ## Conversation workspaces
 

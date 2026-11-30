@@ -2,38 +2,20 @@
   config,
   defaultModels,
   modelCatalog,
-  hostConfig,
-  inputs,
   instructions,
   lib,
   pkgs,
   pkgs-unstable,
-  skillTree,
-  flakeContexts,
+  systems,
   ...
-} @ moduleArgs: let
+}: let
   cfg = config.dotfiles.inference.librechat;
-
-  inherit (import ../../../lib/channels.nix {inherit inputs;}) channelFor;
 
   native = pkgs-unstable;
 
   architecture = pkgs.stdenv.hostPlatform.parsed.cpu.name;
 
-  guestSystem = "${architecture}-linux";
-
-  guestChannel = channelFor {
-    inherit (hostConfig) channel;
-    inherit (flakeContexts.${guestSystem}) pkgs pkgs-stable;
-  };
-
-  guestPkgs = guestChannel.primary;
-
-  # The guest's LibreChat components talk to the host services, so they come
-  # from the same package set as `native`.
-  inherit (guestChannel.unstable) librechat-code librechat-runtime;
-
-  guestRegistry = flakeContexts.${guestSystem}.pkgs.mcpServerRegistry;
+  guest = systems.librechat-guest.config.system.build.librechat;
 
   bundles = config.dotfiles.ai.bundles;
 
@@ -42,10 +24,6 @@
   excludedBundles = lib.attrValues (lib.filterAttrs (name: _: lib.elem name cfg.excludeBundles) bundles);
 
   sharedServers = removeAttrs config.dotfiles.ai.mcpServers (lib.concatMap (bundle: lib.attrNames bundle.mcpServers) excludedBundles);
-
-  sharedSkills =
-    (import ../../ai/harnesses.nix {inherit lib;}).allowedFor "librechat"
-    (removeAttrs config.dotfiles.ai.skills (lib.concatMap (bundle: lib.attrNames bundle.skills) excludedBundles));
 
   nativeDefinition = name: server: let
     definition = config.dotfiles.ai.mcpNativeServers.${name} or null;
@@ -58,55 +36,7 @@
 
   nativeServers = lib.filterAttrs (_: server: server != null) (lib.mapAttrs nativeDefinition sharedServers);
 
-  localNames = lib.subtractLists (lib.attrNames nativeServers) (lib.attrNames sharedServers);
-
-  guestServer = name: let
-    server = sharedServers.${name};
-    original = pkgs-unstable.mcpServerRegistry.servers.${name} or null;
-    linuxServer = guestRegistry.servers.${name} or null;
-    customArguments = (server.args or []) != (original.args or []);
-    customPaths = lib.any (value: lib.hasInfix "/nix/store/" value || lib.hasInfix config.home.homeDirectory value) (server.args or []);
-    credentialEnvironment = lib.any (key: builtins.match ".*(TOKEN|SECRET|PASSWORD|API_KEY|PRIVATE_KEY).*" (lib.toUpper key) != null) (lib.attrNames (server.env or {}));
-  in
-    cfg.guestMcpServers.${
-      name
-    } or (assert lib.assertMsg (original != null && linuxServer != null && server.command == original.command && !(customArguments && customPaths) && !credentialEnvironment)
-      "Local MCP ${name} needs an explicit Linux guest definition in dotfiles.inference.librechat.guestMcpServers";
-        linuxServer
-        // {env = server.env or {};}
-        // lib.optionalAttrs customArguments {inherit (server) args;}
-        // lib.optionalAttrs (name == "playwright") {
-          args =
-            (
-              if customArguments
-              then server.args
-              else linuxServer.args or []
-            )
-            ++ ["--proxy-server" "http://10.0.2.100:3128"];
-        });
-
-  guestServers = lib.genAttrs localNames guestServer;
-
-  archiveCli = guestPkgs.writeShellScriptBin "agentsview" ''
-    exec ${lib.getExe librechat-runtime} archive "$@"
-  '';
-
-  runtimePackages = guestPkgs // {agentsview = archiveCli;};
-
-  skillPackages = lib.unique (lib.concatMap (skill: skill.runtimeDependencies runtimePackages) (lib.attrValues sharedSkills));
-
-  skills = native.runCommand "librechat-skills" {} ''
-    mkdir "$out"
-    cp -RL ${skillTree {skills = sharedSkills;}}/. "$out/"
-  '';
-
-  guest =
-    moduleArgs.librechatGuest or (import ./guest-image.nix {
-      inherit archiveCli librechat-code librechat-runtime skillPackages skills;
-      inherit (guestChannel) nixpkgs;
-      pkgs = guestPkgs;
-      servers = guestServers;
-    });
+  unavailableServers = lib.subtractLists (lib.attrNames nativeServers ++ guest.localMcpServers) (lib.attrNames sharedServers);
 
   postgres = native.postgresql_18.withPackages (extensions: [extensions.pgvector]);
 
@@ -127,7 +57,7 @@
       else null;
     homeDirectory = config.home.homeDirectory;
     hookCommand = toString hook;
-    skillsDirectory = toString skills;
+    skillsDirectory = toString guest.skills;
     instructions = instructions.concatenated;
     chatPrompt = builtins.readFile ./chat-prompt.md;
     models = {
@@ -141,7 +71,7 @@
         serverInstructions = server.serverInstructions or true;
       })
     nativeServers;
-    localMcpServers = localNames;
+    inherit (guest) localMcpServers;
     mcpHeaderFiles = lib.mapAttrs (_: server: server.headerFiles or {}) nativeServers;
     programs = {
       librechat = lib.getExe' native.librechat "librechat-server";
@@ -195,9 +125,6 @@
     };
 in {
   imports = [
-    ../../ai/mcp.nix
-    ../../ai/skills.nix
-    ../../ai/provider-credentials.nix
     ../../agentsview/client-options.nix
     ../ollama/home-manager-options.nix
   ];
@@ -242,16 +169,10 @@ in {
       };
     };
 
-    guestMcpServers = lib.mkOption {
-      type = lib.types.attrsOf (native.formats.json {}).type;
-      default = {};
-      description = "Explicit Linux definitions for local shared MCP servers that cannot be re-evaluated from the standard registry.";
-    };
-
     excludeBundles = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [];
-      description = "Names of entries in dotfiles.ai.bundles to leave out of LibreChat. Their MCP servers, skills and skill runtime dependencies are not added to the conversation guests. The other harnesses keep them.";
+      description = "Names of entries in dotfiles.ai.bundles to leave out of LibreChat. LibreChat does not offer their MCP servers. The other harnesses keep them.";
     };
 
     manifest = lib.mkOption {
@@ -268,6 +189,10 @@ in {
         {
           assertion = unknownBundles == [];
           message = "dotfiles.inference.librechat.excludeBundles lists bundles that are not in dotfiles.ai.bundles: ${lib.concatStringsSep ", " unknownBundles}";
+        }
+        {
+          assertion = unavailableServers == [];
+          message = "LibreChat cannot offer these MCP servers, because the host does not serve them natively and the conversation guest does not run them: ${lib.concatStringsSep ", " unavailableServers}. Add them to the guest, or list their bundle in dotfiles.inference.librechat.excludeBundles.";
         }
       ];
 

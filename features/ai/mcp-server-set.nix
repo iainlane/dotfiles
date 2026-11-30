@@ -31,9 +31,9 @@ in {
       });
       default = {};
       description = ''
-        Named groups of shared MCP servers and skills. A feature that adds
-        several of them declares them in one bundle, so a harness that
-        excludes the bundle leaves out everything that the feature adds.
+        Named groups of shared MCP servers. A feature that adds several of
+        them declares them in one bundle, so a harness that excludes the
+        bundle leaves out every server that the feature adds.
       '';
     };
 

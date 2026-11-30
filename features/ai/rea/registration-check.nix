@@ -52,7 +52,7 @@
         }).text)).mcpServers.rea;
     pi = (builtins.fromJSON (builtins.unsafeDiscardStringContext (apply ../pi/home-manager.nix).home.file.".pi/agent/mcp.json".text)).mcpServers.rea;
     cli = map toString home.home.packages;
-    skill = home.dotfiles.ai.bundles.rea.skills.reverse-engineer-anything;
+    skill = (import ./agent-skills.nix {pkgs-unstable = pkgs;}).skills.reverse-engineer-anything;
     activation = home.home.activation or {};
     herdr = {
       homeManager = features.ai.herdr.homeManager != null;
