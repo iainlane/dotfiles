@@ -7,6 +7,7 @@
 {
   inputs,
   pkgs,
+  pkgs-stable,
 }: let
   inherit (pkgs) lib;
   programs = {
@@ -35,10 +36,18 @@
       env.FASTMCP_CHECK_FOR_UPDATES = "off";
     };
 
-    playwright = {
-      enable = true;
-      env.PLAYWRIGHT_HTML_OPEN = "false";
-    };
+    playwright =
+      {
+        enable = true;
+        env.PLAYWRIGHT_HTML_OPEN = "false";
+      }
+      // lib.optionalAttrs (
+        pkgs.stdenv.hostPlatform.system
+        == "x86_64-linux"
+        && lib.versionAtLeast pkgs-stable.chromium.version pkgs.chromium.version
+      ) {
+        executable = lib.getExe pkgs-stable.chromium;
+      };
   };
 
   # `evalModule` applies two overlays with `pkgs.extend`, which instantiates

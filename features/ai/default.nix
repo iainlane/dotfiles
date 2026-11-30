@@ -59,7 +59,7 @@ in {
     ...
   }: let
     # Both host channels use the MCP registry from unstable.
-    mcpRegistry = import ./mcp-server-definitions.nix {inherit inputs pkgs;};
+    mcpRegistry = import ./mcp-server-definitions.nix {inherit inputs pkgs pkgs-stable;};
   in {
     # Tool wrappers, language servers and mcp-remote follow the host's channel.
     # Harness packages come from llm-agents and are the same on both channels.
