@@ -2,10 +2,9 @@
   config,
   lib,
   ...
-}: let
-  inherit (import ../../../lib/discovery.nix {inherit lib;}) fileNames;
-  functionsDir = ../../base/zsh/functions;
-in {
+}: {
+  dotfiles.zsh.functions = import ./zsh-functions.nix {inherit lib;};
+
   home.sessionPath = [
     "${config.home.homeDirectory}/bin/ubuntu-dev-tools"
     "${config.home.homeDirectory}/bin/ubuntu-archive-tools"
@@ -35,9 +34,4 @@ in {
       QUILT_PATCHES = "debian/patches";
     };
   };
-
-  xdg.configFile = lib.listToAttrs (map (name: {
-    name = "zsh/functions/${lib.removeSuffix ".zsh" name}";
-    value.source = functionsDir + "/${name}";
-  }) (fileNames functionsDir ".zsh"));
 }

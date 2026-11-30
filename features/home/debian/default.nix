@@ -1,5 +1,9 @@
 # The Debian, Ubuntu and GNOME project directories.
-{lib, ...}: let
+{
+  config,
+  lib,
+  ...
+}: let
   inherit (import ../../../lib/projects.nix {inherit lib;}) mkProjectShell mkProjectShells;
   projects = let
     defaults = {
@@ -62,6 +66,8 @@
   };
 in {
   dotfiles.features.home.debian = {
+    includes = [config.dotfiles.features.base.zsh];
+    checks = [./zsh-functions-check.nix];
     homeManager = [
       projectShells.homeManagerModule
       ./home-manager.nix
