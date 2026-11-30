@@ -289,6 +289,7 @@ in {
   image = "${system.config.system.build.librechatImage}/nixos.qcow2";
   kernel = "${system.config.system.build.kernel}/${system.config.system.boot.loader.kernelFile}";
   initrd = "${system.config.system.build.initialRamdisk}/${system.config.system.boot.loader.initrdFile}";
-  init = "${system.config.system.build.toplevel}/init";
+  # The guest opens init from the disk image. QEMU only passes the path text.
+  init = builtins.unsafeDiscardStringContext "${system.config.system.build.toplevel}/init";
   inherit system;
 }

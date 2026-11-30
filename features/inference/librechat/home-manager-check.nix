@@ -239,13 +239,11 @@ in {
 
   librechat-guest-channel = let
     channels = ["stable" "unstable"];
+    guest = channel: (makeHome {hostConfig = {inherit channel;};}).config.dotfiles.inference.librechat.manifest.value.guest;
 
     # The guest's `init` is in its system toplevel, whose name ends with the
     # NixOS version.
-    guestVersion = channel: let
-      init = (makeHome {hostConfig = {inherit channel;};}).config.dotfiles.inference.librechat.manifest.value.guest.init;
-    in
-      lib.last (lib.splitString "-" (baseNameOf (dirOf (builtins.unsafeDiscardStringContext init))));
+    guestVersion = channel: lib.last (lib.splitString "-" (baseNameOf (dirOf (guest channel).init)));
 
     nixpkgsVersion = channel:
       (channelFor {
@@ -259,6 +257,10 @@ in {
         {
           assertion = lib.genAttrs channels guestVersion == lib.genAttrs channels nixpkgsVersion;
           message = "The LibreChat guest system must come from the host's nixpkgs channel.";
+        }
+        {
+          assertion = lib.all (channel: !builtins.hasContext (guest channel).init) channels;
+          message = "The LibreChat guest init path must not add a host store reference.";
         }
       ];
     };
