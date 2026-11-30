@@ -81,7 +81,16 @@ let
   excludeServers = names: serverSet: lib.removeAttrs serverSet names;
 
   ytDlpWithNode = (pkgs.yt-dlp.override {jsRuntime = pkgs.nodejs_24;}).overrideAttrs (previous: {
-    makeWrapperArgs = (previous.makeWrapperArgs or []) ++ ["--add-flags" "--no-js-runtimes --js-runtimes node"];
+    makeWrapperArgs =
+      (previous.makeWrapperArgs or [])
+      ++ [
+        "--add-flag"
+        "--no-js-runtimes"
+        "--add-flag"
+        "--js-runtimes"
+        "--add-flag"
+        "node"
+      ];
   });
 
   # These language servers, formatters and linters go on the PATH of the AI
