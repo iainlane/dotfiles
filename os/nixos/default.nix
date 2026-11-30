@@ -18,19 +18,17 @@
 
   result = withSystem hostConfig.system (
     {
-      flakeContext,
       pkgs,
       pkgs-stable,
       ...
     }: let
-      inherit (flakeContext) mcpByChannel;
       channel = channelFor {
         inherit (hostConfig) channel;
         inherit pkgs pkgs-stable;
       };
     in {
       homeSpecialArgs = home.mkHomeSpecialArgs {
-        inherit hostConfig mcpByChannel modelCatalog pkgs pkgs-stable flakeContexts;
+        inherit hostConfig modelCatalog pkgs pkgs-stable flakeContexts;
         hostInventory = hostInventories.${hostConfig.name};
       };
       home = {homeDefinition, ...}: home.mkStandaloneHome {inherit channel homeDefinition;};
@@ -56,7 +54,7 @@
               }
               ++ [hostConfig.systemModule];
             specialArgs = mkSystemSpecialArgs {
-              inherit hostConfig username mcpByChannel channel modelCatalog flakeContexts;
+              inherit hostConfig username channel modelCatalog flakeContexts;
               hostInventory = hostInventories.${hostConfig.name};
             };
           };

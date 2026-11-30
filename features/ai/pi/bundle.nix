@@ -2,7 +2,6 @@
   inputs,
   pkgs,
   modelCatalog,
-  mcp,
   mcpServers,
   defaultModels ? modelCatalog.defaults,
   accent ? "blue",
@@ -55,7 +54,7 @@
   normalAssets = render normalFiles;
   previewAssets = render previewFiles;
   collections = lib.genAttrs ["extensions" "managed-extensions" "packages" "prompts" "themes" "skills"] (name: "${normalAssets}/.pi/agent/${name}");
-  wrapped = mcp.wrapWithTools {
+  wrapped = pkgs.wrapAgentHarness {
     package = pkgs.pi;
     binName = "pi";
     extraWrapperArgs = ["--set" "PI_SKIP_VERSION_CHECK" "1" "--set" "PI_TELEMETRY" "0" "--set" "PI_LENS_DISABLE_TOOL_INSTALL" "1"];

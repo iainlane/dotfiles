@@ -1,13 +1,11 @@
 {modelCatalog}: {
   inputs,
   pkgs,
-  flakeContext,
   ...
 }: let
   bundle = import ./bundle.nix {
     inherit inputs pkgs modelCatalog;
-    mcp = flakeContext.mcpByChannel.unstable;
-    mcpServers = flakeContext.mcpRegistry.servers;
+    mcpServers = pkgs.mcpServerRegistry.servers;
   };
 in {
   apps.pi = {

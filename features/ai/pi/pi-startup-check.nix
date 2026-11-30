@@ -25,11 +25,6 @@
     };
     defaultModels = modelCatalog.defaults;
     instructions.concatenated = "Pi profile fixture instructions.";
-    mcp = import ../mcp-servers.nix {
-      inherit pkgs inputs lib;
-      servers = {};
-      serverPackages = {};
-    };
   };
   piConfig = import ./home-manager.nix piArgs;
   permissionConfigPath = ".pi/agent/extensions/pi-permission-system/config.json";
@@ -71,7 +66,7 @@
   '';
   bundleArgs = {
     inherit pkgs inputs modelCatalog;
-    inherit (piArgs) defaultModels instructions mcp;
+    inherit (piArgs) defaultModels instructions;
     inherit (piArgs.config.catppuccin) accent;
     mcpServers = piArgs.config.dotfiles.ai.mcpServers;
     proseLintEnabled = true;

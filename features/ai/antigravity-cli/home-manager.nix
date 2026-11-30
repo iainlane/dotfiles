@@ -18,12 +18,11 @@
   inputs,
   instructions,
   lib,
-  mcp,
   skillTree,
   system,
   ...
 }: let
-  wrappedAntigravity = mcp.wrapWithTools {
+  wrappedAntigravity = pkgs.wrapAgentHarness {
     package = inputs.llm-agents.packages.${system}.antigravity-cli;
     binName = "agy";
   };

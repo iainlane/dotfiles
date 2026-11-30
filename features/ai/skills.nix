@@ -10,8 +10,8 @@
 #
 # The shared instruction set (./agent-instructions.nix) and the parsed output
 # styles (./output-styles.nix) are supplied to the harness modules as the
-# module arguments `instructions` and `outputStyles`, beside `skillTree` and
-# `mcp`. System modules do not receive Home Manager module arguments, so
+# module arguments `instructions` and `outputStyles`, beside `skillTree`.
+# System modules do not receive Home Manager module arguments, so
 # `claude-code/managed-settings-common.nix` imports `output-styles.nix`
 # directly.
 #

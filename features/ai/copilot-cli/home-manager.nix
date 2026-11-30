@@ -9,7 +9,6 @@
   inputs,
   instructions,
   lib,
-  mcp,
   system,
   ...
 }: let
@@ -32,7 +31,7 @@
     }
   );
 
-  wrappedCopilot = mcp.wrapWithTools {
+  wrappedCopilot = pkgs.wrapAgentHarness {
     package = inputs.llm-agents.packages.${system}.copilot-cli;
     binName = "copilot";
   };

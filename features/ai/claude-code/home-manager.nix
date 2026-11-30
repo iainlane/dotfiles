@@ -3,7 +3,6 @@
   inputs,
   instructions,
   lib,
-  mcp,
   outputStyles,
   pkgs,
   skillTree,
@@ -25,7 +24,7 @@
 
   # The Codex plugin's hooks and commands run `node`, and its scripts start
   # `codex app-server`, both from PATH.
-  wrappedClaudeCode = mcp.wrapWithTools {
+  wrappedClaudeCode = pkgs.wrapAgentHarness {
     package = inputs.llm-agents.packages.${system}.claude-code;
     binName = "claude";
     extraWrapperArgs = [
@@ -124,7 +123,7 @@ in {
       enableMcpIntegration = false;
       mcpServers =
         lib.mapAttrs (_name: mkMcpServer)
-        (mcp.excludeServers cfg.excludeMcpServers config.dotfiles.ai.mcpServers);
+        (removeAttrs config.dotfiles.ai.mcpServers cfg.excludeMcpServers);
 
       plugins.codex = "${inputs.codex-plugin-cc}/plugins/codex";
 

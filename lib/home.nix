@@ -58,7 +58,6 @@ in rec {
   mkHomeSpecialArgs = {
     hostConfig,
     hostInventory,
-    mcpByChannel,
     modelCatalog,
     pkgs,
     pkgs-stable,
@@ -73,7 +72,6 @@ in rec {
       inherit inputs hostConfig hostInventory modelCatalog flakeContexts;
       flakeContext = flakeContexts.${hostConfig.system};
       inherit (hostConfig) system flakePath;
-      mcp = mcpByChannel.${hostConfig.channel};
       defaultModels = modelCatalog.defaults;
       pkgs-unstable = channel.unstable;
     }

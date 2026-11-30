@@ -5,7 +5,6 @@
   defaultModels,
   inputs,
   instructions,
-  mcp,
   modelCatalog,
   skillRuntimePackages ? null,
   ...
@@ -16,7 +15,7 @@
     inherit (pkgs) lib;
   };
   bundle = import ./bundle.nix {
-    inherit pkgs inputs defaultModels instructions mcp modelCatalog skillRuntimePackages;
+    inherit pkgs inputs defaultModels instructions modelCatalog skillRuntimePackages;
     accent = config.catppuccin.accent;
     mcpServers = config.dotfiles.ai.mcpServers;
     proseLintEnabled = config.dotfiles.ai.proseLint.enable;

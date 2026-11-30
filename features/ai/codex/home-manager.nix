@@ -2,11 +2,11 @@
   config,
   inputs,
   instructions,
-  mcp,
+  pkgs,
   system,
   ...
 }: let
-  wrappedCodex = mcp.wrapWithTools {
+  wrappedCodex = pkgs.wrapAgentHarness {
     package = inputs.llm-agents.packages.${system}.codex;
     binName = "codex";
   };

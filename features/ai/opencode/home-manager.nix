@@ -3,7 +3,6 @@
   inputs,
   instructions,
   lib,
-  mcp,
   pkgs,
   system,
   ...
@@ -42,7 +41,7 @@
     '';
   };
 
-  wrappedOpencode = mcp.wrapWithTools {
+  wrappedOpencode = pkgs.wrapAgentHarness {
     package = opencode;
     binName = "opencode";
     extraWrapperArgs =

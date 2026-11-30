@@ -34,7 +34,6 @@
           inherit hostConfig flakeContexts;
           hostInventory = {};
           modelCatalog = {};
-          mcpByChannel.unstable = {};
         };
         homeArgs = home.mkHomeSpecialArgs (common
           // {

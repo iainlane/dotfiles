@@ -4,9 +4,10 @@
   config,
   inputs,
   lib,
-  mcp,
+  pkgs-unstable,
   ...
 }: let
+  inherit (pkgs-unstable.mcpServerRegistry) servers serverPackages;
   localNames = ["git" "nixos"];
   cfg = config.dotfiles.hermes;
   remoteServers = import ../../ai/mcp-remote-servers.nix;
@@ -37,8 +38,8 @@ in {
       mcp.tokens.exa = lib.mkDefault "exa_api_key";
       settings.mcp_servers =
         withSampling (lib.mapAttrs remoteServer reachable
-          // lib.mapAttrs (_: withoutEmpty) (lib.getAttrs localNames mcp.servers));
-      agentPackages = lib.attrValues (lib.getAttrs localNames mcp.serverPackages);
+          // lib.mapAttrs (_: withoutEmpty) (lib.getAttrs localNames servers));
+      agentPackages = lib.attrValues (lib.getAttrs localNames serverPackages);
       secretEnv = lib.mapAttrs' (name: key: lib.nameValuePair (tokenEnvironment name) key) tokens;
     };
 

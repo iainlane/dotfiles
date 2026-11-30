@@ -3,7 +3,6 @@
 {
   config,
   lib,
-  mcp,
   pkgs,
 }: let
   # Claude Desktop loads remote connectors from its account settings. Servers
@@ -11,7 +10,7 @@
   mkMcpServer = name: server:
     if server ? url
     then
-      mcp.mcpRemote.mkServer {
+      pkgs.mkMcpRemoteServer {
         inherit name;
         inherit (server) url;
         headers = server.headers or {};
@@ -19,8 +18,7 @@
     else server;
 
   servers = lib.mapAttrs mkMcpServer (
-    mcp.excludeServers config.dotfiles.claudeDesktop.excludeMcpServers
-    config.dotfiles.ai.mcpServers
+    removeAttrs config.dotfiles.ai.mcpServers config.dotfiles.claudeDesktop.excludeMcpServers
   );
 in
   pkgs.writeText "claude_desktop_config.json" (

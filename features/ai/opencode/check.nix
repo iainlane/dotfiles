@@ -9,16 +9,20 @@
   '').overrideAttrs {version = "2.0.0";};
 
   home = import ./home-manager.nix {
-    inherit lib pkgs system;
+    inherit lib system;
+    pkgs =
+      pkgs
+      // {
+        wrapAgentHarness = {
+          package,
+          binName,
+          ...
+        }:
+          assert binName == "opencode"; package;
+      };
     config = {};
     inputs.llm-agents.packages.${system}.opencode2 = fixture;
     instructions.concatenated = "";
-    mcp.wrapWithTools = {
-      package,
-      binName,
-      ...
-    }:
-      assert binName == "opencode"; package;
   };
 
   package = home.config.programs.opencode.package;

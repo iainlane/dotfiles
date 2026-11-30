@@ -168,8 +168,8 @@
         modelCatalog = {};
       }) {
         inherit lib system;
-        flakeContext.mcpByChannel.unstable = {};
-        flakeContexts = lib.genAttrs systems (_: {mcpByChannel.unstable = {};});
+        flakeContext = {};
+        flakeContexts = lib.genAttrs systems (_: {});
         inputs =
           inputs
           // {

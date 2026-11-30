@@ -7,17 +7,15 @@ in {
     apps = {
       inputs,
       pkgs,
-      flakeContext,
       ...
     }:
-      (outputs {inherit inputs pkgs flakeContext;}).apps;
+      (outputs {inherit inputs pkgs;}).apps;
     packages = {
       inputs,
       pkgs,
-      flakeContext,
       ...
     }:
-      (outputs {inherit inputs pkgs flakeContext;}).packages;
+      (outputs {inherit inputs pkgs;}).packages;
     homeManager = ./home-manager.nix;
   };
 }

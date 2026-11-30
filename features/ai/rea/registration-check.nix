@@ -31,7 +31,6 @@
   args = {
     inherit config lib pkgs system;
     inherit inputs;
-    mcp.excludeServers = names: servers: lib.removeAttrs servers names;
     instructions = {};
     outputStyles = {};
     skillTree = _: throw "REA registration must not evaluate skill assembly";
@@ -51,7 +50,6 @@
       (builtins.fromJSON (builtins.unsafeDiscardStringContext
         (import ../claude-desktop/config-file.nix {
           inherit config lib pkgs;
-          inherit (args) mcp;
         }).text)).mcpServers.rea;
     pi = (builtins.fromJSON (builtins.unsafeDiscardStringContext (apply ../pi/home-manager.nix).home.file.".pi/agent/mcp.json".text)).mcpServers.rea;
     cli = map toString home.home.packages;

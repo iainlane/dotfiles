@@ -103,8 +103,8 @@ ownership is determined from Git remotes. Set
 1. Create `<harness>/default.nix` and register `dotfiles.features.ai.<harness>`
    with its Home Manager or system modules.
 2. Read servers from `config.dotfiles.ai.mcpServers`. Home Manager modules also
-   receive `instructions`, `outputStyles`, `skillTree` and `mcp` arguments. Use
-   `mcp.wrapWithTools` when the executable needs shared language tools.
+   receive `instructions`, `outputStyles` and `skillTree` arguments. Use
+   `pkgs.wrapAgentHarness` when the executable needs shared language tools.
 3. Import the directory from `default.nix`. Add the child to
    `dotfiles.features.ai.includes` only if it should be installed by default.
 4. Document tool-specific configuration in `<harness>/README.md` and run

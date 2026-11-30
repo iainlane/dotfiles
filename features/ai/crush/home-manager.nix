@@ -5,7 +5,6 @@
   inputs,
   instructions,
   lib,
-  mcp,
   system,
   ...
 }: let
@@ -28,7 +27,7 @@
   # Crush also scans `~/.claude/skills`, which contains Claude Code's variant
   # of each shared skill and Claude Code's own skills. `CRUSH_SKILLS_DIR`
   # replaces the whole list of global skill directories.
-  wrappedCrush = mcp.wrapWithTools {
+  wrappedCrush = pkgs.wrapAgentHarness {
     package = inputs.llm-agents.packages.${system}.crush;
     binName = "crush";
     extraWrapperArgs = [

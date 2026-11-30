@@ -52,29 +52,4 @@ in {
       ./skills.nix
     ];
   };
-
-  perSystem = {
-    pkgs,
-    pkgs-stable,
-    ...
-  }: let
-    # Both host channels use the MCP registry from unstable.
-    mcpRegistry = import ./mcp-server-definitions.nix {inherit inputs pkgs pkgs-stable;};
-  in {
-    # Tool wrappers, language servers and mcp-remote follow the host's channel.
-    # Harness packages come from llm-agents and are the same on both channels.
-    dotfiles.shared = {
-      inherit mcpRegistry;
-      mcpByChannel = lib.mapAttrs (_: channelPkgs:
-        import ./mcp-servers.nix {
-          inherit inputs;
-          inherit (mcpRegistry) servers serverPackages;
-          inherit (channelPkgs) lib;
-          pkgs = channelPkgs;
-        }) {
-        stable = pkgs-stable;
-        unstable = pkgs;
-      };
-    };
-  };
 }

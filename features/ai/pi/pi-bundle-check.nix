@@ -6,11 +6,6 @@
   inherit (pkgs) lib;
   bundle = import ./bundle.nix {
     inherit inputs pkgs modelCatalog;
-    mcp = import ../mcp-servers.nix {
-      inherit inputs pkgs lib;
-      servers = {};
-      serverPackages = {};
-    };
     mcpServers = {};
   };
   lensConfig = builtins.fromJSON (builtins.unsafeDiscardStringContext bundle.normalFiles.home.file.".pi-lens/config.json".text);

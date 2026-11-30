@@ -1,10 +1,9 @@
 {
-  flakeContext,
   lib,
   pkgs,
   ...
 }: let
-  registry = flakeContext.mcpRegistry;
+  registry = pkgs.mcpServerRegistry;
   server = registry.serverPackages.nixos;
   python = server.pythonPackages.python.withPackages (_: [server.pythonPackages.mcp]);
 in {

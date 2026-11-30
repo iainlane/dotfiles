@@ -14,7 +14,6 @@
   mkAssertionCheck = import ../../../lib/assertion-check.nix {inherit lib pkgs;};
   inherit (import ../../../lib/home.nix {inherit inputs lib featureResolver;}) mkHomeConfiguration;
   inherit (import ../../../lib/channels.nix {inherit inputs;}) channelFor;
-  mcp = flakeContext.mcpByChannel.unstable;
 
   hostConfig = {
     name = "librechat-fixture";
@@ -38,7 +37,7 @@
       inherit pkgs;
       extraSpecialArgs =
         {
-          inherit inputs modelCatalog flakeContext flakeContexts mcp;
+          inherit inputs modelCatalog flakeContext flakeContexts;
           hostConfig = host;
           defaultModels = modelCatalog.defaults;
           pkgs-unstable = pkgs;

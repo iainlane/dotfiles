@@ -6,7 +6,6 @@
   inputs,
   instructions,
   lib,
-  mcp,
   pkgs,
   pkgs-unstable,
   skillTree,
@@ -32,7 +31,7 @@
   # from the same package set as `native`.
   inherit (guestChannel.unstable) librechat-code librechat-runtime;
 
-  guestRegistry = flakeContexts.${guestSystem}.mcpByChannel.${hostConfig.channel};
+  guestRegistry = flakeContexts.${guestSystem}.pkgs.mcpServerRegistry;
 
   bundles = config.dotfiles.ai.bundles;
 
@@ -59,7 +58,7 @@
 
   guestServer = name: let
     server = sharedServers.${name};
-    original = mcp.servers.${name} or null;
+    original = pkgs-unstable.mcpServerRegistry.servers.${name} or null;
     linuxServer = guestRegistry.servers.${name} or null;
     customArguments = (server.args or []) != (original.args or []);
     customPaths = lib.any (value: lib.hasInfix "/nix/store/" value || lib.hasInfix config.home.homeDirectory value) (server.args or []);

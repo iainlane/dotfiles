@@ -1,9 +1,8 @@
 # Shared MCP servers and the mcp-servers-nix evaluation that defines them.
 #
-# `features/ai/default.nix` calls this once per system, against unstable, and
-# gives the result to `mcp-servers.nix` for both channels. The definitions are
-# therefore built from unstable even on a stable host; `mcp-servers.nix`
-# supplies the channel-specific tools around them.
+# `overlays/agent-tooling.nix` provides the result as `mcpServerRegistry` in
+# every package set. Consumers read it from `pkgs-unstable`, so the
+# definitions are built from unstable even on a stable host.
 {
   inputs,
   pkgs,
