@@ -83,6 +83,6 @@ in {
     ];
 
     # Work-only skills, alongside the shared set from features/ai.
-    agentSkills.skills.weekly-update.skill = import ./skills/weekly-update;
+    agentSkills.skills.weekly-update.source.inline = import ./skills/weekly-update;
   };
 }

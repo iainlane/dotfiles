@@ -11,23 +11,18 @@
       inherit inputs;
       inherit (pkgs) lib;
     }).skills,
-  skillRuntimeDependencies ?
-    (import ../skill-defaults.nix {
-      inherit inputs;
-      inherit (pkgs) lib;
-    }).runtimeDependencies,
   skillRuntimePackages ? null,
   proseLintEnabled ? true,
   proseLintOwners ? ["iainlane" "underwhelmingperformance"],
 }: let
   inherit (pkgs) lib;
   skillTree = import ../skill-tree.nix {inherit pkgs lib;};
+  piSkills = (import ../harnesses.nix {inherit lib;}).allowedFor "pi" skills;
   runtimePackages =
     if skillRuntimePackages != null
     then skillRuntimePackages
     else pkgs;
-  dependencyNames = lib.unique (lib.concatLists (lib.attrValues (lib.filterAttrs (name: _: builtins.hasAttr name skills) skillRuntimeDependencies)));
-  skillPackages = map (name: lib.attrByPath (lib.splitString "." name) (throw "Unknown skill runtime package: ${name}") runtimePackages) dependencyNames;
+  skillPackages = lib.unique (lib.concatMap (skill: skill.runtimeDependencies runtimePackages) (lib.attrValues piSkills));
   filesFor = temporary: let
     files = import ./configuration.nix {
       inherit pkgs inputs modelCatalog defaultModels accent instructions mcpServers proseLintEnabled temporary;
@@ -39,7 +34,7 @@
       home.file =
         files.home.file
         // {
-          ".pi/agent/skills".source = skillTree {inherit skills;};
+          ".pi/agent/skills".source = skillTree {skills = piSkills;};
         };
       xdg.configFile =
         files.xdg.configFile

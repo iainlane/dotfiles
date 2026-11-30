@@ -19,7 +19,6 @@
       claudeCode = {
         excludeMcpServers = [];
         excludeSkills = [];
-        skills = {};
       };
       claudeDesktop.excludeMcpServers = [];
       codex.hooks = {};
@@ -75,7 +74,7 @@
     pi = server;
     desktop = server;
     cli = ["${rea}" "${pkgs.ghidra}" "${pkgs.kuna}"];
-    skill.directory = "${rea}/share/skills/rea/reverse-engineer-anything";
+    skill.source.path = "${rea}/share/skills/rea/reverse-engineer-anything";
     activation = {};
     herdr = {
       homeManager = true;

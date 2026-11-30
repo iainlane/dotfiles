@@ -9,14 +9,19 @@
 _: let
   skillsFor = pkgs: harness: "${pkgs.agentsview}/share/agentsview/skills/${harness}";
 in {
-  dotfiles.features.agentsview.skills = {
-    agentSkills = {pkgs, ...}: {
-      skills.agentsview.directory = skillsFor pkgs "agents";
-      runtimeDependencies.agentsview = ["agentsview"];
-    };
+  dotfiles.features.agentsview.skills.agentSkills = {pkgs, ...}: {
+    skills = {
+      agentsview = {
+        source.collection = skillsFor pkgs "agents";
+        harnesses.except = ["claude-code"];
+        runtimeDependencies = pkgs: [pkgs.agentsview];
+      };
 
-    homeManager = {pkgs, ...}: {
-      dotfiles.claudeCode.skills.agentsview.directory = skillsFor pkgs "claude";
+      agentsview-claude-code = {
+        source.collection = skillsFor pkgs "claude";
+        harnesses.only = ["claude-code"];
+        runtimeDependencies = pkgs: [pkgs.agentsview];
+      };
     };
   };
 }

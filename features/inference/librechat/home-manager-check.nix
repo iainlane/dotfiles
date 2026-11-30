@@ -86,7 +86,7 @@
       {
         dotfiles.ai.bundles.fixture = {
           mcpServers.fixture-server.command = "/fixture/bin/server";
-          skills.fixture-skill.skill = {
+          skills.fixture-skill.source.inline = {
             frontmatter.description = "Fixture skill.";
             body = "Fixture skill.\n";
           };

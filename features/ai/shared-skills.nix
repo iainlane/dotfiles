@@ -8,5 +8,4 @@
   defaults = import ./skill-defaults.nix {inherit inputs lib;};
 in {
   skills = defaults.skillDefinitions;
-  inherit (defaults) runtimeDependencies;
 }

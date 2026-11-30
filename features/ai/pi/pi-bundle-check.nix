@@ -14,7 +14,7 @@
     modules = [
       ../skill-registry.nix
       ../shared-skills.nix
-      {skills.plain-technical-prose.skill.frontmatter.disable-model-invocation = true;}
+      {skills.plain-technical-prose.source.inline.frontmatter.disable-model-invocation = true;}
     ];
   };
   probe = pkgs.writeShellScriptBin "pi" ''
@@ -26,7 +26,7 @@
     assets = bundle.previewAssets;
   };
 in {
-  pi-configured-launcher = assert sharedSkills.config.skills.plain-technical-prose.skill.frontmatter.disable-model-invocation;
+  pi-configured-launcher = assert sharedSkills.config.skills.plain-technical-prose.source.inline.frontmatter.disable-model-invocation;
   assert lensConfig.lsp.serverOverrides.nix.command
   == [
     (lib.getExe pkgs.nixd)

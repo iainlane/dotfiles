@@ -33,6 +33,11 @@
   defaults = import ./skill-defaults.nix {inherit inputs lib;};
   inherit (defaults) instructions outputStyles;
 
+  harnesses = import ./harnesses.nix {inherit lib;};
+
+  # The harnesses that read `~/.agents/skills`.
+  sharedReaders = ["antigravity-cli" "codex" "copilot-cli" "crush" "opencode" "pi"];
+
   skillTree = import ./skill-tree.nix {inherit lib pkgs;};
   runtimePackages =
     pkgs-unstable
@@ -43,11 +48,7 @@ in {
     skills = lib.mkOption {
       type = lib.types.attrsOf (import ./skill-type.nix {inherit lib;});
       default = {};
-      description = ''
-        Skills for every AI harness, keyed by skill name. A value is either a
-        `skill` defined in Nix or a `directory` that contains one or more
-        skills.
-      '';
+      description = "Skills for the AI harnesses, keyed by registration.";
     };
 
     bundles = lib.mkOption {
@@ -59,28 +60,15 @@ in {
         };
       });
     };
-
-    skillRuntimeDependencies = lib.mkOption {
-      type = lib.types.attrsOf (lib.types.listOf lib.types.str);
-      default = {};
-      description = "Nix package attributes required by each entry in dotfiles.ai.skills. Consumers may replace a package with a compatible broker for their execution environment.";
-    };
   };
 
   config = {
-    dotfiles.ai = {
-      skills = lib.mkMerge ([agentSkills.skills] ++ lib.mapAttrsToList (_: bundle: bundle.skills) config.dotfiles.ai.bundles);
+    dotfiles.ai.skills = lib.mkMerge ([agentSkills.skills] ++ lib.mapAttrsToList (_: bundle: bundle.skills) config.dotfiles.ai.bundles);
 
-      skillRuntimeDependencies = agentSkills.runtimeDependencies;
-    };
-
-    home.packages = let
-      dependencies = lib.unique (lib.concatLists (lib.attrValues (lib.filterAttrs (name: _: builtins.hasAttr name config.dotfiles.ai.skills) config.dotfiles.ai.skillRuntimeDependencies)));
-    in
-      map (name: lib.attrByPath (lib.splitString "." name) (throw "Unknown skill runtime package: ${name}") runtimePackages) dependencies;
+    home.packages = lib.unique (lib.concatMap (skill: skill.runtimeDependencies runtimePackages) (lib.attrValues config.dotfiles.ai.skills));
 
     home.file.".agents/skills" = {
-      source = skillTree {skills = config.dotfiles.ai.skills;};
+      source = skillTree {skills = harnesses.allowedForAll sharedReaders config.dotfiles.ai.skills;};
       recursive = true;
     };
 

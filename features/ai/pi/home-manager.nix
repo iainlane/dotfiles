@@ -21,7 +21,6 @@
     proseLintEnabled = config.dotfiles.ai.proseLint.enable;
     proseLintOwners = config.dotfiles.ai.proseLint.owners or ["iainlane" "underwhelmingperformance"];
     skills = config.dotfiles.ai.skills or defaults.skills;
-    skillRuntimeDependencies = config.dotfiles.ai.skillRuntimeDependencies or defaults.runtimeDependencies;
   };
   isCollection = path: builtins.any (name: path == ".pi/agent/${name}" || pkgs.lib.hasPrefix ".pi/agent/${name}/" path) (builtins.attrNames bundle.collections);
   rootFiles = pkgs.lib.filterAttrs (path: _: !isCollection path) bundle.normalFiles.home.file;

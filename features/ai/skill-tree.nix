@@ -1,18 +1,17 @@
 # Assembles a set of skills (see ./skill-type.nix) into one directory, leaving
 # out any skill named in `excludes`.
 #
-# A `skill` value is rendered into `<name>/SKILL.md`. Codex ignores
+# An `inline` source is rendered into `<name>/SKILL.md`. Codex ignores
 # `disable-model-invocation` in the SKILL.md frontmatter and reads the same
 # setting from `agents/openai.yaml` as `policy.allow_implicit_invocation`, so
 # the tree renders that file too when the frontmatter sets
 # `disable-model-invocation`.
 #
-# A `directory` value is a skill directory or a directory of skills.
-# Evaluation cannot tell the two apart, because the contents of a store path
-# are not readable until it is built, so each directory becomes a directory of
-# skills in a build of its own, which looks for `SKILL.md` at the top of the
-# directory. For a directory of skills the key is ignored: the Agent Skills
-# format requires a skill's `name` to match its directory name.
+# A `path` source is linked under its key. The Agent Skills format requires a
+# skill's `name` to match its directory name, and the frontmatter can only be
+# read once the source is built, so the tree's build checks the name. A
+# `collection` source is linked unchanged, and each skill in it keeps its own
+# directory name.
 #
 # `buildEnv` then merges the skills, and aborts the build when two skills with
 # one name differ.
@@ -50,18 +49,33 @@
       '')
       files));
 
-  asSkillDirectory = name: value:
-    if value ? skill
-    then renderSkill name value.skill
-    else
-      pkgs.runCommandLocal "skills-${name}" {source = "${value.directory}";} ''
-        if [ -e "$source/SKILL.md" ]; then
-          mkdir "$out"
-          ln -s "$source" "$out"/${lib.escapeShellArg name}
-        else
-          ln -s "$source" "$out"
-        fi
-      '';
+  linkPath = name: source:
+    pkgs.runCommandLocal "skills-${name}" {inherit source;} ''
+      mkdir "$out"
+      ln -s "$source" "$out"/${lib.escapeShellArg name}
+    '';
+
+  checkPathName = name: ''
+    actual=$(awk 'NR == 1 && $0 == "---" { frontmatter = 1; next }
+      frontmatter && $0 == "---" { exit }
+      frontmatter && /^name:/ { sub(/^name:[[:space:]]*/, ""); gsub(/["\047]/, ""); print; exit }' "$out"/${lib.escapeShellArg name}/SKILL.md)
+    if [ "$actual" != ${lib.escapeShellArg name} ]; then
+      echo "skill ${name}: its SKILL.md gives the name '$actual'" >&2
+      exit 1
+    fi
+  '';
+
+  linkCollection = name: source:
+    pkgs.runCommandLocal "skills-${name}" {inherit source;} ''
+      ln -s "$source" "$out"
+    '';
+
+  asSkillDirectory = name: {source, ...}:
+    if source ? inline
+    then renderSkill name source.inline
+    else if source ? path
+    then linkPath name "${source.path}"
+    else linkCollection name "${source.collection}";
 in
   # The excluded names are checked against the merged tree, after the build,
   # because a directory of skills only reveals its names once it is built. A
@@ -76,7 +90,8 @@ in
       paths = lib.mapAttrsToList asSkillDirectory skills;
 
       postBuild =
-        lib.concatMapStringsSep "\n" (name: ''
+        lib.concatMapStringsSep "\n" checkPathName (lib.attrNames (lib.filterAttrs (_: skill: skill.source ? path) skills))
+        + lib.concatMapStringsSep "\n" (name: ''
           if [ ! -e "$out"/${lib.escapeShellArg name} ]; then
             echo "skill exclusion ${name} matches no skill in the tree" >&2
             exit 1

@@ -66,23 +66,13 @@ in {
       '';
     };
 
-    skills = lib.mkOption {
-      type = lib.types.attrsOf (import ../skill-type.nix {inherit lib;});
-      default = {};
-      description = ''
-        Skills for Claude Code only, in the form of `dotfiles.ai.skills`.
-        They are merged over the shared set by key, so a feature can give
-        Claude Code its own variant of a shared skill.
-      '';
-    };
-
     excludeSkills = lib.mkOption {
       type = with lib.types; listOf str;
       default = [];
       description = ''
         Names of skills to leave out of Claude Code's skill tree. The other
-        harnesses keep them. A name that matches no skill in the merged tree
-        fails the build, and a name that `skills` also defines is an error.
+        harnesses keep them. A name that matches no skill in the tree fails
+        the build.
       '';
     };
   };
@@ -90,15 +80,9 @@ in {
   config = let
     cfg = config.dotfiles.claudeCode;
 
-    definedAndExcluded = lib.intersectLists (lib.attrNames cfg.skills) cfg.excludeSkills;
-
     unknownMcpServers = lib.subtractLists (lib.attrNames config.dotfiles.ai.mcpServers) cfg.excludeMcpServers;
   in {
     assertions = [
-      {
-        assertion = definedAndExcluded == [];
-        message = "dotfiles.claudeCode both defines and excludes these skills: ${lib.concatStringsSep ", " definedAndExcluded}";
-      }
       {
         assertion = unknownMcpServers == [];
         message = "dotfiles.claudeCode.excludeMcpServers names servers that are not in dotfiles.ai.mcpServers: ${lib.concatStringsSep ", " unknownMcpServers}";
@@ -136,7 +120,7 @@ in {
 
     home.file."${config.programs.claude-code.configDir}/skills" = {
       source = skillTree {
-        skills = config.dotfiles.ai.skills // cfg.skills;
+        skills = (import ../harnesses.nix {inherit lib;}).allowedFor "claude-code" config.dotfiles.ai.skills;
         excludes = cfg.excludeSkills;
       };
       recursive = true;

@@ -37,17 +37,15 @@
     install -D --mode=0444 ${bundledSkill "unwanted"} "$out"/unwanted/SKILL.md
   '';
 
-  skills =
+  evalSkills = definitions:
     (lib.evalModules {
       modules = [
-        {
-          options.skills = lib.mkOption {
-            type = lib.types.attrsOf (import ./skill-type.nix {inherit lib;});
-          };
-        }
-        {config.skills = fixtures;}
+        ./skill-registry.nix
+        {config.skills = definitions;}
       ];
     }).config.skills;
+
+  skills = evalSkills fixtures;
 
   tree = skillTree {
     inherit skills;
@@ -55,7 +53,7 @@
   };
 
   fixtures = {
-    manual.skill = {
+    manual.source.inline = {
       frontmatter = {
         description = "A fixture skill.";
         disable-model-invocation = true;
@@ -64,15 +62,44 @@
       body = "# manual\n";
     };
 
-    automatic.skill = {
+    automatic.source.inline = {
       frontmatter.description = "A fixture skill.";
       body = "# automatic\n";
     };
 
-    directory.directory = "${directorySkill}";
+    directory.source.path = "${directorySkill}";
 
-    bundle.directory = "${skillBundle}";
+    bundle.source.collection = "${skillBundle}";
   };
+
+  harnesses = import ./harnesses.nix {inherit lib;};
+
+  selection = evalSkills {
+    everywhere.source.collection = "${skillBundle}";
+    claude-only = {
+      source.collection = "${skillBundle}";
+      harnesses.only = ["claude-code"];
+    };
+    not-claude = {
+      source.collection = "${skillBundle}";
+      harnesses.except = ["claude-code"];
+    };
+  };
+
+  selections = {
+    claude = lib.attrNames (harnesses.allowedFor "claude-code" selection);
+    codex = lib.attrNames (harnesses.allowedFor "codex" selection);
+    shared = lib.attrNames (harnesses.allowedForAll ["codex" "pi"] selection);
+    sharedWithClaude = lib.attrNames (harnesses.allowedForAll ["claude-code" "codex"] selection);
+  };
+
+  unknownHarness = builtins.tryEval (builtins.deepSeq (evalSkills {
+      typo = {
+        source.collection = "${skillBundle}";
+        harnesses.only = ["claude"];
+      };
+    })
+    true);
 
   # The whole tree that `tree` should produce. A directory skill is linked
   # unchanged, with its own Codex policy. The skills in `bundle` keep their own
@@ -133,4 +160,23 @@ in {
     };
     expectedBuilderLogEntries = ["skill exclusion missing matches no skill in the tree"];
   };
+
+  skill-tree-path-name-mismatch = pkgs.testers.testBuildFailure' {
+    drv = skillTree {
+      skills = evalSkills {renamed.source.path = "${directorySkill}";};
+    };
+    expectedBuilderLogEntries = ["skill renamed: its SKILL.md gives the name 'directory'"];
+  };
+
+  skill-harness-selection = assert lib.assertMsg (selections
+    == {
+      claude = ["claude-only" "everywhere"];
+      codex = ["everywhere" "not-claude"];
+      shared = ["everywhere" "not-claude"];
+      sharedWithClaude = ["everywhere"];
+    }) "A skill's harnesses must decide which trees it reaches.";
+  assert lib.assertMsg (!unknownHarness.success) "An unknown harness name must fail evaluation.";
+    pkgs.runCommandLocal "skill-harness-selection" {} ''
+      touch "$out"
+    '';
 }

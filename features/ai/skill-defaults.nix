@@ -9,13 +9,24 @@
     (_name: type: type == "directory")
     (builtins.readDir dir);
 
+  runtimeDependencies = {
+    stacked-prs = pkgs: [pkgs.git pkgs.gh];
+  };
+
   local =
     lib.mapAttrs
-    (name: _: {skill = import (dir + "/${name}");})
+    (name: _:
+      {source.inline = import (dir + "/${name}");}
+      // lib.optionalAttrs (runtimeDependencies ? ${name}) {
+        runtimeDependencies = runtimeDependencies.${name};
+      })
     subdirs;
 
   external = {
-    gh-stack.directory = "${inputs.gh-stack-skill}/skills/gh-stack";
+    gh-stack = {
+      source.path = "${inputs.gh-stack-skill}/skills/gh-stack";
+      runtimeDependencies = pkgs: [pkgs.git pkgs.gh pkgs.gh-stack];
+    };
   };
 
   instructions = import ./agent-instructions.nix {inherit lib;};
@@ -23,7 +34,7 @@
   outputStyles = import ./output-styles.nix {inherit lib;};
 
   styleSkill = stem: style: {
-    skill = {
+    source.inline = {
       frontmatter.description = "Adopt the ${style.name} output style (${style.description}). ${
         if stem == outputStyles.default.stem
         then "Use when writing or auditing comments, commit messages, documentation or any prose that goes into a repository, and whenever the user asks for this style."
@@ -55,8 +66,4 @@
 in {
   inherit instructions outputStyles skillDefinitions;
   skills = normalised.config.skills;
-  runtimeDependencies = {
-    gh-stack = ["git" "gh" "gh-stack"];
-    stacked-prs = ["git" "gh"];
-  };
 }

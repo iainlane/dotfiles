@@ -63,7 +63,7 @@ in {
     # `~/.gemini/antigravity-cli/skills`, which the CLI moves to the new path
     # and replaces with a symlink on its first launch.
     home.file.".gemini/config/skills" = {
-      source = skillTree {inherit (config.dotfiles.ai) skills;};
+      source = skillTree {skills = (import ../harnesses.nix {inherit lib;}).allowedFor "antigravity-cli" config.dotfiles.ai.skills;};
       recursive = true;
     };
 

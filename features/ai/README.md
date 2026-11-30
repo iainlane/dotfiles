@@ -72,13 +72,24 @@ through its `agentSkills` class, so every system that selects the feature gets
 the skill:
 
 ```nix
-dotfiles.features.example.agentSkills.skills.example.directory = ./example-skill;
+dotfiles.features.example.agentSkills.skills.example = {
+  source.path = ./example-skill;
+  runtimeDependencies = pkgs: [pkgs.jq];
+};
 ```
 
-A directory may contain one `SKILL.md` or several skill directories. For a
-Nix-defined skill, use `skill.frontmatter` and `skill.body`; existing
-definitions under `skills/` provide examples. Conflicting definitions with the
-same skill name fail the build.
+A skill's `source` is one of three forms:
+
+- `path`: a directory with `SKILL.md` at its top. The `name` in `SKILL.md` must
+  match the key.
+- `collection`: a directory of skill directories, each keeping its own name.
+- `inline`: a skill defined in Nix with `frontmatter` and `body`. The
+  definitions under `skills/` are examples.
+
+`harnesses.only` or `harnesses.except` limits the harnesses that install the
+skill. `runtimeDependencies` chooses packages from the consumer's package set,
+and each consumer installs them where the skill runs. Conflicting definitions
+with the same skill name fail the build.
 
 ## Bundles
 

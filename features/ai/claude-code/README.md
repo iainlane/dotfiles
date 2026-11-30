@@ -19,11 +19,11 @@ Use these Home Manager options for harness-specific changes:
 
 - `dotfiles.claudeCode.excludeMcpServers`: omit shared MCP servers
 - `dotfiles.claudeCode.excludeSkills`: omit shared skills
-- `dotfiles.claudeCode.skills`: add or replace skills for Claude Code only
 
-Unknown exclusions fail the build. A skill cannot be both defined and excluded.
-The defaults exclude the `context7`, `git` and `playwright` servers and the
-`asd-ste100`, `gh-stack` and `stacked-prs` skills.
+Unknown exclusions fail the build. The defaults exclude the `context7`, `git`
+and `playwright` servers and the `asd-ste100`, `gh-stack` and `stacked-prs`
+skills. A skill that only Claude Code should receive sets
+`harnesses.only = ["claude-code"]` in its registration.
 
 Shared instructions also apply to subagents. Put Claude Code-specific
 instruction overrides under `../instructions/claude-code/`.

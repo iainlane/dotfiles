@@ -159,10 +159,10 @@ server's tools after connection. Known tools use tool search and request sign-in
 when called if their credentials have expired. The shared MCP registry does not
 need duplicate tool catalogues or individual tool selections.
 
-`dotfiles.ai.skillRuntimeDependencies` specifies Nix package attributes for each
-shared skill entry. The host installs these tools, and LibreChat resolves the
-same attributes for Linux. AgentsView is replaced by a bounded, read-only host
-broker in the guest. Shared skills and scripts are available at
+Each skill's `runtimeDependencies` chooses its tools from a package set. The
+host installs them from its own packages, and LibreChat chooses the same tools
+from the guest's Linux packages. AgentsView is replaced by a bounded, read-only
+host broker in the guest. Shared skills and scripts are available at
 `/usr/share/agent-skills` inside the guest. Code Interpreter provides Bash,
 Python, Node and Bun for shell and file operations.
 

@@ -43,7 +43,9 @@
 
   sharedServers = removeAttrs config.dotfiles.ai.mcpServers (lib.concatMap (bundle: lib.attrNames bundle.mcpServers) excludedBundles);
 
-  sharedSkills = removeAttrs config.dotfiles.ai.skills (lib.concatMap (bundle: lib.attrNames bundle.skills) excludedBundles);
+  sharedSkills =
+    (import ../../ai/harnesses.nix {inherit lib;}).allowedFor "librechat"
+    (removeAttrs config.dotfiles.ai.skills (lib.concatMap (bundle: lib.attrNames bundle.skills) excludedBundles));
 
   nativeDefinition = name: server: let
     definition = config.dotfiles.ai.mcpNativeServers.${name} or null;
@@ -89,11 +91,9 @@
     exec ${lib.getExe librechat-runtime} archive "$@"
   '';
 
-  dependencyNames = lib.unique (lib.concatLists (lib.attrValues (lib.filterAttrs (name: _: builtins.hasAttr name sharedSkills) config.dotfiles.ai.skillRuntimeDependencies)));
-
   runtimePackages = guestPkgs // {agentsview = archiveCli;};
 
-  skillPackages = map (name: lib.attrByPath (lib.splitString "." name) (throw "Unknown LibreChat guest skill dependency: ${name}") runtimePackages) dependencyNames;
+  skillPackages = lib.unique (lib.concatMap (skill: skill.runtimeDependencies runtimePackages) (lib.attrValues sharedSkills));
 
   skills = native.runCommand "librechat-skills" {} ''
     mkdir "$out"
