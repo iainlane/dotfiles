@@ -80,6 +80,10 @@ let
 
   excludeServers = names: serverSet: lib.removeAttrs serverSet names;
 
+  ytDlpWithNode = (pkgs.yt-dlp.override {jsRuntime = pkgs.nodejs_24;}).overrideAttrs (previous: {
+    makeWrapperArgs = (previous.makeWrapperArgs or []) ++ ["--add-flags" "--no-js-runtimes --js-runtimes node"];
+  });
+
   # These language servers, formatters and linters go on the PATH of the AI
   # tools that can use project diagnostics, and nowhere else.
   packages = with pkgs; [
@@ -87,7 +91,6 @@ let
     bash-language-server
     clang-tools # provides clangd
     deadnix
-    deno
     ffmpeg
     gopls
     lua-language-server
@@ -101,7 +104,7 @@ let
     statix
     taplo
     yaml-language-server
-    yt-dlp
+    ytDlpWithNode
   ];
 in {
   inherit mcpServersOption excludeServers mcpRemote hostSecretServers serverPackages servers;
