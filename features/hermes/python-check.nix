@@ -16,10 +16,7 @@
     withSystem system ({pkgs, ...}: let
       scope = pkgs.hermesPythonPackages;
       buildScope = scope.python.pythonOnBuildForHost.pkgs;
-      overrides = import ../../overlays/hermes-python/overrides.nix {
-        inherit (pkgs) fetchpatch lib stdenv;
-      };
-      names = lib.attrNames (overrides {} scope);
+      names = lib.attrNames (pkgs.hermesPythonOverrides {} scope);
     in
       map (name: "${system}: ${name}") (
         lib.filter (name: scope.${name}.drvPath != buildScope.${name}.drvPath) names

@@ -1,10 +1,11 @@
-{inputs}: final: _prev: {
+_: final: _prev: {
+  hermesPythonOverrides = import ./hermes-python/overrides.nix {
+    inherit (final) fetchpatch lib stdenv;
+  };
+
   hermesPythonPackages = let
-    agentPackage = inputs.hermes-agent.packages.${final.stdenv.hostPlatform.system}.default;
-    python = agentPackage.python.override {
-      packageOverrides = import ./hermes-python/overrides.nix {
-        inherit (final) fetchpatch lib stdenv;
-      };
+    python = final.hermes-agent.python.override {
+      packageOverrides = final.hermesPythonOverrides;
       self = python;
     };
   in

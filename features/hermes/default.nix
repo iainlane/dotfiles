@@ -55,7 +55,6 @@ in {
 
       systemManager = {
         config,
-        inputs,
         lib,
         pkgs,
         ...
@@ -76,7 +75,7 @@ in {
           # Several modules here build on them. Importing once and passing the
           # result as a module argument means the image is constructed once per
           # evaluation.
-          _module.args.hermesBuilders = import ./builders.nix {inherit config inputs lib pkgs;};
+          _module.args.hermesBuilders = import ./builders.nix {inherit config lib pkgs;};
 
           # Reserved for the agent, the dashboard and signal-cli, which share
           # state volumes and so map their ids from one range to see the same

@@ -3,7 +3,6 @@
 # template. Each platform and feature module imports this and builds on it.
 {
   config,
-  inputs,
   lib,
   pkgs,
 }: let
@@ -38,10 +37,7 @@
     if cfg.package != null
     then cfg.package
     else
-      (import ../../lib/hermes-package.nix {
-        inherit inputs;
-        system = pkgs.stdenv.hostPlatform.system;
-      }).override {
+      pkgs.hermes-agent.override {
         inherit (cfg) extraDependencyGroups;
         extraPythonPackages = leafPythonPackages;
       };

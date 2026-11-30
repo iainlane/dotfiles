@@ -4,9 +4,7 @@
   ...
 }: {
   pkgs,
-  inputs,
   lib,
-  system,
   ...
 }: let
   cfg = systemConfig.dotfiles.hermes;
@@ -20,7 +18,7 @@
   cfg.settings;
 in {
   "host-evaluation-hermes-homeassistant-${hostConfig.name}" = let
-    hermes = import ../../../lib/hermes-package.nix {inherit inputs system;};
+    hermes = pkgs.hermes-agent;
     configuration = (pkgs.formats.yaml {}).generate "hermes-homeassistant-test.yaml" (settings
       // {
         plugins.enabled = ["homeassistant"];
