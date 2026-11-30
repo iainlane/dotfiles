@@ -92,6 +92,9 @@ in {
   nix = {
     settings = {
       experimental-features = ["nix-command" "flakes"];
+      extra-experimental-features = ["auto-allocate-uids" "cgroups"];
+      auto-allocate-uids = true;
+      extra-system-features = ["uid-range"];
       keep-outputs = true;
       auto-optimise-store = true;
     };
