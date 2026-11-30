@@ -20,7 +20,7 @@ in {
             pkgs-unstable
             // {
               t3code = pkgs-unstable.t3code.override {
-                inherit (inputs.llm-agents-codex.packages.${hostConfig.system}) codex;
+                inherit (inputs.llm-agents.packages.${hostConfig.system}) codex;
               };
             };
           desktop = featureResolver.hasFeature hostConfig features.desktop;

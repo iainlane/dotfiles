@@ -157,18 +157,6 @@
       url = "github:numtide/llm-agents.nix";
     };
 
-    # Remove this pin once llm-agents provides Codex without its vendor tree.
-    llm-agents-codex = {
-      url = "github:numtide/llm-agents.nix/b7931a3c4a566b85ac4d0ba81941f96bcbaea4bf";
-      inputs = {
-        bun2nix.follows = "llm-agents/bun2nix";
-        flake-parts.follows = "llm-agents/flake-parts";
-        nixpkgs.follows = "llm-agents/nixpkgs";
-        systems.follows = "llm-agents/systems";
-        treefmt-nix.follows = "llm-agents/treefmt-nix";
-      };
-    };
-
     mcp-servers-nix = {
       url = "github:natsukium/mcp-servers-nix";
     };
