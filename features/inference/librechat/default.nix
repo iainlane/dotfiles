@@ -8,8 +8,10 @@
 
     features.inference.librechat = {
       # LibreChat offers the shared MCP servers and instructions, which `ai`
-      # provides.
-      includes = [config.dotfiles.features.ai];
+      # provides. It sets AgentsView's and Ollama's options, so it includes
+      # their settings children. Their parent features would start the
+      # services.
+      includes = with config.dotfiles.features; [ai agentsview.settings inference.ollama.settings];
 
       checks = [
         ({pkgs, ...}: {inherit (pkgs) librechat-runtime;})

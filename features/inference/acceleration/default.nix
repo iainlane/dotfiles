@@ -8,12 +8,11 @@ in {
   dotfiles.flakeSystem.includes = [config.dotfiles.features.inference.acceleration];
   dotfiles.features.inference.acceleration = {
     checks = import ./checks.nix {inherit features featureResolver;};
-    homeManager.imports = [../ollama/home-manager-options.nix];
 
     metal.includes = [features.inference.acceleration];
 
     vulkan = {
-      includes = [features.inference.acceleration];
+      includes = [features.inference.acceleration features.inference.ollama.settings];
 
       nixos.hardware.graphics.enable = true;
 

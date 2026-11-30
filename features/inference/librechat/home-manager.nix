@@ -124,11 +124,6 @@
       inherit description;
     };
 in {
-  imports = [
-    ../../agentsview/client-options.nix
-    ../ollama/home-manager-options.nix
-  ];
-
   options.dotfiles.inference.librechat = {
     stateDirectory = lib.mkOption {
       type = lib.types.str;

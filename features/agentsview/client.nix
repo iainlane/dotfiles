@@ -217,8 +217,10 @@ in {
   };
   checks = [./agentsview-secrets-check.nix ./topology-check.nix ./client-host-check.nix ./client-host-check-test.nix];
   apps = import ./provisioner.nix {inherit topology;};
+  settings.homeManager = ./client-options.nix;
   includes =
     [
+      config.dotfiles.features.agentsview.settings
       (featureResolver.when config.dotfiles.features.ai [
         config.dotfiles.features.agentsview.skills
       ])
@@ -263,8 +265,6 @@ in {
       "${codexHome}/archived_sessions"
     ];
   in {
-    imports = [./client-options.nix];
-
     config = lib.mkMerge [
       {
         dotfiles.agentsview.sync.enable = inventory.archive.publish;
