@@ -1,0 +1,40 @@
+diff --git a/docs/package.md b/docs/package.md
+index 6bb5545..f814aab 100644
+--- a/docs/package.md
++++ b/docs/package.md
+@@ -3 +3 @@
+-The package module reads `gradle.properties` or `build.gradle`.
++The package module reads `gradle.properties`, `build.gradle` or `build.gradle.kts`.
+diff --git a/src/modules/package.rs b/src/modules/package.rs
+index 6e9f8ee..5b9a732 100644
+--- a/src/modules/package.rs
++++ b/src/modules/package.rs
+@@ -9 +9,7 @@ pub fn version(project: &Path) -> Option<String> {
+-    let script = fs::read_to_string(project.join("build.gradle")).ok()?;
++    let script = match fs::read_to_string(project.join("build.gradle")) {
++        Ok(script) => script,
++        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
++            fs::read_to_string(project.join("build.gradle.kts")).ok()?
++        }
++        Err(_) => return None,
++    };
+@@ -57,0 +64,8 @@ mod tests {
++
++    #[test]
++    fn ignores_the_kotlin_plugin_version() {
++        assert_eq!(
++            version(Path::new("tests/gradle/kotlin-plugins")).as_deref(),
++            Some("4.2.0")
++        );
++    }
+diff --git a/tests/gradle/kotlin-plugins/build.gradle.kts b/tests/gradle/kotlin-plugins/build.gradle.kts
+new file mode 100644
+index 0000000..3fc0b62
+--- /dev/null
++++ b/tests/gradle/kotlin-plugins/build.gradle.kts
+@@ -0,0 +1,5 @@
++plugins {
++    kotlin("jvm") version "2.2.0"
++}
++
++version = "4.2.0"

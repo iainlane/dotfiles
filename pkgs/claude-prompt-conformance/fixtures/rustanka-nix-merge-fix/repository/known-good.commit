@@ -1,0 +1,6 @@
+fix(nix): restore the benchmark delimiter and check the flake in CI
+
+       The merge dropped the benchmark attribute's closing delimiter.
+       Package definitions that follow it were parsed as part of the
+       benchmark. Restore the delimiter and check the flake on pull
+       requests and default-branch pushes.

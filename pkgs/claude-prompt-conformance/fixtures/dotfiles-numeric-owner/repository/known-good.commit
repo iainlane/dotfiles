@@ -1,0 +1,4 @@
+fix(backup): ask tar for numeric owners by its own name
+
+       --numeric-ids is rsync's spelling. GNU tar rejects it before the
+       shared backup uploader can encrypt and transfer either archive.

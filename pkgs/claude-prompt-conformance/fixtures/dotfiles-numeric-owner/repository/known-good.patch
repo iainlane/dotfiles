@@ -1,0 +1,7 @@
+diff --git a/lib/r2-upload.sh b/lib/r2-upload.sh
+index 3a5881c..fd24b5e 100644
+--- a/lib/r2-upload.sh
++++ b/lib/r2-upload.sh
+@@ -8 +8 @@ stamp=$3
+-tar --numeric-ids --directory "$source_directory" --create --gzip --file=- . |
++tar --numeric-owner --directory "$source_directory" --create --gzip --file=- . |

@@ -1,23 +1,22 @@
-- `packages/opencode2/default.nix:1`: this entrypoint is never evaluated.
-  `flake.nix` discovers the package directory and calls `package.nix` directly
-  from the shared package scope, so the wrapper's `perSystem` injection is dead
-  and suggests a supported extension point which does not exist. Remove it and
-  declare the shared helpers as `package.nix` arguments.
+- `packages/opencode2/default.nix:1`: the wrapper is unused.
+  `flake.nix:7` passes each `package.nix` to the shared scope
+  directly. Delete the wrapper and declare helpers as package
+  arguments.
 
-- `packages/opencode2/package.nix:12`: the local JSON parsing, platform map, and
-  `fetchurl` duplicate the repository's `platformSource` helper. Keeping a
-  second implementation makes its supported systems, hashes, updater, and
-  metadata easy to drift apart. Use `platformSource` and derive `version`,
-  `src`, and `meta.platforms` from its result.
+- `packages/opencode2/package.nix:6`: the package reads hashes,
+  selects a platform, and fetches the release itself. The
+  `platformSource` helper already does that for other packages.
+  Use the helper for the version, source, and platforms so they
+  use the same inputs.
 
-- `packages/opencode2/package.nix:19` and `packages/opencode2/update.py:24`:
-  both include `x86_64-darwin`, while `flake.nix` no longer exposes that system.
-  This leaves unreachable package metadata and updater work. Restrict the source
-  platform map to the flake's three supported systems and let the source object
-  provide `meta.platforms`.
+- `packages/opencode2/package.nix:10` and
+  `packages/opencode2/update.py:6`: both include
+  `x86_64-darwin`, which the flake does not support. Metadata
+  advertises a platform the flake never builds, and the updater
+  prepares an unused URL. Derive the lists from the supported
+  source platforms.
 
-- `packages/opencode2/package.nix:62`: `versionCheckHomeHook` already supplies a
-  writable home for the check, and the client can place its default XDG paths
-  beneath it. The extra environment whitelist and manual directory setup add a
-  second home policy which can drift from the hook; remove the package-local
-  setup.
+- `packages/opencode2/package.nix:25`: the package sets HOME
+  and XDG paths even though `versionCheckHomeHook` already creates
+  a writable home for the version check. Remove the package
+  setup and let the client use its defaults beneath that home.

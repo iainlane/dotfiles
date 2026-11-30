@@ -1,0 +1,82 @@
+diff --git a/packages/opencode2/default.nix b/packages/opencode2/default.nix
+new file mode 100644
+index 0000000..cf8c7a9
+--- /dev/null
++++ b/packages/opencode2/default.nix
+@@ -0,0 +1 @@
++{perSystem}: perSystem.callPackage ./package.nix {}
+diff --git a/packages/opencode2/hashes.json b/packages/opencode2/hashes.json
+new file mode 100644
+index 0000000..4b59f1f
+--- /dev/null
++++ b/packages/opencode2/hashes.json
+@@ -0,0 +1,9 @@
++{
++  "version": "1.0.0",
++  "hashes": {
++    "aarch64-darwin": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
++    "aarch64-linux": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
++    "x86_64-darwin": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
++    "x86_64-linux": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
++  }
++}
+diff --git a/packages/opencode2/package.nix b/packages/opencode2/package.nix
+new file mode 100644
+index 0000000..6e6ff5b
+--- /dev/null
++++ b/packages/opencode2/package.nix
+@@ -0,0 +1,32 @@
++{
++  stdenvNoCC,
++  fetchurl,
++  versionCheckHomeHook,
++}: let
++  inherit (builtins.fromJSON (builtins.readFile ./hashes.json)) version hashes;
++  platformMap = {
++    aarch64-darwin = "darwin-arm64";
++    aarch64-linux = "linux-arm64";
++    x86_64-darwin = "darwin-x64";
++    x86_64-linux = "linux-x64";
++  };
++  system = stdenvNoCC.hostPlatform.system;
++  platform = platformMap.${system};
++in
++  stdenvNoCC.mkDerivation {
++    pname = "opencode2";
++    inherit version;
++    src = fetchurl {
++      url = "https://releases.example.invalid/opencode2/${version}/${platform}";
++      hash = hashes.${system};
++    };
++    nativeBuildInputs = [versionCheckHomeHook];
++    doInstallCheck = true;
++    preVersionCheck = ''
++      export HOME="$TMPDIR/home"
++      export XDG_CONFIG_HOME="$HOME/.config"
++      export XDG_CACHE_HOME="$HOME/.cache"
++      mkdir -p "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
++    '';
++    meta.platforms = builtins.attrNames platformMap;
++  }
+diff --git a/packages/opencode2/update.py b/packages/opencode2/update.py
+new file mode 100644
+index 0000000..1337987
+--- /dev/null
++++ b/packages/opencode2/update.py
+@@ -0,0 +1,16 @@
++import argparse
++
++platforms = {
++    "aarch64-darwin": "darwin-arm64",
++    "aarch64-linux": "linux-arm64",
++    "x86_64-darwin": "darwin-x64",
++    "x86_64-linux": "linux-x64",
++}
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser()
++    parser.add_argument("version")
++    args = parser.parse_args()
++    for system, platform in platforms.items():
++        print(f"{system} https://releases.example.invalid/opencode2/{args.version}/{platform}")

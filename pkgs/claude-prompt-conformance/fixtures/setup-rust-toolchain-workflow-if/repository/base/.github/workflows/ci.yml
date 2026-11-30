@@ -1,0 +1,18 @@
+name: CI
+on: [pull_request, push]
+jobs:
+  toolchain:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        rust: [null, stable, beta]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add a pinned toolchain file
+        if: matrix.rust == null
+        run: |
+          printf '[toolchain]\nchannel = "nightly-2024-06-01"\n' > rust-toolchain.toml
+      - uses: ./
+        with:
+          toolchain: ${{ matrix.rust }}
+      - run: rustc --version
