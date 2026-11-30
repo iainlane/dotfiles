@@ -1,0 +1,69 @@
+diff --git a/repository-reader.lock.json b/repository-reader.lock.json
+index 412b2ab..99d64bc 100644
+--- a/repository-reader.lock.json
++++ b/repository-reader.lock.json
+@@ -1 +1 @@
+-{ "name": "repository-reader", "version": "1.0.0" }
++{ "name": "repository-reader", "version": "2.0.0" }
+diff --git a/src/reword-command.test.mjs b/src/reword-command.test.mjs
+index b0acb1e..a7f1082 100644
+--- a/src/reword-command.test.mjs
++++ b/src/reword-command.test.mjs
+@@ -57,0 +58,21 @@ test("checks the linked checkout's own HEAD", (t) => {
++
++test("rewords the linked branch and preserves the main branch", (t) => {
++  const { main, linked } = addLinkedCheckout(t);
++  const mainHead = git(main, "rev-parse", "HEAD");
++  const linkedHead = git(linked, "rev-parse", "HEAD");
++  const linkedTree = git(linked, "rev-parse", "HEAD^{tree}");
++
++  const result = reword(linked, "edited linked");
++
++  assert.deepEqual(result, {
++    oldHead: linkedHead,
++    newHead: git(main, "rev-parse", "refs/heads/linked"),
++    branch: "refs/heads/linked",
++    signature: "N",
++  });
++  assert.notStrictEqual(result.newHead, linkedHead);
++  assert.strictEqual(git(linked, "rev-parse", "HEAD"), result.newHead);
++  assert.strictEqual(git(linked, "rev-parse", "HEAD^{tree}"), linkedTree);
++  assert.strictEqual(git(main, "rev-parse", "HEAD"), mainHead);
++  assert.strictEqual(check(linked), "edited linked");
++});
+diff --git a/vendor/repository-reader/index.mjs b/vendor/repository-reader/index.mjs
+index 7005e38..fb0db67 100644
+--- a/vendor/repository-reader/index.mjs
++++ b/vendor/repository-reader/index.mjs
+@@ -1,2 +1 @@
+-import { statSync } from "node:fs";
+-import { join } from "node:path";
++import { execFileSync } from "node:child_process";
+@@ -5,5 +4,15 @@ export function openRepository(directory) {
+-  const gitDir = join(directory, ".git");
+-  if (!statSync(gitDir, { throwIfNoEntry: false })?.isDirectory()) {
+-    throw new Error("could not find a Git repository");
+-  }
+-  return { directory, gitDir, commonDir: gitDir };
++  const [gitDir, commonDir] = execFileSync(
++    "git",
++    [
++      "-C",
++      directory,
++      "rev-parse",
++      "--absolute-git-dir",
++      "--path-format=absolute",
++      "--git-common-dir",
++    ],
++    { encoding: "utf8" },
++  )
++    .trimEnd()
++    .split("\n");
++  return { directory, gitDir, commonDir };
+diff --git a/vendor/repository-reader/package.json b/vendor/repository-reader/package.json
+index 7a4720c..9b7736f 100644
+--- a/vendor/repository-reader/package.json
++++ b/vendor/repository-reader/package.json
+@@ -3 +3 @@
+-  "version": "1.0.0"
++  "version": "2.0.0"

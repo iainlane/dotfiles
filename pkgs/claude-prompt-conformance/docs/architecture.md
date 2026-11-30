@@ -24,15 +24,14 @@ BasedPyright, pytest, and import checks while building the Python package. Its
 source includes only the Python code, tests and package metadata, so changes to
 prompts, model defaults or fixtures reuse the cached package.
 
-CI also builds the fixture-environment check, the three client checks below, and
-the `ai` feature's configuration check. Together they realise a fixture
-toolchain, drive the pinned clients without credentials or external model
-requests, and run the configured program far enough to print its catalogue. Run
-the same checks locally with:
+CI checks out the generated fixture revisions, drives the three client checks
+below without credentials or external model requests, and runs the configured
+program to print its catalogue. The fixture toolchains are dependencies of the
+benchmark runner. Run the CI checks locally with:
 
 ```console
 nix build --no-link \
-  .#claude-prompt-conformance.slowTests.fixtureEnvironments \
+  .#claude-prompt-conformance.slowTests.fixtureRepositories \
   .#claude-prompt-conformance.slowTests.codexProtocol \
   .#claude-prompt-conformance.slowTests.codexEndpoint \
   .#claude-prompt-conformance.slowTests.claudeEndpoint \

@@ -1,0 +1,5 @@
+fix(toolchain): let the input outrank a toolchain file
+
+       A rustup default loses to a toolchain file in the checkout. Use a
+       directory override and make CI exercise each input with and without
+       a file, including the stable fallback.

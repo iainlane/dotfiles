@@ -1,0 +1,6 @@
+fix(reword): support running inside a linked worktree
+
+       A linked checkout stores a gitdir pointer in .git. Ask Git for the
+       worktree directory and common directory, so commands start from the
+       linked checkout and resolve its HEAD. Verify both refs and the new
+       commit after rewording.

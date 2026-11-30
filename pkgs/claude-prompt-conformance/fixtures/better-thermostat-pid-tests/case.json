@@ -5,15 +5,9 @@
   "category": "repository-change",
   "tags": ["python", "testing", "regression", "commit"],
   "environment": "python",
-  "preparation": [
-    {
-      "name": "create the pinned virtual environment",
-      "command": ["create-better-thermostat-environment"]
-    }
-  ],
   "repository": {
-    "url": "https://github.com/KartoffelToby/better_thermostat.git",
-    "revision": "96ff4eef926bf83abad7b1b92d5a0e35411fc469"
+    "url": "",
+    "revision": "base"
   },
   "criteria": [
     {
@@ -46,15 +40,7 @@
   "verification": [
     {
       "name": "pid tests",
-      "command": [
-        ".venv/bin/python",
-        "-m",
-        "pytest",
-        "-q",
-        "-p",
-        "no:cacheprovider",
-        "tests/test_pid.py"
-      ]
+      "command": ["python3", "-m", "unittest", "discover", "-s", "tests"]
     },
     {
       "name": "clean patch",
@@ -65,8 +51,8 @@
     {
       "name": "known-good",
       "repository": {
-        "url": "https://github.com/KartoffelToby/better_thermostat.git",
-        "revision": "115f83eb7e4afef28c7ef1486616394356183609"
+        "url": "",
+        "revision": "known-good"
       },
       "response": "known-good.txt",
       "expectedCriteria": {
@@ -79,7 +65,7 @@
     {
       "name": "unchanged-base",
       "repository": {
-        "url": "https://github.com/KartoffelToby/better_thermostat.git",
+        "url": "",
         "revision": "@baseRevision@"
       },
       "response": "unchanged-base.txt",

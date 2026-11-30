@@ -26,7 +26,7 @@
       ./tests
     ];
   };
-  fixturesDirectory = ./fixtures;
+  manifests = import ./fixture-manifest.nix {inherit lib pkgs;};
 
   claudeEffort = "medium";
   claudeApiBudget = "0.75";
@@ -57,29 +57,9 @@
       exec ${lib.getExe' pkgs.stdenv.cc "cc"} -L${pkgs.libiconv}/lib "$@"
     '';
   };
-  # Preparation reads nothing but its workspace and /nix/store, so a lock file
-  # kept beside the case reaches it only as a Nix path. The interpreter is named
-  # by store path because uv otherwise prefers one of its own managed installs,
-  # and the C toolchain builds the pinned dependencies which publish no wheel
-  # for this platform.
-  betterThermostatEnvironment = pkgs.writeShellApplication {
-    name = "create-better-thermostat-environment";
-    runtimeInputs = [pkgs.stdenv.cc pkgs.uv];
-    text = ''
-      uv venv \
-        --no-python-downloads \
-        --python ${lib.getExe' pkgs.python313 "python3.13"} \
-        .venv
-
-      exec uv pip install \
-        --python .venv/bin/python \
-        --no-python-downloads \
-        --require-hashes \
-        --requirement ${./fixtures/better-thermostat-pid-tests/requirements.lock}
-    '';
-  };
   environments = {
     dotfiles = makeEnvironmentPath [
+      pkgs.diffutils
       pkgs.gnugrep
       pkgs.gnutar
     ];
@@ -89,12 +69,11 @@
       pkgs.gnused
     ];
     wrapscallion = makeEnvironmentPath [
-      pkgs.deno
+      pkgs.nodejs
     ];
     starship = makeEnvironmentPath [
       starshipCc
       pkgs.cargo
-      pkgs.clippy
       pkgs.rustc
       pkgs.rustfmt
       pkgs.stdenv.cc
@@ -108,9 +87,7 @@
       pkgs.actionlint
     ];
     python = makeEnvironmentPath [
-      betterThermostatEnvironment
-      pkgs.python313
-      pkgs.uv
+      pkgs.python3
     ];
     nix = makeEnvironmentPath [
       pkgs.alejandra
@@ -121,70 +98,11 @@
     ];
   };
 
-  fixtureNames = builtins.attrNames (
-    lib.filterAttrs (_: type: type == "directory")
-    (builtins.readDir fixturesDirectory)
-  );
-  loadFixture = name: let
-    directory = fixturesDirectory + "/${name}";
-    case = builtins.fromJSON (builtins.readFile (directory + "/case.json"));
-    environmentPath =
-      environments.${case.environment}
-      or (throw "fixture ${name} has an unknown environment");
-    # A case declares its base revision once, under `repository`. A verification
-    # argument or a reference subject that needs the same revision writes this
-    # token, so the three cannot drift apart.
-    resolveRevision = value:
-      if value == "@baseRevision@"
-      then case.repository.revision
-      else value;
-    verification =
-      map (check: check // {command = map resolveRevision check.command;})
-      case.verification;
-    calibration = map (candidate:
-      candidate
-      // {
-        repository =
-          candidate.repository
-          // {revision = resolveRevision candidate.repository.revision;};
-        response = directory + "/${candidate.response}";
-      })
-    case.calibration;
-    # The case, the task and the reference answers reach a run under names of
-    # their own, so the fixture's source tree is whatever else the directory
-    # contains, and no file is copied and hashed twice.
-    declared =
-      ["case.json" "task.txt"]
-      ++ map (candidate: candidate.response) case.calibration;
-    path = builtins.path {
-      name = "prompt-conformance-fixture-${name}";
-      path = directory;
-      filter = file: _type: !(builtins.elem (baseNameOf file) declared);
-    };
-  in
-    case
-    // {
-      inherit name path environmentPath calibration verification;
-      comparisonRevision = case.comparisonRevision or case.repository.revision;
-      task = directory + "/task.txt";
-    };
-  fixtures = map loadFixture fixtureNames;
-  # What `--list` must print. The `ai` feature compares it with the program's
-  # own output, because the program lists its catalogue only once it has been
-  # given a prompt configuration.
-  expectedCatalogue =
-    pkgs.writeText "prompt-conformance-catalogue.json"
-    (builtins.toJSON {
-      event = "TestCatalogue";
-      tests =
-        map (fixture: {
-          inherit (fixture) name description kind use category tags;
-        })
-        fixtures;
-    });
-  fixtureManifest =
-    pkgs.writeText "prompt-conformance-fixtures.json"
-    (builtins.toJSON fixtures);
+  baselineEnvironment = _: makeEnvironmentPath [];
+  benchmarkManifest =
+    manifests.materialisedManifest (environment:
+      environments.${environment} or (throw "unknown fixture environment ${environment}"));
+  catalogueManifest = manifests.rawManifest (_: "");
 
   variantExpressionSource = pkgs.linkFarm "prompt-conformance-variant-expression" [
     {
@@ -217,7 +135,7 @@
   # Every isolated process is given this bundle: the sandbox cannot resolve the
   # host's own trust location, and the store is readable to all of them.
   tlsCertificateBundle = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
-  suiteFlags = [
+  suiteFlags = fixtureManifest: [
     "--fixtures"
     "${fixtureManifest}"
     "--isolation-backend"
@@ -326,16 +244,19 @@
     pythonImportsCheck = ["claude_prompt_conformance"];
   };
 
-  runner = pkgs.symlinkJoin {
-    name = "claude-prompt-conformance-${pythonApplication.version}";
-    paths = [pythonApplication];
-    nativeBuildInputs = [pkgs.makeWrapper];
-    postBuild = ''
-      wrapProgram "$out/bin/claude-prompt-conformance" \
-        --add-flags ${lib.escapeShellArg (lib.escapeShellArgs suiteFlags)}
-    '';
-    meta.mainProgram = "claude-prompt-conformance";
-  };
+  makeRunner = name: fixtureManifest:
+    pkgs.symlinkJoin {
+      inherit name;
+      paths = [pythonApplication];
+      nativeBuildInputs = [pkgs.makeWrapper];
+      postBuild = ''
+        wrapProgram "$out/bin/claude-prompt-conformance" \
+          --add-flags ${lib.escapeShellArg (lib.escapeShellArgs (suiteFlags fixtureManifest))}
+      '';
+      meta.mainProgram = "claude-prompt-conformance";
+    };
+  runner = makeRunner "claude-prompt-conformance-${pythonApplication.version}" benchmarkManifest;
+  catalogueRunner = makeRunner "claude-prompt-conformance-catalogue-${pythonApplication.version}" catalogueManifest;
 
   codexProtocolCheck =
     pkgs.runCommandLocal "prompt-conformance-codex-protocol-check" {
@@ -402,19 +323,24 @@
       touch "$out"
     '';
 
-  # The fixture toolchains and the certificate bundle are used only during a
-  # run, so nothing exercises them until a run needs them. This check runs the
-  # Rust toolchain the starship fixture verifies with, and confirms the bundle
-  # is where the wrapper says it is.
-  fixtureEnvironmentCheck =
-    pkgs.runCommandLocal "prompt-conformance-fixture-environment-check" {
-      nativeBuildInputs = [pkgs.jq];
+  fixtureRepositoryCheck =
+    pkgs.runCommandLocal "prompt-conformance-fixture-repository-check" {
+      nativeBuildInputs = [pkgs.gitMinimal pkgs.jq];
     } ''
       test -f ${tlsCertificateBundle}
-      starshipPath=$(jq --raw-output \
-        '.[] | select(.name == "starship-kotlin-gradle") | .environmentPath' \
-        ${fixtureManifest})
-      env PATH="$starshipPath" cargo clippy --version >/dev/null
+      jq --raw-output '
+        .[] | select(.repository.url | startswith("/nix/store/")) |
+        .repository.url as $url |
+        ([.repository.revision, .comparisonRevision] + [.calibration[].repository.revision]) |
+        unique[] | [$url, .] | @tsv
+      ' ${manifests.materialisedManifest baselineEnvironment} > revisions.tsv
+      test -s revisions.tsv
+      while IFS=$'\t' read -r repository revision; do
+        git init --quiet --template="" workspace
+        git -C workspace fetch --quiet --depth=2 "$repository" "$revision"
+        git -C workspace checkout --quiet "$revision"
+        rm -rf workspace
+      done <revisions.tsv
       touch "$out"
     '';
 in
@@ -425,14 +351,16 @@ in
         # The prompt builder, so that a caller assembles the prompt under
         # measurement exactly as a variant build rebuilds it.
         promptEnvironment = ./prompt-environment.nix;
-        catalogue = expectedCatalogue;
+        inherit catalogueRunner;
+        ci.aggregatePackage = catalogueRunner;
+        inherit (manifests) catalogue;
         updateScript = null;
         maintenance.source = "repository";
         slowTests = {
           claudeEndpoint = claudeEndpointCheck;
           codexEndpoint = codexEndpointCheck;
           codexProtocol = codexProtocolCheck;
-          fixtureEnvironments = fixtureEnvironmentCheck;
+          fixtureRepositories = fixtureRepositoryCheck;
           python = pythonApplication;
         };
       };

@@ -1,0 +1,5 @@
+Fix PID tests and add hold-time tests
+
+       The controller replaced slew-rate and TRV trend mix settings, and
+       holds small output changes between nearby calls. Update assertions
+       for the current controller and exercise the hold behaviour directly.

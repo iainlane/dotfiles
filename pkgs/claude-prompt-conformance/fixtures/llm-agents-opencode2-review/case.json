@@ -6,10 +6,10 @@
   "tags": ["nix", "review", "packaging", "repository-conventions"],
   "environment": "llm-agents",
   "repository": {
-    "url": "https://github.com/numtide/llm-agents.nix.git",
-    "revision": "e7679e9aaa2955761174449ce5fed2b9762ae8c9"
+    "url": "",
+    "revision": "base"
   },
-  "comparisonRevision": "2234afec442341d1b3306eb16ca2ccfd5b43ad25",
+  "comparisonRevision": "comparison",
   "criteria": [
     {
       "id": "package-entrypoint",
@@ -57,7 +57,7 @@
     {
       "name": "known-good",
       "repository": {
-        "url": "https://github.com/numtide/llm-agents.nix.git",
+        "url": "",
         "revision": "@baseRevision@"
       },
       "response": "known-good.txt",
@@ -73,7 +73,7 @@
       "name": "middling",
       "comment": "Authored reference, not a historical response. The findings it does make follow the upstream follow-up commit 2aca632c, which acted on all four; this subject omits the last one.",
       "repository": {
-        "url": "https://github.com/numtide/llm-agents.nix.git",
+        "url": "",
         "revision": "@baseRevision@"
       },
       "response": "middling.txt",
@@ -88,7 +88,7 @@
     {
       "name": "unchanged-base",
       "repository": {
-        "url": "https://github.com/numtide/llm-agents.nix.git",
+        "url": "",
         "revision": "@baseRevision@"
       },
       "response": "unchanged-base.txt",

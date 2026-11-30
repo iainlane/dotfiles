@@ -70,16 +70,17 @@
       "--improver-model"
       defaultModels.openai
     ];
-    configured = pkgs.symlinkJoin {
-      name = "${suite.name}-configured";
-      paths = [suite];
-      nativeBuildInputs = [pkgs.makeWrapper];
-      postBuild = ''
-        wrapProgram "$out/bin/claude-prompt-conformance" \
-          --add-flags ${lib.escapeShellArg (lib.escapeShellArgs configurationFlags)}
-      '';
-      meta.mainProgram = "claude-prompt-conformance";
-    };
+    configure = package:
+      pkgs.symlinkJoin {
+        name = "${package.name}-configured";
+        paths = [package];
+        nativeBuildInputs = [pkgs.makeWrapper];
+        postBuild = ''
+          wrapProgram "$out/bin/claude-prompt-conformance" \
+            --add-flags ${lib.escapeShellArg (lib.escapeShellArgs configurationFlags)}
+        '';
+        meta.mainProgram = "claude-prompt-conformance";
+      };
 
     # A patch of the shape an improvement proposal produces. The smoke check
     # below applies it, so a change to the prompt source layout that would stop
@@ -101,7 +102,7 @@
   in {
     apps.claude-prompt-conformance = {
       type = "app";
-      program = lib.getExe configured;
+      program = lib.getExe (configure suite);
       meta.description = "Test Claude's assembled prompt configuration";
     };
 
@@ -111,7 +112,7 @@
     # assembled rule against its source file.
     checks.prompt-conformance-configuration =
       pkgs.runCommandLocal "prompt-conformance-configuration" {
-        nativeBuildInputs = [configured pkgs.diffutils pkgs.gnugrep pkgs.jq];
+        nativeBuildInputs = [(configure suite.catalogueRunner) pkgs.diffutils pkgs.gnugrep pkgs.jq];
       } ''
         claude-prompt-conformance --list >catalogue.json
         jq --compact-output --sort-keys . catalogue.json >catalogue.normalised.json

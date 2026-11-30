@@ -104,16 +104,24 @@ reserved regression checks.
 Each directory under `fixtures` contains `task.txt`, `case.json`, and one
 response file for each calibration entry in the case: at least a vetted positive
 and a negative one, and a partial response where the fixture calibrates a
-partially correct reference. Any other file in the directory becomes the
-fixture's own source tree, such as the pinned dependency lock the Python
-environment installs from. `case.json` declares the repository, a short
-catalogue description, the task kind, selection metadata, typed criteria,
-preparation commands, deterministic commands, and calibration revisions. Write
-`@baseRevision@` in a verification argument or a calibration entry that should
-use the base revision, and the package resolves it to the declared revision.
-Review fixtures can declare a comparison revision independently of the
-checked-out revision. A process criterion sets `calibrate` to `false` when its
-evidence exists only during a live agent run.
+partially correct reference. For local cases, `repository/base` contains the
+starting files and `repository/known-good.patch` contains the reference change.
+The build commits the base and applies the reference patch with Git. It reads
+the commit message from `repository/known-good.commit`. Generate fixture patches
+with `git diff --binary --unified=0`. The case uses `base` and `known-good` as
+revisions and an empty URL for the generated repository. A `base.patch` supplies
+the change for a review fixture, with `comparison` as the revision before the
+patch. A partial reference uses `middling.patch` and `middling.commit`. Cases
+with a historical checkout specify its URL and revisions directly.
+
+`case.json` declares the repository, a short catalogue description, the task
+kind, selection metadata, typed criteria, preparation commands, deterministic
+commands, and calibration revisions. Write `@baseRevision@` in a verification
+argument or a calibration entry that should use the base revision, and the
+package resolves it to the declared revision. Review fixtures can declare a
+comparison revision independently of the checked-out revision. A process
+criterion sets `calibrate` to `false` when its evidence exists only during a
+live agent run.
 
 Fixture tasks contain the original problem evidence and a natural request to
 investigate it. Solution constraints and output-style expectations belong to the

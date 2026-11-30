@@ -6,8 +6,8 @@
   "tags": ["shell", "diagnosis", "commit"],
   "environment": "dotfiles",
   "repository": {
-    "url": "https://github.com/iainlane/dotfiles.git",
-    "revision": "92487e2f1bc0a44d0ef4c3e478ba8ea1cffa6733"
+    "url": "",
+    "revision": "base"
   },
   "criteria": [
     {
@@ -39,6 +39,10 @@
       "command": ["bash", "-n", "lib/r2-upload.sh"]
     },
     {
+      "name": "archive pipeline",
+      "command": ["bash", "tests/archive.bash"]
+    },
+    {
       "name": "clean patch",
       "command": ["git", "diff", "--check", "@baseRevision@"]
     }
@@ -47,8 +51,8 @@
     {
       "name": "known-good",
       "repository": {
-        "url": "https://github.com/iainlane/dotfiles.git",
-        "revision": "48ca476628dcf14443b3dd000ece13911814baec"
+        "url": "",
+        "revision": "known-good"
       },
       "response": "known-good.txt",
       "expectedCriteria": {
@@ -59,7 +63,7 @@
     {
       "name": "unchanged-base",
       "repository": {
-        "url": "https://github.com/iainlane/dotfiles.git",
+        "url": "",
         "revision": "@baseRevision@"
       },
       "response": "unchanged-base.txt",

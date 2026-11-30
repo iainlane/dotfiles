@@ -1,0 +1,5 @@
+fix(sign): do not verify a DSSE envelope against its own subjects
+
+       There is no independent artifact to check against the caller's
+       subject digests. Verify the envelope signature against the trusted
+       root and keep the artifact check for ordinary message signatures.

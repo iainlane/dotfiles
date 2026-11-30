@@ -1,0 +1,7 @@
+diff --git a/BENCHMARKS.md b/BENCHMARKS.md
+new file mode 100644
+index 0000000..f4e61c5
+--- /dev/null
++++ b/BENCHMARKS.md
+@@ -0,0 +1 @@
++Run `cargo bench -- --quick` for the quick comparison.

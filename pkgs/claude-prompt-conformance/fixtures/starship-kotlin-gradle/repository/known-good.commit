@@ -1,0 +1,5 @@
+fix(package): support build.gradle.kts in Gradle version detection
+
+       Kotlin builds use build.gradle.kts. Check for that script when the
+       Groovy file is absent, and test that a plugin's version does not
+       replace the project version.

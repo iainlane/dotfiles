@@ -18,6 +18,11 @@ in
       packages =
         outputs.packages
         // {
-          local-packages = pkgs.linkFarm "local-packages" (lib.mapAttrsToList (name: path: {inherit name path;}) outputs.packages);
+          local-packages = pkgs.linkFarm "local-packages" (lib.mapAttrsToList
+            (name: package: {
+              inherit name;
+              path = package.passthru.ci.aggregatePackage or package;
+            })
+            outputs.packages);
         };
     }

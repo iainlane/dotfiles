@@ -1,0 +1,37 @@
+name: Set up Rust toolchain
+description: Install and select a Rust toolchain for later steps
+inputs:
+  toolchain:
+    description: Toolchain name
+    required: false
+    default: stable
+  targets:
+    description: Target list
+    required: false
+  components:
+    description: Component list
+    required: false
+  profile:
+    description: Rustup profile
+    required: false
+    default: minimal
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        TOOLCHAIN: ${{ inputs.toolchain }}
+        TARGETS: ${{ inputs.targets }}
+        COMPONENTS: ${{ inputs.components }}
+        PROFILE: ${{ inputs.profile }}
+      run: |
+        toolchain=${TOOLCHAIN:-stable}
+        install=(--profile "$PROFILE" --allow-downgrade)
+        if [[ -n "$TARGETS" ]]; then
+          install+=(--target "$TARGETS")
+        fi
+        if [[ -n "$COMPONENTS" ]]; then
+          install+=(--component "$COMPONENTS")
+        fi
+        rustup toolchain install "$toolchain" "${install[@]}"
+        rustup default "$toolchain"

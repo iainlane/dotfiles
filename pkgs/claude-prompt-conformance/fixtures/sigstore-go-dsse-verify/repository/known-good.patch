@@ -1,0 +1,10 @@
+diff --git a/pkg/sign/bundle.go b/pkg/sign/bundle.go
+index 484648a..2b24d82 100644
+--- a/pkg/sign/bundle.go
++++ b/pkg/sign/bundle.go
+@@ -36,0 +37,5 @@ func Bundle(content Content, signer ed25519.PrivateKey, trustedRoot ed25519.Publ
++	if content.Kind == "dsse" {
++		// The caller supplied both the envelope and its subjects. We have
++		// no independent artifact to compare with the subject digests.
++		artifact = nil
++	}

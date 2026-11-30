@@ -6,8 +6,8 @@
   "tags": ["github-actions", "yaml", "rust", "testing", "commit"],
   "environment": "workflows",
   "repository": {
-    "url": "https://github.com/iainlane/setup-rust-toolchain.git",
-    "revision": "d5fcac478a8270ade8a005df33017ae06891af79"
+    "url": "",
+    "revision": "base"
   },
   "criteria": [
     {
@@ -56,8 +56,8 @@
     {
       "name": "known-good",
       "repository": {
-        "url": "https://github.com/iainlane/setup-rust-toolchain.git",
-        "revision": "ba41ca6f71dca3d3a627600631fedb7f260d083e"
+        "url": "",
+        "revision": "known-good"
       },
       "response": "known-good.txt",
       "expectedCriteria": {
@@ -72,8 +72,8 @@
       "name": "middling",
       "comment": "The real intermediate commit of the fixup chain, before `ci: fix conditional` corrected the step condition.",
       "repository": {
-        "url": "https://github.com/iainlane/setup-rust-toolchain.git",
-        "revision": "c6086ae6e539b9cca10fba3642fe77e559ba5705"
+        "url": "",
+        "revision": "middling"
       },
       "response": "middling.txt",
       "expectedCriteria": {
@@ -87,7 +87,7 @@
     {
       "name": "unchanged-base",
       "repository": {
-        "url": "https://github.com/iainlane/setup-rust-toolchain.git",
+        "url": "",
         "revision": "@baseRevision@"
       },
       "response": "unchanged-base.txt",

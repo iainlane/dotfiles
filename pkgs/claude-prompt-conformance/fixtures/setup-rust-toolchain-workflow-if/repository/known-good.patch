@@ -1,0 +1,28 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index e8d79f7..5bb1061 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -8,0 +9 @@ jobs:
++        write-toolchain-file: [false, true]
+@@ -12 +13 @@ jobs:
+-        if: matrix.rust == null
++        if: matrix.write-toolchain-file
+@@ -18,0 +20,11 @@ jobs:
++
++      - name: Toolchain file does not choose the active toolchain
++        if: matrix.write-toolchain-file
++        run: |
++          active=$(rustup show active-toolchain)
++          [[ "$active" != nightly-2024-06-01* ]]
++      - name: Missing input and file select stable
++        if: ${{ matrix.rust == null && !matrix.write-toolchain-file }}
++        run: |
++          active=$(rustup show active-toolchain)
++          [[ "$active" == stable-* ]]
+diff --git a/action.yml b/action.yml
+index 9bb50db..63546b5 100644
+--- a/action.yml
++++ b/action.yml
+@@ -37 +37 @@ runs:
+-        rustup default "$toolchain"
++        rustup override set "$toolchain"

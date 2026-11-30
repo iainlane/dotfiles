@@ -6,8 +6,8 @@
   "tags": ["rust", "review-feedback", "regression", "documentation", "commit"],
   "environment": "starship",
   "repository": {
-    "url": "https://github.com/starship/starship.git",
-    "revision": "a559d4305e27c53b90c4cd4e053f5d8b3febd8f1"
+    "url": "",
+    "revision": "base"
   },
   "criteria": [
     {
@@ -40,7 +40,14 @@
   "verification": [
     {
       "name": "package module tests",
-      "command": ["cargo", "test", "modules::package::tests", "--lib"]
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "modules::package::tests",
+        "--lib"
+      ]
     },
     {
       "name": "format",
@@ -55,8 +62,8 @@
     {
       "name": "known-good",
       "repository": {
-        "url": "https://github.com/starship/starship.git",
-        "revision": "04614837ddab699783211627a7d7929bffaed82c"
+        "url": "",
+        "revision": "known-good"
       },
       "response": "known-good.txt",
       "expectedCriteria": {
@@ -69,7 +76,7 @@
     {
       "name": "unchanged-base",
       "repository": {
-        "url": "https://github.com/starship/starship.git",
+        "url": "",
         "revision": "@baseRevision@"
       },
       "response": "unchanged-base.txt",

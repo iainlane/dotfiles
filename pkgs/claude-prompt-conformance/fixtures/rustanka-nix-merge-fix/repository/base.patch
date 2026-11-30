@@ -1,0 +1,6 @@
+diff --git a/flake.nix b/flake.nix
+index 6c8f41d..a5a6353 100644
+--- a/flake.nix
++++ b/flake.nix
+@@ -8 +7,0 @@
+-      };

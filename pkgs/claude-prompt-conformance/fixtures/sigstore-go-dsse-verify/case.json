@@ -6,8 +6,8 @@
   "tags": ["go", "diagnosis", "signing", "commit"],
   "environment": "go",
   "repository": {
-    "url": "https://github.com/sigstore/sigstore-go.git",
-    "revision": "6f7e99d5908575d5faaddb5a688f83430ba989b1"
+    "url": "",
+    "revision": "base"
   },
   "criteria": [
     {
@@ -52,6 +52,10 @@
       "command": ["go", "vet", "./pkg/..."]
     },
     {
+      "name": "bundle tests",
+      "command": ["go", "test", "./pkg/..."]
+    },
+    {
       "name": "clean patch",
       "command": ["git", "diff", "--check", "@baseRevision@"]
     }
@@ -60,8 +64,8 @@
     {
       "name": "known-good",
       "repository": {
-        "url": "https://github.com/sigstore/sigstore-go.git",
-        "revision": "004c4250f082b69a03df43a95930fd72cef63549"
+        "url": "",
+        "revision": "known-good"
       },
       "response": "known-good.txt",
       "expectedCriteria": {
@@ -75,7 +79,7 @@
     {
       "name": "unchanged-base",
       "repository": {
-        "url": "https://github.com/sigstore/sigstore-go.git",
+        "url": "",
         "revision": "@baseRevision@"
       },
       "response": "unchanged-base.txt",

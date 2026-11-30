@@ -1,0 +1,47 @@
+diff --git a/tests/test_pid.py b/tests/test_pid.py
+index ee502f4..04e1865 100644
+--- a/tests/test_pid.py
++++ b/tests/test_pid.py
+@@ -18 +18 @@ class TestPIDController(unittest.TestCase):
+-        controller = PIDController(PIDParams(), self.clock)
++        controller = PIDController(PIDParams(min_hold_time_s=0.0), self.clock)
+@@ -25 +25 @@ class TestPIDController(unittest.TestCase):
+-        controller = PIDController(PIDParams(slew_rate=1.0), self.clock)
++        controller = PIDController(PIDParams(), self.clock)
+@@ -31 +31 @@ class TestPIDController(unittest.TestCase):
+-        controller = PIDController(PIDParams(trend_mix_trv=0.2), self.clock)
++        controller = PIDController(PIDParams(d_smoothing_alpha=0.5), self.clock)
+@@ -34 +34,32 @@ class TestPIDController(unittest.TestCase):
+-        self.assertEqual(controller.debug["measurement_trend"], 1.0)
++        self.assertEqual(controller.debug, {
++            "meas_smooth_C": 21.0,
++            "meas_current_used": 22.0,
++            "meas_external_raw": 22.0,
++        })
++
++    def test_small_change_is_held(self):
++        controller = PIDController(PIDParams(), self.clock)
++        first = controller.calculate(21.0, 20.0)
++        self.clock.now += 1
++        self.assertEqual(controller.calculate(21.0, 20.0), first)
++
++    def test_large_change_passes_through(self):
++        controller = PIDController(PIDParams(), self.clock)
++        first = controller.calculate(21.0, 20.0)
++        self.clock.now += 1
++        self.assertGreater(controller.calculate(21.0, 19.0), first + 5)
++
++    def test_target_change_passes_through(self):
++        controller = PIDController(PIDParams(), self.clock)
++        first = controller.calculate(21.0, 20.0)
++        self.clock.now += 1
++        second = controller.calculate(21.1, 20.0)
++        self.assertGreater(second, first)
++        self.assertLess(second - first, 5)
++
++    def test_zero_hold_time_passes_small_changes(self):
++        controller = PIDController(PIDParams(min_hold_time_s=0.0), self.clock)
++        first = controller.calculate(21.0, 20.0)
++        second = controller.calculate(21.0, 20.0)
++        self.assertGreater(second, first)
++        self.assertLess(second - first, 5)
