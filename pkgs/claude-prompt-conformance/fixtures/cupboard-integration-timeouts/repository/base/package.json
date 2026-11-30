@@ -1,0 +1,16 @@
+{
+  "name": "cupboard-integration-fixture",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "check:types": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "25.9.1",
+    "miniflare": "4.20260603.0",
+    "typescript": "6.0.3",
+    "vitest": "4.1.8"
+  }
+}

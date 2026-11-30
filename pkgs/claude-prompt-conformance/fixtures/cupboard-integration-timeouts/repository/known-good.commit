@@ -1,0 +1,6 @@
+test: give the slow integration tests room to start
+
+The first dispatch starts workerd and its Worker services.
+The CLI cases each start a Node process with a TypeScript entry
+point. Set a 30-second budget on those cases and leave the
+suite's default and the existing setup timeout unchanged.
