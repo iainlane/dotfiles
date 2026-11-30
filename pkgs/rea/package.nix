@@ -30,11 +30,18 @@ buildNpmPackage (finalAttrs: {
   patches = [./external-tools.patch];
 
   # Starting the packaged JVM can exceed five seconds on a cold runner.
-  postPatch = ''
-    substituteInPlace src/ghidra/GhidraJavaProbe.ts \
-      --replace-fail 'production five-second deadline' 'production 30-second deadline' \
-      --replace-fail 'timeoutMs: options.timeoutMs ?? 5000' 'timeoutMs: options.timeoutMs ?? 30_000'
-  '';
+  postPatch =
+    ''
+      substituteInPlace src/ghidra/GhidraJavaProbe.ts \
+        --replace-fail 'production five-second deadline' 'production 30-second deadline' \
+        --replace-fail 'timeoutMs: options.timeoutMs ?? 5000' 'timeoutMs: options.timeoutMs ?? 30_000'
+    ''
+    # Darwin build sandboxes cannot execute the setuid system ps.
+    + lib.optionalString stdenv.hostPlatform.isDarwin ''
+      substituteInPlace src/process/systemPs.ts \
+        --replace-fail 'command: "/bin/ps", source: "system"' \
+        'command: "${lib.getExe' procps "ps"}", source: "system"'
+    '';
 
   npmDepsHash = "sha256-cXQSwTmmu0sDcnFjpmdmaj01PU6gB0UZ+kp0T8EHKH4=";
   npmDeps = fetchNpmDeps {
