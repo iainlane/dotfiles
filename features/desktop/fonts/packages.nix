@@ -1,12 +1,12 @@
-pkgs:
+pkgs: pkgs-unstable:
 with pkgs; [
-  cascadia-code
-  monaspace
+  pkgs-unstable.cascadia-code
+  pkgs-unstable.monaspace
   nerd-fonts.caskaydia-cove
   nerd-fonts.caskaydia-mono
   nerd-fonts.fira-code
   nerd-fonts.hack
   nerd-fonts.monaspace
-  powerline-fonts
+  pkgs-unstable.powerline-fonts
   roboto
 ]

@@ -1,3 +1,7 @@
-{pkgs, ...}: {
-  fonts.packages = import ./packages.nix pkgs;
+{
+  pkgs,
+  pkgs-unstable,
+  ...
+}: {
+  fonts.packages = import ./packages.nix pkgs pkgs-unstable;
 }
