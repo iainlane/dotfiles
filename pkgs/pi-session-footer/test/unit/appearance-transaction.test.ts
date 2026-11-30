@@ -1,9 +1,11 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { AppearanceTransaction } from "#footer/configuration/appearance-transaction.ts";
 import type { PresentationDocument } from "#footer/configuration/settings.ts";
 import { ExpectedObjectError } from "#footer/configuration/settings-errors.ts";
 import {
+  SettingsDirectoryWarning,
   SettingsWriteError,
+  type SettingsStore,
   UnconfirmedRepairError,
 } from "#footer/configuration/settings-store.ts";
 import { storeEffects } from "#test/support/appearance.ts";
@@ -159,6 +161,41 @@ it("keeps the draft open and unsaved after an I/O error", () => {
     stored: source,
   });
 });
+it("finishes the draft and reports a warning for a completed save", () => {
+  const memory = new MemorySettingsStore();
+  memory.stored = '{"preset":"rich"}';
+  const initial = memory.load();
+  const directoryWarning = new SettingsDirectoryWarning(
+    "flush",
+    "/config",
+    new Error("Directory flush failed"),
+  );
+  const store: SettingsStore = {
+    load: () => memory.load(),
+    save: (expected, change) => ({
+      ...memory.save(expected, change),
+      directoryWarning,
+    }),
+  };
+  const saved = vi.fn<(snapshot: ReturnType<SettingsStore["save"]>) => void>();
+  const transaction = new AppearanceTransaction(
+    initial,
+    { preset: "compact" },
+    {
+      ...storeEffects(store),
+      saved,
+    },
+  );
+  transaction.save();
+  expect({
+    closed: transaction.closed,
+    calls: saved.mock.calls,
+  }).toStrictEqual({
+    closed: true,
+    calls: [[{ ...memory.load(), directoryWarning }]],
+  });
+});
+
 it("uses the draft for the session without saving and ignores later calls", () => {
   const { transaction, store, source } = fixture();
   transaction.replace({ preset: "compact" });

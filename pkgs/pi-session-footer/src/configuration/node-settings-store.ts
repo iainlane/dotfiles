@@ -32,6 +32,7 @@ import {
   SessionOnlySettingsError,
   SettingsConflictError,
   SettingsDestinationChangedError,
+  SettingsDirectoryWarning,
   SettingsReadError,
   SettingsRemoveError,
   SettingsStoreError,
@@ -42,6 +43,7 @@ import {
   UnconfirmedRepairError,
   type SaveDestination,
   type SettingsChange,
+  type SettingsSaveResult,
   type SettingsSnapshot,
   type SettingsStore,
 } from "./settings-store.ts";
@@ -325,7 +327,7 @@ export class NodeSettingsStore implements SettingsStore {
     return current;
   }
 
-  save(expected: SettingsSnapshot, change: SettingsChange): SettingsSnapshot {
+  save(expected: SettingsSnapshot, change: SettingsChange): SettingsSaveResult {
     const current = this.current(expected);
     if (change.kind === "reset") {
       return this.reset(current, change.confirmed === true);
@@ -363,20 +365,29 @@ export class NodeSettingsStore implements SettingsStore {
         : document;
     const target =
       destination.path === current.base.path ? current.base : current.user;
-    this.write(current.snapshot, target, saved);
-    return this.load();
+    return this.saveResult(this.write(current.snapshot, target, saved));
+  }
+
+  private saveResult(
+    directoryWarning: SettingsDirectoryWarning | undefined,
+  ): SettingsSaveResult {
+    const snapshot = this.load();
+    return directoryWarning === undefined
+      ? snapshot
+      : { ...snapshot, directoryWarning };
   }
 
   private write(
     expected: SettingsSnapshot,
     target: SettingsFile,
     document: PresentationDocument,
-  ): void {
+  ): SettingsDirectoryWarning | undefined {
     const temporary = join(
       dirname(target.path),
       `.session-footer-${randomUUID()}.tmp`,
     );
     let descriptor: number | undefined;
+    let renamed = false;
     try {
       descriptor = this.files.openSync(
         temporary,
@@ -403,9 +414,10 @@ export class NodeSettingsStore implements SettingsStore {
       if (checked.kind !== "file" || checked.path !== target.path) {
         throw new SettingsDestinationChangedError(target.path);
       }
-      this.updateDirectory(dirname(target.path), () =>
-        this.files.renameSync(temporary, target.path),
-      );
+      return this.updateDirectory(dirname(target.path), () => {
+        this.files.renameSync(temporary, target.path);
+        renamed = true;
+      });
     } catch (error) {
       if (error instanceof SettingsStoreError) {
         throw error;
@@ -415,26 +427,53 @@ export class NodeSettingsStore implements SettingsStore {
       if (descriptor !== undefined) {
         this.files.closeSync(descriptor);
       }
-      this.files.rmSync(temporary, { force: true });
+      if (!renamed) {
+        this.files.rmSync(temporary, { force: true });
+      }
     }
   }
 
   // The file flush precedes the rename. The directory flush persists the
   // rename or removal itself.
-  private updateDirectory(path: string, update: () => void): void {
-    const descriptor = this.files.openSync(
-      path,
-      constants.O_RDONLY | constants.O_DIRECTORY,
-    );
+  private updateDirectory(
+    path: string,
+    update: () => void,
+  ): SettingsDirectoryWarning | undefined {
+    let descriptor: number;
+    try {
+      descriptor = this.files.openSync(
+        path,
+        constants.O_RDONLY | constants.O_DIRECTORY,
+      );
+    } catch (error) {
+      const code = errorCode(error);
+      if (code !== "EACCES" && code !== "EPERM") {
+        throw error;
+      }
+
+      update();
+      return new SettingsDirectoryWarning("open", path, error);
+    }
+
+    let warning: SettingsDirectoryWarning | undefined;
     try {
       update();
-      this.files.fsyncSync(descriptor);
+      try {
+        this.files.fsyncSync(descriptor);
+      } catch (error) {
+        warning = new SettingsDirectoryWarning("flush", path, error);
+      }
     } finally {
-      this.files.closeSync(descriptor);
+      try {
+        this.files.closeSync(descriptor);
+      } catch (error) {
+        warning ??= new SettingsDirectoryWarning("close", path, error);
+      }
     }
+    return warning;
   }
 
-  private reset(current: Inspection, confirmed: boolean): SettingsSnapshot {
+  private reset(current: Inspection, confirmed: boolean): SettingsSaveResult {
     if (current.user.kind === "missing") {
       return current.snapshot;
     }
@@ -446,13 +485,14 @@ export class NodeSettingsStore implements SettingsStore {
       throw new UnconfirmedRemoveError(current.user.path);
     }
     this.current(current.snapshot);
+    let directoryWarning: SettingsDirectoryWarning | undefined;
     try {
-      this.updateDirectory(dirname(current.user.path), () =>
+      directoryWarning = this.updateDirectory(dirname(current.user.path), () =>
         this.files.rmSync(current.user.path),
       );
     } catch (error) {
       throw new SettingsRemoveError(current.user.path, { cause: error });
     }
-    return this.load();
+    return this.saveResult(directoryWarning);
   }
 }

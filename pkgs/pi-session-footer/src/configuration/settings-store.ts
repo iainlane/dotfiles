@@ -18,9 +18,13 @@ export type SettingsChange =
   | { kind: "write"; document: PresentationDocument; confirmed?: boolean }
   | { kind: "reset"; confirmed?: boolean };
 
+export interface SettingsSaveResult extends SettingsSnapshot {
+  directoryWarning?: SettingsDirectoryWarning;
+}
+
 export interface SettingsStore {
   load(): SettingsSnapshot;
-  save(expected: SettingsSnapshot, change: SettingsChange): SettingsSnapshot;
+  save(expected: SettingsSnapshot, change: SettingsChange): SettingsSaveResult;
 }
 
 export abstract class SettingsStoreError extends Error {
@@ -130,6 +134,25 @@ function failure(error: unknown): string {
     typeof error.code === "string"
     ? error.code
     : "I/O error";
+}
+
+export class SettingsDirectoryWarning extends Error {
+  readonly operation: "open" | "flush" | "close";
+  readonly path: string;
+
+  constructor(
+    operation: SettingsDirectoryWarning["operation"],
+    path: string,
+    cause: unknown,
+  ) {
+    super(
+      `Settings changed. Could not ${operation} the settings directory ${path} (${failure(cause)}).`,
+      { cause },
+    );
+    this.name = "SettingsDirectoryWarning";
+    this.operation = operation;
+    this.path = path;
+  }
 }
 
 export class SettingsWriteError extends SettingsStoreError {

@@ -3,12 +3,16 @@ import {
   presentationDocument,
   type PresentationDocument,
 } from "./settings.ts";
-import type { SettingsSnapshot, SettingsStore } from "./settings-store.ts";
+import type {
+  SettingsSaveResult,
+  SettingsSnapshot,
+  SettingsStore,
+} from "./settings-store.ts";
 
 export interface AppearanceEffects {
   store: SettingsStore;
   preview(document: PresentationDocument | undefined): void;
-  saved(snapshot: SettingsSnapshot): void;
+  saved(snapshot: SettingsSaveResult): void;
   reloaded(snapshot: SettingsSnapshot): void;
   applied(document: PresentationDocument): void;
   finished(): void;
@@ -120,7 +124,7 @@ export class AppearanceTransaction {
     if (this.ended) {
       return;
     }
-    let saved = this.source;
+    let saved: SettingsSaveResult = this.source;
     if (this.needsSave) {
       saved = this.effects.store.save(
         this.source,

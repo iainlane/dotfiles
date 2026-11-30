@@ -91,6 +91,10 @@ export class Customiser {
           return;
         }
         this.sources.saved(snapshot);
+        if (snapshot.directoryWarning !== undefined) {
+          ctx.ui.notify(snapshot.directoryWarning.message, "warning");
+          return;
+        }
         if (transaction.needsSave) {
           ctx.ui.notify("Footer saved.", "info");
         }
