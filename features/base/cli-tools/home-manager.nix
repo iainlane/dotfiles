@@ -1,6 +1,7 @@
 {
   inputs,
   pkgs,
+  flakeContext,
   ...
 }: {
   imports = [
@@ -8,7 +9,14 @@
   ];
 
   home.packages = [
-    pkgs.vhs
+    (
+      if
+        pkgs.stdenv.hostPlatform.system
+        == "x86_64-linux"
+        && pkgs.lib.versionOlder pkgs.chromium.version flakeContext.pkgs-stable.chromium.version
+      then pkgs.vhs.override {inherit (flakeContext.pkgs-stable) chromium;}
+      else pkgs.vhs
+    )
   ];
 
   catppuccin = {
