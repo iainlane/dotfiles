@@ -143,6 +143,41 @@ configuration can be switched without switching the system. The nix-darwin
 adapter embeds it in the system configuration. `homeResults` exposes the
 `config` of every host's Home Manager configuration, whichever form it has.
 
+## Systems
+
+`dotfiles.systems` declares systems that hosts consume, such as a virtual
+machine image that a host runs. Each entry is composed from its own feature
+selection and resolved with `featureResolver.contextFor`, so a predicate that
+requests `hostConfig` does not apply to it.
+
+```nix
+{
+  config,
+  lib,
+  ...
+}: {
+  dotfiles.systems.example-guest = {
+    os = "nixos";
+    usedBy = config.dotfiles.features.example;
+    parameters.hostname = lib.mkOption {type = lib.types.str;};
+    parametersFor = host: {
+      system = "${host.arch}-linux";
+      inherit (host) channel;
+      hostname = "${host.name}-guest";
+    };
+    features = [config.dotfiles.features.example.guest];
+  };
+}
+```
+
+`usedBy` takes a feature or a predicate. The hosts that satisfy it are the
+system's consumers. `parametersFor` gives each consumer's parameters, which
+always include `system` and `channel` and are checked against `parameters`.
+`system-assembly` builds one instance for each distinct set of parameters.
+Consumers with equal parameters share it. A host's Home Manager modules receive
+its instances as the `systems` argument, and checks build an instance for any
+parameters with `buildSystem`.
+
 ## Shared evaluation contexts
 
 Expensive system-wide values belong in `perSystem.dotfiles.shared`. Flake-parts

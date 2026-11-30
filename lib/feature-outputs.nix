@@ -102,6 +102,7 @@ in rec {
     flakeSystem,
     flakeContexts,
     hostResults,
+    buildSystem,
   }: let
     sharedContext = featureResolver.contextForSystem system;
     roots = featureResolver.resolveSelection {
@@ -144,7 +145,7 @@ in rec {
       map (identity:
         bind sharedContext (lib.findFirst (entry: entry.identity == identity) null sharedEntries.${class})) (sharedFor class);
     sharedArgs = {
-      inherit pkgs pkgs-stable system inputs flakeContexts;
+      inherit pkgs pkgs-stable system inputs flakeContexts buildSystem;
       flakeContext = flakeContexts.${system};
     };
     forHost = class: selection: let

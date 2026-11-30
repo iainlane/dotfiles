@@ -5,6 +5,7 @@
   withSystem,
   flakeContexts,
   featureResolver,
+  systemsFor,
   ...
 }: let
   home = import ../../lib/home.nix {inherit inputs lib featureResolver;};
@@ -18,7 +19,7 @@
   };
 
   osArgs = {
-    inherit hostInventories;
+    inherit hostInventories systemsFor;
     inherit
       inputs
       lib

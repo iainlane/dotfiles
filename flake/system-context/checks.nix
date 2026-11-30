@@ -39,6 +39,7 @@
           // {
             pkgs = {};
             pkgs-stable = {};
+            systems = {};
           });
         osArgs = systemArgs.mkSystemSpecialArgs (common
           // {

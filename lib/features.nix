@@ -217,6 +217,13 @@ in rec {
 
   hasFeature = hostConfig: feature: lib.elem feature.name hostConfig.featureNames;
 
+  # Whether a resolved host satisfies a condition in any form that `when`
+  # accepts.
+  appliesToHost = hostConfig: condition:
+    predicateApplies
+    (contextForHost hostConfig // {hasFeature = hasFeature hostConfig;})
+    (when condition []).predicate;
+
   contributionsFor = {
     class,
     context,

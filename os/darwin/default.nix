@@ -7,6 +7,7 @@
   username,
   featureResolver,
   hostInventories,
+  systemsFor,
   ...
 }: hostConfig: let
   sops = import ../../lib/sops.nix {inherit inputs lib;};
@@ -30,6 +31,7 @@
       homeSpecialArgs = home.mkHomeSpecialArgs {
         inherit hostConfig modelCatalog pkgs pkgs-stable flakeContexts;
         hostInventory = hostInventories.${hostConfig.name};
+        systems = systemsFor.${hostConfig.name};
       };
       mkSystemConfig = homeDefinition:
         inputs.nix-darwin.lib.darwinSystem {

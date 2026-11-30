@@ -97,6 +97,7 @@ in
         combined = outputs.forSystem {
           inherit system;
           flakeContexts.${system}.resource = "fixture";
+          buildSystem = _: _: throw "Output evaluation built a system";
           pkgs = pkgs // {channelTag = "unstable";};
           pkgs-stable = pkgs // {channelTag = "stable";};
           hosts = {
@@ -113,6 +114,7 @@ in
         withoutHosts = outputs.forSystem {
           inherit system pkgs;
           flakeContexts.${system}.resource = "fixture";
+          buildSystem = _: _: throw "Output evaluation built a system";
           pkgs-stable = pkgs;
           hosts = {};
           flakeSystem.includes = [extra];
@@ -127,6 +129,7 @@ in
         colliding = outputs.forSystem {
           inherit system pkgs;
           flakeContexts.${system}.resource = "fixture";
+          buildSystem = _: _: throw "Output evaluation built a system";
           pkgs-stable = pkgs;
           hosts = lib.genAttrs ["first" "second"] (name: (fixtureHost name "unstable") // {features = [collisionFeature];});
           flakeSystem.includes = [];
@@ -136,6 +139,7 @@ in
         excluded = outputs.forSystem {
           inherit system pkgs;
           flakeContexts.${system}.resource = "fixture";
+          buildSystem = _: _: throw "Output evaluation built a system";
           pkgs-stable = pkgs;
           hosts = {};
           flakeSystem.includes = [

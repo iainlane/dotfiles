@@ -63,6 +63,7 @@ in rec {
     pkgs,
     pkgs-stable,
     flakeContexts,
+    systems,
   }: let
     channel = channelFor {
       inherit (hostConfig) channel;
@@ -70,7 +71,7 @@ in rec {
     };
   in
     {
-      inherit inputs hostConfig hostInventory modelCatalog flakeContexts;
+      inherit inputs hostConfig hostInventory modelCatalog flakeContexts systems;
       flakeContext = flakeContexts.${hostConfig.system};
       inherit (hostConfig) system flakePath;
       defaultModels = modelCatalog.defaults;
