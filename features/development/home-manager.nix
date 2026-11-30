@@ -1,4 +1,8 @@
-{pkgs, ...}: {
+{
+  pkgs,
+  pkgs-unstable,
+  ...
+}: {
   home.packages = with pkgs; [
     terraform
 
@@ -15,7 +19,11 @@
     oras
     podman
     podman-compose
-    qemu
+    (
+      if pkgs.stdenv.hostPlatform.system == "x86_64-linux"
+      then pkgs-unstable.qemu
+      else qemu
+    )
     syft
 
     act
