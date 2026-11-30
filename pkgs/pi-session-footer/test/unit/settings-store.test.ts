@@ -1,5 +1,6 @@
 import {
   chmodSync,
+  constants,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -36,7 +37,8 @@ import {
 import { MemorySettingsStore } from "#test/support/dependencies.ts";
 
 interface Failure {
-  operation: "flush" | "close" | "rename";
+  operation: "open" | "flush" | "close" | "rename";
+  directory?: true;
   error: Error;
 }
 
@@ -45,13 +47,18 @@ class FaultyFileSystem implements SettingsFileSystem {
   failure: Failure | undefined;
   afterFlush: (() => void) | undefined;
   readonly flushed: string[] = [];
-  private readonly descriptors = new Map<number, string>();
+  private readonly descriptors = new Map<
+    number,
+    { path: string; directory: boolean }
+  >();
 
   readonly fchmodSync = nodeSettingsFileSystem.fchmodSync;
   readonly lstatSync = nodeSettingsFileSystem.lstatSync;
   readonly openSync = (path: string, flags: number, mode = 0o666): number => {
+    const directory = (flags & constants.O_DIRECTORY) !== 0;
+    this.fail("open", directory);
     const descriptor = nodeSettingsFileSystem.openSync(path, flags, mode);
-    this.descriptors.set(descriptor, path);
+    this.descriptors.set(descriptor, { path, directory });
     return descriptor;
   };
   readonly readFileSync = nodeSettingsFileSystem.readFileSync;
@@ -68,11 +75,11 @@ class FaultyFileSystem implements SettingsFileSystem {
   };
 
   readonly fsyncSync = (descriptor: number): void => {
-    this.fail("flush");
+    const opened = this.descriptors.get(descriptor);
+    this.fail("flush", opened?.directory);
     nodeSettingsFileSystem.fsyncSync(descriptor);
-    const path = this.descriptors.get(descriptor);
-    if (path !== undefined) {
-      this.flushed.push(path);
+    if (opened !== undefined) {
+      this.flushed.push(opened.path);
     }
     const afterFlush = this.afterFlush;
     this.afterFlush = undefined;
@@ -82,9 +89,10 @@ class FaultyFileSystem implements SettingsFileSystem {
   // Close releases the descriptor even when it reports an error, and the store
   // does not close it again.
   readonly closeSync = (descriptor: number): void => {
+    const opened = this.descriptors.get(descriptor);
     nodeSettingsFileSystem.closeSync(descriptor);
     this.descriptors.delete(descriptor);
-    this.fail("close");
+    this.fail("close", opened?.directory);
   };
 
   readonly renameSync = (oldPath: string, newPath: string): void => {
@@ -92,8 +100,11 @@ class FaultyFileSystem implements SettingsFileSystem {
     nodeSettingsFileSystem.renameSync(oldPath, newPath);
   };
 
-  private fail(operation: Failure["operation"]): void {
-    if (this.failure?.operation !== operation) {
+  private fail(operation: Failure["operation"], directory = false): void {
+    if (
+      this.failure?.operation !== operation ||
+      (this.failure.directory === true) !== directory
+    ) {
       return;
     }
     const { error } = this.failure;
@@ -419,6 +430,68 @@ it.each(["write", "reset"] as const)(
     );
   },
 );
+
+it.each([
+  { kind: "write", operation: "open", code: "EACCES" },
+  { kind: "reset", operation: "open", code: "EACCES" },
+  { kind: "write", operation: "flush", code: "EIO" },
+  { kind: "reset", operation: "flush", code: "EIO" },
+  { kind: "write", operation: "close", code: "EIO" },
+  { kind: "reset", operation: "close", code: "EIO" },
+] as const)(
+  "reports a directory warning after $kind when $operation fails",
+  ({ kind, operation, code }) => {
+    const h = harness();
+    json(h.base, { preset: "rich" });
+    json(h.user, { preset: "minimal" });
+    const initial = h.store.load();
+    const error = Object.assign(new Error("Directory operation failed"), {
+      code,
+    });
+    h.files.failure = { operation, directory: true, error };
+    const saved = h.store.save(
+      initial,
+      kind === "write"
+        ? { kind, document: { preset: "compact" } }
+        : { kind, confirmed: true },
+    );
+    const snapshot = h.store.load();
+    const directoryWarning: unknown = expect.objectContaining({
+      operation,
+      path: h.root,
+      cause: error,
+    });
+    const nextSave = h.store.save(saved, {
+      kind: "write",
+      document: { preset: "workflow" },
+    });
+    expect({
+      saved,
+      document: snapshot.loaded.document,
+      nextSave,
+      nextDocument: nextSave.loaded.document,
+    }).toStrictEqual({
+      saved: { ...snapshot, directoryWarning },
+      document: { preset: kind === "write" ? "compact" : "rich" },
+      nextSave: h.store.load(),
+      nextDocument: { preset: "workflow" },
+    });
+  },
+);
+
+it("keeps the original file when opening the directory fails with an I/O error", () => {
+  const h = harness();
+  json(h.base, { preset: "rich" });
+  const initial = h.store.load();
+  const cause = Object.assign(new Error("Directory operation failed"), {
+    code: "EIO",
+  });
+  h.files.failure = { operation: "open", directory: true, error: cause };
+  expect(() =>
+    h.store.save(initial, { kind: "write", document: { preset: "compact" } }),
+  ).toThrow(new SettingsWriteError(h.base, { cause }));
+  expect(h.store.load()).toStrictEqual(initial);
+});
 
 it("keeps an unchanged document untouched", () => {
   const h = harness();
