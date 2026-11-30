@@ -966,6 +966,44 @@
         "type": "github"
       }
     },
+    "llm-agents-codex": {
+      "inputs": {
+        "bun2nix": [
+          "llm-agents",
+          "bun2nix"
+        ],
+        "flake-parts": [
+          "llm-agents",
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "llm-agents",
+          "nixpkgs"
+        ],
+        "systems": [
+          "llm-agents",
+          "systems"
+        ],
+        "treefmt-nix": [
+          "llm-agents",
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795876909,
+        "narHash": "sha256-dnODLRRdOenw9R0ng2twqJG2p7f/cLU/awSpcu+SJE8=",
+        "owner": "numtide",
+        "repo": "llm-agents.nix",
+        "rev": "b7931a3c4a566b85ac4d0ba81941f96bcbaea4bf",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "llm-agents.nix",
+        "rev": "b7931a3c4a566b85ac4d0ba81941f96bcbaea4bf",
+        "type": "github"
+      }
+    },
     "mcp-nixos": {
       "inputs": {
         "devshell": "devshell",
@@ -1896,6 +1934,7 @@
         "kolide-launcher": "kolide-launcher",
         "lanzaboote": "lanzaboote",
         "llm-agents": "llm-agents",
+        "llm-agents-codex": "llm-agents-codex",
         "mcp-nixos": "mcp-nixos",
         "mcp-servers-nix": "mcp-servers-nix",
         "nix-darwin": "nix-darwin",

@@ -150,6 +150,20 @@ def effective_permissions(
     }
 
 
+def test_codex_permission_profile_accepts_only_null_credentials() -> None:
+    profile = {"filesystem": {":root": "deny"}, "network": {"enabled": False}}
+    assert msgspec.convert(
+        profile | {"credentials": None}, type=CodexPermissionProfile
+    ) == CodexPermissionProfile(
+        filesystem={":root": "deny"}, network=CodexNetworkPermissions(enabled=False)
+    )
+
+    with pytest.raises(msgspec.ValidationError, match="Expected `null`"):
+        msgspec.convert(
+            profile | {"credentials": {"example": {}}}, type=CodexPermissionProfile
+        )
+
+
 def test_codex_configuration_write_failure_stays_inside_typed_boundary(
     tmp_path: Path,
 ) -> None:
@@ -1594,6 +1608,7 @@ def test_codex_judge_uses_bespoke_mcp_and_shared_auth(
                 "mentions_v2": False,
                 "multi_agent": False,
                 "plugins": False,
+                "realtime_frames_local": False,
                 "remote_control": False,
                 "remote_plugin": False,
                 "shell_snapshot": False,
