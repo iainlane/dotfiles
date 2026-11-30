@@ -47,6 +47,7 @@
         name = "fixture";
         inherit os features excludes;
         system = systemFor.${os};
+        channel = "unstable";
       };
     };
 
@@ -162,6 +163,7 @@
         name = "fixture";
         os = "nixos";
         system = "x86_64-linux";
+        channel = "unstable";
         features = [evaluated.config.dotfiles.features.demo];
         excludes = [];
       };
@@ -273,9 +275,10 @@
       pass =
         featureResolver.featureNames {
           features = [base];
-          context = featureResolver.contextForHost {
+          context = featureResolver.contextFor {
             os = "nixos";
             system = systemFor.nixos;
+            channel = "unstable";
           };
         }
         == ["git" "gh" "borgmatic" "base"];
@@ -310,9 +313,10 @@
       pass =
         featureResolver.featureNames {
           features = [shell];
-          context = featureResolver.contextForHost {
+          context = featureResolver.contextFor {
             os = "nixos";
             system = systemFor.nixos;
+            channel = "unstable";
           };
         }
         == ["shell.zsh" "shell.openssh" "shell"];
@@ -331,9 +335,10 @@
         hostConfig = {
           featureNames = featureResolver.featureNames {
             features = [base];
-            context = featureResolver.contextForHost {
+            context = featureResolver.contextFor {
               os = "darwin";
               system = systemFor.darwin;
+              channel = "unstable";
             };
           };
         };
@@ -368,9 +373,10 @@
         hostConfig = {
           featureNames = featureResolver.featureNames {
             features = [editor];
-            context = featureResolver.contextForHost {
+            context = featureResolver.contextFor {
               os = "darwin";
               system = systemFor.darwin;
+              channel = "unstable";
             };
             excludes = [prompt];
           };
@@ -397,9 +403,10 @@
       pass =
         featureResolver.featureNames {
           features = [personal];
-          context = featureResolver.contextForHost {
+          context = featureResolver.contextFor {
             os = "darwin";
             system = systemFor.darwin;
+            channel = "unstable";
           };
         }
         == ["personal"];
@@ -470,9 +477,10 @@
       in
         featureResolver.featureNames {
           features = [chain (lib.head links)];
-          context = featureResolver.contextForHost {
+          context = featureResolver.contextFor {
             os = "darwin";
             system = systemFor.darwin;
+            channel = "unstable";
           };
         }
         == map (link: link.name) (lib.tail links) ++ ["chain" "link0"];

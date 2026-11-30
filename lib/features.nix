@@ -18,21 +18,32 @@ in rec {
   outputClasses = lib.attrNames (lib.filterAttrs (_: class: class.kind == "output") classes);
 
   contextForSystem = system: {platform = platforms.${system} or (lib.systems.elaborate system);};
-  contextForHost = hostConfig:
-    contextForSystem hostConfig.system
+
+  # The context for resolving the features of any composed system. A host's
+  # context also contains `hostConfig`, so a predicate that requests it
+  # applies only to hosts.
+  contextFor = {
+    system,
+    os,
+    channel,
+  }:
+    contextForSystem system
     // {
-      inherit hostConfig;
-      systemClass = operatingSystems.${hostConfig.os}.systemClass;
+      inherit os channel;
+      inherit (operatingSystems.${os}) systemClass;
     };
+  contextForHost = hostConfig:
+    contextFor {inherit (hostConfig) system os channel;}
+    // {inherit hostConfig;};
 
   isLinux = {platform, ...}: platform.isLinux;
   isDarwin = {platform, ...}: platform.isDarwin;
   isAarch64 = {platform, ...}: platform.isAarch64;
   isx86_64 = {platform, ...}: platform.isx86_64;
-  isNixos = {hostConfig, ...}: hostConfig.os == "nixos";
-  isGenericLinux = {hostConfig, ...}: hostConfig.os == "generic-linux";
-  isStable = {hostConfig, ...}: hostConfig.channel == "stable";
-  isUnstable = {hostConfig, ...}: hostConfig.channel == "unstable";
+  isNixos = {os, ...}: os == "nixos";
+  isGenericLinux = {os, ...}: os == "generic-linux";
+  isStable = {channel, ...}: channel == "stable";
+  isUnstable = {channel, ...}: channel == "unstable";
 
   featureType = lib.mkOptionType {
     name = "feature";

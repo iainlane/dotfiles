@@ -18,7 +18,9 @@
 
   native = pkgs-unstable;
 
-  guestSystem = "${hostConfig.arch}-linux";
+  architecture = pkgs.stdenv.hostPlatform.parsed.cpu.name;
+
+  guestSystem = "${architecture}-linux";
 
   guestChannel = channelFor {
     inherit (hostConfig) channel;
@@ -162,13 +164,13 @@
       ironProto = native.iron-proxy.transformProto;
       gh = lib.getExe native.gh;
       agentsview = toString agentsview;
-      qemu = lib.getExe' native.qemu "qemu-system-${hostConfig.arch}";
+      qemu = lib.getExe' native.qemu "qemu-system-${architecture}";
       socat = lib.getExe native.socat;
       nixStore = lib.getExe' native.nix "nix-store";
     };
     guest = {
       inherit (guest) image kernel initrd init;
-      architecture = hostConfig.arch;
+      inherit architecture;
       accelerator =
         if pkgs.stdenv.hostPlatform.isDarwin
         then "hvf"

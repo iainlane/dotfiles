@@ -18,17 +18,13 @@
     projects,
     mkShell,
   }: {
-    homeManagerModule = {
-      pkgs-unstable,
-      hostConfig,
-      ...
-    }: {
+    homeManagerModule = {pkgs-unstable, ...}: {
       imports = [./project-directories];
       programs.projectDirectories = {
         enable = true;
         directories = lib.mapAttrs' (_: def:
           lib.nameValuePair def.directory (
-            {shell = mkShell pkgs-unstable (lib.systems.elaborate hostConfig.system) def;}
+            {shell = mkShell pkgs-unstable pkgs-unstable.stdenv.hostPlatform def;}
             // lib.optionalAttrs (def ? extraPaths) {inherit (def) extraPaths;}
           ))
         projects;

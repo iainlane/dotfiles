@@ -2,7 +2,7 @@
   config,
   inputs,
   lib,
-  hostConfig,
+  pkgs,
   ...
 }: let
   nixbuild = import ../../lib/nixbuild.nix {inherit (inputs.nixpkgs) lib;};
@@ -18,5 +18,5 @@ in {
     })
     nixbuild.systems;
 
-  boot.binfmt.emulatedSystems = lib.mkIf (hostConfig.arch == "x86_64") ["aarch64-linux"];
+  boot.binfmt.emulatedSystems = lib.mkIf pkgs.stdenv.hostPlatform.isx86_64 ["aarch64-linux"];
 }

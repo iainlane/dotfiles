@@ -49,12 +49,13 @@
     names = featureResolver.featureNames {
       inherit (test) features;
       excludes = test.excludes or [];
-      context = featureResolver.contextForHost {
+      context = featureResolver.contextFor {
         os = test.os or "nixos";
         system =
           if (test.os or "nixos") == "darwin"
           then "aarch64-darwin"
           else "x86_64-linux";
+        channel = "unstable";
       };
     };
   in

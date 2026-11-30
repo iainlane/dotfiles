@@ -99,6 +99,11 @@ Resolution follows includes in order, applies exclusions and deduplicates named
 features. Includes precede their parent. Cycles and unstable conditional
 selections fail evaluation.
 
+A module takes its platform from its package set, such as
+`pkgs.stdenv.hostPlatform`. When a module has to differ by OS or channel, the
+feature contributes a separate module through a predicate. The host record is
+for machine facts such as the hostname.
+
 Inline fragments contribute class modules without adding public feature
 membership. Their identities follow their owner and include position.
 

@@ -1,7 +1,5 @@
 # Helpers shared by the home-manager and NixOS catppuccin modules.
-let
-  isStable = hostConfig: hostConfig.channel == "stable";
-
+{
   # The unstable channel is moving to `catppuccin.autoEnable` for port
   # enrolment, with `catppuccin.enable` becoming a global on/off toggle. Set
   # both explicitly to silence the deprecation warning. Theming is configured
@@ -13,24 +11,8 @@ let
       autoEnable = lib.mkDefault false;
     };
   };
-in {
-  inherit isStable;
-
-  selectedCatppuccin = {
-    hostConfig,
-    inputs,
-    ...
-  }:
-    if isStable hostConfig
-    then inputs.catppuccin-stable
-    else inputs.catppuccin;
 
   defaults = {lib, ...}: {
     catppuccin.flavor = lib.mkDefault "latte";
   };
-
-  channelDefaults = args:
-    if isStable args.hostConfig
-    then []
-    else [autoEnableDefaults];
 }

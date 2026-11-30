@@ -1,6 +1,5 @@
 {
   config,
-  hostConfig,
   lib,
   pkgs,
   pkgs-unstable,
@@ -34,10 +33,7 @@
     '';
   };
 in {
-  services.ollama = {
-    enable = hostConfig.os != "nixos";
-    package = lib.mkDefault pkgs-unstable.ollama-vulkan;
-  };
+  services.ollama.package = lib.mkDefault pkgs-unstable.ollama-vulkan;
 
   home.packages = [cfg.package];
 

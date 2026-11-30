@@ -27,7 +27,6 @@
     fixture = import ./home-manager-linux.nix {
       inherit lib pkgs;
       pkgs-unstable = pkgs;
-      hostConfig.os = "nixos";
       config = {
         services.ollama = {
           enable = false;

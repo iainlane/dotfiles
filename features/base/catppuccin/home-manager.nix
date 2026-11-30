@@ -11,13 +11,9 @@ let
       palette = "${inputs.catppuccin-palette}";
     };
   };
-in
-  args: {
-    imports =
-      [
-        common.defaults
-        sourceOverrides
-        (common.selectedCatppuccin args).homeModules.catppuccin
-      ]
-      ++ common.channelDefaults args;
-  }
+in {
+  imports = [
+    common.defaults
+    sourceOverrides
+  ];
+}

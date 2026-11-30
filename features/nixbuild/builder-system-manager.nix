@@ -3,7 +3,6 @@
   inputs,
   lib,
   pkgs,
-  hostConfig,
   ...
 }: let
   nixbuild = import ../../lib/nixbuild.nix {inherit (inputs.nixpkgs) lib;};
@@ -15,7 +14,7 @@
     targetPlatform = lib.systems.elaborate {system = targetSystem;};
     interpreter = targetPlatform.emulator pkgs.pkgsStatic;
   in
-    lib.mkIf (hostConfig.arch == "x86_64") {
+    lib.mkIf pkgs.stdenv.hostPlatform.isx86_64 {
       environment.etc."binfmt.d/aarch64-linux.conf".text = ":${targetSystem}:M::${targetMagic.magicOrExtension}:${targetMagic.mask}:${interpreter}:FPC";
 
       environment.systemPackages = [pkgs.pkgsStatic.qemu-user];
