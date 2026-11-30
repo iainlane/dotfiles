@@ -7,7 +7,7 @@
   ...
 }: let
   wrappedCodex = mcp.wrapWithTools {
-    package = inputs.llm-agents.packages.${system}.codex;
+    package = inputs.llm-agents-codex.packages.${system}.codex;
     binName = "codex";
   };
 
