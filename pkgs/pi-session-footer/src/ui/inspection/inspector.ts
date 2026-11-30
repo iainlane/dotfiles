@@ -107,7 +107,6 @@ export class Inspector {
         return {
           ...view,
           dispose: () => {
-            view?.dispose();
             if (this.close === ownedClose) {
               this.close = undefined;
             }

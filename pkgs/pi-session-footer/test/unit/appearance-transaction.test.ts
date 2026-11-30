@@ -2,7 +2,10 @@ import { expect, it } from "vitest";
 import { AppearanceTransaction } from "#footer/configuration/appearance-transaction.ts";
 import type { PresentationDocument } from "#footer/configuration/settings.ts";
 import { ExpectedObjectError } from "#footer/configuration/settings-errors.ts";
-import { SettingsWriteError } from "#footer/configuration/settings-store.ts";
+import {
+  SettingsWriteError,
+  UnconfirmedRepairError,
+} from "#footer/configuration/settings-store.ts";
 import { storeEffects } from "#test/support/appearance.ts";
 import { MemorySettingsStore } from "#test/support/dependencies.ts";
 
@@ -107,6 +110,35 @@ it("converts a staged reset to a normal write when the base appearance is edited
     document: { preset: "workflow" },
   });
 });
+it("requires confirmation to repair invalid settings with an unedited draft", () => {
+  const store = new MemorySettingsStore();
+  store.stored = '{"preset":"rich"}';
+  store.user = '{"preset":';
+  const source = store.load();
+  const transaction = new AppearanceTransaction(
+    source,
+    { preset: "rich" },
+    storeEffects(store),
+  );
+  expect(transaction.confirmationNeeded).toBe(true);
+  expect(() => transaction.save()).toThrow(
+    new UnconfirmedRepairError(source.userPath),
+  );
+  transaction.save(true);
+  const saved = store.load();
+  expect({
+    closed: transaction.closed,
+    base: saved.base.document,
+    document: saved.loaded.document,
+    repair: saved.destination.kind === "file" && saved.destination.repair,
+  }).toStrictEqual({
+    closed: true,
+    base: { preset: "rich" },
+    document: { preset: "rich" },
+    repair: false,
+  });
+});
+
 it("keeps the draft open and unsaved after an I/O error", () => {
   const { transaction, store, source } = fixture();
   const cause = Object.assign(new Error("Permission denied"), {

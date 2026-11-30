@@ -44,10 +44,16 @@ class FaultyFileSystem implements SettingsFileSystem {
   readonly denied = new Set<string>();
   failure: Failure | undefined;
   afterFlush: (() => void) | undefined;
+  readonly flushed: string[] = [];
+  private readonly descriptors = new Map<number, string>();
 
   readonly fchmodSync = nodeSettingsFileSystem.fchmodSync;
   readonly lstatSync = nodeSettingsFileSystem.lstatSync;
-  readonly openSync = nodeSettingsFileSystem.openSync;
+  readonly openSync = (path: string, flags: number, mode = 0o666): number => {
+    const descriptor = nodeSettingsFileSystem.openSync(path, flags, mode);
+    this.descriptors.set(descriptor, path);
+    return descriptor;
+  };
   readonly readFileSync = nodeSettingsFileSystem.readFileSync;
   readonly realpathSync = nodeSettingsFileSystem.realpathSync;
   readonly rmSync = nodeSettingsFileSystem.rmSync;
@@ -64,6 +70,10 @@ class FaultyFileSystem implements SettingsFileSystem {
   readonly fsyncSync = (descriptor: number): void => {
     this.fail("flush");
     nodeSettingsFileSystem.fsyncSync(descriptor);
+    const path = this.descriptors.get(descriptor);
+    if (path !== undefined) {
+      this.flushed.push(path);
+    }
     const afterFlush = this.afterFlush;
     this.afterFlush = undefined;
     afterFlush?.();
@@ -73,6 +83,7 @@ class FaultyFileSystem implements SettingsFileSystem {
   // does not close it again.
   readonly closeSync = (descriptor: number): void => {
     nodeSettingsFileSystem.closeSync(descriptor);
+    this.descriptors.delete(descriptor);
     this.fail("close");
   };
 
@@ -389,6 +400,25 @@ it("resets only on a confirmed commit and leaves the base unchanged", () => {
     loaded: loadSettings(() => '{"preset":"minimal"}', h.base),
   });
 });
+
+it.each(["write", "reset"] as const)(
+  "flushes the settings directory after a %s",
+  (kind) => {
+    const h = harness();
+    json(h.base, { preset: "rich" });
+    json(h.user, { preset: "minimal" });
+    h.store.save(
+      h.store.load(),
+      kind === "write"
+        ? { kind, document: { preset: "compact" } }
+        : { kind, confirmed: true },
+    );
+    const temporary: unknown = expect.stringContaining(".session-footer-");
+    expect(h.files.flushed).toStrictEqual(
+      kind === "write" ? [temporary, h.root] : [h.root],
+    );
+  },
+);
 
 it("keeps an unchanged document untouched", () => {
   const h = harness();

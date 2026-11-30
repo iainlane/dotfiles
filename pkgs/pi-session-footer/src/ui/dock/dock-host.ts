@@ -23,6 +23,14 @@ export function supportsFocus(tui: TUI): tui is FocusTUI {
   );
 }
 
+function containsComponent(root: Component, target: Component): boolean {
+  return (
+    root === target ||
+    (root instanceof Container &&
+      root.children.some((child) => containsComponent(child, target)))
+  );
+}
+
 export interface DockView extends Component {
   visibleControls?(): readonly string[];
   dispose?(): void;
@@ -35,6 +43,7 @@ class DockPanel extends Container implements Focusable {
   readonly capturesViewportInput = true;
   private readonly view: DockView;
   private readonly onReturn: () => void;
+  private readonly onLeave: () => void;
   private readonly onDispose: () => void;
   private readonly onRendered: () => void;
   private hasFocus = false;
@@ -45,12 +54,14 @@ class DockPanel extends Container implements Focusable {
   constructor(
     view: DockView,
     onReturn: () => void,
+    onLeave: () => void,
     onDispose: () => void,
     onRendered: () => void,
   ) {
     super();
     this.view = view;
     this.onReturn = onReturn;
+    this.onLeave = onLeave;
     this.onDispose = onDispose;
     this.onRendered = onRendered;
     this.addChild(view);
@@ -61,6 +72,9 @@ class DockPanel extends Container implements Focusable {
   }
 
   set focused(value: boolean) {
+    if (this.hasFocus && !value && !this.closed) {
+      this.onLeave();
+    }
     this.hasFocus = value;
     if (isFocusable(this.view)) {
       this.view.focused = value && !this.closed && !this.locked;
@@ -138,6 +152,7 @@ export class DockHost {
   private guard: DockGuard | undefined;
   private closing = false;
   private removed = false;
+  private yieldedToOverlay = false;
 
   constructor(
     ui: Pick<ExtensionUIContext, "setWidget">,
@@ -165,6 +180,7 @@ export class DockHost {
           this.panel = new DockPanel(
             factory(tui, theme, () => this.close()),
             () => this.finish(),
+            () => this.noteFocusLoss(tui),
             () => this.close(),
             () => this.guard?.rendered(),
           );
@@ -198,6 +214,21 @@ export class DockHost {
     this.finish();
   }
 
+  private noteFocusLoss(tui: FocusTUI): void {
+    // Pi adds an overlay before moving focus, but sets the new focus after
+    // clearing the panel's focus.
+    this.yieldedToOverlay = tui.hasOverlay();
+    if (!this.yieldedToOverlay) {
+      return;
+    }
+    queueMicrotask(() => {
+      const focused = tui.getFocusedComponent();
+      if (focused === null || containsComponent(tui, focused)) {
+        this.yieldedToOverlay = false;
+      }
+    });
+  }
+
   private finish(): void {
     const { tui, panel } = this;
     if (this.removed) {
@@ -206,7 +237,7 @@ export class DockHost {
     if (tui && panel) {
       const focused = tui.getFocusedComponent();
       // A nested overlay can still restore focus to this panel.
-      if (focused !== panel && tui.hasOverlay()) {
+      if (focused !== panel && this.yieldedToOverlay && tui.hasOverlay()) {
         tui.requestRender();
         return;
       }

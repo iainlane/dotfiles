@@ -19,7 +19,6 @@ export class AppearanceTransaction {
   private pending: PresentationDocument | undefined;
   private ended = false;
   private removal = false;
-  private initial: string;
   private snapshot: SettingsSnapshot;
 
   constructor(
@@ -30,7 +29,6 @@ export class AppearanceTransaction {
     this.effects = effects;
     this.snapshot = source;
     this.draft = parsePresentationDocument(initial);
-    this.initial = JSON.stringify(this.draft);
   }
   get source(): SettingsSnapshot {
     return this.snapshot;
@@ -47,12 +45,11 @@ export class AppearanceTransaction {
   get resetting(): boolean {
     return this.removal;
   }
-  get dirty(): boolean {
-    return this.removal || JSON.stringify(this.draft) !== this.initial;
-  }
   get needsSave(): boolean {
+    const destination = this.source.destination;
     return (
       this.removal ||
+      (destination.kind === "file" && destination.repair) ||
       JSON.stringify(this.draft) !==
         JSON.stringify(presentationDocument(this.source.loaded.document))
     );
@@ -78,7 +75,6 @@ export class AppearanceTransaction {
     this.draft = presentationDocument(source.loaded.document);
     this.pending = undefined;
     this.removal = false;
-    this.initial = JSON.stringify(this.draft);
     this.effects.reloaded(source);
     this.effects.preview(this.draft);
   }

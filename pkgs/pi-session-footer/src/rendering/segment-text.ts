@@ -228,9 +228,7 @@ export function truncateText(
   }
   const kept: PaintedRun[] = [];
   let remaining = Math.max(0, width - 1);
-  let last: PaintedRun | undefined;
   for (const run of value.runs) {
-    last = run;
     if (remaining === 0) {
       break;
     }
@@ -247,13 +245,14 @@ export function truncateText(
     }
     remaining -= full;
   }
+  const style = kept.at(-1) ?? value.runs[0];
   kept.push({
     value: "…",
     kind: "text",
     role: undefined,
-    colour: last?.colour,
-    bold: last?.bold === true,
-    href: last?.href,
+    colour: style?.colour,
+    bold: style?.bold === true,
+    href: style?.href,
   });
   return materialise(kept, theme);
 }

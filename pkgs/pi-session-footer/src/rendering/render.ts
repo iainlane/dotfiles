@@ -391,7 +391,11 @@ class RowFitter {
   }
 
   private fitItems(): void {
-    while (this.measure() > this.width) {
+    while (true) {
+      const overflow = this.measure() - this.width;
+      if (overflow <= 0) {
+        return;
+      }
       if (this.custom && !this.compressed) {
         this.compressed = true;
         continue;
@@ -420,17 +424,22 @@ class RowFitter {
         candidate.item.level++;
         continue;
       }
-      const last = this.items.find((item) => this.current(item).value !== "");
+      const last = this.items.findLast(
+        (item) => this.current(item).value !== "",
+      );
       if (!last) {
-        break;
+        return;
       }
-      const prefix = !this.custom && last.region === this.regions[1] ? 2 : 0;
-      last.truncated = truncateText(
+      const width = this.currentWidth(last);
+      const truncated = truncateText(
         this.current(last),
-        Math.max(0, this.width - prefix),
+        Math.max(0, width - overflow),
         this.options.theme,
       );
-      break;
+      if (visibleWidth(truncated.value) >= width) {
+        return;
+      }
+      last.truncated = truncated;
     }
   }
 

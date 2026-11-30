@@ -1,11 +1,12 @@
 import type { ExtensionUIContext } from "@earendil-works/pi-coding-agent";
-import { Container, Input, type Component } from "@earendil-works/pi-tui";
-import { expect, it } from "vitest";
+import { Container, Input, Text, type Component } from "@earendil-works/pi-tui";
+import { expect, it, vi } from "vitest";
+import type { DockVisibility } from "#footer/ui/dock/dock-guard.ts";
 import { DockHost } from "#footer/ui/dock/dock-host.ts";
 import { editorFixture } from "#test/support/editor.ts";
 import { runtimeFixture } from "#test/support/runtime.ts";
 
-async function harness() {
+async function harness(visibility?: DockVisibility) {
   const { tui } = editorFixture();
   const { context } = await runtimeFixture();
   const theme = context.ui.theme;
@@ -36,7 +37,7 @@ async function harness() {
     },
   };
   let owned = true;
-  const host = new DockHost(ui, () => owned);
+  const host = new DockHost(ui, () => owned, visibility);
   return {
     tui,
     root,
@@ -97,6 +98,27 @@ it("waits for a nested overlay to release its native return target", async () =>
   }).toStrictEqual({ focus: true, widgets: 0 });
 });
 
+it("closes while an overlay opened from another component has focus", async () => {
+  const h = await harness();
+  const opened = h.host.open(() => new Input());
+  const other = new Input();
+  h.root.addChild(other);
+  h.tui.setFocus(other);
+  const popup = new Input();
+  const overlay = h.tui.showOverlay(popup);
+  h.host.close();
+  const closed = {
+    popup: h.tui.getFocusedComponent() === popup,
+    widgets: h.widgets.size,
+  };
+  overlay.hide();
+  expect({
+    closed,
+    focus: h.tui.getFocusedComponent() === other,
+  }).toStrictEqual({ closed: { popup: true, widgets: 0 }, focus: true });
+  await opened;
+});
+
 it("does not restore an editor after another component takes ownership", async () => {
   const h = await harness();
   const opened = h.host.open(() => new Input());
@@ -112,3 +134,32 @@ it("does not restore an editor after another component takes ownership", async (
     widgets: h.widgets.size,
   }).toStrictEqual({ replacement: true, original: false, widgets: 0 });
 });
+
+it.each([
+  { preview: [], paused: false },
+  { preview: ["footer row"], paused: true },
+])(
+  "pauses only when a non-empty preview is missing: $preview",
+  async ({ preview, paused }) => {
+    const setPreviewVisible = vi.fn<DockVisibility["setPreviewVisible"]>();
+    const h = await harness({
+      previewLines: () => preview,
+      setPreviewVisible,
+      theme: () => ({ fg: (_colour, text) => text }),
+      keys: { matches: () => false, getKeys: () => [] },
+    });
+    const opened = h.host.open(() => new Text("controls"));
+    h.tui.renderNow();
+    await Promise.resolve();
+    const state = {
+      overlay: h.tui.hasOverlay(),
+      hidden: setPreviewVisible.mock.calls,
+    };
+    h.host.close();
+    await opened;
+    expect(state).toStrictEqual({
+      overlay: paused,
+      hidden: paused ? [[false]] : [],
+    });
+  },
+);

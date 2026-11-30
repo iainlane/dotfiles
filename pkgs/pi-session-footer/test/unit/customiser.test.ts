@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import type { PresentationDocument } from "#footer/configuration/settings.ts";
 import { AppearanceTransaction } from "#footer/configuration/appearance-transaction.ts";
 import { CustomiserView } from "#footer/ui/customiser/customiser-view.ts";
 import { createCustomiserRoot } from "#footer/ui/customiser/customiser-pages.ts";
@@ -8,7 +9,12 @@ import { MemorySettingsStore } from "#test/support/dependencies.ts";
 import { editorFixture } from "#test/support/editor.ts";
 import { KeybindingsManager } from "#test/support/keybindings.ts";
 
-function fixture(prepare: (store: MemorySettingsStore) => void = () => {}) {
+const rich: PresentationDocument = { preset: "rich" };
+
+function fixture(
+  prepare: (store: MemorySettingsStore) => void = () => {},
+  initial = rich,
+) {
   const native = editorFixture();
   native.tui.terminal = { ...native.tui.terminal, rows: 40 };
   const store = new MemorySettingsStore();
@@ -17,7 +23,7 @@ function fixture(prepare: (store: MemorySettingsStore) => void = () => {}) {
   const source = store.load();
   const transaction = new AppearanceTransaction(
     source,
-    { preset: "rich" },
+    initial,
     storeEffects(store),
   );
   const env: CustomiserEnvironment = {
@@ -68,6 +74,17 @@ function fixture(prepare: (store: MemorySettingsStore) => void = () => {}) {
     choose,
   };
 }
+it.each([
+  { initial: { preset: "rich" }, unsaved: false },
+  { initial: { preset: "compact" }, unsaved: true },
+] as const)(
+  "marks a draft that differs from the saved settings: $initial.preset",
+  ({ initial, unsaved }) => {
+    expect(fixture(undefined, initial).screen().includes("not saved")).toBe(
+      unsaved,
+    );
+  },
+);
 it("uses configured bindings for controls and hints", () => {
   const h = fixture();
   h.env.keys = new KeybindingsManager({
