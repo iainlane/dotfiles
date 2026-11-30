@@ -155,6 +155,7 @@
   roleProbe = pkgs.writeText "pi-role-probe.ts" ''
     import assert from "node:assert/strict";
     import { writeFileSync } from "node:fs";
+    import { pathToFileURL } from "node:url";
     import { discoverAgents } from "${subagentsRoot}/src/agents/agents.ts";
     import { resolveCurrentSubagentCapabilityCeiling } from "${subagentsRoot}/src/api/capability-ceiling.ts";
     import { resolvePiLaunchToolPlan } from "${subagentsRoot}/src/api/child-tool-plan.ts";
@@ -214,6 +215,15 @@
           assert.equal(result.code, 0, result.stderr);
           assert.match(result.stdout, /^\/nix\/store\//);
         }
+        writeFileSync("yt-dlp-fixture.mp4", "fixture");
+        const download = await pi.exec("yt-dlp", [
+          "--ignore-config", "--verbose", "--enable-file-urls", "--simulate",
+          "--print", "id", pathToFileURL("yt-dlp-fixture.mp4").href,
+        ]);
+        assert.deepStrictEqual({ status: download.code, id: download.stdout.trim() }, {
+          status: 0, id: "yt-dlp-fixture",
+        }, download.stderr);
+        assert.match(download.stderr, /^\[debug\] JS runtimes: node-24\./m);
         writeFileSync("role-probe-ok", "");
       }});
     }
