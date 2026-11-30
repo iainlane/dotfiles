@@ -35,6 +35,7 @@ in {
     # Hosts or features must explicitly include claude-desktop, cloudflare-mcp
     # and exa-mcp.
     includes = with children; [
+      skills
       antigravity-cli
       copilot-cli
       crush
@@ -53,5 +54,7 @@ in {
       ./prose-lint.nix
       ./skills.nix
     ];
+
+    skills.agentSkills = ./shared-skills.nix;
   };
 }

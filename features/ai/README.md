@@ -67,11 +67,12 @@ The default output style is `plain-technical-prose`. Add styles as Markdown
 files with `name` and `description` frontmatter under `output-style/`. Each
 style is also available as a skill for changing style during a session.
 
-Shared skills are installed under `~/.agents/skills`. Add a skill through
-`dotfiles.ai.skills`:
+Shared skills are installed under `~/.agents/skills`. A feature adds a skill
+through its `agentSkills` class, so every system that selects the feature gets
+the skill:
 
 ```nix
-dotfiles.ai.skills.example.directory = ./example-skill;
+dotfiles.features.example.agentSkills.skills.example.directory = ./example-skill;
 ```
 
 A directory may contain one `SKILL.md` or several skill directories. For a

@@ -29,6 +29,14 @@
     excludes = [];
   };
 
+  # The fixture host selects only LibreChat, so give it the shared skills
+  # directly. A real host gets them through `ai.skills`.
+  sharedSkills =
+    (lib.evalModules {
+      specialArgs = {inherit inputs;};
+      modules = [../../ai/skill-registry.nix ../../ai/shared-skills.nix];
+    }).config;
+
   makeHome = extra: let
     host = hostConfig // (extra.hostConfig or {});
   in
@@ -41,6 +49,7 @@
           hostConfig = host;
           defaultModels = modelCatalog.defaults;
           pkgs-unstable = pkgs;
+          agentSkills = sharedSkills;
         }
         // (extra.specialArgs or {});
       modules =

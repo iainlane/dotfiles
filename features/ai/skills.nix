@@ -1,12 +1,13 @@
 # Skills for every AI harness.
 #
-# `dotfiles.ai.skills` is the shared set: the skills defined under ./skills/,
+# `dotfiles.ai.skills` contains the skills that the host's features contribute
+# through the `agentSkills` class (see ./skill-registry.nix), and the skills of
+# the bundles. `ai.skills` contributes the skills defined under ./skills/,
 # skills published in external repositories and consumed as flake inputs,
 # and one skill per shared output style (see ./output-styles.nix), so the
 # user can adopt a style mid-session in any harness by invoking the skill
-# named after the style's stem. A feature adds skills of its own with
-# ordinary module merging. Each directory under ./skills/ has a `default.nix`
-# with the skill's definition (see ./skill-type.nix).
+# named after the style's stem. Each directory under ./skills/ has a
+# `default.nix` with the skill's definition (see ./skill-type.nix).
 #
 # The shared instruction set (./agent-instructions.nix) and the parsed output
 # styles (./output-styles.nix) are supplied to the harness modules as the
@@ -21,6 +22,7 @@
 # reads only its own directory links the tree itself, through the `skillTree`
 # module argument, and that is where it drops unwanted skills.
 {
+  agentSkills,
   config,
   inputs,
   lib,
@@ -67,9 +69,9 @@ in {
 
   config = {
     dotfiles.ai = {
-      skills = lib.mkMerge ([defaults.skillDefinitions] ++ lib.mapAttrsToList (_: bundle: bundle.skills) config.dotfiles.ai.bundles);
+      skills = lib.mkMerge ([agentSkills.skills] ++ lib.mapAttrsToList (_: bundle: bundle.skills) config.dotfiles.ai.bundles);
 
-      skillRuntimeDependencies = defaults.runtimeDependencies;
+      skillRuntimeDependencies = agentSkills.runtimeDependencies;
     };
 
     home.packages = let

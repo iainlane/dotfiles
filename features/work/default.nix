@@ -81,5 +81,8 @@ in {
       projectShells.homeManagerModule
       ./home-manager.nix
     ];
+
+    # Work-only skills, alongside the shared set from features/ai.
+    agentSkills.skills.weekly-update.skill = import ./skills/weekly-update;
   };
 }

@@ -6,17 +6,17 @@
 # starts with a header containing a hash of its body, and `agentsview skills
 # list` compares that hash with the hash of the skill that it generates for the
 # harness in use, so each harness has to be given the copy built for it.
-_: {
-  dotfiles.features.agentsview.skills.homeManager = {pkgs, ...}: let
-    inherit (pkgs) agentsview;
-    skillsFor = harness: "${agentsview}/share/agentsview/skills/${harness}";
-  in {
-    dotfiles = {
-      ai = {
-        skills.agentsview.directory = skillsFor "agents";
-        skillRuntimeDependencies.agentsview = ["agentsview"];
-      };
-      claudeCode.skills.agentsview.directory = skillsFor "claude";
+_: let
+  skillsFor = pkgs: harness: "${pkgs.agentsview}/share/agentsview/skills/${harness}";
+in {
+  dotfiles.features.agentsview.skills = {
+    agentSkills = {pkgs, ...}: {
+      skills.agentsview.directory = skillsFor pkgs "agents";
+      runtimeDependencies.agentsview = ["agentsview"];
+    };
+
+    homeManager = {pkgs, ...}: {
+      dotfiles.claudeCode.skills.agentsview.directory = skillsFor pkgs "claude";
     };
   };
 }

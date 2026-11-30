@@ -7,6 +7,7 @@
   featureResolver,
 }: let
   inherit (featureResolver) resolveFeatures;
+  inherit (import ./agent-resources.nix {inherit lib featureResolver;}) evalAgentSkills;
   inherit (import ./sops.nix {inherit inputs lib;}) mkHomeSopsModule;
   inherit (import ./channels.nix {inherit inputs;}) channelFor;
 
@@ -74,6 +75,16 @@ in rec {
       inherit (hostConfig) system flakePath;
       defaultModels = modelCatalog.defaults;
       pkgs-unstable = channel.unstable;
+      agentSkills = evalAgentSkills {
+        context = featureResolver.contextForHost hostConfig;
+        inherit (hostConfig) name features excludes;
+        specialArgs = {
+          inherit inputs;
+          inherit (hostConfig) system;
+          pkgs = channel.primary;
+          pkgs-unstable = channel.unstable;
+        };
+      };
     }
     // lib.optionalAttrs (hostConfig.channel == "stable") {
       lib = unstableHmLib channel.stable;

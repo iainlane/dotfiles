@@ -9,23 +9,12 @@
     mcpServers = {};
   };
   lensConfig = builtins.fromJSON (builtins.unsafeDiscardStringContext bundle.normalFiles.home.file.".pi-lens/config.json".text);
-  sharedSkills = inputs.home-manager.lib.homeManagerConfiguration {
-    inherit pkgs;
-    extraSpecialArgs = {
-      inherit inputs;
-      pkgs-unstable = pkgs;
-    };
+  sharedSkills = lib.evalModules {
+    specialArgs = {inherit inputs;};
     modules = [
-      ../skills.nix
-      {
-        home = {
-          username = "pi-skills";
-          homeDirectory = "/var/empty/pi-skills";
-          stateVersion = "26.05";
-        };
-        dotfiles.ai.bundles = {};
-        dotfiles.ai.skills.plain-technical-prose.skill.frontmatter.disable-model-invocation = true;
-      }
+      ../skill-registry.nix
+      ../shared-skills.nix
+      {skills.plain-technical-prose.skill.frontmatter.disable-model-invocation = true;}
     ];
   };
   probe = pkgs.writeShellScriptBin "pi" ''
@@ -37,7 +26,7 @@
     assets = bundle.previewAssets;
   };
 in {
-  pi-configured-launcher = assert sharedSkills.config.dotfiles.ai.skills.plain-technical-prose.skill.frontmatter.disable-model-invocation;
+  pi-configured-launcher = assert sharedSkills.config.skills.plain-technical-prose.skill.frontmatter.disable-model-invocation;
   assert lensConfig.lsp.serverOverrides.nix.command
   == [
     (lib.getExe pkgs.nixd)
