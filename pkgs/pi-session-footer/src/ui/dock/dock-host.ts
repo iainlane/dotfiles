@@ -14,6 +14,7 @@ import { DockGuard, type DockVisibility } from "./dock-guard.ts";
 
 interface FocusTUI extends TUI {
   getFocusedComponent(): Component | null;
+  isOverlayFocused?(): boolean;
 }
 
 export function supportsFocus(tui: TUI): tui is FocusTUI {
@@ -28,6 +29,18 @@ function containsComponent(root: Component, target: Component): boolean {
     root === target ||
     (root instanceof Container &&
       root.children.some((child) => containsComponent(child, target)))
+  );
+}
+
+function overlayHasFocus(tui: FocusTUI): boolean {
+  // The fullscreen renderer can mount the editor outside the children list.
+  if (typeof tui.isOverlayFocused === "function") {
+    return tui.isOverlayFocused();
+  }
+
+  const focused = tui.getFocusedComponent();
+  return (
+    focused !== null && tui.hasOverlay() && !containsComponent(tui, focused)
   );
 }
 
@@ -86,6 +99,7 @@ class DockPanel extends Container implements Focusable {
 
   override render(width: number): readonly string[] {
     if (this.closed) {
+      this.onRendered();
       return [];
     }
     const lines = super.render(width);
@@ -182,7 +196,7 @@ export class DockHost {
             () => this.finish(),
             () => this.noteFocusLoss(tui),
             () => this.close(),
-            () => this.guard?.rendered(),
+            () => this.rendered(),
           );
           if (this.visibility) {
             this.guard = new DockGuard(tui, this.visibility, {
@@ -212,6 +226,18 @@ export class DockHost {
     this.guard?.dispose();
     this.panel?.close();
     this.finish();
+    if (!this.removed) {
+      this.tui?.requestRender();
+    }
+  }
+
+  private rendered(): void {
+    if (this.closing) {
+      // Removing the widget changes the tree that Pi is still rendering.
+      queueMicrotask(() => this.finish());
+      return;
+    }
+    this.guard?.rendered();
   }
 
   private noteFocusLoss(tui: FocusTUI): void {
@@ -222,8 +248,7 @@ export class DockHost {
       return;
     }
     queueMicrotask(() => {
-      const focused = tui.getFocusedComponent();
-      if (focused === null || containsComponent(tui, focused)) {
+      if (!overlayHasFocus(tui)) {
         this.yieldedToOverlay = false;
       }
     });
@@ -231,19 +256,16 @@ export class DockHost {
 
   private finish(): void {
     const { tui, panel } = this;
-    if (this.removed) {
-      return;
-    }
     if (tui && panel) {
-      const focused = tui.getFocusedComponent();
-      // A nested overlay can still restore focus to this panel.
-      if (focused !== panel && this.yieldedToOverlay && tui.hasOverlay()) {
-        tui.requestRender();
+      // An overlay can return focus to a panel that was already removed.
+      if (tui.getFocusedComponent() === panel) {
+        tui.setFocus(this.canRestore() ? this.previous : null);
+      } else if (this.yieldedToOverlay && overlayHasFocus(tui)) {
         return;
       }
-      if (focused === panel) {
-        tui.setFocus(this.canRestore() ? this.previous : null);
-      }
+    }
+    if (this.removed) {
+      return;
     }
     this.removed = true;
     this.ui.setWidget(this.key, undefined);

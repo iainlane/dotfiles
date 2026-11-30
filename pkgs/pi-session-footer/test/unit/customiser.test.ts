@@ -1,6 +1,11 @@
+import { Container, Input } from "@earendil-works/pi-tui";
 import { expect, it } from "vitest";
 import type { PresentationDocument } from "#footer/configuration/settings.ts";
 import { AppearanceTransaction } from "#footer/configuration/appearance-transaction.ts";
+import {
+  Customiser,
+  type CustomiserContext,
+} from "#footer/ui/customiser/customiser.ts";
 import { CustomiserView } from "#footer/ui/customiser/customiser-view.ts";
 import { createCustomiserRoot } from "#footer/ui/customiser/customiser-pages.ts";
 import type { CustomiserEnvironment } from "#footer/ui/customiser/customiser-page.ts";
@@ -8,6 +13,7 @@ import { storeEffects } from "#test/support/appearance.ts";
 import { MemorySettingsStore } from "#test/support/dependencies.ts";
 import { editorFixture } from "#test/support/editor.ts";
 import { KeybindingsManager } from "#test/support/keybindings.ts";
+import { runtimeFixture } from "#test/support/runtime.ts";
 
 const rich: PresentationDocument = { preset: "rich" };
 
@@ -312,4 +318,52 @@ it("confirms the first local-preferences save without saving when the confirmati
     userExists: true,
     document: { preset: "compact" },
   });
+});
+
+it("returns focus to the editor after the customiser interaction has finished", async () => {
+  const { tui, keys } = editorFixture();
+  const { context } = await runtimeFixture();
+  const editor = new Input();
+  const widgets = new Container();
+  tui.addChild(editor);
+  tui.addChild(widgets);
+  tui.setFocus(editor);
+
+  const store = new MemorySettingsStore();
+  const customiser = new Customiser({
+    store,
+    homeDirectory: "/fixture",
+    keys: () => keys,
+    previewLines: () => [],
+    composerHeight: () => 3,
+    presentationMode: () => "composer",
+    sessionApplied: () => false,
+    sourceIds: () => [],
+    present() {},
+    saved() {},
+    reloaded() {},
+    applied() {},
+  });
+  const ui: CustomiserContext["ui"] = {
+    ...context.ui,
+    setWidget(_key, widget) {
+      widgets.clear();
+      if (typeof widget === "function") {
+        widgets.addChild(widget(tui, context.ui.theme));
+      }
+    },
+  };
+  const interaction = customiser.open({ mode: "tui", ui }, store.load(), rich);
+  const overlay = tui.showOverlay(new Input());
+  overlay.unfocus({ target: editor });
+  customiser.dispose();
+  await interaction;
+
+  overlay.focus();
+  overlay.hide();
+  await Promise.resolve();
+  expect({
+    editorFocused: tui.getFocusedComponent() === editor,
+    widgets: widgets.children,
+  }).toStrictEqual({ editorFocused: true, widgets: [] });
 });
