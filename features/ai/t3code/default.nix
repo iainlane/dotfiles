@@ -29,6 +29,14 @@ in {
             };
           inherit (config.dotfiles.t3code) desktop;
           t3Home = "${config.xdg.configHome}/t3";
+
+          # A session started from the desktop launcher does not source
+          # hm-session-vars.sh, so t3code's harnesses would otherwise read
+          # their upstream default directories.
+          harnessEnvironment =
+            lib.getAttrs
+            (lib.filter (name: config.home.sessionVariables ? ${name}) ["CLAUDE_CONFIG_DIR" "CODEX_HOME"])
+            config.home.sessionVariables;
         })
       ];
     };

@@ -1,7 +1,16 @@
 {pkgs, ...}: let
   t3Home = "/home/fixture/config with spaces/t3";
+  harnessEnvironment = {
+    CLAUDE_CONFIG_DIR = "/home/fixture/config with spaces/claude";
+    CODEX_HOME = "/home/fixture/config with spaces/codex";
+  };
   probe = pkgs.writeShellScript "t3code-environment-probe" ''
-    printf '%s\n' "''${T3CODE_TELEMETRY_ENABLED-unset}" "''${T3CODE_HOME-unset}" "$@"
+    printf '%s\n' \
+      "''${T3CODE_TELEMETRY_ENABLED-unset}" \
+      "''${T3CODE_HOME-unset}" \
+      "''${CLAUDE_CONFIG_DIR-unset}" \
+      "''${CODEX_HOME-unset}" \
+      "$@"
   '';
   fixture = pkgs.stdenvNoCC.mkDerivation {
     pname = "t3code-fixture";
@@ -29,22 +38,29 @@
   configured = desktop:
     import ./package.nix {
       pkgs = pkgs // {t3code = fixturePackage;};
-      inherit desktop t3Home;
+      inherit desktop t3Home harnessEnvironment;
     };
   cli = configured false;
   desktop = configured true;
 in {
   t3code-environment = pkgs.runCommand "t3code-environment" {} ''
-    printf '%s\n' false '${t3Home}' 'argument with spaces' --flag > expected
+    printf '%s\n' false '${t3Home}' \
+      '${harnessEnvironment.CLAUDE_CONFIG_DIR}' '${harnessEnvironment.CODEX_HOME}' \
+      'argument with spaces' --flag > expected-unset
+    printf '%s\n' false '${t3Home}' /other/claude /other/codex \
+      'argument with spaces' --flag > expected-set
     for program in \
       ${cli}/bin/t3 \
       ${desktop}/bin/t3 \
       ${desktop}/bin/t3code-desktop \
       "${desktop}/Applications/T3 Code (Alpha).app/Contents/MacOS/T3 Code (Alpha)"; do
-      env -u T3CODE_TELEMETRY_ENABLED -u T3CODE_HOME "$program" 'argument with spaces' --flag > actual
-      diff -u expected actual
-      T3CODE_TELEMETRY_ENABLED=true T3CODE_HOME=/other/t3 "$program" 'argument with spaces' --flag > actual
-      diff -u expected actual
+      env -u T3CODE_TELEMETRY_ENABLED -u T3CODE_HOME -u CLAUDE_CONFIG_DIR -u CODEX_HOME \
+        "$program" 'argument with spaces' --flag > actual
+      diff -u expected-unset actual
+      T3CODE_TELEMETRY_ENABLED=true T3CODE_HOME=/other/t3 \
+        CLAUDE_CONFIG_DIR=/other/claude CODEX_HOME=/other/codex \
+        "$program" 'argument with spaces' --flag > actual
+      diff -u expected-set actual
     done
 
     test ! -e ${cli}/bin/t3code-desktop

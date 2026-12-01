@@ -2,7 +2,12 @@
   pkgs,
   desktop,
   t3Home,
+  harnessEnvironment ? {},
 }: let
+  harnessArguments = pkgs.lib.concatStringsSep " " (pkgs.lib.mapAttrsToList
+    (name: value: "--set-default ${pkgs.lib.escapeShellArg name} ${pkgs.lib.escapeShellArg (toString value)}")
+    harnessEnvironment);
+
   t3code = pkgs.symlinkJoin {
     inherit (pkgs.t3code) pname version meta;
     paths = [pkgs.t3code];
@@ -15,7 +20,8 @@
 
         wrapProgram "$program" \
           --set T3CODE_TELEMETRY_ENABLED false \
-          --set T3CODE_HOME ${pkgs.lib.escapeShellArg t3Home}
+          --set T3CODE_HOME ${pkgs.lib.escapeShellArg t3Home} \
+          ${harnessArguments}
       done
     '';
   };
