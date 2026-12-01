@@ -1072,7 +1072,6 @@ interface FixtureTarget {
   readonly rootSuffix: string;
   readonly rootDrvPath: string;
   readonly system: string;
-  readonly bestEffort: boolean;
   readonly cohort: string;
   readonly os: string;
   readonly remote: boolean;
@@ -1090,7 +1089,6 @@ function expectedTarget(
     rootSuffix: `${system}/${suffix}`,
     rootDrvPath: `/nix/store/00000000000000000000000000000000-${derivation}.drv`,
     system,
-    bestEffort: false,
     cohort,
     os: system.endsWith("-darwin")
       ? "macos-latest"
@@ -1106,29 +1104,18 @@ assert.ok(Array.isArray(fixture.checkSystems));
 const checkSystems = fixture.checkSystems.map(string);
 const validationSystem = string(fixture.validationSystem);
 
-function expectedChecks(
-  system: string,
-  includePrivate: boolean,
-): readonly FixtureTarget[] {
-  const checks: readonly (readonly [string, string])[] = includePrivate
-    ? [
-        ["deploy-activate", "activate"],
-        ["deploy-schema", "deploy"],
-        ["example", "example"],
-        ["falcon-kernel-test", "falcon"],
-        ["global", "global"],
-        ["host-evaluation-home-test", "host"],
-        ["kvm-build", "kvm"],
-        ["prompt-conformance-configuration", "configuration"],
-        ["vm-test", "vm"],
-      ]
-    : [
-        ["example", "example"],
-        ["global", "global"],
-        ["kvm-build", "kvm"],
-        ["prompt-conformance-configuration", "configuration"],
-        ["vm-test", "vm"],
-      ];
+function expectedChecks(system: string): readonly FixtureTarget[] {
+  const checks: readonly (readonly [string, string])[] = [
+    ["deploy-activate", "activate"],
+    ["deploy-schema", "deploy"],
+    ["example", "example"],
+    ["falcon-kernel-test", "falcon"],
+    ["global", "global"],
+    ["host-evaluation-home-test", "host"],
+    ["kvm-build", "kvm"],
+    ["prompt-conformance-configuration", "configuration"],
+    ["vm-test", "vm"],
+  ];
 
   return checks
     .filter(
@@ -1151,14 +1138,49 @@ function expectedChecks(
     );
 }
 
-function expectedPublicTargets(): readonly FixtureTarget[] {
+function expectedTargets(): readonly FixtureTarget[] {
   return [
+    expectedTarget(
+      ".#deploy.nodes.mac.profiles.system.path",
+      "darwin-mac",
+      "system-mac",
+      "aarch64-darwin",
+      "aarch64-darwin-deploy",
+    ),
+    expectedTarget(
+      ".#deploy.nodes.test.profiles.system.path",
+      "nixos-test",
+      "system-test",
+      "x86_64-linux",
+      "x86_64-linux-deploy",
+    ),
+    expectedTarget(
+      ".#deploy.nodes.test.profiles.tester.path",
+      "home-test",
+      "home-test",
+      "x86_64-linux",
+      "x86_64-linux-deploy",
+    ),
+    expectedTarget(
+      ".#packages.aarch64-darwin.deploy-rs",
+      "deploy-rs",
+      "deploy-rs-darwin",
+      "aarch64-darwin",
+      "aarch64-darwin-deploy",
+    ),
+    expectedTarget(
+      ".#packages.x86_64-linux.deploy-rs",
+      "deploy-rs",
+      "deploy-rs-linux",
+      "x86_64-linux",
+      "x86_64-linux-deploy",
+    ),
     expectedTarget(
       ".#packages.x86_64-linux.local-packages",
       "packages",
       "packages",
     ),
-    ...checkSystems.flatMap((system) => expectedChecks(system, false)),
+    ...checkSystems.flatMap((system) => expectedChecks(system)),
     expectedSlowCheckTarget(),
   ];
 }
@@ -1259,64 +1281,11 @@ describe("Cupboard strict build ownership", () => {
   });
 
   it("separates deployment closures from packages and other checks", () => {
-    const publicTargets = expectedPublicTargets();
-    assert.deepEqual(
-      { outputs: fixture.outputs, publicOutputs: fixture.publicOutputs },
-      {
-        publicOutputs: publicTargets,
-        outputs: [
-          expectedTarget(
-            ".#deploy.nodes.mac.profiles.system.path",
-            "darwin-mac",
-            "system-mac",
-            "aarch64-darwin",
-            "aarch64-darwin-deploy",
-          ),
-          expectedTarget(
-            ".#deploy.nodes.test.profiles.system.path",
-            "nixos-test",
-            "system-test",
-            "x86_64-linux",
-            "x86_64-linux-deploy",
-          ),
-          expectedTarget(
-            ".#deploy.nodes.test.profiles.tester.path",
-            "home-test",
-            "home-test",
-            "x86_64-linux",
-            "x86_64-linux-deploy",
-          ),
-          expectedTarget(
-            ".#packages.aarch64-darwin.deploy-rs",
-            "deploy-rs",
-            "deploy-rs-darwin",
-            "aarch64-darwin",
-            "aarch64-darwin-deploy",
-          ),
-          expectedTarget(
-            ".#packages.x86_64-linux.deploy-rs",
-            "deploy-rs",
-            "deploy-rs-linux",
-            "x86_64-linux",
-            "x86_64-linux-deploy",
-          ),
-          publicTargets[0],
-          ...checkSystems.flatMap((system) => expectedChecks(system, true)),
-          expectedSlowCheckTarget(),
-        ],
-      },
-    );
-  });
-
-  it("evaluates public targets without reading private profiles or checks", () => {
-    assert.deepEqual(
-      fixture.publicOutputsWithoutSecrets,
-      expectedPublicTargets(),
-    );
+    assert.deepEqual(fixture.outputs, expectedTargets());
   });
 
   for (const importsFromDerivation of [false, true]) {
-    it(`${importsFromDerivation ? "refuses a target manifest that needs" : "derives the public build matrix from the target manifest without"} an evaluation-time build`, () => {
+    it(`${importsFromDerivation ? "refuses a target manifest that needs" : "derives the validation build matrix from the target manifest without"} an evaluation-time build`, () => {
       const plan = record(jobs["validation-plan"]);
       assert.ok(Array.isArray(plan.steps));
       const step = plan.steps.map(record).find((step) => step.id === "targets");
@@ -1325,7 +1294,7 @@ describe("Cupboard strict build ownership", () => {
       const output = join(directory, "output");
       writeFileSync(output, "");
       const nix = fakeNix(directory, {
-        attributes: { ".#.cupboardPublicOutputs": expectedPublicTargets() },
+        attributes: { ".#.cupboardOutputs": expectedTargets() },
         evalApply: "map (target: { inherit (target) system os; })",
         importsFromDerivation,
       });
@@ -1378,19 +1347,19 @@ describe("Cupboard strict build ownership", () => {
   }
 
   for (const system of checkSystems) {
-    it(`builds only the public targets for ${system}`, () => {
+    it(`builds every target for ${system}`, () => {
       const validation = record(jobs.validation);
       assert.ok(Array.isArray(validation.steps));
       const build = validation.steps
         .map(record)
-        .find((step) => step.name === "Build public packages and checks");
+        .find((step) => step.name === "Build the targets");
       assert.ok(build);
       const directory = mkdtempSync(join(tmpdir(), "cupboard-builds-"));
-      const targets = expectedPublicTargets();
+      const targets = expectedTargets();
       const output = (target: FixtureTarget): string =>
         target.rootDrvPath.replace(/\.drv$/, "");
       const nix = fakeNix(directory, {
-        attributes: { ".#.cupboardPublicOutputs": targets },
+        attributes: { ".#.cupboardOutputs": targets },
         evalApply: "map (target: { inherit (target) attr system; })",
         outputs: Object.fromEntries(
           targets.map((target) => [target.attr, output(target)]),

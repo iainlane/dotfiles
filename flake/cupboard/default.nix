@@ -10,14 +10,14 @@
     targetType = lib.types.submodule {
       options =
         lib.genAttrs ["attr" "rootDrvPath" "rootSuffix" "system" "cohort" "os"] (_: lib.mkOption {type = lib.types.str;})
-        // lib.genAttrs ["bestEffort" "remote"] (_: lib.mkOption {type = lib.types.bool;});
+        // {remote = lib.mkOption {type = lib.types.bool;};};
     };
-  in
-    lib.genAttrs ["cupboardOutputs" "cupboardPublicOutputs"] (_:
-      lib.mkOption {
-        type = lib.types.listOf targetType;
-        readOnly = true;
-      });
+  in {
+    cupboardOutputs = lib.mkOption {
+      type = lib.types.listOf targetType;
+      readOnly = true;
+    };
+  };
   config.perSystem.imports = [
     (import ./checks/targets.nix {
       inherit lib featureResolver;

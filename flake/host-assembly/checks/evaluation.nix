@@ -8,8 +8,6 @@
 # so a failure identifies both the host and the output. Running the flake
 # checks with `--all-systems` covers every host. The checks are derived from
 # the flake outputs and therefore follow changes to the host inventory.
-#
-# Evaluation reads the private secrets input, so CI needs its deploy key.
 {
   hosts,
   hostMetadata,
@@ -39,10 +37,7 @@ in
               builtins.deepSeq
               (traceEvaluating outputName configurationName drvPath)
               (pkgs.runCommandLocal checkName {} "touch $out");
-            passthru = {
-              ci.public = false;
-              requiredSystemFeatures = [];
-            };
+            passthru.requiredSystemFeatures = [];
           });
 
         systemChecks =

@@ -23,18 +23,23 @@ cache-only settings in `nix.substituterConfig`.
 
 `./just check` runs that evaluation gate, evaluates all configured systems and
 builds checks for the native system. CI builds checks for every system through
-the Cupboard target lists. Public validation uses native runners for each
-system; publication uses the configured per-system cohorts and remote builders.
+the Cupboard target lists. Validation of fork pull requests and merge groups
+uses native runners for each system; publication uses the configured per-system
+cohorts and remote builders.
+
+Modules read the private `secrets` input only through the `secrets` argument
+from `lib/secrets.nix`. A CI job without the deploy key locks the input to the
+stub in `flake/secrets-stub` and builds every target against it. To do the same
+locally, pass `--override-input secrets ./flake/secrets-stub`.
 
 Checks remain available locally on every supported system. A check declares its
 CI policy in `passthru.ci`, and `lib/ci.nix` applies the defaults:
 
 - `runOnce = true` runs one instance, on the validation system.
-- `public = false` keeps the check out of public validation. Set it on every
-  check that reads the private secrets input or a host's configuration. Wrap
-  such a check in `lib.lazyDerivation`, so that public planning can read the
-  policy without evaluating the check.
 - `cohort = "deployment"` publishes the check with its system's host outputs.
+
+Wrap a check that reads a host's configuration in `lib.lazyDerivation`, so that
+planning can read its policy without evaluating the host.
 
 The deployment schema runs once, and the activation checks remain on each host's
 system, in the deployment cohort.

@@ -82,7 +82,6 @@
     policy =
       lib.mapAttrs (attr: target: {
         inherit (target) system rootSuffix;
-        bestEffort = false;
         cohort =
           if deploymentTargets ? ${attr}
           then "${target.system}-deploy"

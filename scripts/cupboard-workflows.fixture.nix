@@ -41,26 +41,12 @@
     });
     checks = lib.genAttrs systems (system:
       {
-        deploy-activate =
-          fakePackage "activate"
-          // {
-            ci = {
-              public = false;
-              cohort = "deployment";
-            };
-          };
-        deploy-schema =
-          fakePackage "deploy"
-          // {
-            ci = {
-              runOnce = true;
-              public = false;
-            };
-          };
+        deploy-activate = fakePackage "activate" // {ci.cohort = "deployment";};
+        deploy-schema = fakePackage "deploy" // {ci.runOnce = true;};
         example = fakePackage "example";
         global = fakePackage "global" // {ci.runOnce = true;};
-        falcon-kernel-test = fakePackage "falcon" // {ci.public = false;};
-        host-evaluation-home-test = fakePackage "host" // {ci.public = false;};
+        falcon-kernel-test = fakePackage "falcon";
+        host-evaluation-home-test = fakePackage "host";
         prompt-conformance-configuration = fakePackage "configuration";
       }
       // lib.optionalAttrs (lib.hasSuffix "-linux" system) {
@@ -82,28 +68,6 @@
       featureResolver = import ../lib/features.nix {inherit lib;};
     };
   complete = subject fixtureConfig;
-  publicOnly = subject {
-    inherit (fixtureConfig) dotfiles;
-    flake =
-      fixtureConfig.flake
-      // {
-        deploy = throw "Private deploy profiles were evaluated.";
-        # A private check's policy is readable, and every other attribute
-        # fails when it is evaluated.
-        checks = lib.mapAttrs (_: checks:
-          lib.mapAttrs (name: check:
-            if (check.ci.public or true)
-            then check
-            else
-              lib.mapAttrs (attribute: value:
-                if attribute == "ci"
-                then value
-                else throw "The private check ${name} was evaluated.")
-              check)
-          checks)
-        fixtureConfig.flake.checks;
-      };
-  };
   lazyChecksFor = system: let
     runCommandLocal = name: _: _:
       fakePackage name
@@ -158,7 +122,7 @@
     hostChecks =
       (import ../flake/host-assembly/checks/evaluation.nix {
         inherit lib hostResults;
-        hostMetadata = throw "Public scheduling forced host metadata.";
+        hostMetadata = throw "Scheduling forced host metadata.";
         inherit (config.dotfiles) hosts username;
       }) {
         inherit system;
@@ -234,8 +198,6 @@ in {
   inherit validationSystem;
   checkSystems = lib.attrNames fixtureConfig.flake.checks;
   outputs = complete.flake.cupboardOutputs;
-  publicOutputs = complete.flake.cupboardPublicOutputs or [];
-  publicOutputsWithoutSecrets = publicOnly.flake.cupboardPublicOutputs or [];
   lazyScheduling = {
     count = builtins.length lazyTargets;
     selected = map (target: target.attr) lazyTargets;

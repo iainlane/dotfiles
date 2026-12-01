@@ -26,10 +26,7 @@ in
       deploy-schema = lib.lazyDerivation {
         derivation = (deployChecks {nodes = schemaNodes;}).deploy-schema;
         passthru = {
-          ci = {
-            runOnce = true;
-            public = false;
-          };
+          ci.runOnce = true;
           requiredSystemFeatures = [];
         };
       };
@@ -38,10 +35,7 @@ in
       deploy-activate = lib.lazyDerivation {
         derivation = (deployChecks {nodes = nativeNodes;}).deploy-activate;
         passthru = {
-          ci = {
-            public = false;
-            cohort = "deployment";
-          };
+          ci.cohort = "deployment";
           requiredSystemFeatures = [];
         };
       };

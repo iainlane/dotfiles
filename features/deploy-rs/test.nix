@@ -145,7 +145,6 @@
       schema = {
         ci = {
           runOnce = true;
-          public = false;
           cohort = "default";
         };
         requiredSystemFeatures = [];
@@ -153,7 +152,6 @@
       activate = {
         ci = {
           runOnce = false;
-          public = false;
           cohort = "deployment";
         };
         requiredSystemFeatures = [];

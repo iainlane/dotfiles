@@ -5,19 +5,17 @@ in
   assert policyOf {}
   == {
     runOnce = false;
-    public = true;
     cohort = "default";
   };
   assert policyOf {
     ci = {
-      public = false;
+      runOnce = true;
       cohort = "deployment";
     };
   }
   == {
-    runOnce = false;
-    public = false;
+    runOnce = true;
     cohort = "deployment";
   };
-  assert rejected {ci.publik = false;};
+  assert rejected {ci.public = false;};
   assert rejected {ci.cohort = "deploy";}; true

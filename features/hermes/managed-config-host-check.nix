@@ -27,9 +27,6 @@ in {
   "host-evaluation-hermes-managed-config-${hostConfig.name}" = lib.lazyDerivation {
     derivation = assert lib.assertMsg (lib.all usesManagedScope names) "Hermes containers must use managed scope with a writable runtime config";
       pkgs.runCommandLocal "hermes-managed-scope" {} "touch $out";
-    passthru = {
-      ci.public = false;
-      requiredSystemFeatures = [];
-    };
+    passthru.requiredSystemFeatures = [];
   };
 }

@@ -42,10 +42,7 @@ in
             then "touch $out"
             else throw (lib.concatStringsSep "\n" failures)
           );
-          passthru = {
-            ci.public = false;
-            requiredSystemFeatures = [];
-          };
+          passthru.requiredSystemFeatures = [];
         };
       }
     ).checks

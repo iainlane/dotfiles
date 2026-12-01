@@ -1,6 +1,8 @@
 # Build hosts, packages and checks in strict cohorts, and publish the results
 # on main and same-repository pull requests. Fork pull requests and merge groups
-# build public packages and checks without publication.
+# build every target without publication. A job without the deploy key for the
+# private secrets input locks that input to the stub in `flake/secrets-stub`
+# (see lib/secrets.nix) before it evaluates the targets.
 name: cupboard
 
 on:
@@ -25,7 +27,7 @@ jobs:
       github.event_name == 'merge_group' || (github.event_name == 'pull_request'
       && github.event.action != 'closed' &&
       github.event.pull_request.head.repo.id != github.repository_id)
-    name: Plan public builds
+    name: Plan validation builds
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -38,19 +40,22 @@ jobs:
 
       - uses: nixbuild/nix-quick-install-action@9f63be77f412a248c9d9a65a4c82cf066cdf8f0c # v35
 
-      - name: Plan public system cohorts
+      - name: Use the secrets stub
+        run: nix flake lock --override-input secrets ./flake/secrets-stub
+
+      - name: Plan system cohorts
         id: targets
         run: |
           set -euo pipefail
 
-          matrix=$(./scripts/check-evaluation.bash --json .#.cupboardPublicOutputs \
+          matrix=$(./scripts/check-evaluation.bash --json .#.cupboardOutputs \
             --apply 'map (target: { inherit (target) system os; })' |
             jq --compact-output '{include: (map({system, os}) | unique_by(.system))}')
           printf 'matrix=%s\n' "${matrix}" >> "${GITHUB_OUTPUT}"
 
   validation:
     needs: validation-plan
-    name: Build public packages and checks (${{ matrix.system }})
+    name: Build the targets (${{ matrix.system }})
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.validation-plan.outputs.matrix) }}
@@ -88,12 +93,9 @@ jobs:
             echo "have_builder=true" >> "${GITHUB_OUTPUT}"
           fi
 
-      # Evaluating the host and home configurations reads the private secrets
-      # input, so the host-evaluation checks need the deploy key. Fork pull
-      # requests do not receive it and skip those checks, as they skip the
-      # closure builds in the publish path.
+      # Fork pull requests do not receive the deploy key, so they evaluate and
+      # build against the secrets stub.
       - name: Set up secrets access
-        id: secrets
         env:
           DEPLOY_KEY: ${{ secrets.SECRETS_DEPLOY_KEY }}
           FALCON_CACHE_PASSWORD: ${{ secrets.FALCON_CACHE_PASSWORD }}
@@ -101,8 +103,8 @@ jobs:
           set -euo pipefail
 
           if [ -z "${DEPLOY_KEY}" ]; then
-            echo "No secrets deploy key; skipping the host evaluations."
-            echo "have_key=false" | tee -a "${GITHUB_OUTPUT}"
+            echo "No secrets deploy key; using the secrets stub."
+            nix flake lock --override-input secrets ./flake/secrets-stub
             exit 0
           fi
 
@@ -127,7 +129,6 @@ jobs:
             echo "netrc-file = ${netrc}"
           } >> "${HOME}/.config/nix/nix.conf"
           echo "GIT_SSH_COMMAND=ssh -i ${key} -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=${RUNNER_TEMP}/known_hosts" | tee -a "${GITHUB_ENV}"
-          echo "have_key=true" | tee -a "${GITHUB_OUTPUT}"
 
       - uses: nixbuild/nixbuild-action@edba7779b0a251b622d4250d263540f50c0f1a0b # v25
         if:
@@ -150,7 +151,6 @@ jobs:
       # that path. Without the flag, `nix flake check` builds every check for
       # this runner's system, which is more than this job is for.
       - name: Evaluate the host configurations
-        if: ${{ steps.secrets.outputs.have_key == 'true' }}
         run: |
           set -euo pipefail
 
@@ -162,13 +162,13 @@ jobs:
                   checks)
                 "ok"'
 
-      - name: Build public packages and checks
+      - name: Build the targets
         env:
           TARGET_SYSTEM: ${{ matrix.system }}
         run: |
           set -euo pipefail
 
-          nix eval --json .#.cupboardPublicOutputs \
+          nix eval --json .#.cupboardOutputs \
             --apply 'map (target: { inherit (target) attr system; })' |
             jq --raw-output --arg system "${TARGET_SYSTEM}" \
               '.[] | select(.system == $system) | .attr' > "${RUNNER_TEMP}/targets.txt"

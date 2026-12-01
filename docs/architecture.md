@@ -489,8 +489,10 @@ updater again. The workflow recreates its branch from main on its next run.
 `just check` runs the evaluation gate with import from derivation disabled,
 evaluates all supported systems and builds native checks. Cupboard schedules
 checks according to platform, required system features and each check's
-`passthru.ci` policy, which `lib/ci.nix` defines. Host-evaluation checks declare
-`public = false` and remain lazy during public planning.
+`passthru.ci` policy, which `lib/ci.nix` defines. Host-evaluation checks remain
+lazy during planning. A CI job without access to the private secrets input
+builds every target against the stub in `flake/secrets-stub`, which
+`lib/secrets.nix` describes.
 
 The public API includes configuration outputs, package/app/check outputs,
 formatter, deployment, Cupboard targets, updater metadata and rendered Nix

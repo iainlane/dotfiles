@@ -9,10 +9,7 @@
   common = import ../../common.nix {inherit lib;};
 in {
   "host-evaluation-local-embeddings-${hostConfig.name}" = lib.lazyDerivation {
-    passthru = {
-      ci.public = false;
-      requiredSystemFeatures = [];
-    };
+    passthru.requiredSystemFeatures = [];
     derivation =
       pkgs.runCommandLocal "local-embeddings" {
         preflight = homeConfig.systemd.user.services.agentsview-embed.Service.ExecStartPre;

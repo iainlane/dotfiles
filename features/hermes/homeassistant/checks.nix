@@ -27,10 +27,7 @@ in {
     plugin = cfg.extraPlugins.homeassistant or null;
   in
     lib.lazyDerivation {
-      passthru = {
-        ci.public = false;
-        requiredSystemFeatures = [];
-      };
+      passthru.requiredSystemFeatures = [];
       derivation = pkgs.runCommand "hermes-homeassistant-test" {} ''
         export HOME="$TMPDIR/home"
         export HERMES_HOME="$TMPDIR/hermes"

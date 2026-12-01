@@ -1,7 +1,6 @@
 let
   defaults = {
     runOnce = false;
-    public = true;
     cohort = "default";
   };
 
@@ -12,8 +11,6 @@ in {
   # A check's CI policy, from its `passthru.ci`:
   #
   # - `runOnce`: CI builds the check only on `validationSystem`.
-  # - `public`: public validation, which has no access to the secrets input,
-  #   builds the check.
   # - `cohort`: `deployment` publishes the check with the host outputs of
   #   its system.
   policyOf = check: let

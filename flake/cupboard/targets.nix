@@ -4,9 +4,9 @@
 # published as its deploy-rs profiles, and any other host as its system and
 # home outputs. `lib/ci.nix` defines the policy.
 #
-# Public targets omit host outputs and the checks that are not public, which
-# are the checks that read the private secrets input. Fork pull requests and
-# merge groups build this subset without publishing.
+# Fork pull requests and merge groups build every target without publishing.
+# A run without the deploy key for the private secrets input builds them
+# against the secrets stub (see lib/secrets.nix).
 #
 # Linux targets build on nixbuild.net. Darwin runners also enable those
 # builders for Linux guest dependencies. A check is left out on a Linux system
@@ -29,7 +29,6 @@
     platform = featureResolver.contextForSystem system;
   in {
     inherit system;
-    bestEffort = false;
     cohort = system;
     os =
       if featureResolver.isDarwin platform
@@ -126,12 +125,6 @@
   checks = config.flake.checks;
   checkEntries = lib.concatLists (lib.mapAttrsToList checkEntriesFor checks);
 
-  # Filter on the policy before `checkEntriesFor` reads anything else, so
-  # a private check's derivation is never evaluated.
-  publicCheckEntries = lib.concatLists (lib.mapAttrsToList
-    (system: systemChecks: checkEntriesFor system (lib.filterAttrs (_: check: (policyOf check).public) systemChecks))
-    checks);
-
   slowCheckEntries =
     lib.mapAttrsToList
     (name:
@@ -140,8 +133,5 @@
       "slow-checks-${name}")
     (lib.filterAttrs (_: buildable validationSystem) config.flake.legacyPackages.${validationSystem}.slowChecks);
 in {
-  flake = {
-    cupboardOutputs = profileEntries ++ deployToolEntries ++ [packageEntry] ++ checkEntries ++ slowCheckEntries;
-    cupboardPublicOutputs = [packageEntry] ++ publicCheckEntries ++ slowCheckEntries;
-  };
+  flake.cupboardOutputs = profileEntries ++ deployToolEntries ++ [packageEntry] ++ checkEntries ++ slowCheckEntries;
 }
