@@ -1,6 +1,9 @@
 {username, ...}: {
   users.groups.ssh = {};
-  users.users.${username}.extraGroups = ["ssh"];
+  users.users.${username} = {
+    extraGroups = ["ssh"];
+    openssh.authorizedKeys.keys = import ./authorized-keys.nix;
+  };
 
   services.openssh = {
     enable = true;

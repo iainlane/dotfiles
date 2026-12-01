@@ -61,7 +61,6 @@ in {
     extraGroups = ["wheel" "networkmanager"];
     shell = pkgs.zsh;
     hashedPasswordFile = lib.mkIf havePassword config.sops.secrets.user-password-hash.path;
-    openssh.authorizedKeys.keys = import ./authorized-keys.nix;
   };
 
   programs.zsh.enable = true;
