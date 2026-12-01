@@ -12,12 +12,11 @@ in {
   perSystem = {
     pkgs,
     pkgs-stable,
-    flakeContexts,
     system,
     ...
   }:
     outputs.forSystem {
-      inherit pkgs pkgs-stable system hostResults flakeContexts buildSystem;
+      inherit pkgs pkgs-stable system hostResults buildSystem;
       inherit (config.dotfiles) hosts flakeSystem;
     };
 }

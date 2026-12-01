@@ -11,11 +11,10 @@
     username,
     channel,
     modelCatalog,
-    flakeContexts,
   }: {
-    inherit inputs hostConfig hostInventory inventoryViews username modelCatalog flakeContexts;
-    flakeContext = flakeContexts.${hostConfig.system};
+    inherit inputs hostConfig hostInventory inventoryViews username modelCatalog;
     defaultModels = modelCatalog.defaults;
+    pkgs-stable = channel.stable;
     pkgs-unstable = channel.unstable;
   };
 }

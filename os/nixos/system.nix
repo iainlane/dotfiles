@@ -1,16 +1,16 @@
 {
   config,
-  flakeContext,
   inputs,
   lib,
   pkgs,
+  pkgs-stable,
   pkgs-unstable,
   username,
   hostConfig,
   ...
 }: let
   secretsFile = inputs.secrets + "/${hostConfig.name}/host-user-password.yaml";
-  stableEnvfs = flakeContext.upstreamPackageSets.nixpkgs-stable.envfs;
+  stableEnvfs = pkgs-stable.envfs;
 
   # A machine that has not been through `scripts/generate-user-secrets.bash`
   # has no password file in the secrets input, and it must still evaluate so

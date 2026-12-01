@@ -3,7 +3,7 @@
   pkgs,
   pkgs-unstable,
   config,
-  flakeContext,
+  pkgs-stable,
   flakePath,
   inputs,
   system,
@@ -13,8 +13,7 @@
     inherit pkgs-unstable inputs system;
   };
   toolsSpec = import ./tools.nix {
-    inherit pkgs pkgs-unstable;
-    inherit (flakeContext) pkgs-stable;
+    inherit pkgs pkgs-stable pkgs-unstable;
   };
 
   normaliseLspEntry = packageName: spec: let

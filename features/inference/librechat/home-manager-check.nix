@@ -10,7 +10,6 @@
   pkgs,
   pkgs-stable,
   system,
-  flakeContexts,
   ...
 }: let
   mkAssertionCheck = import ../../../lib/assertion-check.nix {inherit lib pkgs;};
@@ -54,7 +53,7 @@
           hostConfig = host;
           hostInventory = {};
           inventoryViews = {};
-          inherit modelCatalog pkgs pkgs-stable flakeContexts;
+          inherit modelCatalog pkgs pkgs-stable;
           systems.librechat-guest = buildSystem "librechat-guest" (guestParameters host);
         }
         // (extra.specialArgs or {});

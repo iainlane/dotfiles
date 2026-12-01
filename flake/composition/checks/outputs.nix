@@ -58,13 +58,11 @@ in
           legacyPackages = [
             ({
               pkgs,
-              flakeContext,
-              flakeContexts,
-              system,
+              pkgs-stable,
               ...
             }: {
               shared = [pkgs.channelTag];
-              resources = [flakeContext.resource flakeContexts.${system}.resource];
+              stable = [pkgs-stable.channelTag];
             })
             ({platform}: {system, ...}: {
               platformSystem = platform.system;
@@ -96,7 +94,6 @@ in
         };
         combined = outputs.forSystem {
           inherit system;
-          flakeContexts.${system}.resource = "fixture";
           buildSystem = _: _: throw "Output evaluation built a system";
           pkgs = pkgs // {channelTag = "unstable";};
           pkgs-stable = pkgs // {channelTag = "stable";};
@@ -113,7 +110,6 @@ in
         };
         withoutHosts = outputs.forSystem {
           inherit system pkgs;
-          flakeContexts.${system}.resource = "fixture";
           buildSystem = _: _: throw "Output evaluation built a system";
           pkgs-stable = pkgs;
           hosts = {};
@@ -128,7 +124,6 @@ in
         };
         colliding = outputs.forSystem {
           inherit system pkgs;
-          flakeContexts.${system}.resource = "fixture";
           buildSystem = _: _: throw "Output evaluation built a system";
           pkgs-stable = pkgs;
           hosts = lib.genAttrs ["first" "second"] (name: (fixtureHost name "unstable") // {features = [collisionFeature];});
@@ -138,7 +133,6 @@ in
         };
         excluded = outputs.forSystem {
           inherit system pkgs;
-          flakeContexts.${system}.resource = "fixture";
           buildSystem = _: _: throw "Output evaluation built a system";
           pkgs-stable = pkgs;
           hosts = {};
@@ -201,7 +195,7 @@ in
                 checks = ["example"];
                 devShells = ["example"];
                 apps = ["example"];
-                legacyPackages = ["evaluationSystem" "hosts" "platformSystem" "resources" "selectedOnHost" "shared" "standalone"];
+                legacyPackages = ["evaluationSystem" "hosts" "platformSystem" "selectedOnHost" "shared" "stable" "standalone"];
               };
           }
           {
@@ -210,7 +204,7 @@ in
               combined.legacyPackages
               == {
                 shared = ["unstable"];
-                resources = ["fixture" "fixture"];
+                stable = ["stable"];
                 platformSystem = system;
                 evaluationSystem = system;
                 selectedOnHost = true;

@@ -1,7 +1,7 @@
 {
   inputs,
   pkgs,
-  flakeContext,
+  pkgs-stable,
   ...
 }: {
   imports = [
@@ -13,8 +13,8 @@
       if
         pkgs.stdenv.hostPlatform.system
         == "x86_64-linux"
-        && pkgs.lib.versionOlder pkgs.chromium.version flakeContext.pkgs-stable.chromium.version
-      then pkgs.vhs.override {inherit (flakeContext.pkgs-stable) chromium;}
+        && pkgs.lib.versionOlder pkgs.chromium.version pkgs-stable.chromium.version
+      then pkgs.vhs.override {inherit (pkgs-stable) chromium;}
       else pkgs.vhs
     )
   ];

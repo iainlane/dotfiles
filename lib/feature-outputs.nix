@@ -100,7 +100,6 @@ in rec {
     system,
     hosts,
     flakeSystem,
-    flakeContexts,
     hostResults,
     buildSystem,
   }: let
@@ -145,8 +144,7 @@ in rec {
       map (identity:
         bind sharedContext (lib.findFirst (entry: entry.identity == identity) null sharedEntries.${class})) (sharedFor class);
     sharedArgs = {
-      inherit pkgs pkgs-stable system inputs flakeContexts buildSystem;
-      flakeContext = flakeContexts.${system};
+      inherit pkgs pkgs-stable system inputs buildSystem;
     };
     forHost = class: selection: let
       inherit (selection) host ordered;

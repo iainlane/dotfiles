@@ -62,7 +62,6 @@ in rec {
     modelCatalog,
     pkgs,
     pkgs-stable,
-    flakeContexts,
     systems,
   }: let
     channel = channelFor {
@@ -71,10 +70,10 @@ in rec {
     };
   in
     {
-      inherit inputs hostConfig hostInventory inventoryViews modelCatalog flakeContexts systems;
-      flakeContext = flakeContexts.${hostConfig.system};
+      inherit inputs hostConfig hostInventory inventoryViews modelCatalog systems;
       inherit (hostConfig) system flakePath;
       defaultModels = modelCatalog.defaults;
+      pkgs-stable = channel.stable;
       pkgs-unstable = channel.unstable;
       agentSkills = evalAgentSkills {
         context = featureResolver.contextForHost hostConfig;

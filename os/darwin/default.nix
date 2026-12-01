@@ -3,7 +3,6 @@
   lib,
   config,
   withSystem,
-  flakeContexts,
   username,
   featureResolver,
   hostInventories,
@@ -30,7 +29,7 @@
       };
     in {
       homeSpecialArgs = home.mkHomeSpecialArgs {
-        inherit hostConfig modelCatalog pkgs pkgs-stable flakeContexts;
+        inherit hostConfig modelCatalog pkgs pkgs-stable;
         hostInventory = hostInventories.${hostConfig.name};
         inventoryViews = inventoryViewsFor.${hostConfig.name};
         systems = systemsFor.${hostConfig.name};
@@ -57,7 +56,7 @@
               (home.mkEmbeddedHomeManager {inherit username homeDefinition;})
             ];
           specialArgs = mkSystemSpecialArgs {
-            inherit hostConfig username channel modelCatalog flakeContexts;
+            inherit hostConfig username channel modelCatalog;
             hostInventory = hostInventories.${hostConfig.name};
             inventoryViews = inventoryViewsFor.${hostConfig.name};
           };

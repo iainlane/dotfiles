@@ -3,7 +3,6 @@
   lib,
   config,
   withSystem,
-  flakeContexts,
   featureResolver,
   systemsFor,
   ...
@@ -29,7 +28,6 @@
       inputs
       lib
       withSystem
-      flakeContexts
       username
       featureResolver
       ;

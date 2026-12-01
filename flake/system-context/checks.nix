@@ -31,27 +31,35 @@
           channel = "unstable";
         };
         common = {
-          inherit hostConfig flakeContexts;
+          inherit hostConfig;
           hostInventory = {};
           inventoryViews = {};
           modelCatalog = {};
         };
+        stable.tag = "stable";
         homeArgs = home.mkHomeSpecialArgs (common
           // {
             pkgs = {};
-            pkgs-stable = {};
+            pkgs-stable = stable;
             systems = {};
           });
         osArgs = systemArgs.mkSystemSpecialArgs (common
           // {
             username = "fixture";
-            channel.unstable = {};
+            channel = {
+              inherit stable;
+              unstable = {};
+            };
           });
+        moduleArgs = args: {
+          stable = args.pkgs-stable.tag;
+          flakeContexts = args ? flakeContext || args ? flakeContexts;
+        };
       in {
         names = lib.attrNames flakeContext;
         native = flakeContext.resource;
-        home = homeArgs.flakeContext.resource;
-        os = osArgs.flakeContext.resource;
+        home = moduleArgs homeArgs;
+        os = moduleArgs osArgs;
         cross = flakeContexts.${lib.findFirst (other: other != system) null systems}.resource;
       }));
   });
@@ -64,19 +72,25 @@
     system = "aarch64-darwin";
     value = 42;
   };
+  # Runtime modules receive the stable package set directly, and no flake
+  # context.
+  moduleArgs = {
+    stable = "stable";
+    flakeContexts = false;
+  };
   expected = {
     x86_64-linux = {
       names = ["resource" "unused"];
       native = linux;
-      home = linux;
-      os = linux;
+      home = moduleArgs;
+      os = moduleArgs;
       cross = darwin;
     };
     aarch64-darwin = {
       names = ["resource" "unused"];
       native = darwin;
-      home = darwin;
-      os = darwin;
+      home = moduleArgs;
+      os = moduleArgs;
       cross = linux;
     };
   };

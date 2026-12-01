@@ -184,9 +184,10 @@ Expensive system-wide values belong in `perSystem.dotfiles.shared`. Flake-parts
 shares each system's evaluation, and `flake/system-context/arguments.nix`
 exposes that option as `flakeContext` for the current system and
 `flakeContexts.${system}` for another system. These arguments are available in
-native `perSystem` modules, every OS adapter, standalone and embedded Home
-Manager configurations, and all feature output classes. Feature selection and
-inventory remain independent of package contexts.
+native `perSystem` modules and other flake-level code, such as the OS adapters.
+Runtime modules and feature output classes do not receive them: they receive
+`pkgs`, `pkgs-stable` and `pkgs-unstable` for their own system. Feature
+selection and inventory remain independent of package contexts.
 
 A provider constructs a value once:
 
@@ -196,8 +197,8 @@ perSystem = {pkgs, ...}: {
 };
 ```
 
-A consumer requests `flakeContext` or `flakeContexts` in its module arguments,
-then selects the shared value:
+A flake-level consumer requests `flakeContext` or `flakeContexts` in its module
+arguments, then selects the shared value:
 
 ```nix
 registry = flakeContext.registry;
@@ -356,10 +357,10 @@ complete local recipes use ordinary `callPackage` argument overrides. A
 different source channel or external package input must be selected explicitly.
 
 `upstreamPackageSets` contains the `nixpkgs` and `nixpkgs-stable` package sets
-for the package's system, without this repository's overlays. Overlays and
-modules read the same sets through `flakeContexts` and `flakeContext`. Take
-upstream packages from these sets. An input's `legacyPackages` reads Nixpkgs
-configuration and overlays from the user's environment during impure evaluation.
+for the package's system, without this repository's overlays. Overlays read the
+same sets through `flakeContexts`. Take upstream packages from these sets. An
+input's `legacyPackages` reads Nixpkgs configuration and overlays from the
+user's environment during impure evaluation.
 
 `passthru.tests` exports checks as `<package>-<test>`. `passthru.slowTests`
 exports `legacyPackages.<system>.slowChecks`. The router filters availability
