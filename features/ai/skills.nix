@@ -11,16 +11,14 @@
 #
 # The shared instruction set (./agent-instructions.nix) and the parsed output
 # styles (./output-styles.nix) are supplied to the harness modules as the
-# module arguments `instructions` and `outputStyles`, beside `skillTree`.
-# System modules do not receive Home Manager module arguments, so
+# module arguments `instructions` and `outputStyles`. System modules do not
+# receive Home Manager module arguments, so
 # `claude-code/managed-settings-common.nix` imports `output-styles.nix`
 # directly.
 #
-# `skillTree` (see lib/ai/skill-tree.nix) assembles a set of skills into one
-# directory, leaving out any skill named in `excludes`. The shared set is
-# linked into `~/.agents/skills`, the harness-neutral location. A harness that
-# reads only its own directory links the tree itself, through the `skillTree`
-# module argument, and that is where it drops unwanted skills.
+# Each harness module declares the directories that its harness reads in
+# `dotfiles.ai.harnesses.<name>.skills`. lib/ai/skill-placement.nix decides
+# which skills go into each directory, and this module links them.
 {
   agentSkills,
   config,
@@ -33,16 +31,52 @@
   defaults = import ./skill-defaults.nix {inherit inputs lib;};
   inherit (defaults) instructions outputStyles;
 
+  cfg = config.dotfiles.ai;
   harnesses = import ../../lib/ai/harnesses.nix {inherit lib;};
-
-  # The harnesses that read `~/.agents/skills`.
-  sharedReaders = ["antigravity-cli" "codex" "copilot-cli" "crush" "opencode" "pi"];
-
   skillTree = import ../../lib/ai/skill-tree.nix {inherit lib pkgs;};
+
   runtimePackages =
     pkgs-unstable
     // lib.optionalAttrs config.programs.git.enable {git = config.programs.git.package;}
     // lib.optionalAttrs config.programs.gh.enable {gh = config.programs.gh.package;};
+
+  harnessModule = {
+    options.skills = {
+      globalDirectory = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = cfg.globalSkillDirectory;
+        defaultText = lib.literalExpression "config.dotfiles.ai.globalSkillDirectory";
+        description = "The directory of skills that this harness shares with other harnesses, or null if it reads none.";
+      };
+
+      localDirectory = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "The directory of skills that only this harness reads, or null if it has none.";
+      };
+
+      exclude = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [];
+        description = "Keys of skills in `dotfiles.ai.skills` that this harness must not receive. The other harnesses keep them.";
+      };
+    };
+  };
+
+  placement = import ../../lib/ai/skill-placement.nix {inherit lib;} {
+    inherit (cfg) skills;
+    readers = lib.mapAttrs (_: harness: harness.skills) cfg.harnesses;
+  };
+
+  link = skills: {
+    source = skillTree {inherit skills;};
+    recursive = true;
+  };
+
+  localTrees = lib.filterAttrs (harness: skills: skills != {} && cfg.harnesses.${harness}.skills.localDirectory != null) placement.local;
+
+  # Every skill that some harness on this host receives.
+  receivedSkills = lib.foldl' (skills: tree: skills // tree) {} (lib.attrValues placement.global ++ lib.attrValues placement.local);
 in {
   options.dotfiles.ai = {
     skills = lib.mkOption {
@@ -50,20 +84,39 @@ in {
       default = {};
       description = "Skills for the AI harnesses, keyed by registration.";
     };
+
+    globalSkillDirectory = lib.mkOption {
+      type = lib.types.str;
+      default = "${config.home.homeDirectory}/.agents/skills";
+      defaultText = lib.literalExpression ''"''${config.home.homeDirectory}/.agents/skills"'';
+      description = "The directory of skills that harnesses following the Agent Skills user location read.";
+    };
+
+    harnesses = lib.mkOption {
+      type = lib.types.attrsOf (lib.types.submodule harnessModule);
+      default = {};
+      description = "The harnesses on this host that read skills, keyed by one of: ${lib.concatStringsSep ", " harnesses.names}.";
+    };
   };
 
   config = {
     dotfiles.ai.skills = agentSkills.skills;
 
-    home.packages = lib.unique (lib.concatMap (skill: skill.runtimeDependencies runtimePackages) (lib.attrValues config.dotfiles.ai.skills));
+    assertions =
+      map (message: {
+        assertion = false;
+        inherit message;
+      })
+      placement.errors;
 
-    home.file.".agents/skills" = {
-      source = skillTree {skills = harnesses.allowedForAll sharedReaders config.dotfiles.ai.skills;};
-      recursive = true;
-    };
+    home.packages = lib.unique (lib.concatMap (skill: skill.runtimeDependencies runtimePackages) (lib.attrValues receivedSkills));
+
+    home.file =
+      lib.mapAttrs (_: link) placement.global
+      // lib.mapAttrs' (harness: skills: lib.nameValuePair cfg.harnesses.${harness}.skills.localDirectory (link skills)) localTrees;
 
     _module.args = {
-      inherit instructions outputStyles skillTree;
+      inherit instructions outputStyles;
       skillRuntimePackages = runtimePackages;
     };
   };

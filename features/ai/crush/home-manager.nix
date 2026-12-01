@@ -8,6 +8,8 @@
   system,
   ...
 }: let
+  skillDirectories = config.dotfiles.ai.harnesses.crush.skills;
+
   # Crush selects its MCP transport from the required `type` field.
   mkMcpServer = server:
     server
@@ -20,23 +22,29 @@
     builtins.toJSON {
       "$schema" = "https://charm.land/crush.json";
       mcp = lib.mapAttrs (_name: mkMcpServer) config.dotfiles.ai.mcpServers;
-      options.context_paths = ["~/.config/crush/AGENTS.md"];
+      options = {
+        context_paths = ["~/.config/crush/AGENTS.md"];
+        skills_paths = [skillDirectories.globalDirectory];
+      };
     }
   );
 
   # Crush also scans `~/.claude/skills`, which contains Claude Code's variant
   # of each shared skill and Claude Code's own skills. `CRUSH_SKILLS_DIR`
-  # replaces the whole list of global skill directories.
+  # replaces the whole list of default skill directories, and Crush adds the
+  # configured `skills_paths` to it.
   wrappedCrush = pkgs.wrapAgentHarness {
     package = inputs.llm-agents.packages.${system}.crush;
     binName = "crush";
     extraWrapperArgs = [
       "--set"
       "CRUSH_SKILLS_DIR"
-      "${config.home.homeDirectory}/.agents/skills"
+      skillDirectories.localDirectory
     ];
   };
 in {
+  dotfiles.ai.harnesses.crush.skills.localDirectory = "${config.xdg.configHome}/crush/skills";
+
   home.packages = [wrappedCrush];
 
   xdg.configFile = {

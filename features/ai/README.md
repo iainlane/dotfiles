@@ -92,6 +92,16 @@ skill. `runtimeDependencies` chooses packages from the consumer's package set,
 and each consumer installs them where the skill runs. Conflicting definitions
 with the same skill name fail the build.
 
+Each harness declares the directories that it reads in
+`dotfiles.ai.harnesses.<name>.skills`. `globalDirectory` defaults to
+`dotfiles.ai.globalSkillDirectory`, which is `~/.agents/skills`, and harnesses
+that specify the same directory share it. A shared directory contains the skills
+that all of its readers are allowed. A harness's `localDirectory` contains the
+rest of the skills that it is allowed, so no harness reads a skill twice.
+`exclude` lists skill keys that the harness must not receive. Evaluation fails
+when a harness has local skills but no local directory, when a directory is both
+shared and local, and when two harnesses use the same local directory.
+
 ## Bundles
 
 Use `dotfiles.ai.bundles.<name>` to group related `mcpServers`. Bundle contents
@@ -119,7 +129,8 @@ ownership is determined from Git remotes. Set
 1. Create `<harness>/default.nix` and register `dotfiles.features.ai.<harness>`
    with its Home Manager or system modules.
 2. Read servers from `config.dotfiles.ai.mcpServers`. Home Manager modules also
-   receive `instructions`, `outputStyles` and `skillTree` arguments. Use
+   receive `instructions` and `outputStyles` arguments. Declare the harness's
+   skill directories in `dotfiles.ai.harnesses.<harness>.skills`. Use
    `pkgs.wrapAgentHarness` when the executable needs shared language tools.
 3. Import the directory from `default.nix`. Add the child to
    `dotfiles.features.ai.includes` only if it should be installed by default.

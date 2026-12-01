@@ -18,7 +18,6 @@
   inputs,
   instructions,
   lib,
-  skillTree,
   system,
   ...
 }: let
@@ -58,14 +57,11 @@ in {
       context = instructions.files;
     };
 
-    # The CLI reads its skills from `~/.gemini/config/skills`. The Home
-    # Manager module's `skills` option still writes the legacy
-    # `~/.gemini/antigravity-cli/skills`, which the CLI moves to the new path
-    # and replaces with a symlink on its first launch.
-    home.file.".gemini/config/skills" = {
-      source = skillTree {skills = (import ../../../lib/ai/harnesses.nix {inherit lib;}).allowedFor "antigravity-cli" config.dotfiles.ai.skills;};
-      recursive = true;
-    };
+    # The CLI reads its own skills from `~/.gemini/config/skills`, as well
+    # as the shared directory. The Home Manager module's `skills` option still
+    # writes the legacy `~/.gemini/antigravity-cli/skills`, which the CLI moves
+    # to the new path and replaces with a symlink on its first launch.
+    dotfiles.ai.harnesses.antigravity-cli.skills.localDirectory = "${config.home.homeDirectory}/.gemini/config/skills";
 
     home.activation.antigravityCliSettings = lib.hm.dag.entryAfter ["writeBoundary"] ''
       settingsFile=${lib.escapeShellArg settingsPath}

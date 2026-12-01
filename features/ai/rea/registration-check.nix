@@ -14,12 +14,13 @@
       ai = {
         mcpServers.rea = server;
         skills = {};
+        harnesses.crush.skills = {
+          globalDirectory = "/home/fixture/.agents/skills";
+          localDirectory = "/home/fixture/.config/crush/skills";
+        };
         proseLint.enable = false;
       };
-      claudeCode = {
-        excludeMcpServers = [];
-        excludeSkills = [];
-      };
+      claudeCode.excludeMcpServers = [];
       claudeDesktop.excludeMcpServers = [];
       codex.hooks = {};
       opencode.cliConfig = {};
@@ -32,7 +33,6 @@
     inherit inputs;
     instructions = {};
     outputStyles = {};
-    skillTree = _: throw "REA registration must not evaluate skill assembly";
     defaultModels.openai = "fixture";
     modelCatalog = {};
     hostConfig.homeDirectory = config.home.homeDirectory;

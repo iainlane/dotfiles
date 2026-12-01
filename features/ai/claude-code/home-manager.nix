@@ -5,7 +5,6 @@
   lib,
   outputStyles,
   pkgs,
-  skillTree,
   system,
   ...
 }: let
@@ -65,16 +64,6 @@ in {
         directly.
       '';
     };
-
-    excludeSkills = lib.mkOption {
-      type = with lib.types; listOf str;
-      default = [];
-      description = ''
-        Names of skills to leave out of Claude Code's skill tree. The other
-        harnesses keep them. A name that matches no skill in the tree fails
-        the build.
-      '';
-    };
   };
 
   config = let
@@ -92,9 +81,13 @@ in {
     # Neither set is used from Claude Code: the built-in git tooling, the
     # Chrome extension and the bundled skills cover the same ground. The other
     # harnesses still receive them.
-    dotfiles.claudeCode = {
-      excludeMcpServers = ["context7" "git" "playwright"];
-      excludeSkills = ["asd-ste100" "gh-stack" "stacked-prs"];
+    dotfiles.claudeCode.excludeMcpServers = ["context7" "git" "playwright"];
+
+    # Claude Code reads only its own directory.
+    dotfiles.ai.harnesses.claude-code.skills = {
+      globalDirectory = null;
+      localDirectory = "${config.programs.claude-code.configDir}/skills";
+      exclude = ["asd-ste100" "gh-stack" "stacked-prs"];
     };
 
     programs.claude-code = {
@@ -116,14 +109,6 @@ in {
 
       # Shared output styles from ../output-style/.
       outputStyles = outputStyles.files;
-    };
-
-    home.file."${config.programs.claude-code.configDir}/skills" = {
-      source = skillTree {
-        skills = (import ../../../lib/ai/harnesses.nix {inherit lib;}).allowedFor "claude-code" config.dotfiles.ai.skills;
-        excludes = cfg.excludeSkills;
-      };
-      recursive = true;
     };
 
     xdg.configFile."ccstatusline/settings.json".source =

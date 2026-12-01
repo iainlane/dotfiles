@@ -36,6 +36,8 @@
     binName = "copilot";
   };
 in {
+  dotfiles.ai.harnesses.copilot-cli.skills.localDirectory = "${config.home.homeDirectory}/.copilot/skills";
+
   home = {
     packages = [wrappedCopilot];
 

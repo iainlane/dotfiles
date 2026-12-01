@@ -93,6 +93,35 @@
     sharedWithClaude = lib.attrNames (harnesses.allowedForAll ["claude-code" "codex"] selection);
   };
 
+  place = readers:
+    import ../../lib/ai/skill-placement.nix {inherit lib;} {
+      skills = selection;
+      inherit readers;
+    };
+  reader = globalDirectory: localDirectory: {
+    inherit globalDirectory localDirectory;
+    exclude = [];
+  };
+  readers = {
+    claude-code = reader null "/claude";
+    codex = reader "/shared" "/codex";
+    pi = reader "/shared" "/pi" // {exclude = ["not-claude"];};
+  };
+  placement = place readers;
+  placementNames = {
+    global = lib.mapAttrs (_: lib.attrNames) placement.global;
+    local = lib.mapAttrs (_: lib.attrNames) placement.local;
+    inherit (placement) errors;
+  };
+
+  # The skills that a harness reads in both of its directories.
+  twice = lib.mapAttrs (harness: entry:
+    lib.optionals (entry.globalDirectory != null)
+    (lib.intersectLists (lib.attrNames placement.global.${entry.globalDirectory}) (lib.attrNames placement.local.${harness})))
+  readers;
+
+  errorsFor = changes: (place (lib.recursiveUpdate readers changes)).errors;
+
   unknownHarness = builtins.tryEval (builtins.deepSeq (evalSkills {
       typo = {
         source.collection = "${skillBundle}";
@@ -177,6 +206,31 @@ in {
     }) "A skill's harnesses must decide which trees it reaches.";
   assert lib.assertMsg (!unknownHarness.success) "An unknown harness name must fail evaluation.";
     pkgs.runCommandLocal "skill-harness-selection" {} ''
+      touch "$out"
+    '';
+
+  skill-placement = assert lib.assertMsg (placementNames
+    == {
+      global."/shared" = ["everywhere"];
+      local = {
+        claude-code = ["claude-only" "everywhere"];
+        codex = ["not-claude"];
+        pi = [];
+      };
+      errors = [];
+    }) "The shared directory must contain the skills that all its readers are allowed, and each local directory the rest.";
+  assert lib.assertMsg (lib.all (skills: skills == []) (lib.attrValues twice)) "No harness may read a skill in both of its directories.";
+  assert lib.assertMsg (errorsFor {codex.localDirectory = null;}
+    == ["codex has no local skill directory for these skills: not-claude."]) "A harness with local skills must have a local directory.";
+  assert lib.assertMsg (errorsFor {pi.localDirectory = "/shared";}
+    == ["/shared is both a global and a local skill directory."]) "A directory must not be both global and local.";
+  assert lib.assertMsg (errorsFor {pi.localDirectory = "/codex";}
+    == ["More than one harness uses /codex as its local skill directory."]) "Two harnesses must not share a local directory.";
+  assert lib.assertMsg (errorsFor {pi.exclude = ["claude-only"];}
+    == ["pi excludes the skill claude-only, which it is not allowed."]) "An exclusion must name a skill that the harness is allowed.";
+  assert lib.assertMsg (errorsFor {claude = reader null "/other";}
+    == ["claude is not a harness. Use one of: ${lib.concatStringsSep ", " harnesses.names}."]) "An unknown harness must be rejected.";
+    pkgs.runCommandLocal "skill-placement" {} ''
       touch "$out"
     '';
 }

@@ -22,6 +22,10 @@ in {
     context = instructions.concatenated;
   };
 
+  # Codex installs its own system skills into this directory, so the tree is
+  # linked file by file.
+  dotfiles.ai.harnesses.codex.skills.localDirectory = "${codexHome}/skills";
+
   # The background daemon runs `current/bin/codex` from this directory. When
   # the link is missing, codex tries to copy its own package here, which only
   # an upstream install layout supports. Codex writes the link itself on that

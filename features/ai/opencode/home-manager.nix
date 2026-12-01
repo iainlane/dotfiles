@@ -68,6 +68,8 @@ in {
   };
 
   config = {
+    dotfiles.ai.harnesses.opencode.skills.localDirectory = "${config.xdg.configHome}/opencode/skills";
+
     programs.opencode = {
       enable = true;
       package = wrappedOpencode;

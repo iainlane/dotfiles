@@ -24,14 +24,19 @@
   };
   isCollection = path: builtins.any (name: path == ".pi/agent/${name}" || pkgs.lib.hasPrefix ".pi/agent/${name}/" path) (builtins.attrNames bundle.collections);
   rootFiles = pkgs.lib.filterAttrs (path: _: !isCollection path) bundle.normalFiles.home.file;
+
+  # The shared skills module links Pi's skills, so that a skill in the shared
+  # directory is not linked here as well.
   collectionFiles = pkgs.lib.mapAttrs' (name: source:
     pkgs.lib.nameValuePair ".pi/agent/${name}" {
       inherit source;
       recursive = true;
       ignorelinks = true;
     })
-  bundle.collections;
+  (removeAttrs bundle.collections ["skills"]);
 in {
+  dotfiles.ai.harnesses.pi.skills.localDirectory = "${config.home.homeDirectory}/.pi/agent/skills";
+
   inherit (bundle.normalFiles) xdg;
   home = {
     packages = [bundle.package];
