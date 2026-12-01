@@ -62,6 +62,13 @@
         default = [];
         description = "Keys of skills in `dotfiles.ai.skills` that this harness must not receive. The other harnesses keep them.";
       };
+
+      render = lib.mkOption {
+        type = lib.types.functionTo (lib.types.attrsOf lib.types.anything);
+        default = _: {};
+        defaultText = lib.literalExpression "_: {}";
+        description = "A function from an inline skill, with its `name`, to the extra `frontmatter` and `files` that this harness needs. Each tree that this harness reads applies it.";
+      };
     };
   };
 
@@ -70,10 +77,15 @@
     readers = lib.mapAttrs (_: harness: harness.skills) cfg.harnesses;
   };
 
-  link = skills: {
-    source = skillTree {inherit skills;};
+  link = readers: skills: {
+    source = skillTree {
+      inherit skills;
+      renderers = map (harness: cfg.harnesses.${harness}.skills.render) readers;
+    };
     recursive = true;
   };
+
+  readersOf = directory: lib.attrNames (lib.filterAttrs (_: harness: harness.skills.globalDirectory == directory) cfg.harnesses);
 
   localTrees = lib.filterAttrs (harness: skills: skills != {} && cfg.harnesses.${harness}.skills.localDirectory != null) placement.local;
 
@@ -114,8 +126,8 @@ in {
     home.packages = lib.unique (lib.concatMap (skill: skill.runtimeDependencies runtimePackages) (lib.attrValues receivedSkills));
 
     home.file =
-      lib.mapAttrs (_: link) placement.global
-      // lib.mapAttrs' (harness: skills: lib.nameValuePair cfg.harnesses.${harness}.skills.localDirectory (link skills)) localTrees;
+      lib.mapAttrs (directory: link (readersOf directory)) placement.global
+      // lib.mapAttrs' (harness: skills: lib.nameValuePair cfg.harnesses.${harness}.skills.localDirectory (link [harness] skills)) localTrees;
 
     _module.args = {
       inherit instructions outputStyles;

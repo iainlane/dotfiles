@@ -47,10 +47,19 @@
 
   skills = evalSkills fixtures;
 
+  # A renderer that adds a frontmatter key, and the Codex renderer, which adds
+  # a file.
+  markAutomatic = skill: {frontmatter = lib.optionalAttrs (skill.name == "automatic") {rendered = true;};};
+  codexRender = import ./codex/skill-render.nix {inherit lib;};
+
   tree = skillTree {
     inherit skills;
     excludes = ["unwanted"];
+    renderers = [markAutomatic codexRender];
   };
+
+  # Without renderers, an inline skill has only its SKILL.md.
+  plainTree = skillTree {inherit skills;};
 
   fixtures = {
     manual.source.inline = {
@@ -130,9 +139,10 @@
     })
     true);
 
-  # The whole tree that `tree` should produce. A directory skill is linked
-  # unchanged, with its own Codex policy. The skills in `bundle` keep their own
-  # names, and `excludes` removes `unwanted`.
+  # The whole tree that `tree` should produce. The renderers add `rendered`
+  # to `automatic` and the Codex policy to `manual`. A directory skill is
+  # linked unchanged, with its own Codex policy. The skills in `bundle` keep
+  # their own names, and `excludes` removes `unwanted`.
   expected = pkgs.linkFarm "skill-tree-expected" {
     "manual/SKILL.md" = pkgs.writeText "SKILL.md" ''
       ---
@@ -155,6 +165,7 @@
       description: "A fixture skill."
       disable-model-invocation: false
       name: "automatic"
+      rendered: true
       user-invocable: true
       ---
 
@@ -179,6 +190,7 @@ in {
       exit 1
     fi
 
+    test ! -e ${plainTree}/manual/agents
     touch "$out"
   '';
 

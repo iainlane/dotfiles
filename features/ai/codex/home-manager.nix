@@ -2,6 +2,7 @@
   config,
   inputs,
   instructions,
+  lib,
   pkgs,
   system,
   ...
@@ -24,7 +25,10 @@ in {
 
   # Codex installs its own system skills into this directory, so the tree is
   # linked file by file.
-  dotfiles.ai.harnesses.codex.skills.localDirectory = "${codexHome}/skills";
+  dotfiles.ai.harnesses.codex.skills = {
+    localDirectory = "${codexHome}/skills";
+    render = import ./skill-render.nix {inherit lib;};
+  };
 
   # The background daemon runs `current/bin/codex` from this directory. When
   # the link is missing, codex tries to copy its own package here, which only

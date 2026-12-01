@@ -61,7 +61,17 @@ in {
     # as the shared directory. The Home Manager module's `skills` option still
     # writes the legacy `~/.gemini/antigravity-cli/skills`, which the CLI moves
     # to the new path and replaces with a symlink on its first launch.
-    dotfiles.ai.harnesses.antigravity-cli.skills.localDirectory = "${config.home.homeDirectory}/.gemini/config/skills";
+    dotfiles.ai.harnesses.antigravity-cli.skills = {
+      localDirectory = "${config.home.homeDirectory}/.gemini/config/skills";
+
+      # The CLI hides a skill from its slash commands when its frontmatter
+      # sets `disable-slash-command`, not `user-invocable`.
+      render = skill: {
+        frontmatter = lib.optionalAttrs (!skill.frontmatter.user-invocable) {
+          disable-slash-command = true;
+        };
+      };
+    };
 
     home.activation.antigravityCliSettings = lib.hm.dag.entryAfter ["writeBoundary"] ''
       settingsFile=${lib.escapeShellArg settingsPath}

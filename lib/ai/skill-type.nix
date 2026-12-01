@@ -18,8 +18,8 @@
               type = lib.types.bool;
               default = false;
               description = ''
-                Whether only the user can invoke the skill. The tree also
-                renders the equivalent Codex policy into
+                Whether only the user can invoke the skill. A tree that Codex
+                reads also contains the equivalent Codex policy, in
                 `agents/openai.yaml`.
               '';
             };
