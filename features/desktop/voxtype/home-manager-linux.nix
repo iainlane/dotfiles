@@ -1,6 +1,5 @@
 {
   config,
-  hostConfig,
   inputs,
   lib,
   pkgs,
@@ -56,10 +55,7 @@ in {
         backend = "portal";
       };
 
-      parakeet.gguf_backend =
-        if hostConfig.name == "bonington"
-        then "vulkan"
-        else "auto";
+      parakeet.gguf_backend = lib.mkDefault "auto";
 
       output = {
         # The default driver chain starts with wtype, which needs the
