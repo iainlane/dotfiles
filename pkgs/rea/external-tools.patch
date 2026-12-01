@@ -129,7 +129,7 @@
    readonly label?: string;
    readonly bracketedIpv6?: true;
    readonly emptyServerAddress?: true;
-@@ -42,17 +42,19 @@
+@@ -42,20 +42,17 @@
    readonly nullPostDataText?: true;
  }
  
@@ -142,18 +142,19 @@
    {
      name: "Playwright",
 -    version: "1.58.2",
-+    version: "1.64.1",
-     bracketedIpv6: true,
-+    unavailableFailedRequestTimings: true,
-   },
-   {
-     name: "Playwright",
--    version: "1.64.1",
-+    version: null,
+-    bracketedIpv6: true,
+-  },
+-  {
+-    name: "Playwright",
+     version: "1.64.1",
      bracketedIpv6: true,
      unavailableFailedRequestTimings: true,
    },
-@@ -63,7 +65,7 @@
++  { name: "Playwright", version: null, bracketedIpv6: true },
+   {
+     name: "WebInspector",
+     version: "537.36",
+@@ -63,7 +60,7 @@
      bracketedIpv6: true,
      emptyServerAddress: true,
    },
@@ -162,7 +163,7 @@
    { name: "mitmproxy", version: "12.3.1", nullPostDataText: true },
  ];
  
-@@ -157,7 +159,11 @@
+@@ -157,7 +154,11 @@
  ): HarProducerProfile | undefined => {
    for (let i = 0; i < HAR_PRODUCER_PROFILES.length; i += 1) {
      const profile = HAR_PRODUCER_PROFILES[i]!;
@@ -175,7 +176,7 @@
    }
    return undefined;
  };
-@@ -252,7 +258,11 @@
+@@ -252,7 +253,11 @@
      const body = request.postData;
      if (captureObject(body) && body.text === null) delete body.text;
    }
