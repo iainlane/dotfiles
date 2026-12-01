@@ -1,21 +1,21 @@
 --- a/bridge/mitmproxy/capture.py
 +++ b/bridge/mitmproxy/capture.py
-@@ -325,2 +324,0 @@ def decode(request):
+@@ -327,2 +326,0 @@
 -    if version.VERSION != PROFILE:
 -        raise CaptureFailure("unsupported", "Expected mitmproxy " + PROFILE + "; observed " + version.VERSION + ".")
-@@ -345 +343 @@ def decode(request):
+@@ -347 +345 @@
 -    return {"decoder": {"id": "mitmproxy-native-tnetstring", "name": "REA offline native mitmproxy adapter", "version": PROFILE}, "container": {"reported": None, "numeric_literals": [], "redactions": [], "records_pointer": None}, "total_records": len(records), "records": records}
 +    return {"decoder": {"id": "mitmproxy-native-tnetstring", "name": "REA offline native mitmproxy adapter", "version": version.VERSION}, "container": {"reported": None, "numeric_literals": [], "redactions": [], "records_pointer": None}, "total_records": len(records), "records": records}
 --- a/bridge/pwntools/decoder_runtime.py
 +++ b/bridge/pwntools/decoder_runtime.py
-@@ -44 +44,3 @@ def main(request_path, inspect, failure_type, profile):
+@@ -44 +44,3 @@
 -        reply = {"ok": True, "profile": profile, "value": value}
 +        observed_profile = profile() if callable(profile) else profile
 +        value["limitations"].append("Observed Python packages: " + observed_profile + ".")
 +        reply = {"ok": True, "profile": observed_profile, "value": value}
 --- a/bridge/pwntools/layout_impl.py
 +++ b/bridge/pwntools/layout_impl.py
-@@ -14,2 +14,5 @@ import sys
+@@ -15,2 +15,5 @@
 -PROFILE = "pwntools@4.15.0;pyelftools@0.33;unicorn@2.1.2"
 -PACKAGES = {"pwntools": "4.15.0", "pyelftools": "0.33", "unicorn": "2.1.2"}
 +def observed_profile():
@@ -23,74 +23,77 @@
 +                    for package in ("pwntools", "pyelftools", "unicorn"))
 +
 +PACKAGES = ("pwntools", "pyelftools", "unicorn")
-@@ -111 +114 @@ def inspect_elf(path, cache):
+@@ -83 +86 @@
 -    for package, expected in PACKAGES.items():
 +    for package in PACKAGES:
-@@ -113 +116 @@ def inspect_elf(path, cache):
+@@ -85 +88 @@
 -            version = importlib.metadata.version(package)
 +            importlib.metadata.version(package)
-@@ -115,3 +118 @@ def inspect_elf(path, cache):
+@@ -87,3 +90 @@
 -            raise LayoutFailure("unavailable", "Selected Python lacks " + package + " " + expected + ".") from error
 -        if version != expected:
 -            raise LayoutFailure("unsupported", "Expected " + package + " " + expected + "; selected Python reports " + version + ".")
 +            raise LayoutFailure("unavailable", "Selected Python lacks " + package + ".") from error
-@@ -363 +364 @@ if __name__ == "__main__":
+@@ -504 +505 @@
 -    runtime["main"](sys.argv[-1], inspect_elf, LayoutFailure, PROFILE)
 +    runtime["main"](sys.argv[-1], inspect_elf, LayoutFailure, observed_profile)
 --- a/bridge/pwntools/recorded_crash_impl.py
 +++ b/bridge/pwntools/recorded_crash_impl.py
-@@ -12 +12,4 @@ import sys
+@@ -12 +12,4 @@
 -PROFILE = "pwntools@4.15.0;pyelftools@0.33;unicorn@2.1.2"
 +def observed_profile():
 +    return ";".join(package + "@" + importlib.metadata.version(package)
 +                    for package in ("pwntools", "pyelftools", "unicorn"))
 +
-@@ -38 +41 @@ def inspect_core(path, cache):
+@@ -38 +41 @@
 -    for package, required in {"pwntools": "4.15.0", "pyelftools": "0.33", "unicorn": "2.1.2"}.items():
 +    for package in ("pwntools", "pyelftools", "unicorn"):
-@@ -40 +43 @@ def inspect_core(path, cache):
+@@ -40 +43 @@
 -            actual = importlib.metadata.version(package)
 +            importlib.metadata.version(package)
-@@ -42,3 +45 @@ def inspect_core(path, cache):
+@@ -42,3 +45 @@
 -            raise CoreFailure("unavailable", "Selected Python lacks " + package + " " + required + ".") from error
 -        if actual != required:
 -            raise CoreFailure("unsupported", "Expected " + package + " " + required + "; selected Python reports " + actual + ".")
 +            raise CoreFailure("unavailable", "Selected Python lacks " + package + ".") from error
-@@ -174 +175 @@ if __name__ == "__main__":
+@@ -178 +179 @@
 -    runtime["main"](sys.argv[-1], inspect_core, CoreFailure, PROFILE)
 +    runtime["main"](sys.argv[-1], inspect_core, CoreFailure, observed_profile)
 --- a/src/application/CapabilityInventory.ts
 +++ b/src/application/CapabilityInventory.ts
-@@ -686 +686 @@ const HOST_FEATURES: Readonly<
+@@ -700 +700 @@
 -      "On Linux x64, provide an absolute REA_WAKARU_COMMAND for Wakaru ^1.13.0 (verified with 1.14.0) and util-linux prlimit; see docs/guides/javascript/javascript-recovery.md#install-wakaru. No binary target is required.",
 +      "On Linux x64, provide an absolute REA_WAKARU_COMMAND for Wakaru (verified with 1.14.0) and util-linux prlimit; see docs/guides/javascript/javascript-recovery.md#install-wakaru. No binary target is required.",
 --- a/src/browser/history/HarSchema.ts
 +++ b/src/browser/history/HarSchema.ts
-@@ -35 +35 @@ interface HarProducerProfile {
+@@ -37 +37 @@
 -  readonly version: string;
 +  readonly version: string | null;
-@@ -42,2 +42,3 @@ interface HarProducerProfile {
+@@ -45,2 +45,3 @@
 -// Match exact observed profiles. Chromium DevTools declares WebInspector with
 -// the frozen AppleWebKit version from its user agent.
 +// Match version-specific observations before matching a producer by name.
 +// Chromium DevTools declares WebInspector with the frozen AppleWebKit version
 +// from its user agent.
-@@ -45,5 +45,0 @@ const HAR_PRODUCER_PROFILES: readonly HarProducerProfile[] = [
--  {
--    name: "Playwright",
+@@ -50 +51 @@
 -    version: "1.58.2",
--    bracketedIpv6: true,
--  },
-@@ -55,0 +52 @@ const HAR_PRODUCER_PROFILES: readonly HarProducerProfile[] = [
-+  { name: "Playwright", version: null, bracketedIpv6: true },
-@@ -62 +59 @@ const HAR_PRODUCER_PROFILES: readonly HarProducerProfile[] = [
++    version: "1.64.1",
+@@ -51,0 +53 @@
++    unavailableFailedRequestTimings: true,
+@@ -55 +57 @@
+-    version: "1.64.1",
++    version: null,
+@@ -66 +68 @@
 -  { name: "mitmproxy", version: "12.2.3", nullPostDataText: true },
 +  { name: "mitmproxy", version: null, nullPostDataText: true },
-@@ -151 +148,2 @@ const allowObservedProducerRepresentations = (
--    ({ name, version }) => creator.name === name && creator.version === version,
-+    ({ name, version }) =>
-+      creator.name === name && (version === null || creator.version === version),
-@@ -197 +195,5 @@ const allowObservedProducerRepresentations = (
+@@ -160 +162,5 @@
+-    if (profile.name === name && profile.version === version) return profile;
++    if (
++      profile.name === name &&
++      (profile.version === null || profile.version === version)
++    )
++      return profile;
+@@ -255 +261,5 @@
 -  const producer = profile.label ?? `${profile.name} ${profile.version}`;
 +  const producer =
 +    profile.label ??
@@ -99,44 +102,44 @@
 +      : profile.name);
 --- a/src/browser/history/HistoricalCaptureDecoder.ts
 +++ b/src/browser/history/HistoricalCaptureDecoder.ts
-@@ -329 +329,2 @@ export class HistoricalCaptureDecoder {
--        reply.value.decoder.version !== adapter.identity.version
-+        (input.format !== "mitmproxy" &&
-+          reply.value.decoder.version !== adapter.identity.version)
+@@ -378 +378,2 @@
+-            reply.value.decoder.version !== adapter.identity.version
++            (input.format !== "mitmproxy" &&
++              reply.value.decoder.version !== adapter.identity.version)
 --- a/src/browser/history/MitmproxyCaptureAdapter.ts
 +++ b/src/browser/history/MitmproxyCaptureAdapter.ts
-@@ -12 +12 @@ const MITMDUMP_REQUIREMENT =
--  "Native capture decoding requires Linux and an absolute REA_MITMDUMP_COMMAND path to caller-supplied mitmdump 12.2.3; HAR needs no external engine.";
+@@ -12 +12 @@
+-  "Native capture decoding requires Linux and an absolute REA_MITMDUMP_COMMAND path to caller-supplied mitmdump 12.3.1; HAR needs no external engine.";
 +  "Native capture decoding requires Linux and an absolute REA_MITMDUMP_COMMAND path to caller-supplied mitmdump; HAR needs no external engine.";
 --- a/src/contracts/firmware/firmwareToolRequirements.ts
 +++ b/src/contracts/firmware/firmwareToolRequirements.ts
-@@ -20 +20 @@ const defineToolRequirement = (release: {
+@@ -20 +20 @@
 -    requirement: `${release.name} ${line} (verified with ${version})`,
 +    requirement: `${release.name} (report parser verified with ${version}; installed version observed at runtime)`,
 --- a/src/contracts/javascript/javascriptRecoveryToolContracts.ts
 +++ b/src/contracts/javascript/javascriptRecoveryToolContracts.ts
-@@ -26 +26 @@ export const JAVASCRIPT_RECOVERY_TOOL_CONTRACTS = [
+@@ -26 +26 @@
 -      "Recover readable modules from local UTF-8 JavaScript bundles into an absent output_directory, without executing application code. Requires caller-supplied Wakaru ^1.13.0 (verified 1.14.0), Linux x64 and util-linux prlimit. additional_paths includes related chunks, preserving each input’s snapshot/provenance. Returns original/derived digests, extraction ranges, source maps, warnings and analysis_input for analyze_javascript_application. Splitting may fall back to one module; original names and runtime equivalence remain unknown. One worker has a fixed 120-second deadline and bounded input/output/report admission; limit failures are explicit and roll back output.",
 +      "Recover readable modules from local UTF-8 JavaScript bundles into an absent output_directory, without executing application code. Requires caller-supplied Wakaru (verified 1.14.0), Linux x64 and util-linux prlimit. additional_paths includes related chunks, preserving each input’s snapshot/provenance. Returns original/derived digests, extraction ranges, source maps, warnings and analysis_input for analyze_javascript_application. Splitting may fall back to one module; original names and runtime equivalence remain unknown. One worker has a fixed 120-second deadline and bounded input/output/report admission; limit failures are explicit and roll back output.",
 --- a/src/contracts/native/binaryDiagnosticsToolContracts.ts
 +++ b/src/contracts/native/binaryDiagnosticsToolContracts.ts
-@@ -478 +478 @@ export const BINARY_DIAGNOSTICS_TOOL_CONTRACTS = [
+@@ -553 +553 @@
 -      "Inspect static ELF section/segment, symbol, relocation, linkage and mitigation facts with artifact SHA-256 Evidence, without launching the image. Linux x64 requires caller-supplied pwntools 4.15.0/pyelftools 0.33/Unicorn 2.1.2; supports ELF64 x86-64/little-endian AArch64 and ELF32 i386/little-endian ARM/little- or big-endian MIPS. Unicorn may emulate PLT instructions for derived maps. Runtime addresses/paths and complete relocation/GOT/PLT discovery remain unknown; RELR per-word locations/addends can be unknown. detail summary retains full Evidence for layout section/symbol/mitigation/linkage views. pwntools_timeout_ms bounds each command independently of producer_limits and inherited OS limits. Unsupported, malformed or oversized inputs fail without partial success.",
 +      "Inspect static ELF section/segment, symbol, relocation, linkage and mitigation facts with artifact SHA-256 Evidence, without launching the image. Linux x64 requires caller-supplied pwntools/pyelftools/Unicorn; supports ELF64 x86-64/little-endian AArch64 and ELF32 i386/little-endian ARM/little- or big-endian MIPS. Unicorn may emulate PLT instructions for derived maps. Runtime addresses/paths and complete relocation/GOT/PLT discovery remain unknown; RELR per-word locations/addends can be unknown. detail summary retains full Evidence for layout section/symbol/mitigation/linkage views. pwntools_timeout_ms bounds each command independently of producer_limits and inherited OS limits. Unsupported, malformed or oversized inputs fail without partial success.",
 --- a/src/contracts/webNetworkCaptureToolContracts.ts
 +++ b/src/contracts/webNetworkCaptureToolContracts.ts
-@@ -27 +27 @@ export const WEB_NETWORK_CAPTURE_TOOL_CONTRACTS = [
--      "Inspect a saved local HAR 1.2, mitmproxy, Fiddler SAZ or supported aioquic qlog capture without contacting recorded URLs. Returns source-linked records, preserved producer fields, precise numbers, exposed bytes and explicit coverage/limitations; transport credentials and explicitly marked sensitive values are excluded. Use inspect_web_page for a live CDP page. Preserve capture_path exactly as supplied; it names a path on the REA host, not a path to rebase onto the client workspace. Select format; record_ordinals selects records after full decoding and also decodes recognized protobuf/gRPC bodies. Optional protobuf selects body_pointers, framing and a local FileDescriptorSet/message_type; native gRPC and gRPC-web remain distinct, ambiguous readings stay candidates and compressed payloads stay unknown. Default complete delivery is inline. detail summary retains Evidence for inspect_analysis_view kind capture (preview/complete), protobuf (bodies/frames/fields), or qlog; large text/schema values require explicit fields. Qlog supports aioquic 1.5.0 JSON qlog 0.3 and reports STREAM interval unions/endpoint loss declarations, not recovered bodies or proved network loss. SAZ preserves encoded bytes without replay/HAR conversion; encrypted archives are unsupported. Mitmproxy requires caller-supplied mitmdump 12.2.3 on Linux. Malformed or oversized captures return no partial success; browser transaction attribution and HAR text’s original bytes remain unknown.",
-+      "Inspect a saved local HAR 1.2, mitmproxy, Fiddler SAZ or supported aioquic qlog capture without contacting recorded URLs. Returns source-linked records, preserved producer fields, precise numbers, exposed bytes and explicit coverage/limitations; transport credentials and explicitly marked sensitive values are excluded. Use inspect_web_page for a live CDP page. Preserve capture_path exactly as supplied; it names a path on the REA host, not a path to rebase onto the client workspace. Select format; record_ordinals selects records after full decoding and also decodes recognized protobuf/gRPC bodies. Optional protobuf selects body_pointers, framing and a local FileDescriptorSet/message_type; native gRPC and gRPC-web remain distinct, ambiguous readings stay candidates and compressed payloads stay unknown. Default complete delivery is inline. detail summary retains Evidence for inspect_analysis_view kind capture (preview/complete), protobuf (bodies/frames/fields), or qlog; large text/schema values require explicit fields. Qlog supports aioquic 1.5.0 JSON qlog 0.3 and reports STREAM interval unions/endpoint loss declarations, not recovered bodies or proved network loss. SAZ preserves encoded bytes without replay/HAR conversion; encrypted archives are unsupported. Mitmproxy requires caller-supplied mitmdump on Linux. Malformed or oversized captures return no partial success; browser transaction attribution and HAR text’s original bytes remain unknown.",
+@@ -27 +27 @@
+-      "Inspect a saved local HAR 1.2, mitmproxy, Fiddler SAZ or supported aioquic qlog capture without contacting recorded URLs. Returns source-linked records, preserved producer fields, precise numbers, exposed bytes and explicit coverage/limitations; transport credentials and explicitly marked sensitive values are excluded; HAR header, query and body member names that look like credentials and hold a retained value are counted in a limitation by pointer, never by value. Use inspect_web_page for a live CDP page. Preserve capture_path exactly as supplied; it names a path on the REA host, not a path to rebase onto the client workspace. Select format; record_ordinals selects records after full decoding and also decodes recognized protobuf/gRPC bodies. Optional protobuf selects body_pointers, framing and a local FileDescriptorSet/message_type; native gRPC and gRPC-web remain distinct, ambiguous readings stay candidates and compressed payloads stay unknown. Omitted detail is complete inline within the agent result budget, else the retained summary. detail summary retains Evidence for inspect_analysis_view kind capture (preview/complete), protobuf (bodies/frames/fields), or qlog; large text/schema values require explicit fields. Qlog supports aioquic 1.5.0 JSON qlog 0.3 and reports STREAM interval unions/endpoint loss declarations, not recovered bodies or proved network loss. SAZ preserves encoded bytes without replay/HAR conversion; encrypted archives are unsupported. Mitmproxy requires caller-supplied mitmdump 12.3.1 on Linux. Malformed or oversized captures return no partial success; browser transaction attribution and HAR text’s original bytes remain unknown.",
++      "Inspect a saved local HAR 1.2, mitmproxy, Fiddler SAZ or supported aioquic qlog capture without contacting recorded URLs. Returns source-linked records, preserved producer fields, precise numbers, exposed bytes and explicit coverage/limitations; transport credentials and explicitly marked sensitive values are excluded; HAR header, query and body member names that look like credentials and hold a retained value are counted in a limitation by pointer, never by value. Use inspect_web_page for a live CDP page. Preserve capture_path exactly as supplied; it names a path on the REA host, not a path to rebase onto the client workspace. Select format; record_ordinals selects records after full decoding and also decodes recognized protobuf/gRPC bodies. Optional protobuf selects body_pointers, framing and a local FileDescriptorSet/message_type; native gRPC and gRPC-web remain distinct, ambiguous readings stay candidates and compressed payloads stay unknown. Omitted detail is complete inline within the agent result budget, else the retained summary. detail summary retains Evidence for inspect_analysis_view kind capture (preview/complete), protobuf (bodies/frames/fields), or qlog; large text/schema values require explicit fields. Qlog supports aioquic 1.5.0 JSON qlog 0.3 and reports STREAM interval unions/endpoint loss declarations, not recovered bodies or proved network loss. SAZ preserves encoded bytes without replay/HAR conversion; encrypted archives are unsupported. Mitmproxy requires caller-supplied mitmdump on Linux. Malformed or oversized captures return no partial success; browser transaction attribution and HAR text’s original bytes remain unknown.",
 --- a/src/firmware/FirmwareVersion.test.ts
 +++ b/src/firmware/FirmwareVersion.test.ts
-@@ -17,0 +18,2 @@ describe("firmware release lines", () => {
+@@ -17,0 +18,2 @@
 +    ["binwalk", "binwalk 4.0.0", "4.0.0"],
 +    ["unblob", "27.0.0", "27.0.0"],
-@@ -21 +23 @@ describe("firmware release lines", () => {
+@@ -21 +23 @@
 -    "accepts %s %s on the verified line",
 +    "accepts %s %s and reports the observed version",
-@@ -35,5 +37,3 @@ describe("firmware release lines", () => {
+@@ -35,5 +37,3 @@
 -    ["binwalk", "binwalk 3.2.0", "Binwalk 3.1.x"],
 -    ["binwalk", "unsupported", "Binwalk 3.1.x"],
 -    ["binwalk", "3.1.2", "Binwalk 3.1.x"],
@@ -147,23 +150,23 @@
 +    ["unblob", "unblob 26.6.4", "Unblob"],
 --- a/src/firmware/FirmwareVersion.ts
 +++ b/src/firmware/FirmwareVersion.ts
-@@ -53,5 +52,0 @@ export const admitFirmwareVersion = (
+@@ -53,5 +52,0 @@
 -  if (parsed.major !== verified.major || parsed.minor !== verified.minor)
 -    return {
 -      status: "unsupported",
 -      message: `Unsupported tool version ${banner}; ${accepted}.`,
 -    };
-@@ -63 +58 @@ export const admitFirmwareVersion = (
+@@ -63 +58 @@
 -    limitation: `This session uses ${verified.name} ${parsed.token}. The report parser is verified against ${verified.version}; other ${verified.line} builds are accepted and the observed version is reported.`,
 +    limitation: `This session uses ${verified.name} ${parsed.token}. The report parser is verified against ${verified.version}; the observed version is reported and output validation remains enabled.`,
 --- a/src/javascript/recovery/WakaruCommand.ts
 +++ b/src/javascript/recovery/WakaruCommand.ts
-@@ -45 +45 @@ const WAKARU_REQUIREMENT =
+@@ -45 +45 @@
 -  "Provide an absolute REA_WAKARU_COMMAND pointing to a Wakaru ^1.13.0 Linux x64 binary (verified with 1.14.0); no tool is installed by REA. See docs/guides/javascript/javascript-recovery.md#install-wakaru.";
 +  "Provide an absolute REA_WAKARU_COMMAND pointing to a Wakaru Linux x64 binary (verified with 1.14.0); no tool is installed by REA. See docs/guides/javascript/javascript-recovery.md#install-wakaru.";
 --- a/src/javascript/recovery/WakaruRelease.ts
 +++ b/src/javascript/recovery/WakaruRelease.ts
-@@ -3,7 +3,2 @@ import { BOUNDED_PRODUCER_LIMITS } from "../../domain/producerResourceLimits.js"
+@@ -3,7 +3,2 @@
 -/**
 - * Releases the report parser accepts. Wakaru changes `--version`, `--json`
 - * and `provenance.json` only by addition within a major version
@@ -175,15 +178,15 @@
 +export const WAKARU_ACCEPTED_RANGE = "*";
 --- a/src/javascript/recovery/WakaruVersion.test.ts
 +++ b/src/javascript/recovery/WakaruVersion.test.ts
-@@ -15,0 +16,3 @@ describe("Wakaru release range", () => {
+@@ -15,0 +16,3 @@
 +    ["wakaru 1.12.0", "1.12.0"],
 +    ["wakaru 2.0.0", "2.0.0"],
 +    ["wakaru 1.15.0-rc.1", "1.15.0-rc.1"],
-@@ -26,3 +28,0 @@ describe("Wakaru release range", () => {
+@@ -26,3 +28,0 @@
 -    ["wakaru 1.12.0", "wakaru 1.12.0"],
 -    ["wakaru 2.0.0", "wakaru 2.0.0"],
 -    ["wakaru 1.15.0-rc.1", "wakaru 1.15.0-rc.1"],
-@@ -37 +37 @@ describe("Wakaru release range", () => {
+@@ -37 +37 @@
 -    expect(admitted.message).toContain("^1.13.0");
 +    expect(admitted.message).toContain("*");
 --- a/src/javascript/recovery/WakaruVersion.ts
@@ -191,47 +194,47 @@
 @@ -1 +1 @@
 -import { satisfies, valid } from "semver";
 +import { valid } from "semver";
-@@ -24,5 +24 @@ export const admitWakaruVersion = (banner: string): WakaruVersionAdmission => {
+@@ -24,5 +24 @@
 -  if (
 -    token === undefined ||
 -    valid(token) !== token ||
 -    !satisfies(token, WAKARU_ACCEPTED_RANGE)
 -  )
 +  if (token === undefined || valid(token) !== token)
-@@ -38 +34 @@ export const admitWakaruVersion = (banner: string): WakaruVersionAdmission => {
+@@ -38 +34 @@
 -    limitation: `This session uses Wakaru ${token}. The report parser is verified against ${WAKARU_RELEASE.version}; other ${WAKARU_ACCEPTED_RANGE} releases are accepted and the observed version is reported.`,
 +    limitation: `This session uses Wakaru ${token}. The report parser is verified against ${WAKARU_RELEASE.version}; the observed version is reported and output validation remains enabled.`,
 --- a/src/native/pwntools/PwntoolsDecoder.ts
 +++ b/src/native/pwntools/PwntoolsDecoder.ts
-@@ -85 +84,0 @@ import { analysisInputErrorFromIssues } from "../../domain/inputIssueProjection.
+@@ -86 +85,0 @@
 -import { PWNTOOLS_PROVIDER_IDENTITY } from "./PwntoolsProviderIdentity.js";
-@@ -165 +164,4 @@ export class PwntoolsDecoder<
+@@ -168 +167,4 @@
 -  readonly identity: ProviderIdentity;
 +  #observedVersion: string | null = null;
 +  get identity(): ProviderIdentity {
 +    return { ...this.profile.identity, version: this.#observedVersion };
 +  }
-@@ -198,3 +200 @@ export class PwntoolsDecoder<
+@@ -201,3 +203 @@
 -  ) {
 -    this.identity = profile.identity;
 -  }
 +  ) {}
-@@ -308 +308,3 @@ export class PwntoolsDecoder<
+@@ -318 +318,3 @@
 -        profile: z.literal(PWNTOOLS_PROVIDER_IDENTITY.version),
 +        profile: z
 +          .string()
 +          .regex(/^pwntools@[^;]+;pyelftools@[^;]+;unicorn@[^;]+$/u),
-@@ -361 +363 @@ export class PwntoolsDecoder<
+@@ -372 +374 @@
 -          "Set REA_PWNTOOLS_PYTHON to an absolute caller-supplied Python executable with pwntools 4.15.0, pyelftools 0.33 and Unicorn 2.1.2; REA never installs Python or packages.",
 +          "Set REA_PWNTOOLS_PYTHON to an absolute caller-supplied Python executable with pwntools, pyelftools and Unicorn; REA never installs Python or packages.",
-@@ -620,0 +623 @@ export class PwntoolsDecoder<
+@@ -631,0 +634 @@
 +      this.#observedVersion = reply.profile;
 --- a/src/pcap/PcapConfiguration.test.ts
 +++ b/src/pcap/PcapConfiguration.test.ts
-@@ -191 +191 @@ describe("parseWiresharkVersion", () => {
+@@ -164 +164 @@
 -  it("admits Wireshark 4.x banners for either tool and rejects other majors", () => {
 +  it("admits Wireshark banners for either tool across release numbers", () => {
-@@ -202,3 +202,3 @@ describe("parseWiresharkVersion", () => {
+@@ -175,3 +175,3 @@
 -    expect(() =>
 -      parseWiresharkVersion("TShark (Wireshark) 3.6.2\n", "tshark"),
 -    ).toThrow(/requires Wireshark 4\.x/u);
@@ -240,15 +243,15 @@
 +    );
 --- a/src/pcap/PcapConfiguration.ts
 +++ b/src/pcap/PcapConfiguration.ts
-@@ -55 +55 @@ export const CAPINFOS_COMMAND_ENV = "REA_CAPINFOS_COMMAND";
+@@ -61 +61 @@
 -export const PCAP_TOOL_REMEDIATION = `Supply Wireshark 4.x tshark and capinfos on PATH or through absolute ${TSHARK_COMMAND_ENV} and ${CAPINFOS_COMMAND_ENV}; REA does not install them.`;
 +export const PCAP_TOOL_REMEDIATION = `Supply Wireshark tshark and capinfos on PATH or through absolute ${TSHARK_COMMAND_ENV} and ${CAPINFOS_COMMAND_ENV}; REA does not install them.`;
-@@ -228,2 +228,2 @@ export class PcapConfigurationFailure extends Error {
+@@ -221,2 +221,2 @@
 - * Recognize the selected Wireshark tool's version banner: null when the first
 - * line is not a Wireshark banner, a failure when its major version is not 4.
 + * Recognize the selected Wireshark tool's version banner, or return null when
 + * its first non-empty line is not a Wireshark banner.
-@@ -246,6 +245,0 @@ export const parseWiresharkVersion = (
+@@ -239,6 +238,0 @@
 -  if (parsed[1] !== "4")
 -    throw new PcapConfigurationFailure(
 -      `${tool}_version_unsupported`,
