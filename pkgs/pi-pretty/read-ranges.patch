@@ -2,7 +2,7 @@ diff --git a/src/tools/read.ts b/src/tools/read.ts
 index 7ed97e4..ee339c6 100644
 --- a/src/tools/read.ts
 +++ b/src/tools/read.ts
-@@ -85,13 +85,33 @@ export function registerReadTool(
+@@ -86,14 +86,34 @@ export function registerReadTool(
  				return result;
  			}
  
@@ -28,6 +28,7 @@ index 7ed97e4..ee339c6 100644
 +			const normalized = normalizeLineEndings(raw);
 +			const content = notice ? normalized.slice(0, -(notice.length + 2)) : normalized;
  			result.details = {
+ 				...(result.details ?? {}),
  				_type: "readFile",
  				filePath: String(p.path ?? ""),
 -				content: tc,
