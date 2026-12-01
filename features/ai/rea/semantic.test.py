@@ -280,9 +280,20 @@ class ToolTest(unittest.TestCase):
         layout = self.tool("inspect_binary_layout", {"path": ELF})
         self.assertIn("elf", json.dumps(layout).lower())
         self.assertIn("Observed Python packages:", json.dumps(layout))
+        # REA 7.0.0 returns an analysis-view projection whose provider is the
+        # view projector (version "1"), not the pwntools adapter, so the
+        # observed package versions are asserted via the limitation the
+        # decoder reports instead of the provider version.
+        self.assertEqual(values(layout, "provider")[0]["id"], "rea-analysis-view")
+        observed = next(
+            limitation
+            for limitations in values(layout, "limitations")
+            for limitation in limitations
+            if limitation.startswith("Observed Python packages: ")
+        )
         self.assertRegex(
-            values(layout, "provider")[0]["version"],
-            r"^pwntools@[^;]+;pyelftools@[^;]+;unicorn@[^;]+$",
+            observed,
+            r"^Observed Python packages: pwntools@[^;]+;pyelftools@[^;]+;unicorn@[^;]+\.$",
         )
         source = self.root / "input.js"
         source.write_text(
