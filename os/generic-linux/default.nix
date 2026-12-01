@@ -7,6 +7,7 @@
   username,
   featureResolver,
   hostInventories,
+  inventoryViewsFor,
   systemsFor,
   ...
 }: hostConfig: let
@@ -31,6 +32,7 @@
       homeSpecialArgs = home.mkHomeSpecialArgs {
         inherit hostConfig modelCatalog pkgs pkgs-stable flakeContexts;
         hostInventory = hostInventories.${hostConfig.name};
+        inventoryViews = inventoryViewsFor.${hostConfig.name};
         systems = systemsFor.${hostConfig.name};
       };
       home = {homeDefinition, ...}: home.mkStandaloneHome {inherit channel homeDefinition;};
@@ -57,6 +59,7 @@
             mkSystemSpecialArgs {
               inherit hostConfig username channel modelCatalog flakeContexts;
               hostInventory = hostInventories.${hostConfig.name};
+              inventoryViews = inventoryViewsFor.${hostConfig.name};
             }
             // {pkgs = channel.unstable;};
         };

@@ -102,6 +102,11 @@ in {
       default = {};
       description = "Typed declarations available in each host's inventory.";
     };
+    inventoryViews = lib.mkOption {
+      type = lib.types.lazyAttrsOf (lib.types.functionTo lib.types.raw);
+      default = {};
+      description = "Models built from the host inventories, each as a function from a host name to that host's view of the model. Runtime modules receive their host's views as `inventoryViews`.";
+    };
   };
 
   config._module.args = {inherit featureResolver;};

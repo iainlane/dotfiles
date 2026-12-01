@@ -7,12 +7,13 @@
   mkSystemSpecialArgs = {
     hostConfig,
     hostInventory,
+    inventoryViews,
     username,
     channel,
     modelCatalog,
     flakeContexts,
   }: {
-    inherit inputs hostConfig hostInventory username modelCatalog flakeContexts;
+    inherit inputs hostConfig hostInventory inventoryViews username modelCatalog flakeContexts;
     flakeContext = flakeContexts.${hostConfig.system};
     defaultModels = modelCatalog.defaults;
     pkgs-unstable = channel.unstable;

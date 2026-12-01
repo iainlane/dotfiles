@@ -58,6 +58,7 @@ in rec {
   mkHomeSpecialArgs = {
     hostConfig,
     hostInventory,
+    inventoryViews,
     modelCatalog,
     pkgs,
     pkgs-stable,
@@ -70,7 +71,7 @@ in rec {
     };
   in
     {
-      inherit inputs hostConfig hostInventory modelCatalog flakeContexts systems;
+      inherit inputs hostConfig hostInventory inventoryViews modelCatalog flakeContexts systems;
       flakeContext = flakeContexts.${hostConfig.system};
       inherit (hostConfig) system flakePath;
       defaultModels = modelCatalog.defaults;

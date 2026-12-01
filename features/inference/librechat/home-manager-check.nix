@@ -53,6 +53,7 @@
         mkHomeSpecialArgs {
           hostConfig = host;
           hostInventory = {};
+          inventoryViews = {};
           inherit modelCatalog pkgs pkgs-stable flakeContexts;
           systems.librechat-guest = buildSystem "librechat-guest" (guestParameters host);
         }

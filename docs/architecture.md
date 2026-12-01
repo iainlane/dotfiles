@@ -242,7 +242,11 @@ Manager configuration or the global aggregate. Inventory values do not change
 feature selection.
 
 Runtime modules receive their host's inventory through `hostInventory`.
-Components can aggregate `hostInventories` into their own typed models.
+Components can aggregate `hostInventories` into their own typed models. A
+component gives each host its part of a model through `dotfiles.inventoryViews`:
+each entry is a function from a host name to that host's view, and runtime
+modules receive their host's views as `inventoryViews`. A view is evaluated only
+for the host that receives it.
 
 ### AgentsView
 

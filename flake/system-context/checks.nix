@@ -33,6 +33,7 @@
         common = {
           inherit hostConfig flakeContexts;
           hostInventory = {};
+          inventoryViews = {};
           modelCatalog = {};
         };
         homeArgs = home.mkHomeSpecialArgs (common

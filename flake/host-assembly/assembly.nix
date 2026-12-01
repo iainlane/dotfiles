@@ -18,8 +18,13 @@
     schema = config.dotfiles.inventorySchema;
   };
 
+  inventoryViewsFor = (import ../composition/inventory-views.nix {inherit lib;}) {
+    inherit hosts;
+    views = config.dotfiles.inventoryViews;
+  };
+
   osArgs = {
-    inherit hostInventories systemsFor;
+    inherit hostInventories inventoryViewsFor systemsFor;
     inherit
       inputs
       lib
