@@ -129,7 +129,8 @@
           Which of the two locked nixpkgs and Home Manager pairs this host
           builds from. It selects the package set the system configuration
           and both forms of the Home Manager configuration are built from,
-          the nixpkgs the host's netboot installer is built from, and the
+          the nixpkgs that the host's installers in `dotfiles.systems` are
+          built from, and the
           tools available to the AI harnesses. MCP server definitions use
           unstable independently of this choice. On a `generic-linux`
           host it does not select the nixpkgs the system configuration is

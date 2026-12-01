@@ -1,7 +1,9 @@
+# The installer outputs of each NixOS host. `installersFor.<host>` contains
+# the host's instances of the `netboot-installer` and `iso-installer` systems.
 {inputs}: {
   nixosHosts,
   hostToplevels,
-  substitutersModule,
+  installersFor,
   withSystem,
 }: let
   inherit (inputs.nixpkgs) lib;
@@ -15,46 +17,16 @@
       inherit pkgs pkgs-stable;
     };
 
-  # The installer scaffolding the netboot image and the ISO share. `profile`
-  # is a path under the nixpkgs installer modules, and each image adds the
-  # rest of its configuration through `extraModules`.
-  mkInstaller = {
-    hostChannel,
-    hostname,
-    hostConfig,
-    profile,
-    extraModules ? [],
-  }: let
+  # An installer system, with the nixpkgs and the package set of its host's
+  # channel.
+  installerFor = hostChannel: installer: {
+    inherit installer;
     hostNixpkgs = hostChannel.nixpkgs;
     hostPkgs = hostChannel.primary;
-    stateVersion = hostPkgs.lib.versions.majorMinor hostPkgs.lib.version;
-  in {
-    inherit hostNixpkgs hostPkgs;
-    installer = hostNixpkgs.lib.nixosSystem {
-      inherit (hostConfig) system;
-      pkgs = hostPkgs;
-      modules =
-        [
-          "${hostNixpkgs}/nixos/modules/installer/${profile}"
-          ./netboot-installer.nix
-          substitutersModule
-          {
-            networking.hostName = "${hostname}-installer";
-            system.stateVersion = stateVersion;
-          }
-        ]
-        ++ extraModules;
-      specialArgs = {
-        inherit inputs;
-      };
-    };
   };
 
-  mkNetbootInstaller = hostChannel: hostname: hostConfig: let
-    evaluated = mkInstaller {
-      inherit hostChannel hostname hostConfig;
-      profile = "netboot/netboot-minimal.nix";
-    };
+  mkNetbootInstaller = hostChannel: hostname: _: let
+    evaluated = installerFor hostChannel installersFor.${hostname}.netboot;
     inherit (evaluated) hostPkgs;
     installerConfig = evaluated.installer.config;
   in
@@ -84,19 +56,12 @@
       }
     ];
 
-  mkIsoInstallerConfig = hostChannel: hostname: hostConfig:
-    mkInstaller {
-      inherit hostChannel hostname hostConfig;
-      profile = "cd-dvd/installation-cd-minimal.nix";
-      extraModules = [
-        {
-          isoImage.storeContents = [
-            hostToplevels.${hostname}
-          ];
-          isoImage.makeBiosBootable = false;
-        }
-      ];
-    };
+  # The ISO contains its host's system, which is not a parameter of the
+  # installer, so it is added to the host's instance here.
+  mkIsoInstallerConfig = hostChannel: hostname: _:
+    installerFor hostChannel (installersFor.${hostname}.iso.extendModules {
+      modules = [{isoImage.storeContents = [hostToplevels.${hostname}];}];
+    });
 
   # The contents and store paths the ISO assembly needs, collected into one
   # derivation. Building it realises the whole closure in the local store.

@@ -1,4 +1,7 @@
-{lib}: {pkgs, ...}: let
+{
+  featureResolver,
+  lib,
+}: {pkgs, ...}: let
   hosts = {
     stable = {
       system = "x86_64-linux";
@@ -13,7 +16,6 @@
       channel = "unstable";
     };
   };
-  substitutersModule = {nix.settings.substituters = ["https://fixture.invalid"];};
   hostToplevels = {
     stable = "/host/stable";
     unstable = "/host/unstable";
@@ -38,38 +40,40 @@
   };
   mkNixpkgs = channel: {
     outPath = "/nixpkgs/${channel}";
-    lib =
-      lib
-      // {
-        nixosSystem = {
-          system,
-          modules,
-          ...
-        }:
-          assert lib.elemAt modules 2 == substitutersModule; {
-            config = {
-              system = {
-                build = {
-                  kernel = "/kernel/${channel}/${system}";
-                  toplevel = "/installer/${channel}/${system}";
-                  netbootRamdisk = "/ramdisk/${channel}/${system}";
-                  netbootIpxeScript = "/ipxe/${channel}/${system}";
-                };
-                boot.loader.kernelFile = "kernel";
-              };
-              boot.kernelParams = ["console=tty0"];
-              image.baseName = "fixture";
-              isoImage = {
-                contents = [{source = "/efi/${channel}/${system}";}];
-                storeContents = ["/installer/${channel}/${system}"] ++ ((lib.last modules).isoImage.storeContents or []);
-                compressImage = false;
-                volumeID = "FIXTURE";
-                squashfsCompression = "zstd";
-              };
-            };
-          };
-      };
+    inherit lib;
   };
+
+  # A host's installer instance. `extendModules` records the store contents
+  # that a module adds.
+  installer = channel: system: extraContents: {
+    config = {
+      system = {
+        build = {
+          kernel = "/kernel/${channel}/${system}";
+          toplevel = "/installer/${channel}/${system}";
+          netbootRamdisk = "/ramdisk/${channel}/${system}";
+          netbootIpxeScript = "/ipxe/${channel}/${system}";
+        };
+        boot.loader.kernelFile = "kernel";
+      };
+      boot.kernelParams = ["console=tty0"];
+      image.baseName = "fixture";
+      isoImage = {
+        contents = [{source = "/efi/${channel}/${system}";}];
+        storeContents = ["/installer/${channel}/${system}"] ++ extraContents;
+        compressImage = false;
+        volumeID = "FIXTURE";
+        squashfsCompression = "zstd";
+      };
+    };
+    extendModules = {modules}: installer channel system (extraContents ++ lib.concatMap (module: module.isoImage.storeContents or []) modules);
+  };
+  installersFor =
+    lib.mapAttrs (_: host: {
+      netboot = installer host.channel host.system [];
+      iso = installer host.channel host.system [];
+    })
+    hosts;
   subject =
     import ./default.nix {
       inputs = {
@@ -78,7 +82,7 @@
         self.outPath = "/fixture/source";
       };
     } {
-      inherit hostToplevels substitutersModule;
+      inherit hostToplevels installersFor;
       nixosHosts = hosts;
       withSystem = system: f:
         f {
@@ -103,7 +107,54 @@
     inherit (package) channel system path;
     inherit (package.args) squashfsContents bootable efiBootable usbBootable;
   };
+  # The installer systems are built for every NixOS host, from that host's
+  # system and channel, and named after the host.
+  installerFeatures = {
+    netboot = {
+      name = "installer.netboot";
+      includes = [];
+    };
+    iso = {
+      name = "installer.iso";
+      includes = [];
+    };
+  };
+  definitions = import ../../flake/installers/systems.nix {
+    inherit lib featureResolver;
+    features.installer = installerFeatures;
+  };
+  systemInstances = import ../system-instances.nix {inherit lib featureResolver;};
+  consumerHosts = {
+    linux = {
+      name = "linux";
+      system = "x86_64-linux";
+      os = "nixos";
+      channel = "stable";
+    };
+    mac = {
+      name = "mac";
+      system = "aarch64-darwin";
+      os = "darwin";
+      channel = "unstable";
+    };
+  };
+  systemsFor = definition: {
+    inherit (definition) features;
+    consumers = lib.attrNames (systemInstances.consumersOf definition consumerHosts);
+    parameters = systemInstances.parametersOf definition consumerHosts.linux;
+  };
+  expectedSystem = feature: {
+    features = [feature];
+    consumers = ["linux"];
+    parameters = {
+      system = "x86_64-linux";
+      channel = "stable";
+      hostname = "linux-installer";
+    };
+  };
+
   actual = {
+    systems = lib.mapAttrs (_: systemsFor) definitions;
     inherit matrix;
     images = [
       (image "aarch64-darwin" "stable")
@@ -117,6 +168,10 @@
     stableNetboot = (packagesFor "x86_64-linux").stable-netboot-installer;
   };
   expected = {
+    systems = {
+      netboot-installer = expectedSystem installerFeatures.netboot;
+      iso-installer = expectedSystem installerFeatures.iso;
+    };
     matrix = {
       aarch64-darwin = {
         packages = ["arm-iso" "stable-iso" "unstable-iso"];

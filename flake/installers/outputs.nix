@@ -4,11 +4,11 @@
   featureResolver,
   nixosHosts,
   hostToplevels,
-  substitutersModule,
+  installersFor,
   withSystem,
 }: let
   netboot = import ../../lib/netboot {inherit inputs;} {
-    inherit nixosHosts hostToplevels substitutersModule withSystem;
+    inherit nixosHosts hostToplevels installersFor withSystem;
   };
 in {
   apps = {

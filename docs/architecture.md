@@ -332,6 +332,12 @@ must exist and contain the configuration used for shell loading.
 
 ### Installers
 
+The netboot installer and the ISO installer are systems in `dotfiles.systems`,
+composed from the `installer.netboot` and `installer.iso` features. Every NixOS
+host consumes one instance of each, built for the host's system and channel and
+named `<host>-installer`. The ISO adds the host's own system to its instance
+with `extendModules`.
+
 Installer payloads target the host's system. ISO assembly uses the build system,
 and PXE apps can run on a different system. The installer adapter keeps these
 dimensions explicit. Public aliases and publication policy do not depend on
