@@ -1,6 +1,6 @@
 {
-  inputs,
   lib,
+  pkgs,
 }: let
   dir = ./skills;
 
@@ -24,7 +24,7 @@
 
   external = {
     gh-stack = {
-      source.path = "${inputs.gh-stack-skill}/skills/gh-stack";
+      source.path = "${pkgs.gh-stack}/share/skills/gh-stack/gh-stack";
       runtimeDependencies = pkgs: [pkgs.git pkgs.gh pkgs.gh-stack];
     };
   };

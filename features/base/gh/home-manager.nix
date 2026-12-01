@@ -9,9 +9,9 @@
   programs.gh = {
     enable = true;
 
-    # The extensions come from unstable on every channel: gh-stack stays in
-    # step with the `gh-stack-skill` flake input, which tracks upstream
-    # releases, and gh-enhance is only packaged in unstable.
+    # The extensions come from unstable on every channel: the shared gh-stack
+    # skill comes from unstable's gh-stack package, and gh-enhance is only
+    # packaged in unstable.
     extensions = [
       pkgs-unstable.gh-enhance
       pkgs-unstable.gh-stack

@@ -664,23 +664,6 @@
         "type": "github"
       }
     },
-    "gh-stack-skill": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1793057232,
-        "narHash": "sha256-dENuxVuz68Y7P8WW5C7pzVbfJRxGMGIKQ2AnWrTacOs=",
-        "owner": "github",
-        "repo": "gh-stack",
-        "rev": "2a49e6751238633db504655d8a8eba3e433e827d",
-        "type": "github"
-      },
-      "original": {
-        "owner": "github",
-        "ref": "v0.3.0",
-        "repo": "gh-stack",
-        "type": "github"
-      }
-    },
     "git-hooks-nix": {
       "inputs": {
         "flake-compat": "flake-compat_2",
@@ -1885,7 +1868,6 @@
         "disko": "disko",
         "fenix": "fenix_2",
         "flake-parts": "flake-parts_3",
-        "gh-stack-skill": "gh-stack-skill",
         "git-hooks-nix": "git-hooks-nix_2",
         "hermes-agent": "hermes-agent",
         "hermes-homeassistant": "hermes-homeassistant",

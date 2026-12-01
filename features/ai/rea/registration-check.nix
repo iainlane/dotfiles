@@ -31,6 +31,7 @@
   args = {
     inherit config lib pkgs system;
     inherit inputs;
+    pkgs-unstable = pkgs;
     instructions = {};
     outputStyles = {};
     defaultModels.openai = "fixture";

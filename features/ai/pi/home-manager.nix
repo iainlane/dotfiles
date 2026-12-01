@@ -6,13 +6,14 @@
   inputs,
   instructions,
   modelCatalog,
+  pkgs-unstable,
   skillRuntimePackages ? null,
   ...
 }: let
   permissionConfig = import ./permission-config.nix {inherit pkgs;};
   defaults = import ../skill-defaults.nix {
-    inherit inputs;
     inherit (pkgs) lib;
+    pkgs = pkgs-unstable;
   };
   bundle = import ./bundle.nix {
     inherit pkgs inputs defaultModels instructions modelCatalog skillRuntimePackages;

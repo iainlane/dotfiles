@@ -10,7 +10,7 @@
   };
   lensConfig = builtins.fromJSON (builtins.unsafeDiscardStringContext bundle.normalFiles.home.file.".pi-lens/config.json".text);
   sharedSkills = lib.evalModules {
-    specialArgs = {inherit inputs;};
+    specialArgs.pkgs-unstable = pkgs;
     modules = [
       ../../../lib/ai/skill-registry.nix
       ../shared-skills.nix

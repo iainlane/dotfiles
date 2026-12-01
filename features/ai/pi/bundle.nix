@@ -8,7 +8,7 @@
   instructions ? (import ../agent-instructions.nix {inherit (pkgs) lib;}),
   skills ?
     (import ../skill-defaults.nix {
-      inherit inputs;
+      inherit pkgs;
       inherit (pkgs) lib;
     }).skills,
   skillRuntimePackages ? null,

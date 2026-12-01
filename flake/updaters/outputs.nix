@@ -5,7 +5,7 @@
 }: let
   discovery = import ../../lib/discovery.nix {inherit lib;};
   packageNames = discovery.discoverPackages ../../pkgs;
-  releaseInputs = ["catppuccin-palette" "codex-plugin-cc" "gh-stack-skill" "mcp-nixos"];
+  releaseInputs = ["catppuccin-palette" "codex-plugin-cc" "mcp-nixos"];
   branchInputs = ["hermes-agent"];
   flakeInputs = releaseInputs ++ branchInputs;
   lockNodes = (lib.importJSON ../../flake.lock).nodes;

@@ -2,8 +2,8 @@
 #
 # `dotfiles.ai.skills` contains the skills that the host's features contribute
 # through the `agentSkills` class (see lib/ai/skill-registry.nix). `ai.skills`
-# contributes the skills defined under ./skills/, skills published in external
-# repositories and consumed as flake inputs, and one skill per shared output
+# contributes the skills defined under ./skills/, skills that external projects
+# ship in their packages, and one skill per shared output
 # style (see ./output-styles.nix), so the user can adopt a style mid-session in
 # any harness by invoking the skill named after the style's stem. Each
 # directory under ./skills/ has a `default.nix` with the skill's definition
@@ -22,13 +22,15 @@
 {
   agentSkills,
   config,
-  inputs,
   lib,
   pkgs,
   pkgs-unstable,
   ...
 }: let
-  defaults = import ./skill-defaults.nix {inherit inputs lib;};
+  defaults = import ./skill-defaults.nix {
+    inherit lib;
+    pkgs = pkgs-unstable;
+  };
   inherit (defaults) instructions outputStyles;
 
   cfg = config.dotfiles.ai;

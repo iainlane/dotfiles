@@ -9,6 +9,7 @@
   testRoot = "${testSupport}/${testSupport.packageRoot}/dist";
   piArgs = {
     inherit pkgs inputs system modelCatalog;
+    pkgs-unstable = pkgs;
     lib = lib // {inherit (inputs.home-manager.lib) hm;};
     config = {
       catppuccin = {
