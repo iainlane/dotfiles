@@ -56,7 +56,6 @@ in {
           settings.quotaProbeSeconds = 300;
         };
         inference.librechat.anthropicKeyFile = config.sops.secrets.librechat-anthropic-api-key.path;
-        inference.librechat.excludeBundles = ["rea"];
         git.signing.global.openpgp.key = "E352D5C51C5041D4";
         nixbuild.admin = true;
       };

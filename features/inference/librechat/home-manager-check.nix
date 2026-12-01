@@ -87,35 +87,31 @@
     localMcpServers = [];
   };
 
-  bundleHome = excludeBundles: (makeHome {
-    modules = [
-      {
-        dotfiles.ai.bundles.fixture.mcpServers.fixture-server.command = "/fixture/bin/server";
-        dotfiles.inference.librechat.excludeBundles = excludeBundles;
-      }
-    ];
-  });
-
-  excludedBundle = (bundleHome ["fixture"]).config;
-
-  excludedManifest = excludedBundle.dotfiles.inference.librechat.manifest.value;
+  hostManifest = home.config.dotfiles.inference.librechat.manifest.value;
 
   startupHome = makeHome {
-    specialArgs.systems.librechat-guest = unusedGuest;
+    specialArgs = {
+      systems.librechat-guest = unusedGuest;
+      mcpServers =
+        (lib.evalModules {
+          modules = [
+            ../../../lib/ai/mcp-server-registry.nix
+            {
+              servers.oauth-fixture.remote = {
+                url = "https://oauth.fixture.invalid/mcp";
+                auth.oauth = {};
+              };
+            }
+          ];
+        }).config.servers;
+    };
     modules = [
       {
         dotfiles = {
-          ai.mcpServers = lib.mkForce {
-            oauth-fixture = {
-              url = "https://oauth.fixture.invalid/mcp";
-              startup = false;
-              requiresOAuth = true;
-            };
-          };
           # Claude Code's default exclusions list servers that are missing
-          # from the fixture's server set, and its module rejects an exclusion
-          # for a missing server.
-          claudeCode.excludeMcpServers = lib.mkForce [];
+          # from the fixture's server set, and an exclusion of a missing
+          # server fails evaluation.
+          ai.harnesses.claude-code.mcpServers.exclude = lib.mkForce [];
           inference.librechat = {
             ollamaUrl = null;
             anthropicKeyFile = toString (pkgs.writeText "librechat-fixture-anthropic-key" "fixture-key");
@@ -279,31 +275,29 @@ in {
       ];
     };
 
-  librechat-bundle-exclusion = let
+  librechat-mcp-servers = let
+    # The fixture host has the registry's servers. Only context7 has a remote
+    # form, and the others have only a stdio form.
     actual = {
-      shared = excludedBundle.dotfiles.ai.mcpServers ? fixture-server;
-      librechat = lib.elem "fixture-server" (excludedManifest.localMcpServers ++ lib.attrNames excludedManifest.mcpServers);
-      unknownBundleRejected = !(builtins.tryEval (bundleHome ["missing"]).config.home.username).success;
-      unavailableServerRejected = !(builtins.tryEval (bundleHome []).config.home.username).success;
+      host = lib.attrNames hostManifest.mcpServers;
+      guest = hostManifest.localMcpServers;
     };
 
     expected = {
-      shared = true;
-      librechat = false;
-      unknownBundleRejected = true;
-      unavailableServerRejected = true;
+      host = ["context7"];
+      guest = ["git" "nixos" "playwright"];
     };
   in
     mkAssertionCheck {
-      name = "librechat-bundle-exclusion";
+      name = "librechat-mcp-servers";
       assertions = [
         {
           assertion = actual == expected;
-          message = "LibreChat must leave out every MCP server of an excluded bundle, reject a server that neither the host nor the guest provides, and leave the shared registry unchanged.";
+          message = "The LibreChat host must connect to the servers that have a remote form, and the guest must run the servers that have only a stdio form.";
         }
       ];
       script = ''
-        test -e ${excludedManifest.skillsDirectory}/plain-technical-prose
+        test -e ${hostManifest.skillsDirectory}/plain-technical-prose
         touch "$out"
       '';
     };

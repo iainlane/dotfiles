@@ -3,7 +3,13 @@
 # arguments under the others.
 #
 # `lib/home.nix` builds the Home Manager arguments.
-{inputs}: {
+{
+  inputs,
+  lib,
+  featureResolver,
+}: let
+  inherit (import ./ai/agent-resources.nix {inherit lib featureResolver;}) evalMcpServers;
+in {
   mkSystemSpecialArgs = {
     hostConfig,
     hostInventory,
@@ -16,5 +22,16 @@
     defaultModels = modelCatalog.defaults;
     pkgs-stable = channel.stable;
     pkgs-unstable = channel.unstable;
+    mcpServers =
+      (evalMcpServers {
+        context = featureResolver.contextForHost hostConfig;
+        inherit (hostConfig) name features excludes;
+        specialArgs = {
+          inherit inputs;
+          inherit (hostConfig) system;
+          pkgs = channel.primary;
+          pkgs-unstable = channel.unstable;
+        };
+      }).servers;
   };
 }

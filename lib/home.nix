@@ -7,7 +7,7 @@
   featureResolver,
 }: let
   inherit (featureResolver) resolveFeatures;
-  inherit (import ./ai/agent-resources.nix {inherit lib featureResolver;}) evalAgentSkills;
+  inherit (import ./ai/agent-resources.nix {inherit lib featureResolver;}) evalAgentSkills evalMcpServers;
   inherit (import ./sops.nix {inherit inputs lib;}) mkHomeSopsModule;
   inherit (import ./channels.nix {inherit inputs;}) channelFor;
 
@@ -68,6 +68,16 @@ in rec {
       inherit (hostConfig) channel;
       inherit pkgs pkgs-stable;
     };
+    resources = {
+      context = featureResolver.contextForHost hostConfig;
+      inherit (hostConfig) name features excludes;
+      specialArgs = {
+        inherit inputs;
+        inherit (hostConfig) system;
+        pkgs = channel.primary;
+        pkgs-unstable = channel.unstable;
+      };
+    };
   in
     {
       inherit inputs hostConfig hostInventory inventoryViews modelCatalog systems;
@@ -75,16 +85,8 @@ in rec {
       defaultModels = modelCatalog.defaults;
       pkgs-stable = channel.stable;
       pkgs-unstable = channel.unstable;
-      agentSkills = evalAgentSkills {
-        context = featureResolver.contextForHost hostConfig;
-        inherit (hostConfig) name features excludes;
-        specialArgs = {
-          inherit inputs;
-          inherit (hostConfig) system;
-          pkgs = channel.primary;
-          pkgs-unstable = channel.unstable;
-        };
-      };
+      agentSkills = evalAgentSkills resources;
+      mcpServers = (evalMcpServers resources).servers;
     }
     // lib.optionalAttrs (hostConfig.channel == "stable") {
       lib = unstableHmLib channel.stable;

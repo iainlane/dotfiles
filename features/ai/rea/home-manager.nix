@@ -1,7 +1,5 @@
 {pkgs-unstable, ...}: let
   rea = import ./runtime.nix {pkgs = pkgs-unstable;};
 in {
-  imports = [./shared.nix];
-
   home.packages = [rea pkgs-unstable.ghidra pkgs-unstable.kuna];
 }

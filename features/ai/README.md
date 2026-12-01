@@ -43,15 +43,40 @@ Tool-specific guides:
 
 ## Shared MCP servers
 
-Add servers through `dotfiles.ai.mcpServers` in a feature's Home Manager module.
-Remote servers use `url` and optional `headers`; local servers use `command`,
-optional `args` and optional `env`. Each harness converts these entries into its
-own configuration format.
+A feature adds a server through its `mcpServers` class, so every system that
+selects the feature gets the server:
 
-The built-in servers are defined in `lib/ai/mcp-server-definitions.nix`.
-Host-specific secret files are declared through sops-nix and read at runtime.
-Harnesses may exclude individual servers; see their guides for the relevant
-options.
+```nix
+dotfiles.features.example.mcpServers.servers.example = {
+  stdio = {
+    command = "${pkgs.example}/bin/example-mcp";
+    args = ["serve"];
+  };
+  remote = {
+    url = "https://mcp.example.org/mcp";
+    auth.header = {
+      name = "x-api-key";
+      secret = {
+        file = "user-example.yaml";
+        key = "example_api_key";
+      };
+    };
+  };
+};
+```
+
+A server has a `stdio` form, a `remote` form, or both. Remote authentication is
+`none`, `oauth`, when the client runs the OAuth flow, or `header`, which
+specifies a key in a sops file in the consuming host's secrets directory. A host
+without that file leaves the server out. `harnesses.only` or `harnesses.except`
+limits the harnesses that receive the server.
+
+Harness modules render their servers with `mcpServersFor "<harness>"`, which
+uses each server's stdio form when it has one and otherwise its remote form. A
+remote server with a header secret runs through `mcp-remote`.
+`dotfiles.ai.harnesses.<name>.mcpServers.exclude` leaves out individual servers.
+The servers from mcp-servers-nix are defined in
+`lib/ai/mcp-server-definitions.nix`, and `ai.mcp` contributes them.
 
 MCP servers use packages from unstable on both stable and unstable hosts.
 Language tools and wrappers follow the host's channel. Harness packages come
@@ -102,16 +127,6 @@ rest of the skills that it is allowed, so no harness reads a skill twice.
 when a harness has local skills but no local directory, when a directory is both
 shared and local, and when two harnesses use the same local directory.
 
-## Bundles
-
-Use `dotfiles.ai.bundles.<name>` to group related `mcpServers`. Bundle contents
-join the shared configuration automatically.
-
-A harness can exclude a whole bundle if the harness provides an exclusion
-option. For example, `dotfiles.inference.librechat.excludeBundles = ["rea"];`
-excludes REA's server from LibreChat. The LibreChat guest's skills come from its
-own feature selection.
-
 ## Prose linting
 
 Every harness receives `prose-lint`, Vale and the Vale language server. See the
@@ -128,10 +143,11 @@ ownership is determined from Git remotes. Set
 
 1. Create `<harness>/default.nix` and register `dotfiles.features.ai.<harness>`
    with its Home Manager or system modules.
-2. Read servers from `config.dotfiles.ai.mcpServers`. Home Manager modules also
-   receive `instructions` and `outputStyles` arguments. Declare the harness's
-   skill directories in `dotfiles.ai.harnesses.<harness>.skills`. Use
-   `pkgs.wrapAgentHarness` when the executable needs shared language tools.
+2. Add the harness's name to `lib/ai/harnesses.nix`, and render its servers with
+   `mcpServersFor "<harness>"`. Home Manager modules also receive `instructions`
+   and `outputStyles` arguments. Declare the harness's skill directories in
+   `dotfiles.ai.harnesses.<harness>.skills`. Use `pkgs.wrapAgentHarness` when
+   the executable needs shared language tools.
 3. Import the directory from `default.nix`. Add the child to
    `dotfiles.features.ai.includes` only if it should be installed by default.
 4. Document tool-specific configuration in `<harness>/README.md` and run

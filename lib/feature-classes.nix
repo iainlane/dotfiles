@@ -22,6 +22,7 @@ in
   // classesFor "data" {
     inventory = "Host inventory declarations evaluated before runtime configuration.";
     agentSkills = "Agent skills, evaluated for each system's feature selection.";
+    mcpServers = "MCP servers, evaluated for each system's feature selection.";
   }
   // {
     system = {

@@ -5,6 +5,7 @@
   lib,
   config,
   defaultModels,
+  mcpServersFor,
   ...
 }: let
   systemConfig = {
@@ -40,7 +41,7 @@
             enabled = !(server.disabled or false);
           }
       )
-      config.dotfiles.ai.mcpServers;
+      (mcpServersFor "codex");
     model = defaultModels.openai;
     model_reasoning_effort = "high";
     personality = "pragmatic";
@@ -52,7 +53,7 @@
   systemConfigFile = (pkgs.formats.toml {}).generate "codex-system-config.toml" systemConfig;
 in {
   imports = [
-    ../mcp-server-set.nix
+    ../mcp-system.nix
   ];
 
   options.dotfiles.codex.hooks = lib.mkOption {

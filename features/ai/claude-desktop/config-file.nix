@@ -1,9 +1,9 @@
-# The claude_desktop_config.json the app reads, rendered from the shared MCP
-# server set, dropping any servers a feature has excluded for Claude Desktop.
+# The claude_desktop_config.json the app reads, rendered from Claude
+# Desktop's MCP server entries.
 {
-  config,
   lib,
   pkgs,
+  servers,
 }: let
   # Claude Desktop loads remote connectors from its account settings. Servers
   # managed through claude_desktop_config.json use its stdio interface.
@@ -16,14 +16,10 @@
         headers = server.headers or {};
       }
     else server;
-
-  servers = lib.mapAttrs mkMcpServer (
-    removeAttrs config.dotfiles.ai.mcpServers config.dotfiles.claudeDesktop.excludeMcpServers
-  );
 in
   pkgs.writeText "claude_desktop_config.json" (
     builtins.toJSON {
-      mcpServers = servers;
+      mcpServers = lib.mapAttrs mkMcpServer servers;
       preferences = {
         menuBarEnabled = false;
         coworkScheduledTasksEnabled = true;

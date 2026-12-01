@@ -9,6 +9,7 @@
   inputs,
   instructions,
   lib,
+  mcpServersFor,
   system,
   ...
 }: let
@@ -22,7 +23,7 @@
 
   enabledMcpServers =
     lib.filterAttrs (_name: server: !(server.disabled or false))
-    config.dotfiles.ai.mcpServers;
+    (mcpServersFor "copilot-cli");
 
   # Copilot CLI reads servers from a JSON file; generate it from the shared set.
   copilotMcpConfig = pkgs.writeText "mcp-config.json" (

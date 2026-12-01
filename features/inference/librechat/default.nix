@@ -47,6 +47,7 @@
       features = with config.dotfiles.features; [
         inference.librechat.guest
         ai.skills
+        ai.mcp
         agentsview.skills
       ];
     };

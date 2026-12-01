@@ -14,7 +14,7 @@
   home = import ../../lib/home.nix {inherit inputs lib featureResolver;};
   inherit (featureResolver) resolveFeatures;
   inherit (import ../../lib/channels.nix {inherit inputs;}) channelFor;
-  inherit (import ../../lib/system.nix {inherit inputs;}) mkSystemSpecialArgs;
+  inherit (import ../../lib/system.nix {inherit inputs lib featureResolver;}) mkSystemSpecialArgs;
   inherit (config.dotfiles) modelCatalog;
 
   result = withSystem hostConfig.system (

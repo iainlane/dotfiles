@@ -17,7 +17,8 @@ expired transcript.
 
 Use these Home Manager options for harness-specific changes:
 
-- `dotfiles.claudeCode.excludeMcpServers`: omit shared MCP servers
+- `dotfiles.ai.harnesses.claude-code.mcpServers.exclude`: omit shared MCP
+  servers
 - `dotfiles.ai.harnesses.claude-code.skills.exclude`: omit shared skills
 
 Unknown exclusions fail evaluation. The defaults exclude the `context7`, `git`

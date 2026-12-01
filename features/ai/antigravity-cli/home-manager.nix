@@ -18,6 +18,7 @@
   inputs,
   instructions,
   lib,
+  mcpServersFor,
   system,
   ...
 }: let
@@ -51,7 +52,7 @@ in {
       enable = true;
       package = wrappedAntigravity;
 
-      inherit (config.dotfiles.ai) mcpServers;
+      mcpServers = mcpServersFor "antigravity-cli";
 
       # Shared instructions as separate context files.
       context = instructions.files;

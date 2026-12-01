@@ -3,6 +3,7 @@
   inputs,
   instructions,
   lib,
+  mcpServersFor,
   outputStyles,
   pkgs,
   system,
@@ -52,42 +53,23 @@ in {
         package.
       '';
     };
-
-    excludeMcpServers = lib.mkOption {
-      type = with lib.types; listOf str;
-      default = [];
-      description = ''
-        Names of shared MCP servers to drop from Claude Code. The other
-        harnesses keep them. A name that is not in `dotfiles.ai.mcpServers`
-        is an error. The work feature uses this to exclude the enterprise
-        connectors, which Claude Code receives from the organisation
-        directly.
-      '';
-    };
   };
 
   config = let
     cfg = config.dotfiles.claudeCode;
-
-    unknownMcpServers = lib.subtractLists (lib.attrNames config.dotfiles.ai.mcpServers) cfg.excludeMcpServers;
   in {
-    assertions = [
-      {
-        assertion = unknownMcpServers == [];
-        message = "dotfiles.claudeCode.excludeMcpServers names servers that are not in dotfiles.ai.mcpServers: ${lib.concatStringsSep ", " unknownMcpServers}";
-      }
-    ];
+    dotfiles.ai.harnesses.claude-code = {
+      # Claude Code reads only its own directory.
+      skills = {
+        globalDirectory = null;
+        localDirectory = "${config.programs.claude-code.configDir}/skills";
+        exclude = ["asd-ste100" "gh-stack" "stacked-prs"];
+      };
 
-    # Neither set is used from Claude Code: the built-in git tooling, the
-    # Chrome extension and the bundled skills cover the same ground. The other
-    # harnesses still receive them.
-    dotfiles.claudeCode.excludeMcpServers = ["context7" "git" "playwright"];
-
-    # Claude Code reads only its own directory.
-    dotfiles.ai.harnesses.claude-code.skills = {
-      globalDirectory = null;
-      localDirectory = "${config.programs.claude-code.configDir}/skills";
-      exclude = ["asd-ste100" "gh-stack" "stacked-prs"];
+      # Neither these servers nor the excluded skills are used from Claude
+      # Code: the built-in git tooling, the Chrome extension and the bundled
+      # skills cover the same ground. The other harnesses still receive them.
+      mcpServers.exclude = ["context7" "git" "playwright"];
     };
 
     programs.claude-code = {
@@ -95,12 +77,8 @@ in {
       package = lib.mkDefault cfg.package;
       configDir = "${config.xdg.configHome}/claude";
 
-      # Source the shared set directly, without the servers listed in
-      # `dotfiles.claudeCode.excludeMcpServers`.
       enableMcpIntegration = false;
-      mcpServers =
-        lib.mapAttrs (_name: mkMcpServer)
-        (removeAttrs config.dotfiles.ai.mcpServers cfg.excludeMcpServers);
+      mcpServers = lib.mapAttrs (_name: mkMcpServer) (mcpServersFor "claude-code");
 
       plugins.codex = "${inputs.codex-plugin-cc}/plugins/codex";
 

@@ -5,6 +5,7 @@
   agentSkills,
   config,
   lib,
+  mcpServers,
   modulesPath,
   nixpkgs,
   pkgs,
@@ -29,14 +30,14 @@
 
   skillPackages = lib.unique (lib.concatMap (skill: skill.runtimeDependencies (pkgs // {agentsview = archiveCli;})) (lib.attrValues guestSkills));
 
-  # The host serves a registry server natively when mcp-remote-servers.nix has
-  # a URL for it, so the guest runs only the others.
+  # The host connects to every server that has a remote form, so the guest
+  # runs only the servers that have just a stdio form.
   localServers = lib.mapAttrs (name: server:
-    server
+    server.stdio
     // lib.optionalAttrs (name == "playwright") {
-      args = (server.args or []) ++ ["--proxy-server" "http://10.0.2.100:3128"];
+      args = (server.stdio.args or []) ++ ["--proxy-server" "http://10.0.2.100:3128"];
     })
-  (removeAttrs pkgs-unstable.mcpServerRegistry.servers (lib.attrNames (import ../../../../lib/ai/mcp-remote-servers.nix)));
+  (lib.filterAttrs (_: server: server.remote == null && server.stdio != null) (harnesses.allowedFor "librechat" mcpServers));
 
   workspaceUid = 200000;
   workspaceGid = 200000;
@@ -164,7 +165,7 @@ in {
     mcpServers = lib.mkOption {
       type = with lib.types; attrsOf (attrsOf anything);
       default = localServers;
-      defaultText = lib.literalMD "the shared registry's servers that the host does not serve natively";
+      defaultText = lib.literalMD "the guest's MCP servers that have only a stdio form";
       description = "The MCP servers that the guest runs for the conversation.";
     };
 

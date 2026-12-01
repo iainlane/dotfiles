@@ -23,6 +23,7 @@
     config = {};
     inputs.llm-agents.packages.${system}.opencode2 = fixture;
     instructions.concatenated = "";
+    mcpServersFor = _: {};
   };
 
   package = home.config.programs.opencode.package;

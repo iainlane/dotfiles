@@ -6,7 +6,10 @@
     inherit inputs lib;
     featureResolver = {};
   };
-  systemArgs = import ../../lib/system.nix {inherit inputs;};
+  systemArgs = import ../../lib/system.nix {
+    inherit inputs lib;
+    featureResolver = {};
+  };
   systems = ["x86_64-linux" "aarch64-darwin"];
   fixture = inputs.flake-parts.lib.evalFlakeModule {inputs = {};} ({
     flakeContexts,

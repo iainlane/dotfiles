@@ -138,20 +138,15 @@ Bootstrap preserves the tools of existing agents.
 ## Tools and skills
 
 The conversation VM is `dotfiles.systems.librechat-guest`, a system with its own
-features: the guest itself, `ai.skills` and `agentsview.skills`. Its skills come
-from those features. Each host uses the guest built for its architecture and
-channel.
+features: the guest itself, `ai.skills`, `ai.mcp` and `agentsview.skills`. Its
+skills and MCP servers come from those features. Each host uses the guest built
+for its architecture and channel.
 
-Native HTTP MCPs from the host's `dotfiles.ai.mcpServers` run through LibreChat
-on the host. The guest runs the shared registry's stdio servers for Linux,
-except those that the host serves natively. Evaluation fails when a host server
-is neither native nor run by the guest. To leave such a server's bundle out of
-LibreChat, list its name in `excludeBundles`.
-
-`dotfiles.ai.mcpNativeServers` describes native HTTP equivalents of shared stdio
-wrappers. Its `sourceCommand` must match the selected shared definition.
-`headerFiles` resolves credentials on the host. A change to the final registry
-therefore cannot silently select an unrelated HTTP equivalent.
+LibreChat on the host connects to the remote form of each of the host's MCP
+servers. A server's header secret is read on the host, and LibreChat runs the
+OAuth flow of a server with OAuth authentication. The guest runs its own servers
+that have only a stdio form. A host server that has only a stdio form is not
+offered unless the guest also selects it.
 
 LibreChat uses a release-based fork with `mcpSettings.authorizationMode` set to
 `nonblocking`. A server that requires authentication remains unavailable until

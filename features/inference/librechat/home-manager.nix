@@ -4,6 +4,8 @@
   modelCatalog,
   instructions,
   lib,
+  mcpSecretFile,
+  mcpServers,
   pkgs,
   pkgs-unstable,
   systems,
@@ -17,26 +19,36 @@
 
   guest = systems.librechat-guest.config.system.build.librechat;
 
-  bundles = config.dotfiles.ai.bundles;
+  mcp = import ../../../lib/ai/mcp-servers.nix {inherit lib;};
 
-  unknownBundles = lib.subtractLists (lib.attrNames bundles) cfg.excludeBundles;
-
-  excludedBundles = lib.attrValues (lib.filterAttrs (name: _: lib.elem name cfg.excludeBundles) bundles);
-
-  sharedServers = removeAttrs config.dotfiles.ai.mcpServers (lib.concatMap (bundle: lib.attrNames bundle.mcpServers) excludedBundles);
-
-  nativeDefinition = name: server: let
-    definition = config.dotfiles.ai.mcpNativeServers.${name} or null;
+  # LibreChat connects to the remote form of each server that it is allowed.
+  # The conversation guest runs the servers that have only a stdio form. A
+  # server is left out when this host lacks the secret for its header.
+  nativeServer = server: let
+    secret = mcp.headerSecret server;
   in
-    if server ? url
-    then server // {headerFiles = {};}
-    else if definition != null && (server.command or null) == definition.sourceCommand
-    then definition
-    else null;
+    if server.remote == null || (secret != null && mcpSecretFile secret == null)
+    then null
+    else
+      {
+        inherit (server.remote) url;
+      }
+      # LibreChat runs an OAuth server's flow for each user, so it does not
+      # connect to the server when it starts.
+      // lib.optionalAttrs (server.remote.auth ? oauth) {
+        requiresOAuth = true;
+        startup = false;
+      }
+      // {
+        headerFiles = lib.optionalAttrs (secret != null) {
+          ${server.remote.auth.header.name} = {
+            file = mcpSecretFile secret;
+            inherit (server.remote.auth.header) prefix;
+          };
+        };
+      };
 
-  nativeServers = lib.filterAttrs (_: server: server != null) (lib.mapAttrs nativeDefinition sharedServers);
-
-  unavailableServers = lib.subtractLists (lib.attrNames nativeServers ++ guest.localMcpServers) (lib.attrNames sharedServers);
+  nativeServers = lib.filterAttrs (_: server: server != null) (lib.mapAttrs (_: nativeServer) (mcp.allowedFor "librechat" mcpServers));
 
   postgres = native.postgresql_18.withPackages (extensions: [extensions.pgvector]);
 
@@ -65,7 +77,7 @@
     };
     providers = {inherit (cfg) ollamaUrl openaiKeyFile anthropicKeyFile openrouterKeyFile;};
     mcpServers = lib.mapAttrs (_: server:
-      (removeAttrs server ["sourceCommand" "headerFiles"])
+      (removeAttrs server ["headerFiles"])
       // {
         type = server.type or "streamable-http";
         serverInstructions = server.serverInstructions or true;
@@ -164,12 +176,6 @@ in {
       };
     };
 
-    excludeBundles = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [];
-      description = "Names of entries in dotfiles.ai.bundles to leave out of LibreChat. LibreChat does not offer their MCP servers. The other harnesses keep them.";
-    };
-
     manifest = lib.mkOption {
       type = lib.types.path;
       readOnly = true;
@@ -180,17 +186,6 @@ in {
 
   config = lib.mkMerge [
     {
-      assertions = [
-        {
-          assertion = unknownBundles == [];
-          message = "dotfiles.inference.librechat.excludeBundles lists bundles that are not in dotfiles.ai.bundles: ${lib.concatStringsSep ", " unknownBundles}";
-        }
-        {
-          assertion = unavailableServers == [];
-          message = "LibreChat cannot offer these MCP servers, because the host does not serve them natively and the conversation guest does not run them: ${lib.concatStringsSep ", " unavailableServers}. Add them to the guest, or list their bundle in dotfiles.inference.librechat.excludeBundles.";
-        }
-      ];
-
       home.packages = [control];
       dotfiles.inference.ollama.models = lib.mkIf (cfg.ollamaUrl == "http://127.0.0.1:11434") [cfg.models.ollama "qwen3-embedding:0.6b"];
     }

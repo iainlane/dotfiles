@@ -2,8 +2,8 @@
 # Homebrew cask), plus its MCP configuration managed outside of llm-agents.
 #
 # `desktop` lists this child; `ai` does not, because a host can have `ai`
-# without a graphical session. The child renders its configuration from
-# `dotfiles.ai.mcpServers`, which `ai` declares, so it includes `ai`.
+# without a graphical session. The child renders its configuration with
+# `mcpServersFor`, which `ai` provides, so it includes `ai`.
 {
   config,
   featureResolver,

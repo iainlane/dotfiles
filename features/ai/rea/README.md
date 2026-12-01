@@ -5,8 +5,8 @@ CLI and MCP server. The feature installs `rea`, registers its MCP server with
 the shared harnesses and adds the `reverse-engineer-anything` skill.
 
 Nix manages registration; do not run `rea setup` to configure these harnesses.
-The server and skill belong to the `rea` bundle. Harnesses with bundle
-exclusions can omit both together.
+The server has only a stdio form, so LibreChat offers it only when its
+conversation guest selects `ai.rea`.
 
 [REA]: https://github.com/morluto/rea
 

@@ -5,6 +5,7 @@
   defaultModels,
   inputs,
   instructions,
+  mcpServersFor,
   modelCatalog,
   pkgs-unstable,
   skillRuntimePackages ? null,
@@ -18,7 +19,7 @@
   bundle = import ./bundle.nix {
     inherit pkgs inputs defaultModels instructions modelCatalog skillRuntimePackages;
     accent = config.catppuccin.accent;
-    mcpServers = config.dotfiles.ai.mcpServers;
+    mcpServers = mcpServersFor "pi";
     proseLintEnabled = config.dotfiles.ai.proseLint.enable;
     proseLintOwners = config.dotfiles.ai.proseLint.owners or ["iainlane" "underwhelmingperformance"];
     skills = config.dotfiles.ai.skills or defaults.skills;

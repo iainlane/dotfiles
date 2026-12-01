@@ -3,6 +3,7 @@
   inputs,
   instructions,
   lib,
+  mcpServersFor,
   pkgs,
   system,
   ...
@@ -78,7 +79,7 @@ in {
 
       settings = {
         autoupdate = false;
-        mcp.servers = lib.mapAttrs (_name: mkMcpServer) config.dotfiles.ai.mcpServers;
+        mcp.servers = lib.mapAttrs (_name: mkMcpServer) (mcpServersFor "opencode");
       };
     };
 

@@ -70,6 +70,12 @@
         description = "A function from an inline skill, with its `name`, to the extra `frontmatter` and `files` that this harness needs. Each tree that this harness reads applies it.";
       };
     };
+
+    options.mcpServers.exclude = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [];
+      description = "Names of MCP servers that this harness must not receive. The other harnesses keep them.";
+    };
   };
 
   placement = import ../../lib/ai/skill-placement.nix {inherit lib;} {

@@ -1184,8 +1184,8 @@ describe("Cupboard strict build ownership", () => {
         "host-evaluation-hermes-managed-config-fixture",
         "host-evaluation-home-fixture",
         `host-evaluation-${system.endsWith("-darwin") ? "darwin" : "nixos"}-fixture`,
-        "librechat-bundle-exclusion",
         "librechat-home-manager",
+        "librechat-mcp-servers",
         ...(system.endsWith("-linux") ? ["vm-test"] : []),
       ].sort();
     const selected = [

@@ -84,5 +84,14 @@ in {
 
     # Work-only skills, alongside the shared set from features/ai.
     agentSkills.skills.weekly-update.source.inline = import ./skills/weekly-update;
+
+    # The organisation supplies these servers to Claude Code and Claude
+    # Desktop, so only the other harnesses receive them from here.
+    mcpServers.servers =
+      lib.mapAttrs (_: server: {
+        remote.url = server.url;
+        harnesses.except = ["claude-code" "claude-desktop"];
+      })
+      (import ./mcp-servers.nix);
   };
 }

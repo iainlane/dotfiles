@@ -36,6 +36,7 @@ in {
     # and exa-mcp.
     includes = with children; [
       skills
+      mcp
       antigravity-cli
       copilot-cli
       crush
@@ -56,5 +57,6 @@ in {
     ];
 
     skills.agentSkills = ./shared-skills.nix;
+    mcp.mcpServers = ./mcp-servers.nix;
   };
 }

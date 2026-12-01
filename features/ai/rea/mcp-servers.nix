@@ -1,7 +1,7 @@
 {pkgs-unstable, ...}: let
   rea = import ./runtime.nix {pkgs = pkgs-unstable;};
 in {
-  dotfiles.ai.bundles.rea.mcpServers.rea = {
+  servers.rea.stdio = {
     command = "${rea}/bin/rea";
     args = ["mcp"];
   };

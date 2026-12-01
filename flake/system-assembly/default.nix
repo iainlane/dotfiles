@@ -12,7 +12,7 @@
 }: let
   systemInstances = import ../../lib/system-instances.nix {inherit lib featureResolver;};
   inherit (import ../../lib/channels.nix {inherit inputs;}) channelFor;
-  inherit (import ../../lib/ai/agent-resources.nix {inherit lib featureResolver;}) evalAgentSkills;
+  inherit (import ../../lib/ai/agent-resources.nix {inherit lib featureResolver;}) evalAgentSkills evalMcpServers;
   inherit (config.dotfiles) hosts systems;
 
   consumerConditionType = lib.mkOptionType {
@@ -113,13 +113,17 @@
             inherit (featureResolver.resolveSelection selection) ordered;
           }
           ++ lib.optional (definition.stateVersion != null) {system.stateVersion = definition.stateVersion;};
-        specialArgs =
+        specialArgs = let
+          resources =
+            selection
+            // {
+              specialArgs = moduleArgs // {pkgs = packageSets.primary;};
+            };
+        in
           moduleArgs
           // {
-            agentSkills = evalAgentSkills (selection
-              // {
-                specialArgs = moduleArgs // {pkgs = packageSets.primary;};
-              });
+            agentSkills = evalAgentSkills resources;
+            mcpServers = (evalMcpServers resources).servers;
           };
       });
 

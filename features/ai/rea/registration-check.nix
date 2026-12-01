@@ -6,13 +6,24 @@
   ...
 }: let
   rea = import ./runtime.nix {inherit pkgs;};
-  server = (import ./shared.nix {pkgs-unstable = pkgs;}).dotfiles.ai.bundles.rea.mcpServers.rea;
+  servers =
+    (lib.evalModules {
+      specialArgs.pkgs-unstable = pkgs;
+      modules = [../../../lib/ai/mcp-server-registry.nix ./mcp-servers.nix];
+    }).config.servers;
+  server = servers.rea.stdio;
+  mcp = import ../../../lib/ai/mcp-servers.nix {inherit lib;};
+  mcpServersFor = harness:
+    mcp.forHarness {
+      inherit servers harness;
+      secretFile = _: null;
+      inherit (pkgs) mkMcpRemoteServer;
+    };
   home = import ./home-manager.nix {pkgs-unstable = pkgs;};
   config = {
     catppuccin.accent = "mauve";
     dotfiles = {
       ai = {
-        mcpServers.rea = server;
         skills = {};
         harnesses.crush.skills = {
           globalDirectory = "/home/fixture/.agents/skills";
@@ -20,8 +31,6 @@
         };
         proseLint.enable = false;
       };
-      claudeCode.excludeMcpServers = [];
-      claudeDesktop.excludeMcpServers = [];
       codex.hooks = {};
       opencode.cliConfig = {};
     };
@@ -29,7 +38,7 @@
     xdg.configHome = "/home/fixture/.config";
   };
   args = {
-    inherit config lib pkgs system;
+    inherit config lib pkgs system mcpServersFor;
     inherit inputs;
     pkgs-unstable = pkgs;
     instructions = {};
@@ -49,7 +58,8 @@
     desktop =
       (builtins.fromJSON (builtins.unsafeDiscardStringContext
         (import ../claude-desktop/config-file.nix {
-          inherit config lib pkgs;
+          inherit lib pkgs;
+          servers = mcpServersFor "claude-desktop";
         }).text)).mcpServers.rea;
     pi = (builtins.fromJSON (builtins.unsafeDiscardStringContext (apply ../pi/home-manager.nix).home.file.".pi/agent/mcp.json".text)).mcpServers.rea;
     cli = map toString home.home.packages;

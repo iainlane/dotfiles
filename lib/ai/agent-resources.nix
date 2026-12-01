@@ -3,8 +3,11 @@
 {
   lib,
   featureResolver,
-}: {
-  evalAgentSkills = {
+}: let
+  evalClass = {
+    class,
+    registry,
+  }: {
     context,
     name,
     features,
@@ -12,14 +15,22 @@
     specialArgs,
   }:
     (lib.evalModules {
-      class = "agentSkills";
-      inherit specialArgs;
+      inherit class specialArgs;
       modules =
-        [./skill-registry.nix]
+        [registry]
         ++ featureResolver.modulesFor {
-          class = "agentSkills";
-          inherit context;
+          inherit class context;
           inherit (featureResolver.resolveSelection {inherit context name features excludes;}) ordered;
         };
     }).config;
+in {
+  evalAgentSkills = evalClass {
+    class = "agentSkills";
+    registry = ./skill-registry.nix;
+  };
+
+  evalMcpServers = evalClass {
+    class = "mcpServers";
+    registry = ./mcp-server-registry.nix;
+  };
 }

@@ -207,7 +207,7 @@
     // hostChecks
     // deployChecks
     // managedChecks
-    // lib.getAttrs ["librechat-home-manager" "librechat-bundle-exclusion"] librechatChecks;
+    // lib.getAttrs ["librechat-home-manager" "librechat-mcp-servers"] librechatChecks;
   lazyVm = lib.lazyDerivation {
     derivation = throw "The VM test derivation was forced.";
     passthru.config.requiredFeatures = {

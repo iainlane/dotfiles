@@ -7,22 +7,21 @@
   inherit (pkgs) lib;
   testSupport = pkgs.pi-integration-tests;
   testRoot = "${testSupport}/${testSupport.packageRoot}/dist";
+  mcpServers = lib.genAttrs ["context7" "cloudflare-docs" "nixos" "exa"] (server: {
+    command = "${pkgs.nodejs}/bin/node";
+    args = ["${testRoot}/mcp-fixture.js" server];
+  });
   piArgs = {
     inherit pkgs inputs system modelCatalog;
     pkgs-unstable = pkgs;
+    mcpServersFor = _: mcpServers;
     lib = lib // {inherit (inputs.home-manager.lib) hm;};
     config = {
       catppuccin = {
         accent = "blue";
         flavor = "mocha";
       };
-      dotfiles.ai = {
-        mcpServers = lib.genAttrs ["context7" "cloudflare-docs" "nixos" "exa"] (server: {
-          command = "${pkgs.nodejs}/bin/node";
-          args = ["${testRoot}/mcp-fixture.js" server];
-        });
-        proseLint.enable = true;
-      };
+      dotfiles.ai.proseLint.enable = true;
     };
     defaultModels = modelCatalog.defaults;
     instructions.concatenated = "Pi profile fixture instructions.";
@@ -69,7 +68,7 @@
     inherit pkgs inputs modelCatalog;
     inherit (piArgs) defaultModels instructions;
     inherit (piArgs.config.catppuccin) accent;
-    mcpServers = piArgs.config.dotfiles.ai.mcpServers;
+    inherit mcpServers;
     proseLintEnabled = true;
   };
   bundle = import ./bundle.nix bundleArgs;

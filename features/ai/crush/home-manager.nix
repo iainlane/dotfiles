@@ -5,6 +5,7 @@
   inputs,
   instructions,
   lib,
+  mcpServersFor,
   system,
   ...
 }: let
@@ -21,7 +22,7 @@
   crushConfig = pkgs.writeText "crush.json" (
     builtins.toJSON {
       "$schema" = "https://charm.land/crush.json";
-      mcp = lib.mapAttrs (_name: mkMcpServer) config.dotfiles.ai.mcpServers;
+      mcp = lib.mapAttrs (_name: mkMcpServer) (mcpServersFor "crush");
       options = {
         context_paths = ["~/.config/crush/AGENTS.md"];
         skills_paths = [skillDirectories.globalDirectory];
