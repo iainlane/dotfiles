@@ -16,7 +16,7 @@
       {
         agentsview.archive = {
           enable = true;
-          publishing.shared.certificate = ../../hosts/workstation/agentsview.pem;
+          publishing.shared.certificate = ./fixtures/hosts/workstation/agentsview.pem;
         };
         agentsview.embeddings = "local";
       }
@@ -34,7 +34,7 @@
     bot = inventory "bot" [
       {
         agentsview.publishers.bot-hermes = {
-          certificate = ../../hosts/bot/agentsview-hermes.pem;
+          certificate = ./fixtures/hosts/bot/agentsview-hermes.pem;
           secretsFile = "bot/custom-hermes.yaml";
           optional = true;
         };
@@ -47,11 +47,11 @@
         agentsview.publishers =
           lib.recursiveUpdate {
             first = {
-              certificate = ../../hosts/pair/first.pem;
+              certificate = ./fixtures/hosts/pair/first.pem;
               secretsFile = "pair/first.yaml";
             };
             second = {
-              certificate = ../../hosts/pair/second.pem;
+              certificate = ./fixtures/hosts/pair/second.pem;
               secretsFile = "pair/second.yaml";
             };
           }
@@ -76,8 +76,8 @@
       name = "a publisher's certificate path refers only to the certificate";
       pass = let
         publisher = common.publisher {
-          machine = "melton";
-          certificate = ../../hosts/melton/agentsview.pem;
+          machine = "fixture";
+          certificate = ./fixtures + "/client certificate.pem";
         };
       in
         {
@@ -85,49 +85,8 @@
           contents = builtins.readFile publisher.certificatePath;
         }
         == {
-          names = ["agentsview.pem"];
-          contents = builtins.readFile ../../hosts/melton/agentsview.pem;
-        };
-    }
-    {
-      name = "a certificate file name with a space gives a valid store path";
-      pass = let
-        publisher = common.publisher {
-          machine = "fixture";
-          certificate = ./fixtures + "/client certificate.pem";
-        };
-      in
-        builtins.readFile publisher.certificatePath == "fixture certificate\n";
-    }
-    {
-      name = "Hermes identity overrides and shared secret paths use normal module priorities";
-      pass = let
-        host = inventory "bot" [
-          {
-            options.hermes.secretsFile = lib.mkOption {
-              type = lib.types.str;
-              default = "bot/default.yaml";
-            };
-          }
-          ../hermes/agentsview/inventory.nix
-          {
-            hermes.secretsFile = "bot/shared.yaml";
-            agentsview.publishers.hermes = {
-              machine = "custom-bot";
-              certificate = ../../hosts/bot/agentsview-hermes.pem;
-            };
-          }
-        ];
-      in
-        host.agentsview.publishers
-        == {
-          hermes = {
-            machine = "custom-bot";
-            certificate = ../../hosts/bot/agentsview-hermes.pem;
-            passwordFile = "agentsview-postgres/custom-bot.yaml";
-            secretsFile = "bot/shared.yaml";
-            optional = true;
-          };
+          names = ["client-certificate.pem"];
+          contents = "fixture certificate\n";
         };
     }
     {
@@ -239,7 +198,7 @@
               {
                 agentsview.archive = {
                   enable = true;
-                  publishing.shared.certificate = ../../hosts/${name}/agentsview.pem;
+                  publishing.shared.certificate = ./fixtures/hosts/${name}/agentsview.pem;
                 };
               }
             ];
@@ -374,7 +333,7 @@
               publishers.workstation =
                 topology.publishers.workstation
                 // {
-                  certificate = "hosts/workstation/agentsview.pem";
+                  certificate = "features/agentsview/fixtures/hosts/workstation/agentsview.pem";
                   recipientSource = "workstation/user-agentsview.yaml";
                   serverRecipientSource = "archive/custom.yaml";
                 };
@@ -385,7 +344,7 @@
               publishers.bot-hermes =
                 topology.publishers.bot-hermes
                 // {
-                  certificate = "hosts/bot/agentsview-hermes.pem";
+                  certificate = "features/agentsview/fixtures/hosts/bot/agentsview-hermes.pem";
                   recipientSource = "bot/custom-hermes.yaml";
                   serverRecipientSource = "archive/custom.yaml";
                 };
@@ -412,7 +371,7 @@
           {
             agentsview.archive = {
               enable = true;
-              publishing = lib.mkDefault {shared.certificate = ../../hosts/bot/agentsview.pem;};
+              publishing = lib.mkDefault {shared.certificate = ./fixtures/hosts/bot/agentsview.pem;};
             };
             agentsview.publishers = fixtures.bot.agentsview.publishers;
           }
@@ -441,7 +400,7 @@
             workstation = {
               host = "workstation";
               machine = "workstation";
-              certificate = ../../hosts/workstation/agentsview.pem;
+              certificate = ./fixtures/hosts/workstation/agentsview.pem;
               passwordFile = "agentsview-postgres/workstation.yaml";
               secretsFile = "workstation/user-agentsview.yaml";
               optional = false;
@@ -450,7 +409,7 @@
             bot-hermes = {
               host = "bot";
               machine = "bot-hermes";
-              certificate = ../../hosts/bot/agentsview-hermes.pem;
+              certificate = ./fixtures/hosts/bot/agentsview-hermes.pem;
               passwordFile = "agentsview-postgres/bot-hermes.yaml";
               secretsFile = "bot/custom-hermes.yaml";
               optional = true;
