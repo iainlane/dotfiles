@@ -1,9 +1,9 @@
 # Tooling for the AI harnesses. Each attribute depends only on the package
-# set that this overlay is applied to, and on the stable set for the same
-# system.
+# set that this overlay is applied to, and on the upstream stable set for the
+# same system.
 {
-  flakeContexts,
   inputs,
+  upstreamPackageSetsFor,
 }: final: _prev: let
   harnessTools = import ../lib/ai/harness-tools.nix {pkgs = final;};
   mcpRemote = import ../lib/ai/mcp-remote.nix {
@@ -19,7 +19,7 @@ in {
   # on every channel.
   mcpServerRegistry = import ../lib/ai/mcp-server-definitions.nix {
     inherit inputs;
-    inherit (flakeContexts.${final.stdenv.hostPlatform.system}) pkgs-stable;
+    pkgs-stable = (upstreamPackageSetsFor final).nixpkgs-stable;
     pkgs = final;
   };
 }

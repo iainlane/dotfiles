@@ -357,10 +357,13 @@ complete local recipes use ordinary `callPackage` argument overrides. A
 different source channel or external package input must be selected explicitly.
 
 `upstreamPackageSets` contains the `nixpkgs` and `nixpkgs-stable` package sets
-for the package's system, without this repository's overlays. Overlays read the
-same sets through `flakeContexts`. Take upstream packages from these sets. An
-input's `legacyPackages` reads Nixpkgs configuration and overlays from the
-user's environment during impure evaluation.
+for the package's system, without this repository's overlays. Overlays are
+imported for each system, and an overlay that needs the same sets requests
+`upstreamPackageSetsFor` and calls it with `final`. A nested package set for
+another platform, such as one in `pkgsCross`, gets an evaluation error, not
+another system's sets. Take upstream packages from these sets. An input's
+`legacyPackages` reads Nixpkgs configuration and overlays from the user's
+environment during impure evaluation.
 
 `passthru.tests` exports checks as `<package>-<test>`. `passthru.slowTests`
 exports `legacyPackages.<system>.slowChecks`. The router filters availability

@@ -2,8 +2,8 @@
 # is exposed as `pkgs.<name>`, so a module uses a package defined in this
 # repository just as it uses one from nixpkgs.
 {
-  flakeContexts,
   inputs,
+  upstreamPackageSetsFor,
 }: let
   discovery = import ../lib/discovery.nix {inherit (inputs.nixpkgs) lib;};
   inherit (inputs.nixpkgs) lib;
@@ -18,7 +18,7 @@ in
     # replacement.
     extraArgs = name: let
       argsFile = pkgsDir + "/${name}/args.nix";
-      inherit (flakeContexts.${final.stdenv.hostPlatform.system}) upstreamPackageSets;
+      upstreamPackageSets = upstreamPackageSetsFor final;
     in
       if builtins.pathExists argsFile
       then let arguments = import argsFile; in arguments (builtins.intersectAttrs (builtins.functionArgs arguments) {inherit final inputs prev upstreamPackageSets;})
