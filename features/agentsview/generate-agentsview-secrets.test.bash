@@ -14,8 +14,8 @@ trap 'rm -rf "${test_dir}"' EXIT
 repo="${test_dir}/repo"
 editable_repo="${test_dir}/editable"
 mkdir "${editable_repo}"
-mkdir -p "${repo}/scripts/lib" "${repo}/bin" "${repo}/secrets/ancaster"
-cp "${generator}" "${repo}/scripts/generate-agentsview-secrets.bash"
+mkdir -p "${repo}/features/agentsview" "${repo}/scripts/lib" "${repo}/bin" "${repo}/secrets/ancaster"
+cp "${generator}" "${repo}/features/agentsview/generate-agentsview-secrets.bash"
 cp "${common_library}" "${repo}/scripts/lib/just-common.bash"
 
 cat >"${repo}/secrets/.sops.yaml" <<'EOF'
@@ -185,7 +185,7 @@ chmod +x "${repo}/bin/nix" "${repo}/bin/openssl" "${repo}/bin/sops"
 
 run_generator() {
 	jq 'if env.FAKE_COLLISION == "1" then .hosts.ancaster.publishers["ancaster-hermes"].secretsFile = "ancaster/user-agentsview.yaml" else . end' "${repo}/plan.json" >"${repo}/active-plan.json"
-	AGENTSVIEW_PROVISIONING_PLAN="${repo}/active-plan.json" TMPDIR="${repo}/tmp" PATH="${repo}/bin:${PATH}" bash "${repo}/scripts/generate-agentsview-secrets.bash" --repo-root "${editable_repo}" ancaster "${repo}/secrets"
+	AGENTSVIEW_PROVISIONING_PLAN="${repo}/active-plan.json" TMPDIR="${repo}/tmp" PATH="${repo}/bin:${PATH}" bash "${repo}/features/agentsview/generate-agentsview-secrets.bash" --repo-root "${editable_repo}" ancaster "${repo}/secrets"
 }
 
 mkdir "${repo}/tmp"
@@ -308,14 +308,14 @@ set -e
 [[ "${failure}" != *generated-private-key* ]]
 [[ -z "$(find "${repo}/tmp" -mindepth 1 -print -quit)" ]]
 
-AGENTSVIEW_PROVISIONING_PLAN="${repo}/plan.json" PATH="${repo}/bin:${PATH}" bash "${repo}/scripts/generate-agentsview-secrets.bash" --repo-root "${editable_repo}" archive bonington "${repo}/secrets" >/dev/null
+AGENTSVIEW_PROVISIONING_PLAN="${repo}/plan.json" PATH="${repo}/bin:${PATH}" bash "${repo}/features/agentsview/generate-agentsview-secrets.bash" --repo-root "${editable_repo}" archive bonington "${repo}/secrets" >/dev/null
 yq -e '.agentsview_superuser_password and .agentsview_dashboard_password and .agentsview_auth_token and .agentsview_cursor_secret' "${repo}/secrets/archive/custom-server.yaml" >/dev/null
 yq -e '.agentsview_auth_token and .agentsview_cursor_secret' "${repo}/secrets/bonington/local.yaml" >/dev/null
 [[ ! -e "${repo}/secrets/archive/host-agentsview.yaml" ]]
 [[ ! -e "${editable_repo}/hosts/bonington/agentsview.pem" ]]
 
 set +e
-failure="$(AGENTSVIEW_PROVISIONING_PLAN="${repo}/plan.json" PATH="${repo}/bin:${PATH}" bash "${repo}/scripts/generate-agentsview-secrets.bash" --repo-root "${editable_repo}" unknown "${repo}/secrets" 2>&1)"
+failure="$(AGENTSVIEW_PROVISIONING_PLAN="${repo}/plan.json" PATH="${repo}/bin:${PATH}" bash "${repo}/features/agentsview/generate-agentsview-secrets.bash" --repo-root "${editable_repo}" unknown "${repo}/secrets" 2>&1)"
 status=$?
 set -e
 [[ "${status}" -ne 0 ]]
@@ -325,7 +325,7 @@ set -e
 jq '.hosts.ancaster.publishers.ancaster.passwordFile = "blocked/new.yaml"' "${repo}/plan.json" >"${repo}/blocked-plan.json"
 yq -i '.creation_rules = [{"path_regex": "^blocked/", "key_groups": [{"age": ["age1-operator", "age1-rotated-archive-root"]}]}, {"path_regex": "^blocked/new[.]yaml$", "key_groups": [{"age": ["age1-ancaster-root", "age1-operator", "age1-rotated-archive-root"]}]}] + .creation_rules' "${repo}/secrets/.sops.yaml"
 set +e
-failure="$(AGENTSVIEW_PROVISIONING_PLAN="${repo}/blocked-plan.json" TMPDIR="${repo}/tmp" PATH="${repo}/bin:${PATH}" bash "${repo}/scripts/generate-agentsview-secrets.bash" --repo-root "${editable_repo}" ancaster "${repo}/secrets" 2>&1)"
+failure="$(AGENTSVIEW_PROVISIONING_PLAN="${repo}/blocked-plan.json" TMPDIR="${repo}/tmp" PATH="${repo}/bin:${PATH}" bash "${repo}/features/agentsview/generate-agentsview-secrets.bash" --repo-root "${editable_repo}" ancaster "${repo}/secrets" 2>&1)"
 status=$?
 set -e
 [[ "${status}" -ne 0 ]]
@@ -337,11 +337,11 @@ real_repo="${test_dir}/real-repo"
 real_editable="${test_dir}/real-editable"
 real_secrets="${real_repo}/secrets"
 age_key="${test_dir}/age-key.txt"
-mkdir -p "${real_bin}" "${real_editable}" "${real_secrets}/fixture" "${real_repo}/scripts/lib" "${real_editable}/hosts/fixture"
+mkdir -p "${real_bin}" "${real_editable}" "${real_secrets}/fixture" "${real_repo}/features/agentsview" "${real_repo}/scripts/lib" "${real_editable}/hosts/fixture"
 ln -s "${real_openssl}" "${real_bin}/openssl"
 ln -s "${real_sops}" "${real_bin}/sops"
 ln -s "${real_age_keygen}" "${real_bin}/age-keygen"
-cp "${generator}" "${real_repo}/scripts/generate-agentsview-secrets.bash"
+cp "${generator}" "${real_repo}/features/agentsview/generate-agentsview-secrets.bash"
 cp "${common_library}" "${real_repo}/scripts/lib/just-common.bash"
 
 "${real_age_keygen}" -o "${age_key}" >/dev/null
@@ -398,7 +398,7 @@ run_real_generator() {
 	AGENTSVIEW_PROVISIONING_PLAN="${real_repo}/plan.json" \
 		SOPS_AGE_KEY_FILE="${age_key}" \
 		PATH="${real_bin}:${system_path}" \
-		bash "${real_repo}/scripts/generate-agentsview-secrets.bash" \
+		bash "${real_repo}/features/agentsview/generate-agentsview-secrets.bash" \
 		--repo-root "${real_editable}" fixture "${real_secrets}"
 }
 

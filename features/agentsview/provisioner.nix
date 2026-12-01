@@ -11,7 +11,7 @@
     text = ''
       export AGENTSVIEW_PROVISIONING_PLAN=${planFile}
       export AGENTSVIEW_COMMON_LIBRARY=${../../scripts/lib/just-common.bash}
-      exec ${pkgs.bash}/bin/bash ${../../scripts/generate-agentsview-secrets.bash} "$@"
+      exec ${pkgs.bash}/bin/bash ${./generate-agentsview-secrets.bash} "$@"
     '';
   };
 in {

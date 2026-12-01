@@ -14,8 +14,8 @@
       ];
     }
     ''
-      bash ${../../scripts/generate-agentsview-secrets.test.bash} \
-        ${../../scripts/generate-agentsview-secrets.bash} \
+      bash ${./generate-agentsview-secrets.test.bash} \
+        ${./generate-agentsview-secrets.bash} \
         ${../../scripts/lib/just-common.bash} \
         ${pkgs.openssl}/bin/openssl \
         ${pkgs.sops}/bin/sops \

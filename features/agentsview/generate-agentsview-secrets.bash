@@ -40,8 +40,8 @@
 
 set -euo pipefail
 
-# shellcheck source=scripts/lib/just-common.bash
-source "${AGENTSVIEW_COMMON_LIBRARY:-$(dirname "${BASH_SOURCE[0]}")/lib/just-common.bash}"
+# shellcheck source=../../scripts/lib/just-common.bash
+source "${AGENTSVIEW_COMMON_LIBRARY:-$(dirname "${BASH_SOURCE[0]}")/../../scripts/lib/just-common.bash}"
 
 if [[ "${1:-}" == --help ]]; then
 	echo "usage: generate-agentsview-secrets --repo-root <dotfiles_dir> [host...] <secrets_dir>"
