@@ -2,7 +2,8 @@
 
 Run `herdr` to open a terminal workspace for coding agents. The `ai` feature
 installs [Herdr], configures its agent integrations and enables plugins for
-context usage, model information and annotations.
+context usage, model information and annotations. It also installs the skill
+that Herdr's package ships, so the agents on the host can control Herdr.
 
 Nix manages `config.toml`. Invalid settings fail the build because Herdr would
 otherwise discard the configuration and start with defaults.

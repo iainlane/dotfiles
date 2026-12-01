@@ -18,7 +18,25 @@
 in {
   dotfiles.flakeSystem.includes = [config.dotfiles.features.ai.herdr];
   dotfiles.features.ai.herdr = {
-    checks = [./herdr-check.nix];
+    checks = [
+      ./herdr-check.nix
+      (import ./skill-check.nix {
+        inherit featureResolver;
+        inherit (config.dotfiles) features;
+        guest = config.dotfiles.systems.librechat-guest;
+      })
+    ];
+
+    # The skill that Herdr's package ships, which tells an agent how to use
+    # the `herdr` command.
+    agentSkills = {
+      inputs,
+      system,
+      ...
+    }: {
+      skills.herdr.source.path = "${inputs.llm-agents.packages.${system}.herdr}/share/skills/herdr/herdr";
+    };
+
     includes = [
       (featureResolver.when featureResolver.isLinux [{homeManager = ./home-manager-linux.nix;}])
       (featureResolver.when featureResolver.isDarwin [{homeManager = ./home-manager-darwin.nix;}])
