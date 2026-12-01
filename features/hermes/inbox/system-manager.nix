@@ -1,22 +1,20 @@
 {
   config,
-  inputs,
   lib,
   pkgs,
+  secrets,
   ...
 }: let
   cfg = config.dotfiles.hermes;
   inherit (cfg) inbox;
   package = pkgs.hermes-inbox;
   pythonPackages = pkgs.hermesPythonPackages;
-  inherit (import ../../../lib/sops-keys.nix {inherit lib;}) hasKey;
-  secretsPath = inputs.secrets + "/${inbox.secretsFile}";
-  inboxSecretsAvailable = lib.all (hasKey secretsPath) [
+  secretsPath = secrets.path inbox.secretsFile;
+  inboxSecretsAvailable = lib.all (secrets.hasKey inbox.secretsFile) [
     inbox.apiKeySecret
     inbox.inboxIdSecret
   ];
-  webhookSecretsPath = inputs.secrets + "/${cfg.webhook.secretsFile}";
-  webhookSecretAvailable = hasKey webhookSecretsPath cfg.webhook.secretKey;
+  webhookSecretAvailable = secrets.hasKey cfg.webhook.secretsFile cfg.webhook.secretKey;
   routeScript = "${package}/${pythonPackages.python.sitePackages}/hermes_inbox/route_script.py";
 in {
   config = lib.mkMerge [

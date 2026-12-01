@@ -10,24 +10,34 @@
 # Refusing to evaluate such a machine would leave no way to build the machine
 # that run is meant to prepare. os/nixos/system.nix applies the same policy to
 # the login password.
+#
+# Against the secrets stub (see lib/secrets.nix), sops-nix has no files to
+# check, so both fragments turn off its evaluation-time validation.
 {
   inputs,
   lib,
-}: {
-  mkHomeSopsModule = {hostConfig}: let
-    sshKeyFile = inputs.secrets + "/${hostConfig.name}/user-ssh-key.yaml";
-  in {
-    sops.age.keyFile = "${hostConfig.homeDirectory}/.config/sops/age/keys.txt";
+}: let
+  secrets = import ./secrets.nix {inherit inputs lib;};
 
-    imports = lib.optional (builtins.pathExists sshKeyFile) {
-      sops.secrets.ssh-private-key = {
-        sopsFile = sshKeyFile;
-        path = "${hostConfig.homeDirectory}/.ssh/id_ed25519";
+  validation.sops.validateSopsFiles = lib.mkIf secrets.stub false;
+in {
+  mkHomeSopsModule = {hostConfig}: let
+    sshKeyFile = "${hostConfig.name}/user-ssh-key.yaml";
+  in {
+    imports =
+      [validation]
+      ++ lib.optional (secrets.exists sshKeyFile) {
+        sops.secrets.ssh-private-key = {
+          sopsFile = secrets.path sshKeyFile;
+          path = "${hostConfig.homeDirectory}/.ssh/id_ed25519";
+        };
       };
-    };
+
+    sops.age.keyFile = "${hostConfig.homeDirectory}/.config/sops/age/keys.txt";
   };
 
   systemSopsModule = {
+    imports = [validation];
     sops.age.sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
   };
 

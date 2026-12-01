@@ -23,11 +23,11 @@ in {
     config,
     exposePodman,
     hostConfig,
-    inputs,
     inventoryViews,
     lib,
     pkgs,
     quadlet,
+    secrets,
     serviceNetwork,
     ...
   }: let
@@ -39,7 +39,7 @@ in {
       (import ./publisher-readiness.nix {
         inherit (pusher) optional;
         certificatePresent = pusher.hasCertificate;
-        passwordPresent = builtins.pathExists (inputs.secrets + "/${pusher.passwordFile}");
+        passwordPresent = secrets.exists pusher.passwordFile;
       }).enrol;
     pushers = lib.filterAttrs (_: ready) allPushers;
 
@@ -51,7 +51,7 @@ in {
       (pusher: builtins.readFile pusher.certificatePath)
       (lib.attrValues (lib.filterAttrs (_: pusher: pusher.hasCertificate) pushers));
 
-    secretsFile = inputs.secrets + "/${cfg.secretsFile}";
+    secretsFile = secrets.path cfg.secretsFile;
 
     # Whether some publisher builds a semantic-search index for this
     # database, which decides whether the dashboard also needs a matching
@@ -447,7 +447,7 @@ in {
             '';
           }
           {
-            assertion = builtins.pathExists secretsFile;
+            assertion = secrets.exists cfg.secretsFile;
             message = ''
               The AgentsView server has no ${cfg.secretsFile} in the secrets
               repository. It needs four keys:
@@ -522,13 +522,13 @@ in {
             # whatever the secrets repository currently has.
             // lib.mapAttrs' (_: pusher:
               lib.nameValuePair pusher.passwordSecretName {
-                sopsFile = inputs.secrets + "/${pusher.passwordFile}";
+                sopsFile = secrets.path pusher.passwordFile;
                 key = common.passwordSecret;
               })
             pushers
             // lib.optionalAttrs embeddingsEnabled {
               ${common.embeddings.apiKeySecretName} = {
-                sopsFile = inputs.secrets + "/${common.embeddings.secretsFile}";
+                sopsFile = secrets.path common.embeddings.secretsFile;
                 key = common.embeddings.apiKeySecret;
               };
             };

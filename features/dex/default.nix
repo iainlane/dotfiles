@@ -3,8 +3,8 @@
 #
 # Dex keeps no accounts of its own here. It delegates authentication to GitHub
 # and presents the result over OpenID Connect, which more software speaks than
-# GitHub's own API. Which of those accounts a site serves is decided by the
-# proxy, from the identity Dex returns.
+# GitHub's own API. The proxy decides which of those accounts can use each
+# site, from the identity that Dex returns.
 {config, ...}: {
   dotfiles.features.dex = {
     includes = [config.dotfiles.features.containers];
@@ -12,10 +12,10 @@
     systemManager = {
       config,
       exposePodman,
-      inputs,
       lib,
       pkgs,
       quadlet,
+      secrets,
       ...
     }: let
       cfg = config.dotfiles.dex;
@@ -24,7 +24,7 @@
 
       proxy = config.dotfiles.containers.edgeProxy;
 
-      secretsFile = inputs.secrets + "/${cfg.secretsFile}";
+      secretsFile = secrets.path cfg.secretsFile;
 
       package =
         if cfg.package != null
@@ -176,7 +176,7 @@
             // lib.mapAttrs' (
               name: client:
                 lib.nameValuePair (clientSecretName name) {
-                  sopsFile = inputs.secrets + "/${client.secretsFile}";
+                  sopsFile = secrets.path client.secretsFile;
                   key = client.secretKey;
                 }
             )

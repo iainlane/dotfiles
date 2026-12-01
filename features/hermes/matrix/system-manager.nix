@@ -12,12 +12,12 @@
 # each one sets `key` explicitly to read the shared value.
 {
   config,
-  inputs,
   lib,
+  secrets,
   ...
 }: let
   cfg = config.dotfiles.hermes;
-  matrixSecretsFile = inputs.secrets + "/${cfg.matrix.secretsFile}";
+  matrixSecretsFile = secrets.path cfg.matrix.secretsFile;
   usingRecoveryKey = cfg.matrix.encryption && cfg.matrix.recoveryKeyKey != null;
 
   # With no recovery key in the secrets file, the bot bootstraps cross-signing

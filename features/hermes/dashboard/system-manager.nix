@@ -9,8 +9,8 @@
   config,
   exposePodman,
   hermesBuilders,
-  inputs,
   lib,
+  secrets,
   ...
 }: let
   cfg = config.dotfiles.hermes;
@@ -100,7 +100,7 @@ in {
       };
 
       sops = {
-        secrets.${dashboard.clientSecretKey}.sopsFile = inputs.secrets + "/${dashboard.secretsFile}";
+        secrets.${dashboard.clientSecretKey}.sopsFile = secrets.path dashboard.secretsFile;
 
         templates."hermes-dashboard.env".content = ''
           HERMES_DASHBOARD_OIDC_CLIENT_SECRET=${config.sops.placeholder.${dashboard.clientSecretKey}}

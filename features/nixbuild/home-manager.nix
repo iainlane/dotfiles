@@ -3,6 +3,7 @@
   hostConfig,
   inputs,
   lib,
+  secrets,
   ...
 }: let
   nixbuild = import ../../lib/nixbuild.nix {inherit (inputs.nixpkgs) lib;};
@@ -15,7 +16,7 @@ in {
     }
     (lib.mkIf config.dotfiles.nixbuild.admin {
       sops.secrets.nixbuild-admin-private-key = {
-        sopsFile = inputs.secrets + "/nixbuild-admin.yaml";
+        sopsFile = secrets.path "nixbuild-admin.yaml";
         key = "nixbuild_admin_private_key";
         path = "${hostConfig.homeDirectory}/.ssh/id_ed25519_nixbuild_admin";
       };

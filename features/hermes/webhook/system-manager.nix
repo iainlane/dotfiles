@@ -1,13 +1,13 @@
 {
   config,
-  inputs,
   lib,
+  secrets,
   ...
 }: let
   cfg = config.dotfiles.hermes;
   inherit (cfg) webhook;
-  secretsPath = inputs.secrets + "/${webhook.secretsFile}";
-  available = (import ../../../lib/sops-keys.nix {inherit lib;}).hasKey secretsPath webhook.secretKey;
+  secretsPath = secrets.path webhook.secretsFile;
+  available = secrets.hasKey webhook.secretsFile webhook.secretKey;
   exposed = webhook.expose != null && config.dotfiles.containers.edgeProxy.enable;
 in {
   config = lib.mkMerge [

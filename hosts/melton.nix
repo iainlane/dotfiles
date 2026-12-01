@@ -24,22 +24,22 @@ in {
 
     homeModule = {
       config,
-      inputs,
+      secrets,
       ...
     }: {
       sops.secrets = {
         teamclaude-anthropic-api-key = {
-          sopsFile = inputs.secrets + "/melton/user-teamclaude.yaml";
+          sopsFile = secrets.path "melton/user-teamclaude.yaml";
           key = "anthropic_api_key";
         };
 
         librechat-anthropic-api-key = {
-          sopsFile = inputs.secrets + "/melton/user-librechat.yaml";
+          sopsFile = secrets.path "melton/user-librechat.yaml";
           key = "anthropic_api_key";
         };
 
         openrouter-api-key = {
-          sopsFile = inputs.secrets + "/melton/user-librechat.yaml";
+          sopsFile = secrets.path "melton/user-librechat.yaml";
           key = "openrouter_api_key";
         };
       };

@@ -8,14 +8,14 @@
       config,
       exposePodman,
       hostConfig,
-      inputs,
       lib,
       pkgs,
       quadlet,
+      secrets,
       ...
     }: let
       cfg = config.dotfiles.adsb;
-      secretsFile = inputs.secrets + "/${cfg.secretsFile}";
+      secretsFile = secrets.path cfg.secretsFile;
       ultrafeederEnvFile = config.sops.templates."adsb-ultrafeeder.env".path;
       feederEnvFile = config.sops.templates."adsb-feeders.env".path;
 

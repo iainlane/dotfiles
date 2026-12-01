@@ -4,10 +4,11 @@
   config,
   inputs,
   lib,
+  secrets,
   ...
 }: let
   cfg = config.dotfiles.hermes;
-  hassSecretsFile = inputs.secrets + "/${cfg.homeassistant.secretsFile}";
+  hassSecretsFile = secrets.path cfg.homeassistant.secretsFile;
 in {
   options.dotfiles.hermes.homeassistant.secretsFile = lib.mkOption {
     type = lib.types.str;

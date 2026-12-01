@@ -3,9 +3,9 @@
 # arriving.
 {
   config,
-  inputs,
   lib,
   pkgs,
+  secrets,
   ...
 }: let
   cfg = config.dotfiles.larapaper;
@@ -18,7 +18,7 @@
   backupName = "larapaper";
   unit = "${backupName}-backup";
 
-  secretsFile = inputs.secrets + "/${cfg.backup.secretsFile}";
+  secretsFile = secrets.path cfg.backup.secretsFile;
 
   # Nothing is substituted into the script, so it stays a plain shell file that
   # shellcheck can run over.
@@ -36,7 +36,7 @@ in {
       dotfiles.backups.units = [unit];
 
       assertions = r2Backup.assertions {
-        inherit lib secretsFile;
+        inherit lib secrets;
         secretsPath = cfg.backup.secretsFile;
         subject = "The LaraPaper database and generated images";
       };

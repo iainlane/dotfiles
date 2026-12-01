@@ -12,16 +12,16 @@
     systemManager = {
       config,
       exposePodman,
-      inputs,
       lib,
       pkgs,
       quadlet,
+      secrets,
       ...
     }: let
       cfg = config.dotfiles.matrix;
 
       inherit
-        (import ./builders.nix {inherit config inputs lib pkgs quadlet;})
+        (import ./builders.nix {inherit config lib pkgs quadlet secrets;})
         adminCommands
         image
         matrixContainer

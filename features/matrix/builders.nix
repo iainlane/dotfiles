@@ -1,17 +1,17 @@
 # The homeserver's package, its paths, its generated configuration and the
 # container that runs it. `default.nix` imports this once and wires the results
-# into sops and quadlet, so every value the container and the module both need
-# is derived in one place.
+# into sops and quadlet, so each value that both the container and the module
+# need is derived in one place.
 {
   config,
-  inputs,
   lib,
   pkgs,
   quadlet,
+  secrets,
 }: let
   cfg = config.dotfiles.matrix;
 
-  secretsFile = inputs.secrets + "/${cfg.secretsFile}";
+  secretsFile = secrets.path cfg.secretsFile;
 
   package =
     if cfg.package != null

@@ -4,10 +4,10 @@
 {
   config,
   hermesBuilders,
-  inputs,
   lib,
   pkgs,
   quadlet,
+  secrets,
   ...
 }: let
   cfg = config.dotfiles.hermes;
@@ -26,7 +26,7 @@
     if cfg.signal.package != null
     then cfg.signal.package
     else pkgs.signal-cli;
-  signalSecretsFile = inputs.secrets + "/${cfg.signal.secretsFile}";
+  signalSecretsFile = secrets.path cfg.signal.secretsFile;
   signalImage = mkNixImage cfg.signal.containerName [
     signalCliPackage
     pkgs.coreutils

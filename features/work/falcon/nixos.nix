@@ -1,10 +1,10 @@
 {
   config,
-  inputs,
+  secrets,
   ...
 }: let
-  secretsFile = inputs.secrets + "/${config.networking.hostName}/host-crowdstrike-falcon.yaml";
-  cacheSecretsFile = inputs.secrets + "/crowdstrike/cache.yaml";
+  secretsFile = secrets.path "${config.networking.hostName}/host-crowdstrike-falcon.yaml";
+  cacheSecretsFile = secrets.path "crowdstrike/cache.yaml";
   cachePassword = "falcon-cache-password";
 in {
   services.falcon-sensor = {

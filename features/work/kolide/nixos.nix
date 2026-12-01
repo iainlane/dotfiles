@@ -1,6 +1,7 @@
 {
   inputs,
   config,
+  secrets,
   ...
 }: let
   # This module enables Kolide from upstream's flake and writes the enrolment
@@ -17,7 +18,7 @@
   #
   # - https://github.com/kolide/nix-agent#running-kolide-launcher
   # - https://github.com/kolide/nix-agent#setting-up-your-enrollment-secret
-  secretsFile = inputs.secrets + "/${config.networking.hostName}/host-kolide.yaml";
+  secretsFile = secrets.path "${config.networking.hostName}/host-kolide.yaml";
 in {
   imports = [
     inputs.kolide-launcher.nixosModules.kolide-launcher

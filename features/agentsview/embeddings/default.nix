@@ -16,15 +16,15 @@
   homeManager = {
     config,
     hostInventory,
-    inputs,
     lib,
+    secrets,
     ...
   }: let
     usesOpenRouter = hostInventory.agentsview.embeddings != "local";
   in {
     config.sops = lib.mkIf usesOpenRouter {
       secrets.${common.embeddings.apiKeySecretName} = {
-        sopsFile = inputs.secrets + "/${common.embeddings.secretsFile}";
+        sopsFile = secrets.path common.embeddings.secretsFile;
         key = common.embeddings.apiKeySecret;
       };
 

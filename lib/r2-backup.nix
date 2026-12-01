@@ -144,21 +144,14 @@ in {
   # file.
   assertions = {
     lib,
-    secretsFile,
+    secrets,
     secretsPath,
     subject,
   }: let
-    lines =
-      lib.optionals (builtins.pathExists secretsFile)
-      (lib.splitString "\n" (builtins.readFile secretsFile));
-
-    missing =
-      lib.filter
-      (key: !(lib.any (line: lib.hasPrefix "${key}:" line) lines))
-      credentialKeys;
+    missing = lib.filter (key: !(secrets.hasKey secretsPath key)) credentialKeys;
   in [
     {
-      assertion = builtins.pathExists secretsFile;
+      assertion = secrets.exists secretsPath;
       message = ''
         ${subject} is backed up to Cloudflare R2, and the secrets
         repository has no ${secretsPath}. Create it with these keys, one

@@ -12,16 +12,16 @@
 {
   config,
   hostConfig,
-  inputs,
   lib,
   mcpServers,
   pkgs,
+  secrets,
   ...
 }: let
   mcp = import ../../lib/ai/mcp-servers.nix {inherit lib;};
 
-  secretsPath = secret: inputs.secrets + "/${hostConfig.name}/${secret.file}";
-  available = secret: builtins.pathExists (secretsPath secret);
+  secretsPath = secret: "${hostConfig.name}/${secret.file}";
+  available = secret: secrets.exists (secretsPath secret);
   mcpSecretFile = secret:
     if available secret
     then config.sops.secrets.${secret.key}.path
@@ -52,7 +52,7 @@ in {
     config.dotfiles.ai.harnesses;
 
   sops.secrets =
-    lib.listToAttrs (map (secret: lib.nameValuePair secret.key {sopsFile = secretsPath secret;})
+    lib.listToAttrs (map (secret: lib.nameValuePair secret.key {sopsFile = secrets.path (secretsPath secret);})
       (lib.filter available (mcp.referencedSecrets mcpServers)));
 
   _module.args = {inherit mcpServersFor mcpSecretFile;};

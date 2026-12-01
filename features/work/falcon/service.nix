@@ -3,9 +3,9 @@
 # upstream layout continues to work with the existing service wiring.
 {
   config,
-  inputs,
   lib,
   pkgs,
+  secrets,
   ...
 }: let
   inherit
@@ -19,7 +19,10 @@
     ;
   cfg = config.services.falcon-sensor;
   installDir = "/opt/CrowdStrike";
-  falconSensorPackage = inputs.secrets.packages.${pkgs.stdenv.hostPlatform.system}.falcon;
+  falconSensorPackage =
+    if secrets.stub
+    then pkgs.callPackage ./stub-package.nix {}
+    else secrets.packages.${pkgs.stdenv.hostPlatform.system}.falcon;
 
   # The sensor writes registration state beside its binaries, so staging
   # must preserve files that are absent from the package.

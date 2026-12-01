@@ -8,9 +8,9 @@
 # controller keeps running throughout.
 {
   config,
-  inputs,
   lib,
   pkgs,
+  secrets,
   ...
 }: let
   cfg = config.dotfiles.unifi;
@@ -26,14 +26,10 @@
   envTemplate = "unifi-backup.env";
   apiKeyTemplate = "unifi-backup-api-key.env";
 
-  secretsFile = inputs.secrets + "/${cfg.backup.secretsFile}";
-  apiKeySecretsFile = inputs.secrets + "/${cfg.secretsFile}";
+  secretsFile = secrets.path cfg.backup.secretsFile;
+  apiKeySecretsFile = secrets.path cfg.secretsFile;
 
-  apiKeyPresent =
-    builtins.pathExists apiKeySecretsFile
-    && lib.any
-    (line: lib.hasPrefix "${apiKeySecret}:" line)
-    (lib.splitString "\n" (builtins.readFile apiKeySecretsFile));
+  apiKeyPresent = secrets.hasKey cfg.secretsFile apiKeySecret;
 
   r2Backup = import ../../../lib/r2-backup.nix;
   r2Tool = r2Backup.tool {inherit pkgs;};
@@ -52,7 +48,7 @@ in {
 
       assertions =
         r2Backup.assertions {
-          inherit lib secretsFile;
+          inherit lib secrets;
           secretsPath = cfg.backup.secretsFile;
           subject = "The UniFi controller's configuration";
         }

@@ -20,33 +20,27 @@ in {
 
     systemManager = {
       config,
-      inputs,
       lib,
       pkgs,
       quadlet,
+      secrets,
       ...
     }: let
       cfg = config.dotfiles.larapaper;
       paths = import ./paths.nix;
 
-      secretsFile = inputs.secrets + "/${cfg.secretsFile}";
+      secretsFile = secrets.path cfg.secretsFile;
 
       image = pkgs.larapaper-image;
 
       envTemplate = "larapaper.env";
-
-      secretLines =
-        lib.optionals (builtins.pathExists secretsFile)
-        (lib.splitString "\n" (builtins.readFile secretsFile));
     in {
       imports = [./options.nix];
 
       config = {
         assertions = [
           {
-            assertion =
-              builtins.pathExists secretsFile
-              && lib.any (line: lib.hasPrefix "${cfg.appKeyKey}:" line) secretLines;
+            assertion = secrets.hasKey cfg.secretsFile cfg.appKeyKey;
             message = ''
               The sops file ${cfg.secretsFile} is missing from the secrets
               repository, or it has no ${cfg.appKeyKey}. Create it with this

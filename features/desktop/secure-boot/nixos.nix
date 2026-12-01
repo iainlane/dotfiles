@@ -3,10 +3,11 @@
   config,
   pkgs,
   inputs,
+  secrets,
   ...
 }: let
   cfg = config.dotfiles.secureBoot;
-  secretsFile = inputs.secrets + "/${config.networking.hostName}/host-secure-boot.yaml";
+  secretsFile = secrets.path "${config.networking.hostName}/host-secure-boot.yaml";
 in {
   disabledModules = [
     "system/boot/systemd/tpm2.nix"

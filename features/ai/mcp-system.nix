@@ -3,10 +3,10 @@
 # modules receive `mcpServersFor`, as Home Manager modules do (see ./mcp.nix).
 {
   hostConfig,
-  inputs,
   lib,
   mcpServers,
   pkgs,
+  secrets,
   ...
 }: let
   mcp = import ../../lib/ai/mcp-servers.nix {inherit lib;};
@@ -17,7 +17,7 @@
   # this repository sets that option, so it keeps sops-nix's default of
   # `xdg.configHome` plus `sops-nix/secrets`.
   secretFile = secret:
-    if builtins.pathExists (inputs.secrets + "/${hostConfig.name}/${secret.file}")
+    if secrets.exists "${hostConfig.name}/${secret.file}"
     then "${hostConfig.homeDirectory}/.config/sops-nix/secrets/${secret.key}"
     else null;
 in {

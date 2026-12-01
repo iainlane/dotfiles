@@ -3,8 +3,8 @@
 # environment.
 {
   config,
-  inputs,
   lib,
+  secrets,
   ...
 }: let
   cfg = config.dotfiles.hermes;
@@ -15,7 +15,7 @@ in {
         lib.mapAttrs' (
           _: sopsKey:
             lib.nameValuePair sopsKey {
-              sopsFile = inputs.secrets + "/${cfg.secretEnvFile}";
+              sopsFile = secrets.path cfg.secretEnvFile;
             }
         )
         cfg.secretEnv;

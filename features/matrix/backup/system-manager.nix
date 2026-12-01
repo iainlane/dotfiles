@@ -6,9 +6,9 @@
 # archives, encrypts and uploads what it finds there.
 {
   config,
-  inputs,
   lib,
   pkgs,
+  secrets,
   ...
 }: let
   cfg = config.dotfiles.matrix;
@@ -25,7 +25,7 @@
     runtimeInputs = [pkgs.coreutils];
     text = builtins.readFile ./backup.bash;
   };
-  secretsFile = inputs.secrets + "/${cfg.backup.secretsFile}";
+  secretsFile = secrets.path cfg.backup.secretsFile;
 in {
   imports = [../../../lib/backup-resources.nix];
 
@@ -34,7 +34,7 @@ in {
     dotfiles.backups.units = [unit];
 
     assertions = r2Backup.assertions {
-      inherit lib secretsFile;
+      inherit lib secrets;
       secretsPath = cfg.backup.secretsFile;
       subject = "The Continuwuity database";
     };

@@ -12,7 +12,6 @@
 {
   config,
   featureResolver,
-  inputs,
   lib,
   topology,
 }: let
@@ -241,6 +240,7 @@ in {
     inventoryViews,
     lib,
     pkgs,
+    secrets,
     ...
   }: let
     inherit (hostConfig) name;
@@ -281,8 +281,7 @@ in {
       {
         assertions = [
           {
-            assertion =
-              builtins.pathExists (inputs.secrets + "/${inventory.archive.secretsFile}");
+            assertion = secrets.exists inventory.archive.secretsFile;
             message = ''
               ${name} keeps an archive of its agent sessions. AgentsView
               generates its auth token and cursor secret at the first start,
@@ -318,7 +317,7 @@ in {
           }
           {
             assertion =
-              builtins.pathExists (inputs.secrets + "/${identity.passwordFile}")
+              secrets.exists identity.passwordFile
               && identity.hasCertificate;
             message = ''
               ${name} pushes its agent sessions, so it also needs a
@@ -344,7 +343,7 @@ in {
       {
         sops = {
           secrets = let
-            userSecrets = inputs.secrets + "/${inventory.archive.secretsFile}";
+            userSecrets = secrets.path inventory.archive.secretsFile;
           in {
             ${common.authTokenSecret}.sopsFile = userSecrets;
             ${common.cursorSecret}.sopsFile = userSecrets;
@@ -386,12 +385,12 @@ in {
       (lib.mkIf (syncing && haveServer) {
         sops.secrets = {
           ${passwordSecretName} = {
-            sopsFile = inputs.secrets + "/${identity.passwordFile}";
+            sopsFile = secrets.path identity.passwordFile;
             key = common.passwordSecret;
           };
 
           ${common.privateKeySecret} = {
-            sopsFile = inputs.secrets + "/${inventory.archive.secretsFile}";
+            sopsFile = secrets.path inventory.archive.secretsFile;
             mode = "0400";
           };
         };

@@ -1,22 +1,17 @@
-# The default MCP server set the agent can call: Exa, Cloudflare, Context7 and
-# a local mcp-nixos.
+# The default set of MCP servers that the agent can call: Exa, Cloudflare,
+# Context7 and a local mcp-nixos.
 {
   config,
-  inputs,
   lib,
   pkgs-unstable,
+  secrets,
   ...
 }: let
   inherit (pkgs-unstable.mcpServerRegistry) servers serverPackages;
   localNames = ["git" "nixos"];
   cfg = config.dotfiles.hermes;
   remoteServers = import ../../../lib/ai/mcp-remote-servers.nix;
-  hasKey = key:
-    cfg.secretEnvFile
-    != null
-    && (import ../../../lib/sops-keys.nix {inherit lib;}).hasKey
-    (inputs.secrets + "/${cfg.secretEnvFile}")
-    key;
+  hasKey = key: cfg.secretEnvFile != null && secrets.hasKey cfg.secretEnvFile key;
   tokens = lib.filterAttrs (_: hasKey) cfg.mcp.tokens;
   tokenTakers = lib.filterAttrs (_: server: server ? token) remoteServers;
   unknownTokens = lib.subtractLists (lib.attrNames tokenTakers) (lib.attrNames cfg.mcp.tokens);

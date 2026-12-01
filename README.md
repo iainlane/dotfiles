@@ -391,6 +391,22 @@ chmod 600 ~/.config/sops/age/keys.txt
 
 The private key material must never be committed or added to the Nix store.
 
+### Evaluating without the secrets repository
+
+Modules read the `secrets` input only through the `secrets` argument from
+`lib/secrets.nix`. To evaluate or build without access to the [dotfiles-secrets]
+repository, pass the stub in `flake/secrets-stub` in its place:
+
+```sh
+nix build --override-input secrets ./flake/secrets-stub .#…
+```
+
+Against the stub, every secrets file and key counts as present, sops-nix skips
+its evaluation-time check of each file, and the Falcon module installs a fake
+sensor. Each host then has the configuration that it would have with all of its
+secrets. Its sops manifests refer to files that do not exist, so it cannot be
+activated.
+
 [age]: https://github.com/FiloSottile/age
 [dotfiles-secrets]: https://github.com/iainlane/dotfiles-secrets
 [sops-nix]: https://github.com/Mic92/sops-nix

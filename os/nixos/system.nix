@@ -1,15 +1,16 @@
 {
   config,
-  inputs,
   lib,
   pkgs,
   pkgs-stable,
   pkgs-unstable,
+  secrets,
   username,
   hostConfig,
   ...
 }: let
-  secretsFile = inputs.secrets + "/${hostConfig.name}/host-user-password.yaml";
+  secretsPath = "${hostConfig.name}/host-user-password.yaml";
+  secretsFile = secrets.path secretsPath;
   stableEnvfs = pkgs-stable.envfs;
 
   # A machine that has not been through `scripts/generate-user-secrets.bash`
@@ -17,7 +18,7 @@
   # that it can be built. Until then the account has no password, and the user
   # can log in only over SSH with a key. lib/sops.nix follows the same rule for
   # the other per-host secrets.
-  havePassword = builtins.pathExists secretsFile;
+  havePassword = secrets.exists secretsPath;
 in {
   boot = {
     loader = {

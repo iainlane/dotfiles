@@ -82,6 +82,7 @@ in rec {
     {
       inherit inputs hostConfig hostInventory inventoryViews modelCatalog systems;
       inherit (hostConfig) system flakePath;
+      secrets = import ./secrets.nix {inherit inputs lib;};
       defaultModels = modelCatalog.defaults;
       pkgs-stable = channel.stable;
       pkgs-unstable = channel.unstable;

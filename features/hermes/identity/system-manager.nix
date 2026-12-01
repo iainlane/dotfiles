@@ -1,16 +1,16 @@
 {
   config,
   hermesBuilders,
-  inputs,
   lib,
   pkgs,
+  secrets,
   ...
 }: let
   cfg = config.dotfiles.hermes;
   inherit (cfg) identity;
   inherit (hermesBuilders) hermesHomeVolume;
-  secretsPath = inputs.secrets + "/${identity.secretsFile}";
-  available = (import ../../../lib/sops-keys.nix {inherit lib;}).hasKey secretsPath identity.secretKey;
+  secretsPath = secrets.path identity.secretsFile;
+  available = secrets.hasKey identity.secretsFile identity.secretKey;
   home = "/home/hermes";
   privateKey = ".ssh/id_ed25519";
   publicKey = "${privateKey}.pub";

@@ -16,10 +16,10 @@ in {
 
     systemManager = {
       config,
-      inputs,
       lib,
       pkgs,
       quadlet,
+      secrets,
       serviceNetwork,
       ...
     }: let
@@ -34,8 +34,8 @@ in {
         then cfg.package
         else pkgs.caddy;
 
-      secretsFile = inputs.secrets + "/${cfg.secretsFile}";
-      authSecretsFile = inputs.secrets + "/${cfg.auth.secretsFile}";
+      secretsFile = secrets.path cfg.secretsFile;
+      authSecretsFile = secrets.path cfg.auth.secretsFile;
 
       configPath = "/etc/caddy/config.json";
       originPullCaPath = "/etc/caddy/origin-pull-ca.pem";

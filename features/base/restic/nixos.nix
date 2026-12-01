@@ -1,9 +1,9 @@
 {
   config,
-  inputs,
+  secrets,
   ...
 }: let
-  secretsFile = inputs.secrets + "/${config.networking.hostName}/host-borgmatic.yaml";
+  secretsFile = secrets.path "${config.networking.hostName}/host-borgmatic.yaml";
 in {
   imports = [../../../lib/backup-resources.nix];
 

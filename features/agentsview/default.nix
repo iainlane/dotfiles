@@ -2,7 +2,6 @@
   config,
   featureResolver,
   hostInventories,
-  inputs,
   lib,
   ...
 }: let
@@ -14,7 +13,7 @@ in {
     inventoryViews.agentsview = topology.viewFor;
     flakeSystem.includes = [config.dotfiles.features.agentsview];
     features = {
-      agentsview = import ./client.nix {inherit config featureResolver inputs lib topology;};
+      agentsview = import ./client.nix {inherit config featureResolver lib topology;};
       agentsview-server = import ./server.nix {inherit config lib;};
     };
   };

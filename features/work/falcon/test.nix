@@ -8,7 +8,7 @@ pkgs.testers.runNixOSTest {
 
   nodes.machine = {lib, ...}: {
     imports = [./service.nix];
-    _module.args.inputs = inputs;
+    _module.args.secrets = import ../../../lib/secrets.nix {inherit inputs lib;};
 
     boot.kernelPackages = kernelPackages;
     networking.useDHCP = false;

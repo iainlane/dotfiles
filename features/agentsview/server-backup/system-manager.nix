@@ -2,9 +2,9 @@
 # driven by a systemd timer, with a timed check that they are arriving.
 {
   config,
-  inputs,
   lib,
   pkgs,
+  secrets,
   ...
 }: let
   cfg = config.dotfiles.agentsviewServer;
@@ -26,7 +26,7 @@
     runtimeInputs = with pkgs; [coreutils podman pv r2Tool];
     text = builtins.readFile ./backup-r2.bash;
   };
-  secretsFile = inputs.secrets + "/${cfg.backup.secretsFile}";
+  secretsFile = secrets.path cfg.backup.secretsFile;
 in {
   imports = [../../../lib/backup-resources.nix];
 
@@ -36,7 +36,7 @@ in {
       dotfiles.backups.units = ["agentsview-backup"];
 
       assertions = r2Backup.assertions {
-        inherit lib secretsFile;
+        inherit lib secrets;
         secretsPath = cfg.backup.secretsFile;
         subject = "The AgentsView session database";
       };

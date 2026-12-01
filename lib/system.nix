@@ -19,6 +19,7 @@ in {
     modelCatalog,
   }: {
     inherit inputs hostConfig hostInventory inventoryViews username modelCatalog;
+    secrets = import ./secrets.nix {inherit inputs lib;};
     defaultModels = modelCatalog.defaults;
     pkgs-stable = channel.stable;
     pkgs-unstable = channel.unstable;

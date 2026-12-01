@@ -1,11 +1,11 @@
 {
   hostConfig,
-  inputs,
+  secrets,
   username,
   ...
 }: {
   sops = {
-    defaultSopsFile = inputs.secrets + "/nixbuild.yaml";
+    defaultSopsFile = secrets.path "nixbuild.yaml";
     secrets = {
       nixbuild-builder-private-key = {
         key = "nixbuild_private_key";

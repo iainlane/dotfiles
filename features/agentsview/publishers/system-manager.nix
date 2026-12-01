@@ -1,19 +1,18 @@
 {
   config,
   hostInventory,
-  inputs,
   inventoryViews,
   lib,
+  secrets,
   ...
 }: let
   common = import ../common.nix {inherit lib;};
-  inherit ((import ../../../lib/sops-keys.nix {inherit lib;})) hasKey;
   inherit (inventoryViews.agentsview) server;
 
   describe = name: declaration: let
     identity = common.publisher declaration;
-    passwordPath = inputs.secrets + "/${identity.passwordFile}";
-    keyPath = inputs.secrets + "/${identity.secretsFile}";
+    passwordPath = secrets.path identity.passwordFile;
+    keyPath = secrets.path identity.secretsFile;
   in {
     inherit identity passwordPath keyPath;
     passwordSecret = "${name}_agentsview_password";
@@ -22,10 +21,10 @@
     ready =
       (import ../publisher-readiness.nix {
         inherit (identity) optional;
-        keyPresent = hasKey keyPath common.privateKeySecret;
+        keyPresent = secrets.hasKey identity.secretsFile common.privateKeySecret;
         serverPresent = server != null;
         certificatePresent = identity.hasCertificate;
-        passwordPresent = builtins.pathExists passwordPath;
+        passwordPresent = secrets.exists identity.passwordFile;
       }).activate;
   };
 

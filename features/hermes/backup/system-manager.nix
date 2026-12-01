@@ -4,13 +4,13 @@
 {
   config,
   hermesBuilders,
-  inputs,
   lib,
   pkgs,
+  secrets,
   ...
 }: let
   cfg = config.dotfiles.hermes;
-  secretsFile = inputs.secrets + "/${cfg.backup.secretsFile}";
+  secretsFile = secrets.path cfg.backup.secretsFile;
   inherit (hermesBuilders) hermesStateVolume;
   r2Backup = import ../../../lib/r2-backup.nix;
   r2Tool = r2Backup.tool {inherit pkgs;};
@@ -53,7 +53,7 @@ in {
       dotfiles.backups.units = ["hermes-backup"];
 
       assertions = r2Backup.assertions {
-        inherit lib secretsFile;
+        inherit lib secrets;
         secretsPath = cfg.backup.secretsFile;
         subject = "The Hermes agent's state";
       };
