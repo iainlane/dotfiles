@@ -48,25 +48,10 @@
     cfg = config.dotfiles.agentsview;
     usesOpenRouter = hostInventory.agentsview.embeddings != "local";
     inherit (pkgs) agentsview;
-    probe = lib.escapeShellArgs ([
-        "${pkgs.python3}/bin/python3"
-        "${./local/check.py}"
-        "--endpoint"
-        (lib.removeSuffix "/v1" common.embeddings.backends.local.endpoint)
-        "--model"
-        common.embeddings.defaultModel.name
-        "--dimension"
-        (toString common.embeddings.defaultModel.dimension)
-      ]
-      ++ lib.optional config.dotfiles.inference.ollama.requireAcceleration "--require-acceleration");
   in {
     config = {
       systemd.user.services.agentsview-embed = {
-        Unit = {
-          Description = "Build the AgentsView semantic-search embedding index";
-          After = lib.optional (!usesOpenRouter) "ollama-model-loader.service";
-          Requires = lib.optional (!usesOpenRouter) "ollama-model-loader.service";
-        };
+        Unit.Description = "Build the AgentsView semantic-search embedding index";
 
         Service =
           {
@@ -76,9 +61,6 @@
           }
           // lib.optionalAttrs usesOpenRouter {
             EnvironmentFile = config.sops.templates.${envTemplate}.path;
-          }
-          // lib.optionalAttrs (!usesOpenRouter) {
-            ExecStartPre = probe;
           };
       };
 

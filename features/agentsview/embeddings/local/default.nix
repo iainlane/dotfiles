@@ -17,7 +17,12 @@ in {
     inventory = {lib, ...}: {agentsview.embeddings = lib.mkForce "local";};
     checks = [./probe-check.nix (import ./gates-check.nix {inherit features featureResolver;})];
     includes = [
-      (featureResolver.when featureResolver.isLinux [{checks = ./host-check.nix;}])
+      (featureResolver.when featureResolver.isLinux [
+        {
+          checks = ./host-check.nix;
+          homeManager = ./systemd.nix;
+        }
+      ])
       features.agentsview.embeddings
       features.inference.ollama
     ];
