@@ -30,7 +30,7 @@ class VersionPolicyTest(unittest.TestCase):
                         )
                         with self.assertRaises(module[failure]) as caught:
                             module[inspect](target, Path(temporary) / "cache")
-                        self.assertEqual(caught.exception.reason, "format")
+                        self.assertEqual(caught.exception.reason, "malformed")
 
 
 if __name__ == "__main__":
