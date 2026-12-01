@@ -24,7 +24,7 @@ in {
     secretsFile = lib.mkOption {
       type = lib.types.str;
       default = "${hostConfig.name}/host-adsb.yaml";
-      example = "ancaster/host-adsb.yaml";
+      example = "<host>/host-adsb.yaml";
       description = ''
         Path, relative to the `secrets` flake input, of the sops file
         containing `latitude`, `longitude`, `altitude`, `piaware_feeder_id`,
@@ -32,11 +32,11 @@ in {
         services, so this file is encrypted to the host key.
 
         The default puts the file in the host's own directory. A path outside
-        one is allowed too, and ancaster uses `adsb.yaml` at the root of the
-        secrets repository: the values describe where the aerial is and which
-        aggregator accounts the feeds belong to, so moving the receiver to
-        another machine reuses the same file. Every host pointed at a shared
-        file has to be among its sops recipients.
+        it is allowed too, such as `adsb.yaml` at the root of the secrets
+        repository. The values describe where the aerial is and which
+        aggregator accounts the feeds belong to, so a shared file lets the
+        receiver move to another machine with the same values. Every host
+        that uses a shared file has to be among its sops recipients.
       '';
     };
 

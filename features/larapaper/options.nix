@@ -11,7 +11,7 @@ in {
     secretsFile = lib.mkOption {
       type = lib.types.str;
       default = "${hostConfig.name}/host-larapaper.yaml";
-      example = "ancaster/host-larapaper.yaml";
+      example = "<host>/host-larapaper.yaml";
       description = ''
         Path, relative to the `secrets` flake input, of the sops file
         containing the Laravel application key. LaraPaper runs as a system

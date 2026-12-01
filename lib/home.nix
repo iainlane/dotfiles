@@ -12,15 +12,14 @@
   inherit (import ./channels.nix {inherit inputs;}) channelFor;
 
   # The unstable home-manager modules grafted on by
-  # features/ai/unstable-hm-modules.nix and features/desktop/voxtype are
-  # written against unstable's `lib.hm`, which has helpers (such as
-  # `generators.mkDAGOrderedJsonFormat`) that the stable channel's `lib.hm`
-  # does not yet have. Build an extended lib whose `lib.hm` comes from
-  # unstable and hand it to the home-manager modules on stable hosts through
-  # the special args, so both the embedded and standalone configurations
-  # receive it. Special args take precedence over the home-manager module's
-  # own `lib`, so the extended lib replaces it without rebuilding the stable
-  # source.
+  # Home Manager modules on every host get unstable's `lib.hm`, which has
+  # helpers (such as `generators.mkDAGOrderedJsonFormat`) that the stable
+  # channel's `lib.hm` does not yet have. On a stable host, extend the stable
+  # lib with unstable's `lib.hm` and pass it to the home-manager modules
+  # through the special args, so both the embedded and standalone
+  # configurations receive it. Special args take precedence over the
+  # home-manager module's own `lib`, so the extended lib replaces it without
+  # rebuilding the stable source.
   unstableHmLib = pkgs-stable:
     pkgs-stable.lib.extend (
       self: super: let

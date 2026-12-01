@@ -1,7 +1,7 @@
-# The message of the day for each University of Nottingham hall of residence a
-# host can be named after. `dotfiles.halls` in flake/host-assembly/assembly.nix publishes this
-# table and a host record reads its own entry, so the keys are the host names,
-# which are the file names under `hosts/`.
+# A message of the day for each University of Nottingham hall of residence,
+# keyed by the hall's name. `dotfiles.halls` in
+# flake/host-assembly/assembly.nix publishes this table. A host named after a
+# hall sets its `motd` from that hall's entry.
 {
   ancaster = ''
     Ancaster Hall is named after a Lincolnshire village most people have driven

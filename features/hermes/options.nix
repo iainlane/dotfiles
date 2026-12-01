@@ -39,7 +39,7 @@ in {
     profilePicture = lib.mkOption {
       type = with lib.types; nullOr path;
       default = null;
-      example = lib.literalExpression "./hosts/ancaster/godfrey";
+      example = lib.literalExpression "./hosts/<host>/profile-picture.png";
       description = "Image file or directory of images to use as the agent's profile picture on supported messaging platforms.";
     };
 
@@ -112,7 +112,7 @@ in {
     secretEnvFile = lib.mkOption {
       type = with lib.types; nullOr str;
       default = null;
-      example = "ancaster/user-hermes.yaml";
+      example = "<host>/user-hermes.yaml";
       description = "Path, relative to the `secrets` input, of the sops file backing `secretEnv`.";
     };
 

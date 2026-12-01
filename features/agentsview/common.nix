@@ -46,7 +46,8 @@
     + "&sslcert=${lib.escapeURL certificate}&sslkey=${lib.escapeURL key}";
   # The embedding provider that builds and queries the semantic-search index,
   # shared by every publisher that builds one and by the dashboard that
-  # queries them. Model choice matches Hermes' LCM (`hosts/ancaster.nix`):
+  # queries them. It uses the same model as Hermes's LCM, which a host sets in
+  # `dotfiles.hermes.embeddings.model`:
   # `baai/bge-m3` embeds at 1024 dimensions and is multilingual. The
   # fingerprint AgentsView stores a generation under comes from this model
   # name and dimension alone, not from which server answers to it, so a

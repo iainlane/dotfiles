@@ -55,7 +55,7 @@
 
           secretsFile = lib.mkOption {
             type = lib.types.str;
-            example = "ancaster/host-oauth2-proxy.yaml";
+            example = "<host>/host-oauth2-proxy.yaml";
             description = ''
               Path, relative to the `secrets` flake input, of the sops file
               containing this client's secret. The secret belongs to the
