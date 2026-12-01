@@ -1,5 +1,4 @@
 {
-  inputs,
   lib,
   pkgs,
   ...
@@ -17,7 +16,7 @@
       {
         agentsview.archive = {
           enable = true;
-          publish = true;
+          publishing.shared.certificate = ../../hosts/workstation/agentsview.pem;
         };
         agentsview.embeddings = "local";
       }
@@ -35,7 +34,7 @@
     bot = inventory "bot" [
       {
         agentsview.publishers.bot-hermes = {
-          certificate = "hosts/bot/agentsview-hermes.pem";
+          certificate = ../../hosts/bot/agentsview-hermes.pem;
           secretsFile = "bot/custom-hermes.yaml";
           optional = true;
         };
@@ -48,11 +47,11 @@
         agentsview.publishers =
           lib.recursiveUpdate {
             first = {
-              certificate = "hosts/pair/first.pem";
+              certificate = ../../hosts/pair/first.pem;
               secretsFile = "pair/first.yaml";
             };
             second = {
-              certificate = "hosts/pair/second.pem";
+              certificate = ../../hosts/pair/second.pem;
               secretsFile = "pair/second.yaml";
             };
           }
@@ -76,9 +75,9 @@
     {
       name = "a publisher's certificate path refers only to the certificate";
       pass = let
-        publisher = common.publisher inputs {
+        publisher = common.publisher {
           machine = "melton";
-          certificate = "hosts/melton/agentsview.pem";
+          certificate = ../../hosts/melton/agentsview.pem;
         };
       in
         {
@@ -93,9 +92,9 @@
     {
       name = "a certificate file name with a space gives a valid store path";
       pass = let
-        publisher = common.publisher {self = ./fixtures;} {
+        publisher = common.publisher {
           machine = "fixture";
-          certificate = "client certificate.pem";
+          certificate = ./fixtures + "/client certificate.pem";
         };
       in
         builtins.readFile publisher.certificatePath == "fixture certificate\n";
@@ -113,7 +112,10 @@
           ../hermes/agentsview/inventory.nix
           {
             hermes.secretsFile = "bot/shared.yaml";
-            agentsview.publishers.hermes.machine = "custom-bot";
+            agentsview.publishers.hermes = {
+              machine = "custom-bot";
+              certificate = ../../hosts/bot/agentsview-hermes.pem;
+            };
           }
         ];
       in
@@ -121,7 +123,7 @@
         == {
           hermes = {
             machine = "custom-bot";
-            certificate = "hosts/bot/agentsview-hermes.pem";
+            certificate = ../../hosts/bot/agentsview-hermes.pem;
             passwordFile = "agentsview-postgres/custom-bot.yaml";
             secretsFile = "bot/shared.yaml";
             optional = true;
@@ -237,7 +239,7 @@
               {
                 agentsview.archive = {
                   enable = true;
-                  publish = true;
+                  publishing.shared.certificate = ../../hosts/${name}/agentsview.pem;
                 };
               }
             ];
@@ -372,6 +374,7 @@
               publishers.workstation =
                 topology.publishers.workstation
                 // {
+                  certificate = "hosts/workstation/agentsview.pem";
                   recipientSource = "workstation/user-agentsview.yaml";
                   serverRecipientSource = "archive/custom.yaml";
                 };
@@ -382,6 +385,7 @@
               publishers.bot-hermes =
                 topology.publishers.bot-hermes
                 // {
+                  certificate = "hosts/bot/agentsview-hermes.pem";
                   recipientSource = "bot/custom-hermes.yaml";
                   serverRecipientSource = "archive/custom.yaml";
                 };
@@ -408,11 +412,11 @@
           {
             agentsview.archive = {
               enable = true;
-              publish = lib.mkDefault true;
+              publishing = lib.mkDefault {shared.certificate = ../../hosts/bot/agentsview.pem;};
             };
             agentsview.publishers = fixtures.bot.agentsview.publishers;
           }
-          {agentsview.archive.publish = lib.mkForce false;}
+          {agentsview.archive.publishing = lib.mkForce {local = {};};}
         ];
       in
         (aggregate {
@@ -424,7 +428,7 @@
     {
       name = "server-only hosts and all declared publishers form one topology";
       pass =
-        topology
+        removeAttrs topology ["viewFor"]
         == {
           hosts = lib.mapAttrs (_: value: value.agentsview) fixtures;
           server = {
@@ -437,7 +441,7 @@
             workstation = {
               host = "workstation";
               machine = "workstation";
-              certificate = "hosts/workstation/agentsview.pem";
+              certificate = ../../hosts/workstation/agentsview.pem;
               passwordFile = "agentsview-postgres/workstation.yaml";
               secretsFile = "workstation/user-agentsview.yaml";
               optional = false;
@@ -446,7 +450,7 @@
             bot-hermes = {
               host = "bot";
               machine = "bot-hermes";
-              certificate = "hosts/bot/agentsview-hermes.pem";
+              certificate = ../../hosts/bot/agentsview-hermes.pem;
               passwordFile = "agentsview-postgres/bot-hermes.yaml";
               secretsFile = "bot/custom-hermes.yaml";
               optional = true;
@@ -454,6 +458,33 @@
             };
           };
           embeddings = true;
+        };
+    }
+    {
+      name = "each host's view contains its own publishers, and the server's view contains every publisher";
+      pass =
+        lib.genAttrs ["archive" "bot" "work" "workstation"] topology.viewFor
+        == {
+          archive = {
+            inherit (topology) server embeddings;
+            publishers = {};
+            pushers = topology.publishers;
+          };
+          bot = {
+            inherit (topology) server embeddings;
+            publishers = {inherit (topology.publishers) bot-hermes;};
+            pushers = {};
+          };
+          work = {
+            inherit (topology) server embeddings;
+            publishers = {};
+            pushers = {};
+          };
+          workstation = {
+            inherit (topology) server embeddings;
+            publishers = {inherit (topology.publishers) workstation;};
+            pushers = {};
+          };
         };
     }
     {

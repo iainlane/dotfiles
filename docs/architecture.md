@@ -253,7 +253,10 @@ for the host that receives it.
 AgentsView declares ordinary archives, additional publishers and an optional
 server. Work contributes the ordinary archive's local-only policy. Hermes
 contributes its independently selected publisher. Shared identity and credential
-paths are configured in inventory and forwarded into runtime options.
+paths are configured in inventory and forwarded into runtime options. An archive
+stays local unless its host declares `archive.publishing.shared.certificate`,
+and each publisher declares its own certificate. Runtime modules receive their
+host's part of the topology through `inventoryViews.agentsview`.
 
 The normalised topology supplies client configuration, server roles and trust,
 embedding requirements and provisioning. Local-only archives need no server;

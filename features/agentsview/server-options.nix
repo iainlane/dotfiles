@@ -1,8 +1,6 @@
 # The options of the shared archive database and dashboard.
-{
-  common,
-  topology,
-}: {
+{common}: {
+  hostInventory,
   lib,
   options,
   ...
@@ -13,7 +11,7 @@ in {
     domain = lib.mkOption {
       type = lib.types.str;
       readOnly = true;
-      default = topology.server.domain;
+      default = hostInventory.agentsview.server.domain;
       example = "pg.example.com";
       description = ''
         The domain the database answers to. It must resolve to this host
@@ -59,7 +57,7 @@ in {
     secretsFile = lib.mkOption {
       type = lib.types.str;
       readOnly = true;
-      default = topology.server.secretsFile;
+      default = hostInventory.agentsview.server.secretsFile;
       description = ''
         The file in the secrets repository containing the secrets of this
         machine. It needs four keys:

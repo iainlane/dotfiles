@@ -24,11 +24,12 @@ list. Each integration's `secretsFile` option defaults to
   volume. SSH signatures for commits and tags are enabled by default.
 - `agentsview`: configure an AgentsView server and generate a client certificate
   for the machine name `<host>-hermes`. Commit its public certificate as
-  `hosts/<host>/agentsview-hermes.pem`. Store its private key under
-  `agentsview_client_key` in the configured secrets file, and store the database
-  password under `password` in `agentsview-postgres/<host>-hermes.yaml`. The
-  server creates the role, and `hermes-agentsview.service` pushes the agent's
-  sessions.
+  `hosts/<host>/agentsview-hermes.pem`, and set the host record's
+  `inventoryModule.agentsview.publishers.hermes.certificate` to that file. Store
+  its private key under `agentsview_client_key` in the configured secrets file,
+  and store the database password under `password` in
+  `agentsview-postgres/<host>-hermes.yaml`. The server creates the role, and
+  `hermes-agentsview.service` pushes the agent's sessions.
 
 Run `just generate-agentsview-secrets <host>` to generate missing credentials
 for both the host and its Hermes identity. The wrapper commits and pushes the

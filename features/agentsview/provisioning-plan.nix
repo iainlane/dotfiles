@@ -1,4 +1,5 @@
 {lib}: topology: let
+  inherit (import ./common.nix {inherit lib;}) checkoutPath;
   hosts = lib.filterAttrs (_: host:
     host.archive.enable || host.server.enable || host.publishers != {})
   topology.hosts;
@@ -16,6 +17,7 @@ in {
       publishers = lib.mapAttrs (_: publisher:
         publisher
         // {
+          certificate = checkoutPath publisher.certificate;
           recipientSource = publisher.secretsFile;
           serverRecipientSource = topology.server.secretsFile;
         }) (lib.filterAttrs (_: publisher: publisher.host == host) topology.publishers);

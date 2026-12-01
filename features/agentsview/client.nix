@@ -17,8 +17,6 @@
   topology,
 }: let
   common = import ./common.nix {inherit lib;};
-  inherit (topology) server;
-  haveServer = server != null;
 
   configTemplate = "agentsview-config.toml";
 
@@ -70,12 +68,14 @@
 
   systemdModule = {
     config,
+    inventoryViews,
     lib,
     pkgs,
     ...
   }: let
     cfg = config.dotfiles.agentsview;
     inherit (pkgs) agentsview;
+    haveServer = inventoryViews.agentsview.server != null;
   in {
     config = lib.mkMerge [
       (lib.mkIf (!cfg.sync.enable) {
@@ -127,12 +127,14 @@
   };
   launchdModule = {
     config,
+    inventoryViews,
     lib,
     pkgs,
     ...
   }: let
     cfg = config.dotfiles.agentsview;
     inherit (pkgs) agentsview;
+    haveServer = inventoryViews.agentsview.server != null;
     agentName =
       if cfg.sync.enable
       then "agentsview-push"
@@ -211,7 +213,6 @@ in {
   }: {
     agentsview.archive = {
       enable = true;
-      publish = lib.mkDefault true;
       secretsFile = lib.mkDefault "${hostConfig.name}/user-agentsview.yaml";
     };
   };
@@ -236,16 +237,20 @@ in {
   homeManager = {
     config,
     hostConfig,
+    hostInventory,
+    inventoryViews,
     lib,
     pkgs,
     ...
   }: let
     inherit (hostConfig) name;
     inherit (pkgs) agentsview;
+    inherit (inventoryViews.agentsview) server;
+    haveServer = server != null;
 
     cfg = config.dotfiles.agentsview;
-    inventory = topology.hosts.${name};
-    identity = common.publisher inputs topology.publishers.${name};
+    inventory = hostInventory.agentsview;
+    identity = common.publisher inventoryViews.agentsview.publishers.${name};
     passwordSecretName = "agentsview_password";
 
     syncing = cfg.sync.enable;
@@ -267,7 +272,7 @@ in {
   in {
     config = lib.mkMerge [
       {
-        dotfiles.agentsview.sync.enable = inventory.archive.publish;
+        dotfiles.agentsview.sync.enable = inventory.archive.publishing ? shared;
         dotfiles.agentsview.vector = inventory.embeddings != null;
       }
 
@@ -323,8 +328,8 @@ in {
                 just generate-agentsview-secrets ${name}
 
               It writes the certificate to
-              `hosts/${name}/agentsview.pem`. Commit that file. It
-              writes the rest to the secrets repository:
+              `${common.checkoutPath identity.certificate}`. Commit that file.
+              It writes the rest to the secrets repository:
 
                 ${identity.passwordFile}
                   ${common.passwordSecret}: the password of the database

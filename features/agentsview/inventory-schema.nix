@@ -8,10 +8,24 @@ in {
   options.agentsview = with lib; {
     archive = {
       enable = mkEnableOption "the user's AgentsView archive";
-      publish = mkOption {
-        type = types.bool;
-        default = false;
-        description = "Whether the user's archive is uploaded to the shared database.";
+      publishing = mkOption {
+        type = types.attrTag {
+          local = mkOption {
+            type = types.submodule {};
+            description = "The archive stays on this machine.";
+          };
+          shared = mkOption {
+            type = types.submodule {
+              options.certificate = mkOption {
+                type = types.path;
+                description = "The certificate that identifies this machine to the shared database.";
+              };
+            };
+            description = "The archive is uploaded to the shared database.";
+          };
+        };
+        default.local = {};
+        description = "Whether the user's archive stays on this machine or is uploaded to the shared database.";
       };
       secretsFile = mkOption {
         type = relativePath;
@@ -50,8 +64,8 @@ in {
             description = "Archive identity and database role.";
           };
           certificate = mkOption {
-            type = relativePath;
-            description = "Certificate path relative to the dotfiles checkout.";
+            type = types.path;
+            description = "The certificate that identifies this archive to the shared database.";
           };
           passwordFile = mkOption {
             type = relativePath;

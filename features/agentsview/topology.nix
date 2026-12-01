@@ -14,12 +14,12 @@
       database = "agentsview";
     };
   entries = lib.concatLists (lib.mapAttrsToList (host: inventory:
-    lib.optional (inventory.archive.enable && inventory.archive.publish) {
+    lib.optional (inventory.archive.enable && inventory.archive.publishing ? shared) {
       name = host;
       value = {
         inherit host;
         machine = host;
-        certificate = "hosts/${host}/agentsview.pem";
+        inherit (inventory.archive.publishing.shared) certificate;
         passwordFile = "agentsview-postgres/${host}.yaml";
         secretsFile = inventory.archive.secretsFile;
         optional = false;
@@ -42,8 +42,9 @@
   passwordFiles = map (entry: entry.value.passwordFile) entries;
   userFiles = map (host: host.archive.secretsFile) (lib.attrValues (lib.filterAttrs (_: host: host.archive.enable) hosts));
   serverFiles = map (host: host.server.secretsFile) (lib.attrValues servers);
-  certificates = map (entry: entry.value.certificate) entries;
+  certificates = map (entry: toString entry.value.certificate) entries;
   publishers = lib.listToAttrs entries;
+  embeddings = lib.any (publisher: publisher.embeddings != null) (lib.attrValues publishers);
 in
   assert lib.assertMsg (lib.length serverNames <= 1) "AgentsView supports one shared database; multiple hosts declare a server.";
   assert lib.assertMsg (server == null || server.domain != null) "The AgentsView server must declare its database domain.";
@@ -55,6 +56,16 @@ in
   assert lib.assertMsg (lib.length identities == lib.length (lib.unique identities)) "AgentsView publishers must have distinct machine identities.";
   assert lib.assertMsg (lib.length keyFiles == lib.length (lib.unique keyFiles)) "AgentsView publishers must use separate client-key files.";
   assert lib.assertMsg (lib.length certificates == lib.length (lib.unique certificates)) "AgentsView publishers must use separate certificates."; {
-    inherit hosts server publishers;
-    embeddings = lib.any (publisher: publisher.embeddings != null) (lib.attrValues publishers);
+    inherit hosts server publishers embeddings;
+
+    # What one host needs from the topology: the server, the archives that
+    # this host uploads, and, on the server, every archive that it accepts.
+    viewFor = name: {
+      inherit server embeddings;
+      publishers = lib.filterAttrs (_: publisher: publisher.host == name) publishers;
+      pushers =
+        if server != null && server.host == name
+        then publishers
+        else {};
+    };
   }

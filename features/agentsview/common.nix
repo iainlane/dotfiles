@@ -22,16 +22,17 @@
   privateKeySecret = "agentsview_client_key";
   cursorSecret = "agentsview_cursor_secret";
   authTokenSecret = "agentsview_auth_token";
-  publisher = inputs: identity: let
-    sourcePath = inputs.self + "/${identity.certificate}";
-  in
+  # A certificate's path relative to the dotfiles checkout, which is where
+  # the provisioning app writes it.
+  checkoutPath = certificate: lib.removePrefix "./" (lib.path.removePrefix ../.. certificate);
+  publisher = identity:
     identity
     // {
       certificatePath = builtins.path {
-        path = sourcePath;
+        path = identity.certificate;
         name = lib.strings.sanitizeDerivationName (baseNameOf identity.certificate);
       };
-      hasCertificate = builtins.pathExists sourcePath;
+      hasCertificate = builtins.pathExists identity.certificate;
       passwordSecretName = "agentsview_password_${identity.machine}";
     };
   dsn = {
@@ -201,5 +202,5 @@
       };
   };
 in {
-  inherit authTokenSecret cursorSecret database domainType dsn embeddings machineType passwordSecret privateKeySecret publisher relativePath roles toTOML vectorConfig;
+  inherit authTokenSecret checkoutPath cursorSecret database domainType dsn embeddings machineType passwordSecret privateKeySecret publisher relativePath roles toTOML vectorConfig;
 }

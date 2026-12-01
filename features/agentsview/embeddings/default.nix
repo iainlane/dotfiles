@@ -4,7 +4,6 @@
 # switches it to a local Ollama server instead.
 {
   featureResolver,
-  agentsviewTopology,
   lib,
   ...
 }: let
@@ -16,12 +15,12 @@
 
   homeManager = {
     config,
-    hostConfig,
+    hostInventory,
     inputs,
     lib,
     ...
   }: let
-    usesOpenRouter = agentsviewTopology.hosts.${hostConfig.name}.embeddings != "local";
+    usesOpenRouter = hostInventory.agentsview.embeddings != "local";
   in {
     config.sops = lib.mkIf usesOpenRouter {
       secrets.${common.embeddings.apiKeySecretName} = {
@@ -41,13 +40,13 @@
   # costs nothing on a quiet archive.
   systemdModule = {
     config,
-    hostConfig,
+    hostInventory,
     lib,
     pkgs,
     ...
   }: let
     cfg = config.dotfiles.agentsview;
-    usesOpenRouter = agentsviewTopology.hosts.${hostConfig.name}.embeddings != "local";
+    usesOpenRouter = hostInventory.agentsview.embeddings != "local";
     inherit (pkgs) agentsview;
     probe = lib.escapeShellArgs ([
         "${pkgs.python3}/bin/python3"
@@ -101,12 +100,12 @@
   # the local backend needs no key at all.
   launchdModule = {
     config,
-    hostConfig,
+    hostInventory,
     pkgs,
     ...
   }: let
     cfg = config.dotfiles.agentsview;
-    usesOpenRouter = agentsviewTopology.hosts.${hostConfig.name}.embeddings != "local";
+    usesOpenRouter = hostInventory.agentsview.embeddings != "local";
     inherit (pkgs) agentsview;
     logDir = "${config.home.homeDirectory}/Library/Logs";
 

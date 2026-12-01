@@ -12,27 +12,9 @@
 # the host record identifies each one, so this file lists no machine itself.
 {
   config,
-  inputs,
   lib,
-  topology,
 }: let
   common = import ./common.nix {inherit lib;};
-  allPushers = lib.mapAttrs (_: common.publisher inputs) topology.publishers;
-  ready = pusher:
-    (import ./publisher-readiness.nix {
-      inherit (pusher) optional;
-      certificatePresent = pusher.hasCertificate;
-      passwordPresent = builtins.pathExists (inputs.secrets + "/${pusher.passwordFile}");
-    }).enrol;
-  pushers = lib.filterAttrs (_: ready) allPushers;
-
-  withoutCertificate =
-    lib.attrNames (lib.filterAttrs (_: pusher: !pusher.hasCertificate) pushers);
-
-  trustedClients =
-    map
-    (pusher: builtins.readFile pusher.certificatePath)
-    (lib.attrValues (lib.filterAttrs (_: pusher: pusher.hasCertificate) pushers));
 in {
   inventory.agentsview.server.enable = true;
   includes = [config.dotfiles.features.containers config.dotfiles.features.agentsview-server.backup];
@@ -42,6 +24,7 @@ in {
     exposePodman,
     hostConfig,
     inputs,
+    inventoryViews,
     lib,
     pkgs,
     quadlet,
@@ -49,13 +32,31 @@ in {
     ...
   }: let
     cfg = config.dotfiles.agentsviewServer;
+    view = inventoryViews.agentsview;
+
+    allPushers = lib.mapAttrs (_: common.publisher) view.pushers;
+    ready = pusher:
+      (import ./publisher-readiness.nix {
+        inherit (pusher) optional;
+        certificatePresent = pusher.hasCertificate;
+        passwordPresent = builtins.pathExists (inputs.secrets + "/${pusher.passwordFile}");
+      }).enrol;
+    pushers = lib.filterAttrs (_: ready) allPushers;
+
+    withoutCertificate =
+      lib.attrNames (lib.filterAttrs (_: pusher: !pusher.hasCertificate) pushers);
+
+    trustedClients =
+      map
+      (pusher: builtins.readFile pusher.certificatePath)
+      (lib.attrValues (lib.filterAttrs (_: pusher: pusher.hasCertificate) pushers));
 
     secretsFile = inputs.secrets + "/${cfg.secretsFile}";
 
     # Whether some publisher builds a semantic-search index for this
     # database, which decides whether the dashboard also needs a matching
     # `[vector]` configuration to embed search queries against it.
-    embeddingsEnabled = topology.embeddings;
+    embeddingsEnabled = view.embeddings;
     embeddingsEnvTemplate = "agentsview-embeddings.env";
 
     proxy = config.dotfiles.containers.edgeProxy;
@@ -429,7 +430,7 @@ in {
       };
     };
   in {
-    imports = [(import ./server-options.nix {inherit common topology;})];
+    imports = [(import ./server-options.nix {inherit common;})];
 
     config = lib.mkMerge [
       {

@@ -8,7 +8,11 @@
   routedPrefix = "2001:8b0:df29::/48";
 in {
   dotfiles.hosts.ancaster = {
-    inventoryModule.agentsview.server.domain = "agentsdb.orangesquash.org.uk";
+    inventoryModule.agentsview = {
+      server.domain = "agentsdb.orangesquash.org.uk";
+      archive.publishing.shared.certificate = ./ancaster/agentsview.pem;
+      publishers.hermes.certificate = ./ancaster/agentsview-hermes.pem;
+    };
     os = "generic-linux";
     arch = "aarch64";
     motd = halls.ancaster;

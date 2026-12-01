@@ -70,7 +70,7 @@ in {
   ];
 
   dotfiles.features.work = {
-    inventory = {lib, ...}: {agentsview.archive.publish = lib.mkForce false;};
+    inventory = {lib, ...}: {agentsview.archive.publishing = lib.mkForce {local = {};};};
     includes =
       [config.dotfiles.features.ai config.dotfiles.features.git config.dotfiles.features.project-directories]
       ++ [

@@ -3,6 +3,7 @@
 in {
   dotfiles.hosts.melton = {
     hostname = "melton.local";
+    inventoryModule.agentsview.archive.publishing.shared.certificate = ./melton/agentsview.pem;
     os = "darwin";
     arch = "aarch64";
     motd = halls.melton;
