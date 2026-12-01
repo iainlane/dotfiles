@@ -5,7 +5,8 @@ a shell derivation and optional paths to prepend to `PATH`.
 
 ## Configuration and retention
 
-Features such as `development`, `home.debian` and `work` use `lib/projects.nix`
+This feature declares `programs.projectDirectories`. Features such as
+`development`, `home.debian` and `work` include it, and use `lib/projects.nix`
 to construct shells inside their Home Manager modules. Only features selected by
 the host contribute project directories. The shells use the unstable package set
 on every host, including hosts whose system and home packages use the stable

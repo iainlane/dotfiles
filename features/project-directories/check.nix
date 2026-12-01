@@ -4,7 +4,7 @@
   lib,
   ...
 }: let
-  inherit (import ../projects.nix {inherit lib;}) mkProjectShell mkProjectShells;
+  inherit (import ../../lib/projects.nix {inherit lib;}) mkProjectShell mkProjectShells;
   directory = "dev/project's space.with-dots";
   projectShells = mkProjectShells {
     projects.example = {
@@ -23,7 +23,7 @@
       };
   };
   home =
-    (import ../home.nix {
+    (import ../../lib/home.nix {
       inherit inputs lib;
       featureResolver = {};
     }).mkHomeConfiguration {
@@ -38,6 +38,7 @@
         flakePath = "/repo with spaces";
       };
       modules = [
+        ./home-manager.nix
         projectShells.homeManagerModule
         {
           home = {

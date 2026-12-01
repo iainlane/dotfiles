@@ -1,4 +1,5 @@
-# Project shell construction and Home Manager directory configuration.
+# Project shell construction, and the `programs.projectDirectories` settings
+# for those shells. The `project-directories` feature declares the options.
 {lib}: {
   mkProjectShell = {
     pkgs,
@@ -19,7 +20,6 @@
     mkShell,
   }: {
     homeManagerModule = {pkgs-unstable, ...}: {
-      imports = [./project-directories];
       programs.projectDirectories = {
         enable = true;
         directories = lib.mapAttrs' (_: def:

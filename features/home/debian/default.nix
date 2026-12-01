@@ -66,7 +66,7 @@
   };
 in {
   dotfiles.features.home.debian = {
-    includes = [config.dotfiles.features.base.zsh];
+    includes = with config.dotfiles.features; [base.zsh project-directories];
     checks = [./zsh-functions-check.nix];
     homeManager = [
       projectShells.homeManagerModule

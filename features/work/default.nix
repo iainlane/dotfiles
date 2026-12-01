@@ -72,7 +72,7 @@ in {
   dotfiles.features.work = {
     inventory = {lib, ...}: {agentsview.archive.publish = lib.mkForce false;};
     includes =
-      [config.dotfiles.features.ai config.dotfiles.features.git]
+      [config.dotfiles.features.ai config.dotfiles.features.git config.dotfiles.features.project-directories]
       ++ [
         (featureResolver.when featureResolver.isNixos (with children; [falcon kolide]))
       ];
