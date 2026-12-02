@@ -159,8 +159,9 @@
      emptyServerAddress: true,
    },
 -  { name: "mitmproxy", version: "12.2.3", nullPostDataText: true },
+-  { name: "mitmproxy", version: "12.3.1", nullPostDataText: true },
++  { name: "mitmproxy", version: "12.3.1", nullPostDataText: true },
 +  { name: "mitmproxy", version: null, nullPostDataText: true },
-   { name: "mitmproxy", version: "12.3.1", nullPostDataText: true },
  ];
  
 @@ -157,7 +154,11 @@
