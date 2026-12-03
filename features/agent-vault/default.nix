@@ -1,14 +1,12 @@
 {
   dotfiles.features.agent-vault.systemManager = {
     config,
-    inputs,
     lib,
     pkgs,
+    secrets,
     ...
   }: let
     cfg = config.dotfiles.agentVault;
-    secretFile = inputs.secrets + "/${cfg.secretsFile}";
-    hasKey = (import ../../lib/sops-keys.nix {inherit lib;}).hasKey secretFile;
     keys = {
       agent-fingerprint = "agent_fingerprint";
       bitwarden-client-id = "client_id";
@@ -39,10 +37,10 @@
       };
     };
 
-    config = lib.mkIf (builtins.pathExists secretFile) {
+    config = lib.mkIf (secrets.exists cfg.secretsFile) {
       assertions =
         lib.mapAttrsToList (_: key: {
-          assertion = hasKey key;
+          assertion = secrets.hasKey cfg.secretsFile key;
           message = "The Agent Access secrets file ${cfg.secretsFile} must contain ${key}.";
         })
         keys;
@@ -50,7 +48,7 @@
       sops.secrets = lib.mapAttrs' (id: key:
         lib.nameValuePair (secretName id) {
           inherit key;
-          sopsFile = secretFile;
+          sopsFile = secrets.path cfg.secretsFile;
           mode = "0400";
           restartUnits = ["agent-vault.service"];
         })
