@@ -68,6 +68,11 @@
       url = "github:nix-community/disko";
     };
 
+    # The cache at cupboard.supply/t/dp2 has the packages that dp2 builds with
+    # its own inputs. Do not make those inputs follow ours: Nix would build
+    # different packages, and the cache does not have them.
+    dp2.url = "https://flakehub.com/f/underwhelmingperformance/dp2/*";
+
     fenix = {
       url = "github:nix-community/fenix";
     };

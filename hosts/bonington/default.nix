@@ -14,6 +14,8 @@ in {
       features.nixbuild-builder
       features.desktop
       features.development
+      features.dp2
+      features.dp2.migraphx
       features.cloud
       features.containers
       features.inference

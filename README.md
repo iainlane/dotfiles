@@ -73,6 +73,9 @@ Host-facing features include:
 - `network`: The systemd-networkd links of a system-manager host, and the LAN
   address that other features bind published container ports to.
 - `inference`: Local inference through `ollama` and the LibreChat integration.
+- `dp2`: The Depth Camera virtual camera on NixOS, with its settings application
+  and its binary cache. A host with `desktop.gnome` also gets the GNOME Shell
+  extension. Child: `migraphx`, the AMD GPU runtime.
 - `nixbuild-builder`: nixbuild.net remote build configuration, including
   build-machine registration and cross-architecture build support.
 - `nixbuild`: nixbuild.net SSH aliases and credentials for remote-store access
