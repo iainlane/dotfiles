@@ -10,6 +10,7 @@
     inherit (config.dotfiles) hosts;
   };
   evaluation = import ./checks/evaluation.nix {inherit lib;};
+  caches = import ./checks/caches.nix {inherit lib;};
 in {
   imports = [./settings.nix];
   perSystem = {
@@ -20,6 +21,7 @@ in {
     checks = lib.mkMerge [
       (hostCaches {inherit pkgs system;})
       (evaluation {inherit pkgs;})
+      (caches {inherit pkgs;})
     ];
   };
 }

@@ -13,10 +13,6 @@ in {
     traceLevel = "err";
   };
 
-  dotfiles.nix.binaryCaches."cupboard.supply/t/laney/cache/falcon" = {
-    publicKeys = ["cupboard-laney-2:qpgAuXaVoxE7uPvqcNdSdQgRTtVl8L3nxf0NeO/cQfo="];
-  };
-
   nix.settings.netrc-file = config.sops.templates."falcon-cache.netrc".path;
 
   sops.secrets = {

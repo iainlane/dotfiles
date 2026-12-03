@@ -23,7 +23,7 @@
       imports = [
         profilePath
         ./installer.nix
-        config.dotfiles.nix.substitutersModule
+        config.dotfiles.nix.sharedSubstitutersModule
         ({
           lib,
           systemParameters,

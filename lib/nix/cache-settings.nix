@@ -12,9 +12,6 @@
     "crane.cachix.org" = {
       publicKeys = ["crane.cachix.org-1:8Scfpmn9w+hGdXH/Q9tTLiYAE/2dnJYRJP7kl80GuRk="];
     };
-    "cupboard.supply/t/cupboard/cache/releases" = {
-      publicKeys = ["cupboard-1:tiaTSFvY6LqLUwbjsNcig64LnxZ+T5EQgW5Cr4XjXqU="];
-    };
     "cupboard.supply/t/laney" = {
       publicKeys = ["cupboard-laney-2:qpgAuXaVoxE7uPvqcNdSdQgRTtVl8L3nxf0NeO/cQfo="];
     };

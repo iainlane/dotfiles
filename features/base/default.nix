@@ -59,5 +59,10 @@ in {
       ];
 
     homeManager = ./home-manager.nix;
+
+    # The cache of the `cupboard` CLI, which `home-manager.nix` installs.
+    inventory.nix.binaryCaches."cupboard.supply/t/cupboard/cache/releases".publicKeys = [
+      "cupboard-1:tiaTSFvY6LqLUwbjsNcig64LnxZ+T5EQgW5Cr4XjXqU="
+    ];
   };
 }

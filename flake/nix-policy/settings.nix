@@ -1,100 +1,47 @@
 {
   lib,
   config,
+  hostInventories,
   ...
 }: let
   cacheSettings = import ../../lib/nix/cache-settings.nix;
   nixbuild = import ../../lib/nixbuild.nix {inherit lib;};
 
-  cacheEntries =
-    lib.mapAttrsToList
-    (
-      name: cache: let
-        substituter =
-          if cache ? substituter && cache.substituter != null
-          then cache.substituter
-          else "https://${name}";
-      in {
-        inherit (cache) publicKeys;
-        inherit substituter;
-      }
-    );
+  caches = import ./caches.nix {inherit lib;} {
+    shared = cacheSettings.binaryCaches;
+    builderCaches.nixbuild = nixbuild.binaryCaches.${nixbuild.builderAlias};
+    publishTenant = "cupboard.supply/t/laney";
+    inherit hostInventories;
+  };
 
-  substitutersOf = caches: map (cache: cache.substituter) (cacheEntries caches);
-  trustedPublicKeysOf = caches: lib.concatMap (cache: cache.publicKeys) (cacheEntries caches);
-
-  ciBinaryCaches =
-    cacheSettings.binaryCaches // {nixbuild = nixbuild.binaryCaches.${nixbuild.builderAlias};};
-
-  # Substituters for the nixbuild.net remote builder used in CI. The builder
-  # has no SSH keys, so it gets the HTTP substituters from
-  # `cacheSettings.binaryCaches` only. The trusted keys come from
-  # `ciBinaryCaches`, which adds nixbuild's own key without adding its
-  # `ssh://` substituter.
-  remoteSubstituters = lib.concatStringsSep "," (substitutersOf cacheSettings.binaryCaches);
-  remoteTrustedKeys = lib.concatStringsSep "," (trustedPublicKeysOf ciBinaryCaches);
-
-  substituterConfigOf = caches: ''
-    extra-substituters = ${lib.concatStringsSep " " (substitutersOf caches)}
-    extra-trusted-public-keys = ${lib.concatStringsSep " " (trustedPublicKeysOf ciBinaryCaches)}
-  '';
-
-  # Substituters for `nix` used on the CI system itself.
-  substituterConfig = substituterConfigOf cacheSettings.binaryCaches;
-
-  # Nix netrc credentials apply to the whole host. The publisher's OIDC read
-  # configuration must exclude the other tenant's releases cache.
-  publishSubstituterConfig = substituterConfigOf (
-    lib.removeAttrs cacheSettings.binaryCaches ["cupboard.supply/t/cupboard/cache/releases"]
-  );
+  inherit (caches) remoteSubstituters remoteTrustedKeys substituterConfig publishSubstituterConfig;
 
   evaluationConfig = builtins.readFile ../../lib/nix/evaluation.conf;
   ciConfig = evaluationConfig + substituterConfig;
   publishCiConfig = evaluationConfig + publishSubstituterConfig;
 
-  substitutersModule = {config, ...}: let
-    binaryCacheType = lib.types.submodule {
-      options = {
-        publicKeys = lib.mkOption {
-          type = lib.types.nonEmptyListOf lib.types.str;
-        };
-        substituter = lib.mkOption {
-          type = lib.types.nullOr lib.types.str;
-          default = null;
-        };
-      };
-    };
-
-    caches = cacheSettings.binaryCaches // config.dotfiles.nix.binaryCaches;
-  in {
-    options.dotfiles.nix = {
-      binaryCaches = lib.mkOption {
-        type = lib.types.attrsOf binaryCacheType;
-        default = {};
-        description = "Extra binary caches this host trusts, beyond the ones every host and CI share.";
-      };
-    };
-
-    config = let
-      settings = {
-        substituters = substitutersOf caches;
-        trusted-public-keys = trustedPublicKeysOf caches;
+  settingsModule = binaryCaches: let
+    settings =
+      caches.hostSettings binaryCaches
+      // {
         trusted-users = cacheSettings.trustedUsers;
         builders-use-substitutes = true;
         extra-experimental-features = ["configurable-impure-env"];
       };
-    in {
-      # Under Determinate Nix, nix-darwin ignores `nix.settings`. Its adapter
-      # applies these settings through `determinateNix.customSettings`.
-      _module.args.nixCacheSettings = settings;
+  in {
+    # Under Determinate Nix, nix-darwin ignores `nix.settings`. Its adapter
+    # applies these settings through `determinateNix.customSettings`.
+    _module.args.nixCacheSettings = settings;
 
-      # NixOS and the installer images render `nix.settings` into
-      # `/etc/nix/nix.conf` in the ordinary way. Under system-manager,
-      # `os/generic-linux/system.nix` disables the upstream nix module and
-      # writes `/etc/nix/nix.custom.conf` from this attribute itself.
-      nix.settings = settings;
-    };
+    # NixOS and the installer images render `nix.settings` into
+    # `/etc/nix/nix.conf` in the ordinary way. Under system-manager,
+    # `os/generic-linux/system.nix` disables the upstream nix module and
+    # writes `/etc/nix/nix.custom.conf` from this attribute itself.
+    nix.settings = settings;
   };
+
+  substitutersModule = {hostInventory, ...}: settingsModule hostInventory.nix.binaryCaches;
+  sharedSubstitutersModule = settingsModule {};
 in {
   options.flake.nix = lib.mkOption {
     readOnly = true;
@@ -121,7 +68,11 @@ in {
       options = {
         substitutersModule = lib.mkOption {
           type = lib.types.deferredModule;
-          description = "Module setting the substituters and their public keys, applied by each OS adapter to whichever module system builds the host.";
+          description = "Module setting the substituters and their public keys, applied by each OS adapter to whichever module system builds the host. The host trusts the shared caches and the caches in its inventory.";
+        };
+        sharedSubstitutersModule = lib.mkOption {
+          type = lib.types.deferredModule;
+          description = "Module setting the shared substituters and their public keys, for a system without a host inventory, such as an installer.";
         };
         substituterConfig = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
@@ -151,26 +102,30 @@ in {
     default = {};
   };
 
-  config.dotfiles.nix = {
-    inherit substitutersModule substituterConfig publishSubstituterConfig ciConfig publishCiConfig;
+  config.dotfiles = {
+    inventorySchema = ./inventory-schema.nix;
 
-    publishInputs = {
-      # The cupboard cache's public key. The publish workflow trusts this key
-      # alone, so a path signed by another cupboard tenant is refused.
-      trustedPublicKey = lib.head cacheSettings.binaryCaches."cupboard.supply/t/laney".publicKeys;
+    nix = {
+      inherit substitutersModule sharedSubstitutersModule substituterConfig publishSubstituterConfig ciConfig publishCiConfig;
 
-      # The builders setting for CI, with one entry for each system because
-      # nixbuild.net supports different features on each. The workflow's SSH
-      # config supplies the nixbuild.net token, so the key-path column is `-`.
-      builders =
-        lib.concatMapStringsSep ";" (system: "ssh://${nixbuild.hostName} ${system} - ${toString nixbuild.maxJobs} ${toString nixbuild.speedFactor} ${lib.concatStringsSep "," nixbuild.supportedFeatures.${system}} -")
-        nixbuild.systems;
+      publishInputs = {
+        # The cupboard cache's public key. The publish workflow trusts this key
+        # alone, so a path signed by another cupboard tenant is refused.
+        trustedPublicKey = lib.head cacheSettings.binaryCaches."cupboard.supply/t/laney".publicKeys;
 
-      builderKnownHosts = "${nixbuild.hostName} ${nixbuild.hostKey}";
+        # The builders setting for CI, with one entry for each system because
+        # nixbuild.net supports different features on each. The workflow's SSH
+        # config supplies the nixbuild.net token, so the key-path column is `-`.
+        builders =
+          lib.concatMapStringsSep ";" (system: "ssh://${nixbuild.hostName} ${system} - ${toString nixbuild.maxJobs} ${toString nixbuild.speedFactor} ${lib.concatStringsSep "," nixbuild.supportedFeatures.${system}} -")
+          nixbuild.systems;
 
-      githubKnownHost = "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
+        builderKnownHosts = "${nixbuild.hostName} ${nixbuild.hostKey}";
 
-      inherit remoteSubstituters remoteTrustedKeys;
+        githubKnownHost = "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
+
+        inherit remoteSubstituters remoteTrustedKeys;
+      };
     };
   };
 }

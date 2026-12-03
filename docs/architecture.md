@@ -270,6 +270,20 @@ requires its private-key entry. The generated provisioning app contains a plan
 of paths and identifiers. It does not contain credentials or evaluate runtime
 configurations. Certificate writes use an explicit editable checkout path.
 
+### Binary caches
+
+A feature declares each binary cache that its packages come from in
+`nix.binaryCaches`, and `flake/nix-policy` owns the schema. A host trusts the
+caches in `lib/nix/cache-settings.nix`, which every host uses, and the caches in
+its own inventory. The settings for CI and for the remote builder include the
+caches from every host's inventory, so CI can substitute what any host needs.
+
+A cache with `requiresCredentials` reaches only the hosts that declare it, and a
+workflow that has the credentials adds the cache itself. The publisher's
+settings also leave out every cache of another Cupboard tenant, because Nix
+netrc credentials apply to a whole host name and the publisher's session
+authenticates reads from its own tenant.
+
 ## Output collection
 
 `dotfiles.flakeSystem.includes` selects shared components once per supported

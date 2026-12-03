@@ -3,8 +3,8 @@
 #!nix-shell -I nixpkgs=flake:nixpkgs
 # shellcheck shell=bash
 
-# Sync nixbuild.net account substituters and trusted keys from this repo's
-# shared cache settings.
+# Sync nixbuild.net account substituters and trusted keys from the settings
+# that this flake gives CI for the remote builder.
 #
 # Usage: sync-nixbuild-substituters
 
@@ -17,21 +17,21 @@ ensure_repo_root
 
 tmp="$(make_temp_file)"
 
-binary_caches="$(nix eval --json -f ./lib/nix/cache-settings.nix binaryCaches)"
+publish_inputs="$(nix eval --json .#nix.publishInputs)"
 
 mapfile -t substituters < <(
-	printf '%s' "${binary_caches}" |
-		jq -r 'to_entries[] | (.value.substituter // ("https://" + .key))'
+	printf '%s' "${publish_inputs}" |
+		jq -r '.remoteSubstituters | split(",")[] | select(. != "")'
 )
 mapfile -t trusted_public_keys < <(
-	printf '%s' "${binary_caches}" |
-		jq -r 'to_entries[].value.publicKeys[]'
+	printf '%s' "${publish_inputs}" |
+		jq -r '.remoteTrustedKeys | split(",")[] | select(. != "")'
 )
 
 # The command file starts by resetting both lists, so sending it with either
 # list empty would drop the account back to nixbuild.net's own defaults.
 if ((${#substituters[@]} == 0)) || ((${#trusted_public_keys[@]} == 0)); then
-	die "lib/nix/cache-settings.nix yielded ${#substituters[@]} substituters and ${#trusted_public_keys[@]} trusted public keys; leaving the account settings alone"
+	die ".#nix.publishInputs yielded ${#substituters[@]} substituters and ${#trusted_public_keys[@]} trusted public keys; leaving the account settings alone"
 fi
 
 {
