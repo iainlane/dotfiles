@@ -1987,11 +1987,11 @@
         "nixpkgs": "nixpkgs_24"
       },
       "locked": {
-        "lastModified": 1795910607,
-        "narHash": "sha256-SwXjKMMwJvthPS3rpTgnD97fqaQ8PGLIQU8qJCWTEXM=",
+        "lastModified": 1796297013,
+        "narHash": "sha256-B73FoLFKZFto9lAozKg+ai1qArcxUm4Yyu7eyVmChzg=",
         "ref": "refs/heads/main",
-        "rev": "a5364d077ee4df4bcdf00064cde133aaa978053e",
-        "revCount": 75,
+        "rev": "5c7d030ecf4a0e76902d35dce681c57227c41946",
+        "revCount": 76,
         "type": "git",
         "url": "ssh://git@github.com/iainlane/dotfiles-secrets"
       },
