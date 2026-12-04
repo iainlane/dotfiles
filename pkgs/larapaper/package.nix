@@ -16,7 +16,7 @@
   gh,
   python3,
 }: let
-  version = "0.49.0";
+  version = "0.50.0";
   php = php84.buildEnv {
     extensions = {
       enabled,
@@ -33,15 +33,15 @@
     src = fetchFromGitHub {
       owner = "usetrmnl";
       repo = "larapaper";
-      rev = "2347971ffb75a58aeca3eb01a04c55511b0b2276";
-      hash = "sha256-pXZDvEm5eh47pWLh9QEdD+T4/KcCyYZBKthgpuXmCRE=";
+      rev = "80d8ec4dee3212f75b0ba4b66592483847de6fef";
+      hash = "sha256-oNX3HY1Hr84W3IddyGAT2XP/JWeY4HfKDkbAxtjyle4=";
     };
     patches = [./recipe-chart-assets.patch];
   };
   composerVendor = php.mkComposerVendor {
     pname = "larapaper";
     inherit version src;
-    vendorHash = "sha256-Inr0XQWsCDesHqsCnWtenycpbkxCcTdOahKNgpY2XYk=";
+    vendorHash = "sha256-jPJimWXN8s26RcdItGIJwm3ciLZFpJeJ/qVQvexH/cc=";
     postBuild = ''
       find vendor -type d -name .git -prune -exec rm -rf {} +
     '';
@@ -50,7 +50,7 @@
     pname = "larapaper-frontend";
     inherit version src;
     nodejs = nodejs_24;
-    npmDepsHash = "sha256-8xsz99hhTKYvdG7XJsT7Hlrs5xmhwwfAluS9uJ1SSqA=";
+    npmDepsHash = "sha256-//ODBJfzgcz2l9tyAajRqH7FsyeH+gUC9bRCW3XDO2I=";
     env.PUPPETEER_SKIP_DOWNLOAD = "true";
     nativeBuildInputs = lib.optionals stdenv.hostPlatform.isLinux [autoPatchelfHook];
     buildInputs = lib.optionals stdenv.hostPlatform.isLinux [stdenv.cc.cc.lib];
