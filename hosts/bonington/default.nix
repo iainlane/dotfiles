@@ -30,6 +30,8 @@ in {
         ./disks.nix
         ./usbguard.nix
       ];
+
+      boot.lanzaboote.bootCounting.initialTries = 2;
     };
 
     homeModule = {
