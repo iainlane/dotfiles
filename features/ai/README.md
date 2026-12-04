@@ -73,9 +73,11 @@ limits the harnesses that receive the server.
 
 Harness modules render their servers with `mcpServersFor "<harness>"`, which
 uses each server's stdio form when it has one and otherwise its remote form. A
-remote server with a header secret runs through `mcp-remote`.
-`dotfiles.ai.harnesses.<name>.mcpServers.exclude` leaves out individual servers.
-The servers from mcp-servers-nix are defined in
+remote server with a header secret runs through `mcp-remote`. For harnesses that
+use `mcpServersFor`, set `inventoryModule.ai.mcpServers.exclude.<harness>` on a
+host to omit individual servers. Home Manager also applies
+`dotfiles.ai.harnesses.<harness>.mcpServers.exclude` for the harnesses that it
+configures. The servers from mcp-servers-nix are defined in
 `lib/ai/mcp-server-definitions.nix`, and `ai.mcp` contributes them.
 
 MCP servers use packages from unstable on both stable and unstable hosts.

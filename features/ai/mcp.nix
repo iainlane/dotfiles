@@ -12,6 +12,7 @@
 {
   config,
   hostConfig,
+  hostInventory,
   lib,
   mcpServers,
   pkgs,
@@ -34,6 +35,7 @@
       servers = mcpServers;
       inherit harness;
       exclude = excludeFor harness;
+      hostExclusions = hostInventory.ai.mcpServers.exclude or {};
       secretFile = mcpSecretFile;
       inherit (pkgs) mkMcpRemoteServer;
     };

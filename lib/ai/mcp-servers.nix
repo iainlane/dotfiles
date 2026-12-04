@@ -32,9 +32,16 @@ in rec {
     servers,
     harness,
     exclude ? [],
+    hostExclusions ? {},
     secretFile,
     mkMcpRemoteServer,
   }: let
+    hostExclude = hostExclusions.${harness} or [];
+    unknown = unknownExclusions {
+      inherit servers harness;
+      exclude = hostExclude;
+    };
+
     secret = server: let
       reference = headerSecret server;
     in
@@ -64,5 +71,6 @@ in rec {
       then null
       else fromRemote name server;
   in
-    lib.filterAttrs (_: entry: entry != null) (lib.mapAttrs render (removeAttrs (allowedFor harness servers) exclude));
+    assert lib.assertMsg (unknown == []) "inventoryModule.ai.mcpServers.exclude.${harness} lists servers that ${harness} does not receive: ${lib.concatStringsSep ", " unknown}";
+      lib.filterAttrs (_: entry: entry != null) (lib.mapAttrs render (removeAttrs (allowedFor harness servers) (hostExclude ++ exclude)));
 }

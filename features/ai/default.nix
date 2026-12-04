@@ -27,36 +27,39 @@ in {
     ./t3code
   ];
 
-  dotfiles.flakeSystem.includes = [config.dotfiles.features.ai];
+  dotfiles = {
+    flakeSystem.includes = [config.dotfiles.features.ai];
+    inventorySchema = ./mcp-inventory.nix;
 
-  dotfiles.features.ai = {
-    inherit (promptOutputs) apps;
-    checks = [promptOutputs.checks ./credentials-check.nix ./mcp-server-check.nix ./skill-tree-check.nix];
-    # Hosts or features must explicitly include claude-desktop, cloudflare-mcp
-    # and exa-mcp.
-    includes = with children; [
-      skills
-      mcp
-      antigravity-cli
-      copilot-cli
-      crush
-      herdr
-      opencode
-      pi
-      claude-code
-      codex
-      t3code
-    ];
+    features.ai = {
+      inherit (promptOutputs) apps;
+      checks = [promptOutputs.checks ./credentials-check.nix ./mcp-server-check.nix ./skill-tree-check.nix];
+      # Hosts or features must explicitly include claude-desktop, cloudflare-mcp
+      # and exa-mcp.
+      includes = with children; [
+        skills
+        mcp
+        antigravity-cli
+        copilot-cli
+        crush
+        herdr
+        opencode
+        pi
+        claude-code
+        codex
+        t3code
+      ];
 
-    homeManager = [
-      ./provider-credentials.nix
-      ./unstable-hm-modules.nix
-      ./mcp.nix
-      ./prose-lint.nix
-      ./skills.nix
-    ];
+      homeManager = [
+        ./provider-credentials.nix
+        ./unstable-hm-modules.nix
+        ./mcp.nix
+        ./prose-lint.nix
+        ./skills.nix
+      ];
 
-    skills.agentSkills = ./shared-skills.nix;
-    mcp.mcpServers = ./mcp-servers.nix;
+      skills.agentSkills = ./shared-skills.nix;
+      mcp.mcpServers = ./mcp-servers.nix;
+    };
   };
 }

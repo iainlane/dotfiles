@@ -3,6 +3,7 @@
 # modules receive `mcpServersFor`, as Home Manager modules do (see ./mcp.nix).
 {
   hostConfig,
+  hostInventory,
   lib,
   mcpServers,
   pkgs,
@@ -24,6 +25,7 @@ in {
   _module.args.mcpServersFor = harness:
     mcp.forHarness {
       servers = mcpServers;
+      hostExclusions = hostInventory.ai.mcpServers.exclude or {};
       inherit harness secretFile;
       inherit (pkgs) mkMcpRemoteServer;
     };
