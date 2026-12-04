@@ -1,18 +1,10 @@
 # Helpers shared by the home-manager and NixOS catppuccin modules.
 {
-  # The unstable channel is moving to `catppuccin.autoEnable` for port
-  # enrolment, with `catppuccin.enable` becoming a global on/off toggle. Set
-  # both explicitly to silence the deprecation warning. Theming is configured
-  # per-module, so auto-enrolment stays off. The stable channel has no
-  # `autoEnable` option, so this is scoped to unstable.
-  autoEnableDefaults = {lib, ...}: {
+  defaults = {lib, ...}: {
     catppuccin = {
       enable = lib.mkDefault true;
       autoEnable = lib.mkDefault false;
+      flavor = lib.mkDefault "latte";
     };
-  };
-
-  defaults = {lib, ...}: {
-    catppuccin.flavor = lib.mkDefault "latte";
   };
 }

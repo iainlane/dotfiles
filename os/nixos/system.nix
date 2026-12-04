@@ -2,8 +2,6 @@
   config,
   lib,
   pkgs,
-  pkgs-stable,
-  pkgs-unstable,
   secrets,
   username,
   hostConfig,
@@ -11,7 +9,6 @@
 }: let
   secretsPath = "${hostConfig.name}/host-user-password.yaml";
   secretsFile = secrets.path secretsPath;
-  stableEnvfs = pkgs-stable.envfs;
 
   # A machine that has not been through `scripts/generate-user-secrets.bash`
   # has no password file in the secrets input, and it must still evaluate so
@@ -28,7 +25,6 @@ in {
       };
       efi.canTouchEfiVariables = true;
     };
-    initrd.systemd.enable = true;
 
     # zfs is unused on these hosts, and the default (`true`) trips an
     # evaluation warning.
@@ -68,14 +64,7 @@ in {
 
   # envfs and nix-ld let binaries and scripts built for other distributions
   # find `/usr/bin/env` and the dynamic loader that they were linked against.
-  services.envfs = {
-    enable = true;
-    package = assert lib.assertMsg (lib.versionOlder stableEnvfs.version "1.2.0") ''
-      envfs ${stableEnvfs.version} from nixpkgs-stable includes the deadlock fix.
-      Remove the services.envfs.package override in os/nixos/system.nix.
-    '';
-      pkgs-unstable.envfs;
-  };
+  services.envfs.enable = true;
   programs.nix-ld.enable = true;
 
   security = {

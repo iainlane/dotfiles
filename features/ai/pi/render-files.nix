@@ -3,7 +3,7 @@
   pkgs,
 }: files: let
   homeManager =
-    if pkgs.lib.trivial.release == inputs.nixpkgs-stable.lib.trivial.release
+    if toString pkgs.path == toString inputs.nixpkgs-stable.outPath
     then inputs.home-manager-stable
     else inputs.home-manager;
   rendered = homeManager.lib.homeManagerConfiguration {

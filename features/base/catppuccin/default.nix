@@ -1,6 +1,5 @@
 {featureResolver, ...}: let
   inherit (featureResolver) when isStable isUnstable;
-  common = import ./common.nix;
 in {
   dotfiles.features.base.catppuccin = {
     homeManager = ./home-manager.nix;
@@ -17,8 +16,8 @@ in {
       ])
       (when isUnstable [
         {
-          homeManager = {inputs, ...}: {imports = [inputs.catppuccin.homeModules.catppuccin common.autoEnableDefaults];};
-          nixos = {inputs, ...}: {imports = [inputs.catppuccin.nixosModules.catppuccin common.autoEnableDefaults];};
+          homeManager = {inputs, ...}: {imports = [inputs.catppuccin.homeModules.catppuccin];};
+          nixos = {inputs, ...}: {imports = [inputs.catppuccin.nixosModules.catppuccin];};
         }
       ])
     ];

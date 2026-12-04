@@ -19,7 +19,7 @@
       url = "github:catppuccin/nix";
     };
     catppuccin-stable = {
-      url = "github:catppuccin/nix/release-26.05";
+      url = "github:catppuccin/nix/release-26.11";
     };
 
     # The bat theme repository, read by `programs.bat.themes` in
@@ -90,7 +90,7 @@
     };
 
     home-manager-stable = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
     };
 
     hermes-agent = {
@@ -135,16 +135,12 @@
       url = "github:kolide/nix-agent";
     };
 
-    # `measured-boot` is our branch of lanzaboote. It adds support for
-    # predicting the boot components' TPM2 measurements, generating a
-    # systemd-pcrlock policy from them, and enrolling that policy into the LUKS
-    # volumes. This is what lets bonington unlock its disk without a
-    # passphrase. Upstream is taking the work in pieces, most recently
-    # nix-community/lanzaboote#637. The branch needs the two NixOS commits on
-    # `nixpkgs-measured-boot` below, so the two pins move together. Drop both
-    # once a lanzaboote release includes measured boot.
+    # Bonington uses signed PCR 11 alongside its pcrlock policy. The fork
+    # predicts the OS separator before the first boot with systemd 262 so
+    # the existing LUKS token can still unlock the disk. The TPM module in
+    # nixpkgs-measured-boot enables the matching measurement in the initrd.
     lanzaboote = {
-      url = "github:iainlane/lanzaboote/measured-boot";
+      url = "github:iainlane/lanzaboote/measured-boot-rebased";
       inputs.nixpkgs.follows = "nixpkgs-measured-boot";
     };
 
@@ -187,12 +183,11 @@
 
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
-    # nixpkgs-unstable with two commits that the lanzaboote branch above needs: the
-    # pcrlock service units and options on the tpm2 module, and the tmpfiles
-    # rules for the PCR credentials deposited by the stub. Only lanzaboote
-    # evaluates against it. Drop it with the lanzaboote pin.
-    nixpkgs-measured-boot.url = "github:iainlane/nixpkgs/measured-boot";
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
+    # The Secure Boot feature imports only the TPM module from this 26.11
+    # fork. It adds the pcrlock service, PCR credential rules and initrd
+    # OS-separator measurement that Bonington's boot policy needs.
+    nixpkgs-measured-boot.url = "github:iainlane/nixpkgs/measured-boot-26.11";
+    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.11";
 
     # Declarative Podman quadlets. Home Manager's `services.podman` only ever
     # writes user units, so rootful containers need this instead.

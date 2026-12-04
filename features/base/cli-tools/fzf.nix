@@ -1,8 +1,4 @@
-{
-  lib,
-  options,
-  ...
-}: let
+{lib, ...}: let
   # `description` is the text shown for a key in the header and in the `?`
   # help. `showInHeader = false` keeps a key out of the header but leaves it
   # in the help.
@@ -82,32 +78,15 @@
   # lists directories for the alt-c widget.
   rgSearch = "rg --files --hidden --follow --glob '!.git'";
   fdSearch = "fd --type d --hidden --follow --exclude .git";
-
-  # home-manager 26.11 renamed `programs.fzf.fileWidgetCommand` and
-  # `changeDirWidgetCommand` to the nested `fileWidget.command` and
-  # `changeDirWidget.command`, keeping the flat names as renamed options. A
-  # host on 26.05 has only the flat names; a host on 26.11 accepts them and
-  # warns. Set whichever form the running home-manager declares, and delete
-  # the flat branch once no host is on 26.05.
-  widgetCommands =
-    if options.programs.fzf ? fileWidget
-    then {
-      fileWidget.command = rgSearch;
-      changeDirWidget.command = fdSearch;
-    }
-    else {
-      fileWidgetCommand = rgSearch;
-      changeDirWidgetCommand = fdSearch;
-    };
 in {
-  programs.fzf =
-    {
-      enable = true;
-      enableZshIntegration = true;
+  programs.fzf = {
+    enable = true;
+    enableZshIntegration = true;
 
-      defaultCommand = rgSearch;
+    defaultCommand = rgSearch;
+    fileWidget.command = rgSearch;
+    changeDirWidget.command = fdSearch;
 
-      defaultOptions = lib.attrValues fzfOptions ++ bindOptions ++ [helpBinding];
-    }
-    // widgetCommands;
+    defaultOptions = lib.attrValues fzfOptions ++ bindOptions ++ [helpBinding];
+  };
 }

@@ -31,7 +31,7 @@ in {
     pcrlockEnable = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Whether to enable pcrlock policy generation (PCRs 0-7).";
+      description = "Whether to generate a pcrlock policy for TPM-backed disk unlock.";
     };
   };
 
@@ -52,7 +52,7 @@ in {
 
       lanzaboote = {
         enable = true;
-        configurationLimit = 5;
+        configurationLimit = 4;
         pkiBundle = "/etc/secureboot";
         autoGenerateKeys.enable = true;
         autoEnrollKeys.enable = true;
@@ -69,7 +69,6 @@ in {
 
       initrd = {
         systemd = {
-          enable = true;
           tpm2.enable = true;
           pcrlock.enable = cfg.pcrlockEnable;
         };

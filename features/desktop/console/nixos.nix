@@ -7,18 +7,15 @@ in {
     packages = [bynfont];
   };
 
+  fonts.packages = [pkgs.nerd-fonts.monaspace];
+
   services = {
     xserver.xkb.layout = "gb";
 
     kmscon = {
       enable = true;
-      hwRender = true;
-      fonts = [
-        {
-          name = "MonaspiceNe NFM";
-          package = pkgs.nerd-fonts.monaspace;
-        }
-      ];
+      config.hwaccel = true;
+      config.font-name = "MonaspiceNe NFM";
       useXkbConfig = true;
     };
   };
