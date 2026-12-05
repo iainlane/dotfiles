@@ -67,6 +67,7 @@
       gping
       mtr
       subnetcalc
+      unixtools.watch
 
       lua.pkgs.luacheck
     ];
