@@ -20,6 +20,7 @@ in {
     ./copilot-cli
     ./crush
     ./exa-mcp
+    ./fastmail-mcp
     ./herdr
     ./opencode
     ./pi
@@ -34,8 +35,6 @@ in {
     features.ai = {
       inherit (promptOutputs) apps;
       checks = [promptOutputs.checks ./credentials-check.nix ./mcp-server-check.nix ./skill-tree-check.nix];
-      # Hosts or features must explicitly include claude-desktop, cloudflare-mcp
-      # and exa-mcp.
       includes = with children; [
         skills
         mcp

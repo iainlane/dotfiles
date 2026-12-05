@@ -10,20 +10,17 @@ instructions, skills and language tools.
 Add `features.ai` to a host's feature list to install Antigravity CLI, Claude
 Code, Codex, Copilot CLI, Crush, OpenCode 2, Pi, t3code and Herdr.
 
-These children are optional:
+These optional features apply to hosts with `ai`.
 
-| Feature                              | Purpose                                      |
-| ------------------------------------ | -------------------------------------------- |
-| `ai.claude-desktop`                  | Claude Desktop; included by `desktop`        |
-| `ai.claude-code.teamclaude`          | Pool Claude accounts through a local proxy   |
-| `ai.claude-code.teamclaude.frontend` | Add Claude API conversion before TeamClaude  |
-| `ai.cloudflare-mcp`                  | Cloudflare account and documentation servers |
-| `ai.exa-mcp`                         | Exa search server, using the host's API key  |
-| `ai.rea`                             | Reverse-engineering tools and workflow       |
-
-The `home` feature includes TeamClaude and the Cloudflare servers on hosts with
-`ai`. Select Exa, REA or the TeamClaude frontend explicitly when needed. Exa
-reads its key from `user-exa.yaml` in the host's secrets directory.
+| Feature                              | Purpose                                                                                | Included with feature |
+| ------------------------------------ | -------------------------------------------------------------------------------------- | --------------------- |
+| `ai.claude-desktop`                  | Claude Desktop                                                                         | `desktop`             |
+| `ai.claude-code.teamclaude`          | Pool Claude accounts through a local proxy                                             | `home`                |
+| `ai.claude-code.teamclaude.frontend` | Add Claude API conversion before TeamClaude                                            | Select explicitly     |
+| `ai.cloudflare-mcp`                  | Cloudflare account and documentation servers                                           | `home`                |
+| `ai.exa-mcp`                         | Exa search server. Reads its key from `user-exa.yaml` in the host's secrets directory. | Select explicitly     |
+| `ai.fastmail-mcp`                    | Fastmail account server, using client OAuth                                            | `home`                |
+| `ai.rea`                             | Reverse-engineering tools and workflow                                                 | Select explicitly     |
 
 Tool-specific guides:
 
