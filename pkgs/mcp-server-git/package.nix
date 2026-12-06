@@ -7,13 +7,13 @@
 }:
 pythonPackages.buildPythonApplication (finalAttrs: {
   pname = "mcp-server-git";
-  version = "2026.11.27";
+  version = "2026.12.5";
   pyproject = true;
 
   src = fetchPypi {
     pname = "mcp_server_git";
     inherit (finalAttrs) version;
-    hash = "sha256-8cinmW0ENu7YTqxRRpI/J0hrsyW9rWO0i/JTZ/wFcqU=";
+    hash = "sha256-lG9qJG+cTumoqClv13jmqBvZG93wOQFTrlFWIAHsrZA=";
   };
 
   build-system = [pythonPackages.hatchling];
