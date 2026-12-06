@@ -27,6 +27,17 @@
         inherit (hostConfig) channel;
         inherit pkgs pkgs-stable;
       };
+      # The `allowUnsupportedNixpkgs` bypass in `mkSystemConfig` below
+      # is only needed while system-manager does not support the
+      # nixpkgs release in use. Probe the release check without the
+      # flag: as soon as upstream supports the release, the probe
+      # succeeds and the assertion in `mkSystemConfig` fails, so the
+      # flag gets removed instead of lingering. The probe only forces
+      # the check itself, not the configuration.
+      bypassStillNeeded =
+        !((builtins.tryEval (inputs.system-manager.lib.makeSystemConfig {
+          modules = [ ];
+        })).success);
     in {
       homeSpecialArgs = home.mkHomeSpecialArgs {
         inherit hostConfig modelCatalog pkgs pkgs-stable;
@@ -36,6 +47,8 @@
       };
       home = {homeDefinition, ...}: home.mkStandaloneHome {inherit channel homeDefinition;};
       mkSystemConfig = _:
+        assert lib.assertMsg bypassStillNeeded
+          "system-manager now supports nixpkgs ${lib.trivial.release}: remove `allowUnsupportedNixpkgs = true` from os/generic-linux/default.nix and flake/host-assembly/checks/system-manager-packages.nix.";
         inputs.system-manager.lib.makeSystemConfig {
           # system-manager still targets nixpkgs 26.11 and has no
           # release-27.05 branch, while nix-darwin on master already
