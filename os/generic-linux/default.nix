@@ -37,6 +37,11 @@
       home = {homeDefinition, ...}: home.mkStandaloneHome {inherit channel homeDefinition;};
       mkSystemConfig = _:
         inputs.system-manager.lib.makeSystemConfig {
+          # system-manager still targets nixpkgs 26.11 and has no
+          # release-27.05 branch, while nix-darwin on master already
+          # requires nixpkgs 27.05. Bypass its release check until
+          # upstream cuts a 27.05 branch.
+          allowUnsupportedNixpkgs = true;
           modules =
             [
               ./nixpkgs.nix

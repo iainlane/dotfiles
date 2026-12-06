@@ -4,6 +4,9 @@
 }: {pkgs, ...}: let
   evaluate = module:
     inputs.system-manager.lib.makeSystemConfig {
+      # As in os/generic-linux/default.nix: bypass the release check
+      # until system-manager supports nixpkgs 27.05.
+      allowUnsupportedNixpkgs = true;
       modules = [
         ../../../os/generic-linux/nixpkgs.nix
         {nixpkgs.hostPlatform = pkgs.stdenv.hostPlatform.system;}
