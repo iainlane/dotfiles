@@ -580,9 +580,14 @@ class Runner:
         self, updates: list[PackageUpdate], failed: set[str], *, finalize: bool
     ) -> None:
         for update in updates:
-            if failed.intersection(update.providers):
+            skipped = failed.intersection(update.providers)
+            if skipped:
                 result = Outcome(
-                    update.name, 1, "Skipped because a required provider failed."
+                    update.name,
+                    1,
+                    "Skipped because a required provider failed: "
+                    + ", ".join(sorted(skipped))
+                    + ".",
                 )
             else:
                 result = self.package_transaction(
