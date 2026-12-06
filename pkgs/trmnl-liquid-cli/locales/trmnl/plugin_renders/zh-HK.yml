@@ -1,0 +1,280 @@
+---
+zh-HK:
+  renders:
+    and_x_more_prefix: 還有
+    and_x_more_suffix: 個
+    days_left_year:
+      title: 今年剩餘日數
+      days_passed: 經過日數
+      days_left: 剩餘日數
+    lunar_calendar:
+      title: 月亮日曆
+      age: 月齡
+      current_phase: 現時月相
+      illumination: 照亮度
+      next_full_moon: 下次滿月
+      next_new_moon: 下次新月
+      next_phase: 下個月相
+      next_phase_short: 下個
+      moon_phases:
+        new_moon: 新月
+        waxing_crescent: 娥眉月
+        first_quarter: 上弦月
+        waxing_gibbous: 盈凸月
+        full_moon: 滿月
+        waning_gibbous: 虧凸月
+        third_quarter: 下弦月
+        waning_crescent: 殘月
+    netatmo_weather_station:
+      title: Netatmo天氣
+      title_short: Netatmo
+      indoor_temp: 室內氣溫
+      indoor_temp_short: 室內
+      indoor_humidity: 室內濕度
+      indoor_humidity_short: 室內濕度
+      outdoor_humidity: 室外濕度
+      outdoor_humidity_short: 室外濕度
+      co2: 二氧化碳
+      co2_ppm: 二氧化碳ppm
+      pressure: 氣壓
+      noise: 噪音
+      min_max: 最低/最高
+      feels: 體感
+      rain: 雨
+      wind: 風
+      gust: 陣風
+      default_station_name: Netatmo氣象站
+      default_outdoor_module: 室外氣溫
+      default_indoor_module: 室內
+      trends_title: "%{metric}趨勢"
+      trends_title_short: 趨勢
+      temperature_trends: 氣溫趨勢
+      temperature_trends_short: 氣溫趨勢
+      outdoor_now: 室外現時
+      indoor_now: 室內現時
+      now: 現時
+      low_high_24h: 24小時最低/最高
+      average_24h: 24小時平均
+      outdoor: 室外
+      indoor: 室內
+      rain_gauge_not_connected: 未連接雨量計
+      wind_gauge_not_connected: 未連接風速計
+      no_rain_gauge: 無雨量計
+      no_wind_gauge: 無風速計
+      add_module_hint: 新增選配的%{module}模組即可查看數據
+      range_24h: 24小時範圍
+      errors:
+        missing_access_token: 未有帳戶授權，請重新連接Netatmo帳戶。
+        no_station_selected: 未選擇氣象站，請在設定中選擇一個氣象站。
+        connection_failed: 無法連線至Netatmo氣象站，請檢查網絡連線。
+        data_retrieval_failed: 無法取得天氣數據，請稍後再試。
+        session_expired: 登入時效已過，請在設定中重新連接Netatmo帳戶。
+    parcel:
+      delivery_by: 預計送達時間
+      empty: 沒有任何包裹
+      errors:
+        api: 包裹API錯誤
+        http: HTTP錯誤 %{code}
+        internal: 內部錯誤
+      filter_modes:
+        active:
+          one: 運送中的包裹
+          other: 運送中的包裹
+        recent:
+          one: 最近的包裹
+          other: 最近的包裹
+      status:
+        delivered: 順利送達
+        delivery_exception: 送貨異常
+        expecting_pickup: 等候取件
+        failed_delivery_attempt: 送貨失敗
+        frozen: 凍結
+        in_transit: 轉運中
+        information_received: 已收到資訊
+        not_found: 未找到
+        out_for_delivery: 正在派送中
+        unknown: 未知
+      today: 今日
+      tomorrow: 明日
+    weather:
+      title: 天氣
+      temperature: 氣溫
+      feels_like: 體感溫度
+      humidity: 濕度
+      low: 最低
+      high: 最高
+      uv: 紫外線
+      right_now: 即時
+      today: 今日
+      tomorrow: 明日
+      low_high_short: 低/高
+      uv_short: 紫外線
+      max: 最高
+      tempest:
+        conditions:
+          clear: 天色良好
+          cloudy: 多雲
+          foggy: 有霧
+          partly_cloudy: 部分時間多雲
+          rain_likely: 有雨
+          rain_possible: 可能有雨
+          snow: 有雪
+          snow_possible: 可能有雪
+          thunderstorms_likely: 有雷暴
+          thunderstorms_possible: 可能有雷暴
+          very_light_rain: 微微雨
+          windy: 大風
+          wintry_mix_likely: 有雨夾雪
+          wintry_mix_possible: 可能有雨夾雪
+      weatherapi:
+        uv:
+          low: 低
+          moderate: 中
+          high: 高
+          very_high: 甚高
+          extreme: 極高
+        conditions:
+        - code: 1000
+          day: 天晴
+          night: 天色良好
+        - code: 1003
+          day: 部分時間多雲
+          night: 部分時間多雲
+        - code: 1006
+          day: 多雲
+          night: 多雲
+        - code: 1009
+          day: 密雲
+          night: 密雲
+        - code: 1030
+          day: 薄霧
+          night: 薄霧
+        - code: 1063
+          day: 微雨
+          night: 微雨
+        - code: 1066
+          day: 微雪
+          night: 微雪
+        - code: 1069
+          day: 雨夾雪
+          night: 雨夾雪
+        - code: 1072
+          day: 凍雨
+          night: 凍雨
+        - code: 1087
+          day: 雷暴
+          night: 雷暴
+        - code: 1114
+          day: 吹雪
+          night: 吹雪
+        - code: 1117
+          day: 暴風雪
+          night: 暴風雪
+        - code: 1135
+          day: 霧
+          night: 霧
+        - code: 1147
+          day: 冰霧
+          night: 冰霧
+        - code: 1150
+          day: 毛毛雨
+          night: 毛毛雨
+        - code: 1153
+          day: 細雨
+          night: 細雨
+        - code: 1168
+          day: 凍毛雨
+          night: 凍毛雨
+        - code: 1171
+          day: 嚴重結冰
+          night: 嚴重結冰
+        - code: 1180
+          day: 微雨
+          night: 微雨
+        - code: 1183
+          day: 微雨
+          night: 微雨
+        - code: 1186
+          day: 中雨
+          night: 中雨
+        - code: 1189
+          day: 中雨
+          night: 中雨
+        - code: 1192
+          day: 大雨
+          night: 大雨
+        - code: 1195
+          day: 大雨
+          night: 大雨
+        - code: 1198
+          day: 輕微結冰
+          night: 輕微結冰
+        - code: 1201
+          day: 嚴重結冰
+          night: 嚴重結冰
+        - code: 1204
+          day: 微雨夾雪
+          night: 微雨夾雪
+        - code: 1207
+          day: 大雨夾雪
+          night: 大雨夾雪
+        - code: 1210
+          day: 微雪
+          night: 微雪
+        - code: 1213
+          day: 微雪
+          night: 微雪
+        - code: 1216
+          day: 中雪
+          night: 中雪
+        - code: 1219
+          day: 中雪
+          night: 中雪
+        - code: 1222
+          day: 大雪
+          night: 大雪
+        - code: 1225
+          day: 大雪
+          night: 大雪
+        - code: 1237
+          day: 冰珠
+          night: 冰珠
+        - code: 1240
+          day: 微雨
+          night: 微雨
+        - code: 1243
+          day: 大雨
+          night: 大雨
+        - code: 1246
+          day: 暴雨
+          night: 暴雨
+        - code: 1249
+          day: 微雨夾雪
+          night: 微雨夾雪
+        - code: 1252
+          day: 大雨夾雪
+          night: 大雨夾雪
+        - code: 1255
+          day: 微雪
+          night: 微雪
+        - code: 1258
+          day: 大雪
+          night: 大雪
+        - code: 1261
+          day: 微冰
+          night: 微冰
+        - code: 1264
+          day: 大冰
+          night: 大冰
+        - code: 1273
+          day: 雷雨
+          night: 雷雨
+        - code: 1276
+          day: 雷雨
+          night: 雷雨
+        - code: 1279
+          day: 雷雪
+          night: 雷雪
+        - code: 1282
+          day: 雷雪
+          night: 雷雪

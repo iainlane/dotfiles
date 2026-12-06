@@ -1,0 +1,280 @@
+---
+fr:
+  renders:
+    and_x_more_prefix: Et
+    and_x_more_suffix: de plus
+    days_left_year:
+      title: Jours restants cette année
+      days_passed: Jours passés
+      days_left: Jours restants
+    lunar_calendar:
+      title: Calendrier lunaire
+      age: Âge lunaire
+      current_phase: Phase actuelle
+      illumination: Illumination de la lune
+      next_full_moon: Prochaine pleine lune
+      next_new_moon: Prochaine nouvelle lune
+      next_phase: Prochaine phase
+      next_phase_short: Prochaine
+      moon_phases:
+        new_moon: Nouvelle lune
+        waxing_crescent: Premier croissant
+        first_quarter: Premier quartier
+        waxing_gibbous: Lune gibbeuse croissante
+        full_moon: Pleine lune
+        waning_gibbous: Lune gibbeuse décroissante
+        third_quarter: Dernier quartier
+        waning_crescent: Dernier croissant
+    netatmo_weather_station:
+      title: Station météo Netatmo
+      title_short: Netatmo
+      indoor_temp: Température intérieure
+      indoor_temp_short: Temp. intér.
+      indoor_humidity: Humidité intérieure
+      indoor_humidity_short: Hum. intér.
+      outdoor_humidity: Humidité extérieure
+      outdoor_humidity_short: Hum. extér.
+      co2: CO₂
+      co2_ppm: CO₂ ppm
+      pressure: Pression
+      noise: Bruit
+      min_max: Min/Max
+      feels: Ressenti
+      rain: Pluie
+      wind: Vent
+      gust: Rafales
+      default_station_name: Station Netatmo
+      default_outdoor_module: Extérieur
+      default_indoor_module: Intérieur
+      trends_title: Tendances – %{metric}
+      trends_title_short: Tendances
+      temperature_trends: Tendances de température
+      temperature_trends_short: Tend. temp.
+      outdoor_now: Extérieur – maintenant
+      indoor_now: Intérieur – maintenant
+      now: Maintenant
+      low_high_24h: Min / Max sur 24h
+      average_24h: Moyenne sur 24h
+      outdoor: Extérieur
+      indoor: Intérieur
+      rain_gauge_not_connected: Pluviomètre non connecté
+      wind_gauge_not_connected: Anémomètre non connecté
+      no_rain_gauge: Aucun pluviomètre
+      no_wind_gauge: Aucun anémomètre
+      add_module_hint: Ajoutez le module optionnel %{module} pour afficher ces données
+      range_24h: Plage sur 24h
+      errors:
+        missing_access_token: Jeton d'accès manquant. Veuillez reconnecter votre compte Netatmo.
+        no_station_selected: Aucune station météo sélectionnée. Veuillez en choisir une dans les paramètres.
+        connection_failed: Impossible de se connecter à la station Netatmo. Vérifiez votre connexion Internet.
+        data_retrieval_failed: Impossible de récupérer les données météo. Veuillez réessayer plus tard.
+        session_expired: Session expirée. Veuillez reconnecter votre compte Netatmo dans les paramètres.
+    parcel:
+      delivery_by: Livraison par
+      empty: Aucune livraison
+      errors:
+        api: Erreur API Parcel
+        http: Erreur HTTP %{code}
+        internal: Erreur interne
+      filter_modes:
+        active:
+          one: Livraison active
+          other: Livraisons actives
+        recent:
+          one: Livraison récente
+          other: Livraisons récentes
+      status:
+        delivered: Livré
+        delivery_exception: Problème de livraison
+        expecting_pickup: En attente de collecte
+        failed_delivery_attempt: Tentative de livraison échouée
+        frozen: Gelé
+        in_transit: En transit
+        information_received: Informations reçues
+        not_found: Introuvable
+        out_for_delivery: En cours de livraison
+        unknown: Inconnu
+      today: Aujourd'hui
+      tomorrow: Demain
+    weather:
+      title: Météo
+      temperature: Température
+      feels_like: Ressenti
+      humidity: Humidité
+      low: Min
+      high: Max
+      uv: UV
+      right_now: Maintenant
+      today: Aujourd'hui
+      tomorrow: Demain
+      low_high_short: Min/Max
+      uv_short: UV
+      max: Max
+      tempest:
+        conditions:
+          clear: Clair
+          cloudy: Nuageux
+          foggy: Brumeux
+          partly_cloudy: Partiellement nuageux
+          rain_likely: Pluie probable
+          rain_possible: Pluie possible
+          snow: Neige
+          snow_possible: Neige possible
+          thunderstorms_likely: Orages probables
+          thunderstorms_possible: Orages possibles
+          very_light_rain: Pluie très légère
+          windy: Venteux
+          wintry_mix_likely: Mélange hivernal probable
+          wintry_mix_possible: Mélange hivernal possible
+      weatherapi:
+        uv:
+          low: Faible
+          moderate: Modéré
+          high: Élevé
+          very_high: Très élevé
+          extreme: Extrême
+        conditions:
+        - code: 1000
+          day: Ensoleillé
+          night: Dégagé
+        - code: 1003
+          day: Partiellement nuageux
+          night: Partiellement nuageux
+        - code: 1006
+          day: Nuageux
+          night: Nuageux
+        - code: 1009
+          day: Couvert
+          night: Couvert
+        - code: 1030
+          day: Brume
+          night: Brume
+        - code: 1063
+          day: Pluie légère
+          night: Pluie légère
+        - code: 1066
+          day: Neige légère
+          night: Neige légère
+        - code: 1069
+          day: Grésil
+          night: Grésil
+        - code: 1072
+          day: Bruine verglaçante
+          night: Bruine verglaçante
+        - code: 1087
+          day: Orage
+          night: Orage
+        - code: 1114
+          day: Neige soufflée
+          night: Neige soufflée
+        - code: 1117
+          day: Blizzard
+          night: Blizzard
+        - code: 1135
+          day: Brouillard
+          night: Brouillard
+        - code: 1147
+          day: Brouillard verglaçant
+          night: Brouillard verglaçant
+        - code: 1150
+          day: Bruine légère
+          night: Bruine légère
+        - code: 1153
+          day: Bruine
+          night: Bruine
+        - code: 1168
+          day: Bruine verglaçante
+          night: Bruine verglaçante
+        - code: 1171
+          day: Gel intense
+          night: Gel intense
+        - code: 1180
+          day: Pluie légère
+          night: Pluie légère
+        - code: 1183
+          day: Pluie légère
+          night: Pluie légère
+        - code: 1186
+          day: Pluie modérée
+          night: Pluie modérée
+        - code: 1189
+          day: Pluie modérée
+          night: Pluie modérée
+        - code: 1192
+          day: Pluie intense
+          night: Pluie intense
+        - code: 1195
+          day: Pluie intense
+          night: Pluie intense
+        - code: 1198
+          day: Gel léger
+          night: Gel léger
+        - code: 1201
+          day: Gel intense
+          night: Gel intense
+        - code: 1204
+          day: Neige fondue légère
+          night: Neige fondue légère
+        - code: 1207
+          day: Neige fondue intense
+          night: Neige fondue intense
+        - code: 1210
+          day: Neige légère
+          night: Neige légère
+        - code: 1213
+          day: Neige légère
+          night: Neige légère
+        - code: 1216
+          day: Neige modérée
+          night: Neige modérée
+        - code: 1219
+          day: Neige modérée
+          night: Neige modérée
+        - code: 1222
+          day: Neige intense
+          night: Neige intense
+        - code: 1225
+          day: Neige intense
+          night: Neige intense
+        - code: 1237
+          day: Granules de glace
+          night: Granules de glace
+        - code: 1240
+          day: Pluie légère
+          night: Pluie légère
+        - code: 1243
+          day: Pluie intense
+          night: Pluie intense
+        - code: 1246
+          day: Pluie torrentielle
+          night: Pluie torrentielle
+        - code: 1249
+          day: Neige fondue légère
+          night: Neige fondue légère
+        - code: 1252
+          day: Neige fondue intense
+          night: Neige fondue intense
+        - code: 1255
+          day: Neige légère
+          night: Neige légère
+        - code: 1258
+          day: Neige intense
+          night: Neige intense
+        - code: 1261
+          day: Grésil léger
+          night: Grésil léger
+        - code: 1264
+          day: Glace intense
+          night: Glace intense
+        - code: 1273
+          day: Orage et pluie
+          night: Orage et pluie
+        - code: 1276
+          day: Orage et pluie
+          night: Orage et pluie
+        - code: 1279
+          day: Orage et neige
+          night: Orage et neige
+        - code: 1282
+          day: Orage et neige
+          night: Orage et neige

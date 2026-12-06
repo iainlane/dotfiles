@@ -1,0 +1,280 @@
+---
+raw:
+  renders:
+    and_x_more_prefix: renders.and_x_more_prefix
+    and_x_more_suffix: renders.and_x_more_suffix
+    days_left_year:
+      title: days_left_year.title
+      days_passed: days_left_year.title
+      days_left: days_left_year.title
+    lunar_calendar:
+      title: renders.lunar_calendar.title
+      age: renders.lunar_calendar.age
+      current_phase: renders.lunar_calendar.current_phase
+      illumination: renders.lunar_calendar.illumination
+      next_full_moon: renders.lunar_calendar.next_full_moon
+      next_new_moon: renders.lunar_calendar.next_new_moon
+      next_phase: renders.lunar_calendar.next_phase
+      next_phase_short: renders.lunar_calendar.next_phase_short
+      moon_phases:
+        new_moon: renders.lunar_calendar.moon_phases.new_moon
+        waxing_crescent: renders.lunar_calendar.moon_phases.waxing_crescent
+        first_quarter: renders.lunar_calendar.moon_phases.first_quarter
+        waxing_gibbous: renders.lunar_calendar.moon_phases.waxing_gibbous
+        full_moon: renders.lunar_calendar.moon_phases.full_moon
+        waning_gibbous: renders.lunar_calendar.moon_phases.waning_gibbous
+        third_quarter: renders.lunar_calendar.moon_phases.third_quarter
+        waning_crescent: renders.lunar_calendar.moon_phases.waning_crescent
+    netatmo_weather_station:
+      title: renders.netatmo_weather_station.title
+      title_short: renders.netatmo_weather_station.title_short
+      indoor_temp: renders.netatmo_weather_station.indoor_temp
+      indoor_temp_short: renders.netatmo_weather_station.indoor_temp_short
+      indoor_humidity: renders.netatmo_weather_station.indoor_humidity
+      indoor_humidity_short: renders.netatmo_weather_station.indoor_humidity_short
+      outdoor_humidity: renders.netatmo_weather_station.outdoor_humidity
+      outdoor_humidity_short: renders.netatmo_weather_station.outdoor_humidity_short
+      co2: renders.netatmo_weather_station.co2
+      co2_ppm: renders.netatmo_weather_station.co2_ppm
+      pressure: renders.netatmo_weather_station.pressure
+      noise: renders.netatmo_weather_station.noise
+      min_max: renders.netatmo_weather_station.min_max
+      feels: renders.netatmo_weather_station.feels
+      rain: renders.netatmo_weather_station.rain
+      wind: renders.netatmo_weather_station.wind
+      gust: renders.netatmo_weather_station.gust
+      default_station_name: renders.netatmo_weather_station.default_station_name
+      default_outdoor_module: renders.netatmo_weather_station.default_outdoor_module
+      default_indoor_module: renders.netatmo_weather_station.default_indoor_module
+      trends_title: renders.netatmo_weather_station.trends_title
+      trends_title_short: renders.netatmo_weather_station.trends_title_short
+      temperature_trends: renders.netatmo_weather_station.temperature_trends
+      temperature_trends_short: renders.netatmo_weather_station.temperature_trends_short
+      outdoor_now: renders.netatmo_weather_station.outdoor_now
+      indoor_now: renders.netatmo_weather_station.indoor_now
+      now: renders.netatmo_weather_station.now
+      low_high_24h: renders.netatmo_weather_station.low_high_24h
+      average_24h: renders.netatmo_weather_station.average_24h
+      outdoor: renders.netatmo_weather_station.outdoor
+      indoor: renders.netatmo_weather_station.indoor
+      rain_gauge_not_connected: renders.netatmo_weather_station.rain_gauge_not_connected
+      wind_gauge_not_connected: renders.netatmo_weather_station.wind_gauge_not_connected
+      no_rain_gauge: renders.netatmo_weather_station.no_rain_gauge
+      no_wind_gauge: renders.netatmo_weather_station.no_wind_gauge
+      add_module_hint: renders.netatmo_weather_station.add_module_hint
+      range_24h: renders.netatmo_weather_station.range_24h
+      errors:
+        missing_access_token: renders.netatmo_weather_station.errors.missing_access_token
+        no_station_selected: renders.netatmo_weather_station.errors.no_station_selected
+        connection_failed: renders.netatmo_weather_station.errors.connection_failed
+        data_retrieval_failed: renders.netatmo_weather_station.errors.data_retrieval_failed
+        session_expired: renders.netatmo_weather_station.errors.session_expired
+    parcel:
+      delivery_by: parcel.delivery_by
+      empty: parcel.empty
+      errors:
+        api: parcel.errors.api
+        http: parcel.errors.http
+        internal: parcel.errors.internal
+      filter_modes:
+        active:
+          one: parcel.filter_modes.active.one
+          other: parcel.filter_modes.active.other
+        recent:
+          one: parcel.filter_modes.recent.one
+          other: parcel.filter_modes.recent.other
+      status:
+        delivered: parcel.status.delivered
+        delivery_exception: parcel.status.delivery_exception
+        expecting_pickup: parcel.status.expecting_pickup
+        failed_delivery_attempt: parcel.status.failed_delivery_attempt
+        frozen: parcel.status.frozen
+        in_transit: parcel.status.in_transit
+        information_received: parcel.status.information_received
+        not_found: parcel.status.not_found
+        out_for_delivery: parcel.status.out_for_delivery
+        unknown: parcel.status.unknown
+      today: parcel.today
+      tomorrow: parcel.tomorrow
+    weather:
+      title: weather.title
+      temperature: weather.temperature
+      feels_like: weather.feels_like
+      humidity: weather.humidity
+      low: weather.low
+      high: weather.high
+      uv: weather.uv
+      right_now: weather.right_now
+      today: weather.today
+      tomorrow: weather.tomorrow
+      low_high_short: weather.low_high_short
+      uv_short: weather.uv_short
+      max: weather.max
+      tempest:
+        conditions:
+          clear: renders.weather.tempest.conditions.clear
+          cloudy: renders.weather.tempest.conditions.cloudy
+          foggy: renders.weather.tempest.conditions.foggy
+          partly_cloudy: renders.weather.tempest.conditions.partly_cloudy
+          rain_likely: renders.weather.tempest.conditions.rain_likely
+          rain_possible: renders.weather.tempest.conditions.rain_possible
+          snow: renders.weather.tempest.conditions.snow
+          snow_possible: renders.weather.tempest.conditions.snow_possible
+          thunderstorms_likely: renders.weather.tempest.conditions.thunderstorms_likely
+          thunderstorms_possible: renders.weather.tempest.conditions.thunderstorms_possible
+          very_light_rain: renders.weather.tempest.conditions.very_light_rain
+          windy: renders.weather.tempest.conditions.windy
+          wintry_mix_likely: renders.weather.tempest.conditions.wintry_mix_likely
+          wintry_mix_possible: renders.weather.tempest.conditions.wintry_mix_possible
+      weatherapi:
+        uv:
+          low: renders.weather.weatherapi.uv.low
+          moderate: renders.weather.weatherapi.uv.moderate
+          high: renders.weather.weatherapi.uv.high
+          very_high: renders.weather.weatherapi.uv.very_high
+          extreme: renders.weather.weatherapi.uv.extreme
+        conditions:
+        - code: renders.weather.weatherapi.conditions[0].code
+          day: renders.weather.weatherapi.conditions[0].day
+          night: renders.weather.weatherapi.conditions[0].night
+        - code: renders.weather.weatherapi.conditions[1].code
+          day: renders.weather.weatherapi.conditions[1].day
+          night: renders.weather.weatherapi.conditions[1].night
+        - code: renders.weather.weatherapi.conditions[2].code
+          day: renders.weather.weatherapi.conditions[2].day
+          night: renders.weather.weatherapi.conditions[2].night
+        - code: renders.weather.weatherapi.conditions[3].code
+          day: renders.weather.weatherapi.conditions[3].day
+          night: renders.weather.weatherapi.conditions[3].night
+        - code: renders.weather.weatherapi.conditions[4].code
+          day: renders.weather.weatherapi.conditions[4].day
+          night: renders.weather.weatherapi.conditions[4].night
+        - code: renders.weather.weatherapi.conditions[5].code
+          day: renders.weather.weatherapi.conditions[5].day
+          night: renders.weather.weatherapi.conditions[5].night
+        - code: renders.weather.weatherapi.conditions[6].code
+          day: renders.weather.weatherapi.conditions[6].day
+          night: renders.weather.weatherapi.conditions[6].night
+        - code: renders.weather.weatherapi.conditions[7].code
+          day: renders.weather.weatherapi.conditions[7].day
+          night: renders.weather.weatherapi.conditions[7].night
+        - code: renders.weather.weatherapi.conditions[8].code
+          day: renders.weather.weatherapi.conditions[8].day
+          night: renders.weather.weatherapi.conditions[8].night
+        - code: renders.weather.weatherapi.conditions[9].code
+          day: renders.weather.weatherapi.conditions[9].day
+          night: renders.weather.weatherapi.conditions[9].night
+        - code: renders.weather.weatherapi.conditions[10].code
+          day: renders.weather.weatherapi.conditions[10].day
+          night: renders.weather.weatherapi.conditions[10].night
+        - code: renders.weather.weatherapi.conditions[11].code
+          day: renders.weather.weatherapi.conditions[11].day
+          night: renders.weather.weatherapi.conditions[11].night
+        - code: renders.weather.weatherapi.conditions[12].code
+          day: renders.weather.weatherapi.conditions[12].day
+          night: renders.weather.weatherapi.conditions[12].night
+        - code: renders.weather.weatherapi.conditions[13].code
+          day: renders.weather.weatherapi.conditions[13].day
+          night: renders.weather.weatherapi.conditions[13].night
+        - code: renders.weather.weatherapi.conditions[14].code
+          day: renders.weather.weatherapi.conditions[14].day
+          night: renders.weather.weatherapi.conditions[14].night
+        - code: renders.weather.weatherapi.conditions[15].code
+          day: renders.weather.weatherapi.conditions[15].day
+          night: renders.weather.weatherapi.conditions[15].night
+        - code: renders.weather.weatherapi.conditions[16].code
+          day: renders.weather.weatherapi.conditions[16].day
+          night: renders.weather.weatherapi.conditions[16].night
+        - code: renders.weather.weatherapi.conditions[17].code
+          day: renders.weather.weatherapi.conditions[17].day
+          night: renders.weather.weatherapi.conditions[17].night
+        - code: renders.weather.weatherapi.conditions[18].code
+          day: renders.weather.weatherapi.conditions[18].day
+          night: renders.weather.weatherapi.conditions[18].night
+        - code: renders.weather.weatherapi.conditions[19].code
+          day: renders.weather.weatherapi.conditions[19].day
+          night: renders.weather.weatherapi.conditions[19].night
+        - code: renders.weather.weatherapi.conditions[20].code
+          day: renders.weather.weatherapi.conditions[20].day
+          night: renders.weather.weatherapi.conditions[20].night
+        - code: renders.weather.weatherapi.conditions[21].code
+          day: renders.weather.weatherapi.conditions[21].day
+          night: renders.weather.weatherapi.conditions[21].night
+        - code: renders.weather.weatherapi.conditions[22].code
+          day: renders.weather.weatherapi.conditions[22].day
+          night: renders.weather.weatherapi.conditions[22].night
+        - code: renders.weather.weatherapi.conditions[23].code
+          day: renders.weather.weatherapi.conditions[23].day
+          night: renders.weather.weatherapi.conditions[23].night
+        - code: renders.weather.weatherapi.conditions[24].code
+          day: renders.weather.weatherapi.conditions[24].day
+          night: renders.weather.weatherapi.conditions[24].night
+        - code: renders.weather.weatherapi.conditions[25].code
+          day: renders.weather.weatherapi.conditions[25].day
+          night: renders.weather.weatherapi.conditions[25].night
+        - code: renders.weather.weatherapi.conditions[26].code
+          day: renders.weather.weatherapi.conditions[26].day
+          night: renders.weather.weatherapi.conditions[26].night
+        - code: renders.weather.weatherapi.conditions[27].code
+          day: renders.weather.weatherapi.conditions[27].day
+          night: renders.weather.weatherapi.conditions[27].night
+        - code: renders.weather.weatherapi.conditions[28].code
+          day: renders.weather.weatherapi.conditions[28].day
+          night: renders.weather.weatherapi.conditions[28].night
+        - code: renders.weather.weatherapi.conditions[29].code
+          day: renders.weather.weatherapi.conditions[29].day
+          night: renders.weather.weatherapi.conditions[29].night
+        - code: renders.weather.weatherapi.conditions[30].code
+          day: renders.weather.weatherapi.conditions[30].day
+          night: renders.weather.weatherapi.conditions[30].night
+        - code: renders.weather.weatherapi.conditions[31].code
+          day: renders.weather.weatherapi.conditions[31].day
+          night: renders.weather.weatherapi.conditions[31].night
+        - code: renders.weather.weatherapi.conditions[32].code
+          day: renders.weather.weatherapi.conditions[32].day
+          night: renders.weather.weatherapi.conditions[32].night
+        - code: renders.weather.weatherapi.conditions[33].code
+          day: renders.weather.weatherapi.conditions[33].day
+          night: renders.weather.weatherapi.conditions[33].night
+        - code: renders.weather.weatherapi.conditions[34].code
+          day: renders.weather.weatherapi.conditions[34].day
+          night: renders.weather.weatherapi.conditions[34].night
+        - code: renders.weather.weatherapi.conditions[35].code
+          day: renders.weather.weatherapi.conditions[35].day
+          night: renders.weather.weatherapi.conditions[35].night
+        - code: renders.weather.weatherapi.conditions[36].code
+          day: renders.weather.weatherapi.conditions[36].day
+          night: renders.weather.weatherapi.conditions[36].night
+        - code: renders.weather.weatherapi.conditions[37].code
+          day: renders.weather.weatherapi.conditions[37].day
+          night: renders.weather.weatherapi.conditions[37].night
+        - code: renders.weather.weatherapi.conditions[38].code
+          day: renders.weather.weatherapi.conditions[38].day
+          night: renders.weather.weatherapi.conditions[38].night
+        - code: renders.weather.weatherapi.conditions[39].code
+          day: renders.weather.weatherapi.conditions[39].day
+          night: renders.weather.weatherapi.conditions[39].night
+        - code: renders.weather.weatherapi.conditions[40].code
+          day: renders.weather.weatherapi.conditions[40].day
+          night: renders.weather.weatherapi.conditions[40].night
+        - code: renders.weather.weatherapi.conditions[41].code
+          day: renders.weather.weatherapi.conditions[41].day
+          night: renders.weather.weatherapi.conditions[41].night
+        - code: renders.weather.weatherapi.conditions[42].code
+          day: renders.weather.weatherapi.conditions[42].day
+          night: renders.weather.weatherapi.conditions[42].night
+        - code: renders.weather.weatherapi.conditions[43].code
+          day: renders.weather.weatherapi.conditions[43].day
+          night: renders.weather.weatherapi.conditions[43].night
+        - code: renders.weather.weatherapi.conditions[44].code
+          day: renders.weather.weatherapi.conditions[44].day
+          night: renders.weather.weatherapi.conditions[44].night
+        - code: renders.weather.weatherapi.conditions[45].code
+          day: renders.weather.weatherapi.conditions[45].day
+          night: renders.weather.weatherapi.conditions[45].night
+        - code: renders.weather.weatherapi.conditions[46].code
+          day: renders.weather.weatherapi.conditions[46].day
+          night: renders.weather.weatherapi.conditions[46].night
+        - code: renders.weather.weatherapi.conditions[47].code
+          day: renders.weather.weatherapi.conditions[47].day
+          night: renders.weather.weatherapi.conditions[47].night

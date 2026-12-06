@@ -1,0 +1,591 @@
+---
+ja:
+  locale_name: 日本語
+  about: About
+  add: 追加
+  add_new: 新規追加
+  ago: ago
+  already_have_account: すでにアカウントをお持ちです
+  are_you_sure: Are you sure?
+  back: 戻る
+  back_to_all_blog_posts: すべてのブログ記事へ戻る
+  blog: ブログ
+  brand: Brand
+  buy_now: 今すぐ購入
+  cancel: キャンセル
+  change_password: パスワード変更
+  charge_level: 充電状態
+  charged: 充電完了
+  charging: Charging
+  claim_plus_trial: Claim 6 Months Free
+  close: 閉じる
+  confirm_change_password: パスワードを変更する
+  confirm_password: 新しいパスワードを確認
+  copy: コピー
+  copied_to_clipboard: コピーしました！
+  copy_to_clipboard: クリップボードにコピー
+  created: 作成時刻
+  create_an_account: アカウントを作成する
+  current_device: 現在のデバイス
+  days: 日
+  delete: 削除
+  developers: Developers
+  developer_edition_required: この機能を有効にするには、開発者エディションが必要です。
+  device_id: デバイスID
+  device: デバイス
+  edit: 編集
+  email_address: メールアドレス
+  export: Export
+  fetching: 取得中
+  first_name: 名前
+  forgot_password: パスワードを忘れました
+  forgot_password_title: さあ、再スタートです
+  friendly_id: Friendly ID
+  get_started: 始めましょう！
+  hidden: hidden
+  identify: 確認する
+  import: Import
+  import_new: Import new
+  integrations: 連携
+  keep_me_signed_in: サインイン状態を維持する
+  knowledge_base: ナレッジベース
+  last_name: 姓
+  learn_more: Learn more
+  loading: 読み込み中
+  login: ログイン
+  log_out: ログアウト
+  manage: Manage
+  minimum_characters: 最小文字数
+  mins: 分
+  my_playlist: マイプレイリスト
+  new_password: 新しいパスワード
+  password: パスワード
+  please_wait: しばらくお待ちください...
+  plugin_not_found: プラグインが見つかりません
+  preview: Preview
+  privacy: Privacy
+  refresh_rate: Refresh rate
+  refresh_rates_hint: リフレッシュレートの仕組みについては__こちら__をご覧ください。
+  reset_password: パスワードをリセット
+  reset_to_defaults: Reset to defaults
+  required: Required
+  save: 保存
+  shown: shown
+  section: セクション
+  settings: Settings
+  sign_in: サインインする
+  sign_up: サインアップ
+  something_went_wrong: 問題が発生しました
+  status: Status
+  subscribe: Subscribe
+  help_center: サポート
+  terms: Terms
+  update: 更新
+  view: 表示
+  collaboration_request: Wanna collaborate?
+  collaboration_request_hint: Partnerships, group sales, special projects, your call.
+  collaboration_request_cta: Let's talk
+  welcome: ようこそ
+  time:
+    formats:
+      shorter: "%-H:%M"
+    start_of_week: 0
+  account:
+    index:
+      title: マイアカウント
+      tagline: アカウント設定を管理する
+      api_key_confirm: Are you sure you want to regenerate your API Key? The old key will be invalidated.
+      api_key_hint: See __the docs__ to learn how to configure your local environment.
+      api_key_label: The credential for authenticating local development tools
+      api_key_not_generated: "(none yet)"
+      api_key_reset: Regenerate
+      api_key: API Key
+      beta_features: Beta Features
+      beta_features_hint: Try out new stuff here. Options may disappear at any time.
+      discord_community: Discord Community
+      discord_username: What's your Discord username?
+      discord_username_hint: May be used for support, attribution on published Recipes, etc.
+      email_address: メールアドレス
+      refer_and_earn: お友達紹介プログラム
+      refer_and_earn_hint: パーソナライズされたクーポンでTRMNLをプレゼントしましょう。利用ごとに報酬が発生し、毎月お支払いします。
+      refer_and_earn_redemptions: 利用回数
+      refer_and_earn_request_code: コードをリクエスト
+      device_invoice: デバイスの請求書
+      device_invoice_label: 会計士向けの商用ドキュメントをダウンロードしてください。
+      device_invoice_hint: 配送追跡ページまたは発送通知メールに記載されています。
+      email_address_hint: TRMNLへのサインアップ時に使用し、システムメッセージを受信するメールアドレスです。
+      first_name_hint: TRMNLインターフェースをより快適に使用するため、あなたの名前を使用します。
+      last_name_hint: TRMNLインターフェースをより快適に使用するため、あなたの名前を使用します。
+      password_hint: TRMNLアカウントを保護するために使用します。
+      enable_2fa: 2段階認証を有効にする
+      enable_2fa_hint: __こちらをクリック__してOTPを有効にします。
+      disable_2fa: 2段階認証を無効にする
+      disable_2fa_hint: この機能を無効にするには、上記の有効なOTPと現在のパスワードを入力してください。
+      plus_subscription: TRMNL+ Subscription
+      plus_subscription_trial_until: You're on a free trial until %{plus_trial_end_at}.
+      plus_subscription_hint: Unlock faster refresh rates and higher rate limits. __Learn more__.
+      plus_subscription_modify: Want to update your payment method or cancel?
+      session: セッション
+      session_hint: 現在、%{user}でログインしています。
+      show_title_bar: Show title bar
+      show_title_bar_hint: If disabled, native (non global) and third party plugins will be more minimal.
+      theme_hint: Personalize TRMNL's interface by setting a theme or syncing to your device.
+      time_zone: タイムゾーン（時間帯）
+      time_zone_hint: デバイスの更新頻度やスリープモードを決定するために使用します。
+      locale: 言語設定
+      locale_hint: ご希望の言語とローカライズ設定は？ __こちら__ をご覧ください。
+    update:
+      success: プロフィール情報が更新されました。
+    reset_api_key:
+      success: API key was regenerated successfully
+  dashboard:
+    index:
+      title: ダッシュボード
+      last_7_days: 過去7日間
+      last_30_days: 過去30日間
+      last_90_days: 過去90日間
+      today: 今日
+      yesterday: 昨日
+    health:
+      bad: 現在、プラグインにエラーがあります
+      good: すべてのプラグインが正常です
+      next_steps: 変化があれば通知します
+    news:
+      title: ニュース
+      cta: すべて表示
+    playlist_items:
+      title: プレイリスト
+      cta: プレイリストをもっと見る
+      pieces_of_content_displayed: 件のコンテンツが表示されています
+    plugins:
+      title: プラグイン
+      cta: プラグインをもっと見る
+      connected: 接続済み
+      new_and_popular: 新着＆人気のプラグイン
+    shop:
+      title: ショップ
+      need_another: Need another TRMNL?
+    time_saved:
+      title: 節約した時間
+      cta: 詳しく見る
+    welcome_message:
+      morning_salutation: おはようございます
+      afternoon_salutation: こんにちは
+      evening_salutation: こんばんは
+  devices:
+    edit:
+      accepts_beta_firmware: 新しいファームウェアを受け入れる
+      accepts_beta_firmware_hint: 通常のユーザーよりも早く新しいデバイスファームウェアを使用するには、ボタンを押してください。
+      back_to_devices: デバイス管理画面に戻る
+      battery_and_sleep: Battery & Sleep
+      battery_consumption: バッテリー消費
+      battery_consumption_hint: デバイスをスリープ モードにすると、バッテリー寿命を延ばすことができます
+      battery_learn_more: Learn more about battery charging __here__.
+      battery_refresh: Refresh
+      developer_perks: 開発者向け特典
+      developer_perks_hint: 以下は、__開発者オプション__を追加した場合に利用可能です。
+      device_credentials: デバイス認証情報
+      device_credentials_hint: この認証情報でできることは__こちら__で確認できます
+      device_name: デバイス名
+      device_name_hint: TRMNLインターフェースをより快適に使用するためです。
+      device_model: Device Model
+      device_model_hint: Your hardware Model
+      device_model_switch_warning: This is a dangerous operation, learn more __here__
+      device_info: Device Info
+      current_firmware: Current firmware
+      last_ping: Last ping
+      unknown: Unknown
+      never: Never
+      display_calibration: Display Calibration
+      display_calibration_hint: Fine-tune rendering for your display. Leave empty to use model defaults.
+      display_calibration_pixel_ratio: Pixel Ratio
+      display_calibration_pixel_ratio_hint: 'Image zoom level (0.5–3.0). Default:'
+      display_calibration_ui_scale: UI Scale
+      display_calibration_ui_scale_hint: 'Text and element sizes (0.5–2.0). Default:'
+      edit_device: デバイスを編集
+      firmware: Firmware
+      firmware_updates_enabled: Updates enabled
+      firmware_updates_disabled: Updates disabled
+      guest_mode: Guest Mode
+      guest_mode_hint: Choose what to display (and for how long) whenever guest mode is enabled.
+      guest_mode_item_placeholder: Choose an item
+      guest_mode_duration_placeholder: Choose a duration
+      identify: 確認する
+      identify_device: デバイスを確認する
+      identify_device_hint: どのデバイスかを簡単に識別するために、以下のボタンを押してどの画面が表示されているか確認してください。
+      logs: ログ
+      logs_hint: 生のエラーログのライブフィードでデバイスとプラグインをデバッグします。
+      low_battery_email_notification: Low Battery Email Notification
+      low_battery_email_notification_hint: Get notified via email when your device battery is running low.
+      mirror: ミラーモード
+      mirror_device: 他のデバイスにミラーモードを適用する
+      mirror_device_hint: 同じプレイリストを表示するには（共有可能）デバイスIDをお知らせください。あなたのプレイリストは変更なく表示されます。
+      mirror_disabled: Mirroring disabled
+      mirror_enabled: Mirroring
+      mirror_stop: Disconnect Mirroring
+      mirror_sync: Sync Screens
+      ota_enabled: OTAアップデート有効
+      ota_enabled_hint: 新しいファームウェアを自動的にインストールします。独自のファームウェアを使用するには無効にしてください。
+      ota_byod_not_supported: OTA is not supported for BYOD devices. Flash a compatible version directly from usetrmnl.com/flash
+      maximum_compatibility: Enable Maximum Compatibility
+      maximum_compatibility_hint: Resolves display issues caused by certain e-ink driver chips. Disables fast refresh. Firmware 1.6.0+ required.
+      palette: Color Palette
+      palette_hint: Select the set of colors to use when generating screens for this device. A larger palette looks nicer, but a smaller palette draws faster on e-ink. Individual playlist items can override this setting.
+      sleep_mode: スリープモード
+      sleep_mode_hint: 集中力とバッテリー寿命を最適化するために、更新頻度を調整します。
+      sleep_screen: スリープ画面
+      sleep_screen_tooltip: Enable Sleep Mode to use this feature
+      sleep_screen_hint: Display a sleep screen during sleep mode hours.
+      special_function: 特別機能
+      special_function_hint: デバイスの背面にあるボタンのダブルクリック機能を設定してください。
+      special_function_learn_more: 特別機能について詳しくは__こちら__をクリックしてください。
+      temperature_profile: Temperature Profile
+      temperature_profile_hint: Don't change unless instructed. For displays with washed out images.
+      tidbyt_credentials: Tidbyt Credentials
+      tidbyt_credentials_hint: Enter your Tidbyt device's API credentials from the Tidbyt app under Settings → Developer → Get API Key.
+      tidbyt_credentials_invalid: Tidbyt API credentials are invalid. Please double-check and try again.
+      tidbyt_device_id: Device ID
+      tidbyt_device_api_key: API Key
+      unlink: 接続解除
+      unlink_confirm: Are you sure? This will delete all underlying plugin settings and playlist items, so the device can be added to another account.
+      unlink_device: デバイス接続を解除する
+      unlink_device_hint: TRMNLデバイスの接続を解除すると、デバイスを再販したり贈ったりするときにより安全です。
+      unlink_device_learn_more: Follow the full guide __here__.
+      visibility: 共有設定
+      visibility_hint: 以下の設定を使用して、TRMNLデバイスをミラーモードにすることができます。
+      your_device: あなたのTRMNL
+      upgrade_og:
+        title: Upgrade to 2-bit Display Available
+        sub_title: Your device can be upgraded to support enhanced grayscale display with 4 color levels instead of 2.
+        warning_1: I understand this upgrade is <strong>irreversible</strong> and cannot be undone.
+        warning_2: I understand this is a <strong>dangerous</strong> action and can brick my device.
+        cta: Upgrade to TRMNL OG (2-bit)
+    index:
+      title: デバイス管理
+      tagline: あなたのTRMNLデバイス
+      add_device_modal_title: 新しいデバイスを追加
+      add_first_device: 始めるには最初のデバイスを追加してください！
+    new:
+      title: 新しいデバイスを追加
+      description: デバイスIDを入力して、新しいTRMNLデバイスをアカウントに追加してください。
+      add_device: 新しいデバイスを追加
+    associate:
+      error: デバイス接続エラー
+      success: デバイスが正常に接続されました
+    dissociate:
+      error: デバイス接続解除エラー
+      success: デバイスの接続が正常に解除されました
+    external_credentials:
+      error: Invalid device credentials
+      success: Device credentials updated successfully
+    identify:
+      error: デバイス更新エラー
+      success: デバイスの確認が要求されました
+    mirror:
+      error: デバイスミラーモードエラー
+      error_not_shared: 提供されたデバイスIDが共有可能な状態ではありません
+      error_oneself: 自身にはミラーモードを適用できません
+      success: "%{friendly_id}デバイスが正常にミラーモードになりました"
+      success_removed: ミラーモードが解除されました
+    switch:
+      error: デバイス切り替えエラー
+      success: デバイスが正常に切り替えられました
+    update:
+      error: デバイス更新エラー
+      success: "%{device}デバイスの設定が正常に更新されました"
+  invoices:
+    rate_limit: 試行回数が多すぎます。しばらく待ってから再度お試しください。
+    invoice_not_found: 請求書が見つかりませんでした。
+  logs:
+    index:
+      title: ログ
+      all: すべて
+      bulk_destroy: Bulk Destroy
+      dump: 内容
+      id: ID
+      private_plugins: プライベートプラグイン
+      source: ソース
+      time: 時刻
+  markups:
+    console_logs:
+      js_logs: JS Logs
+    form:
+      back_to_plugin_settings: プラグイン設定に戻る
+      design_system: ネイティブデザインシステムを活用する
+      design_system_docs: デザインシステムドキュメント
+      dirty_confirm: 保存されていない変更があります。このページを離れてもよろしいですか？
+      edit_markup: マークアップを編集
+      edit_markup_for_plugin: "%{plugin_setting_name}のマークアップを編集"
+      edit_markup_please_save_first: マークアップを編集する前に保存してください
+      edit_markup_without_preview: マークアップを編集（プレビューなし）
+      error_rendering_markup: マークアップのレンダリングエラー
+      fix_indentation: インデントを修正
+      go_to_preview: Go To Preview
+      live_preview: ライブプレビュー
+      no_changes_to_save: 保存する変更はありません
+      pop_out_preview: Pop Out Preview
+      quickstart_examples: クイックスタート例
+      quickstart_example_applied: 適用済み！
+      quickstart_use_this_example: この例を使用
+      revert: 元に戻す
+      revert_confirm: 元に戻してもよろしいですか？保存されていない変更はすべて失われます。
+      save_changes: 変更を保存 (⌘﹢S)
+      separate_preview: Preview is open in a separate window
+    merge_variables:
+      your_variables: 変数
+    no_merge_variables:
+      force_refresh: 変数を指定したのに検出されない場合は、__強制リフレッシュ__ を試してください。
+      no_variables_detected: 変数が検出されませんでした。
+  mfa:
+    disable_otp:
+      success: 2段階認証を無効化しました
+      invalid_otp: 無効なOTPです
+      invalid_password: 無効なパスワードです
+      invalid_otp_and_password: 無効なOTPとパスワードです
+    enable_otp:
+      input_otp: OTPを入力
+      submit: 確認して有効化
+      already_enabled: 2段階認証は既に有効です
+    enable_otp_verify:
+      success: 2段階認証を有効化しました
+      error: 無効なOTPコード
+    verify_otp:
+      verify: 確認
+      reset: Reset MFA
+      reset_instructions: Click the button on the back of your TRMNL to generate a reset code
+      success: 2段階認証に成功しました
+      error: 無効なOTPコード
+  playlist_items:
+    index:
+      title: プレイリスト
+      tagline: 画面に表示するものを選んでください
+      add_a_group: グループを追加
+      add_a_plugin: プラグインを追加
+      add_first_device_cta: 始めるには最初のTRMNLデバイスを__追加__してください！
+      add_to_playlist: プレイリストに追加
+      create_first_playlist_cta: プレイリストを作成するには最初のプラグインを__接続__してください！
+      custom: Custom
+      device_default: Device default
+      display_period_from: 表示期間：
+      display_period_to: "〜"
+      display_period_validation: Start time must be before end time. Create another group to span overnight hours.
+      every: Every
+      never_skip: Never skip screens
+      smart_playlist: Smart Playlist
+      smart_playlist_hint: Automatically skip screens whose contents haven't changed in a while.
+      skip_after:
+        one: Skip stale screens after 1 day
+        other: Skip stale screens after %{count} days
+    playlist_item:
+      adjust_schedule: Adjust schedule
+      delete: このプラグインを削除しますか？プラグインの接続は維持されますが、デバイスには表示されなくなります。
+      displayed_now: 今表示中
+      not_displayed_yet: まだ表示されていません
+      remove_from_playlist: プレイリストから削除
+      hide_playlist: Hide this item
+      show_playlist: Show this item
+      refresh_rate_disabled:
+        default: This plugin's refresh rate cannot be configured.
+        external: This plugin fetches data on the fly, so refresh rate settings don't apply.
+        global: This plugin gets refreshed platform-wide on a fixed schedule.
+        mashup: The mashup will refresh as often as its fastest plugin.
+        readonly: This plugin has a fixed refresh rate that cannot be configured.
+    create:
+      error: プレイリストの更新に失敗しました
+      success: プレイリストが更新されました
+    destroy:
+      error: プレイリスト内のプラグイン削除エラー
+      success: プラグインがプレイリストから削除されました。
+    toggle_visibility:
+      success: Playlist item %{change}
+    duplicate:
+      success: Playlist duplicated
+    sort:
+      success: Playlist order updated
+    set_preferences:
+      success: Smart playlist preference updated
+    update:
+      success: 新しいプレイリストの順序が更新されました
+  plugins:
+    index:
+      title: プラグイン管理
+      tagline: TRMNLに何を表示しますか？
+      available: 利用可能なプラグイン
+      connected: 接続済み
+      recipes: レシピ
+      recipes_hint: コミュニティメンバーによるプライベートプラグインで、ワンクリックでインストールできます。__詳細はこちら__。
+    search:
+      placeholder: プラグインを検索
+    my:
+      index:
+        title: マイプラグイン
+        tagline: 公開マーケットプレイス向けのプラグインを開発
+      card:
+        connections: コネクション
+        install: インストール
+        review_are_you_sure: よろしいですか？TRMNLチームがテストを行い、質問があればメールでご連絡します。
+        submit_for_review: レビューのために提出
+    new:
+      title: 新しいプラグインを作成
+      tagline: 他のユーザーがあなたのプラグインをインストールできるようにします。
+      name: 名前
+      category: カテゴリー
+      category_hint: Hold cmd or ctrl to choose up to 3
+      refresh_every: Supported Refresh Interval
+      refresh_every_hint: The fastest refresh interval your plugin can support.
+      description: 説明
+      description_hint: 最大50文字
+      icon: アイコン
+      icon_hint: 512x512pxを推奨
+      installation_url: インストールURL
+      installation_url_hint: インストールフローについては__こちら__をご覧ください。
+      installation_success_webhook_url: インストール成功Webhook URL
+      knowledge_base_url: ナレッジベースURL
+      management_url: プラグイン管理URL
+      management_url_hint: 管理フローについては__こちら__をご覧ください。
+      markup_url: プラグインマークアップURL
+      markup_url_hint: 画面生成については__こちら__をご覧ください。
+      no_screen_padding: No Screen Padding
+      no_screen_padding_hint: Removes the outermost padding in fullscreen mode.
+      uninstallation_webhook_url: アンインストールWebhook URL
+    edit:
+      title: プラグインの編集
+      tagline: プラグインの詳細を更新します。
+      name: 名前
+      description: 説明
+  plugin_recipes:
+    connected: Recipe connected
+    connections:
+      one: Connection
+      other: Connections
+    forks:
+      one: Fork
+      other: Forks
+    new:
+      error: レシピが見つかりません
+  plugin_settings:
+    active: アクティブ
+    copy_are_you_sure: この設定をコピーしてもよろしいですか？
+    delete_are_you_sure: この設定を削除してもよろしいですか？
+    delete: プラグインの設定を完全に削除します。デバイスからプラグインを単に隠したいだけなら、プレイリストから削除してください。
+    inactive: 非アクティブ
+    no_plugin_settings_found: プラグインが見つかりません。
+    not_supported: Not supported on current device
+    refreshing_now_please_wait: 更新中です。数秒後にこのページを再読み込みしてください。
+    reset_credentials: "%{plugin_name}アカウントが正常にリセットされました"
+    form:
+      active_hint: デバイスにこのプラグインインスタンスを表示または非表示にする
+      advanced_settings: Advanced Settings
+      back_to_playlist: Back to Playlist
+      back_to_plugin: "%{plugin}に戻る"
+      back_to_plugins: プラグイン管理に戻る
+      connect_with: "%{plugin}を接続"
+      debug_logs: Debug Logs
+      debug_logs_click_here: Click here
+      debug_logs_click_here_hint: to enable debug logs for this plugin instance.
+      debug_logs_enabled: Debug logs enabled for %{hours} hours.
+      debug_logs_enabled_link: View logs
+      disconnect_account: アカウントの接続を解除
+      manage_plugin: "%{plugin}を設定"
+      force_refresh: 強制リフレッシュ
+      force_refresh_hint: この機能はテスト目的です。乱用しないでください。
+      force_refresh_click_here: ここをクリック
+      force_refresh_click_here_hint: 即座に新しい画面を再生します
+      force_refresh_not_possible: This plugin cannot be force-refreshed because the TRMNL server does not perform image processing. Learn how to test your instance __here__.
+      learn_more: このプラグインについてもっと知りたい場合は、ドキュメントをご参照ください
+      learn_more_fork: This plugin was forked from a Recipe.
+      learn_more_fork_original: See Original
+      learn_more_native_long: This plugin is native and maintained by TRMNL.
+      learn_more_native_short: This plugin is maintained by TRMNL.
+      learn_more_recipe_author: Need help? Contact %{recipe_author} on Discord.
+      learn_more_recipe_long: This plugin is a community Recipe and is not maintained by TRMNL.
+      learn_more_recipe_short: 'Note: this plugin is a Recipe.'
+      learn_more_third_party_long: This plugin is by a 3rd party and not maintained by TRMNL.
+      learn_more_third_party_short: 'Note: this plugin is by a 3rd party.'
+      linked_account: 連携済みアカウント
+      linked_account_success: 成功
+      link_oauth: アカウント連携
+      link_oauth_hint: 続行する前に、この%{plugin}が提供する保護された認証手順に従ってください。
+      mirrored: Mirrored
+      multiple_instances_hint: このプラグインは複数のインスタンスをサポートしています。
+      name: 名前
+      name_hint: 覚えやすい名前を付けてください
+      parse: Parse
+      parse_save_first: Parse (Save plugin first)
+      parsed: Parsed
+      plugin_uuid: プラグイン UUID
+      plugin_uuid_hint: Webhook APIリクエストに使用します
+      preview: プレビュー - 実際のデータをデバイスに表示します
+      recipe_cta_heading_published: This plugin is a Recipe
+      recipe_cta_heading_unlisted: This plugin is unlisted
+      recipe_cta_heading_in_review: Recipe in review
+      recipe_cta_heading_not_published: Publish as a Recipe?
+      recipe_cta_body_published: Changes will be reflected on existing installs and future installs/forks.
+      recipe_cta_body_in_review: This plugin has been submitted to our team. Stand by.
+      recipe_cta_body_not_published: Submit this plugin for others to install. __Learn more__.
+      recipe_cta_confirm: Are you sure? Our team will review and get back to you within a couple days. You may continue making changes.
+      recipe_mirrored: This screen is mirrored from the recipe.
+      recipe_visibility_title: How would you like to publish?
+      recipe_visibility_edit_title: Edit Submission
+      recipe_visibility_public: Public
+      recipe_visibility_public_hint: Anyone can find and install.
+      recipe_visibility_private: Private
+      recipe_visibility_private_hint: Breaks external installs.
+      recipe_visibility_unlisted: Unlisted
+      recipe_visibility_unlisted_hint: Anyone with the link can install.
+      refresh_rate: リフレッシュ頻度
+      refresh_rate_hint: このプラグインインスタンスがどれくらい頻繁に新しいデータを取得するかを決定します
+      refresh_rate_not_configurable: Syncs %{refresh_rate} (not configurable)
+      refreshed: リフレッシュ完了
+      remove_plugin: プラグインを削除
+      remove_plugin_hint: プラグインを削除すると、プレイリストからも削除されます
+      synced: 同期済み
+      refresh_paused: Refresh Paused
+      refresh_paused_hint: Auto-refresh is paused. Add to playlist to start again.
+      refresh_paused_hidden_hint: Auto-refresh is paused because the plugin is hidden in the playlist. Data sync is active.
+      refresh_paused_mashup: Refreshing Mashups
+      refresh_paused_mashup_hint: Auto-refresh paused for fullscreen. Mashups are updating.
+      refresh_stopped: Auto-refresh stopped. Please fix the plugin error to continue.
+      view_recipe: View Recipe
+      visit_docs: ドキュメントを開く
+    import:
+      archive_too_large: ZIP file is too large (%{max_mb} MB maximum)
+      missing_entry: The ZIP file does not contain %{filename}
+      entry_too_large: "%{filename} is too large"
+      malformed: "%{filename} is malformed"
+    create:
+      success: 'プラグインが作成されました。こちらで確認してください:'
+      playlist: プレイリスト
+    destroy:
+      success: プラグインが削除されました
+    handle_canceled_consent: 同意がキャンセルされました。もう一度お試しください。
+    update:
+      success: プラグイン構成が正常に更新されました。
+    add_to_playlist:
+      success: プレイリストにプラグインを追加しました
+  referral_code:
+    create:
+      request_received: リクエストを受信しました。受信箱を確認してください
+  recipes:
+    index:
+      newest_to_oldest: Newest to Oldest
+      oldest_to_newest: Oldest to Newest
+      most_popular: Most Popular
+      install: Install
+      fork: Fork
+  schedules:
+    form:
+      add: Add a custom schedule
+      append: And during…
+      no_schedule: This screen will be shown at all times.
+      some_schedule: Only show this screen during…
+      to: to
+      copy_prompt: Copy schedule from…
+  upgrade:
+    index:
+      title: 'デバイスのアップグレード:'
+      tagline: カスタムプラグインや __その他__ をアンロック。
+      pay: 支払い
+      error: デバイス %{device_name} はすでにアップグレード済みです。別のデバイスに切り替えてください。
+    confirm:
+      success: デベロッパーエディションのアドオンが有効になりました

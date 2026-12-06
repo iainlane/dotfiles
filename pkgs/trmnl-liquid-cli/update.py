@@ -4,12 +4,14 @@ import io
 import json
 import os
 import re
+import shutil
 import struct
 import subprocess
 import sys
 import tarfile
 import tempfile
 import urllib.request
+import zlib
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
@@ -62,6 +64,161 @@ def embedded_filesystem(binary: bytes) -> bytes:
     return binary[start:position]
 
 
+# A tebako "pressed" package (tebako 2.x, reader era 2) carries a 166-byte
+# trailer at the end of the binary: the TEBAKOTFS magic, a version, flags,
+# a slot count, a slot table offset, a 128-byte runtime reference, a
+# launcher ABI and a CRC32 over the first 162 header bytes. Each 280-byte
+# slot record holds an offset, a size, a format id, flags and a NUL-padded
+# mount point. Extension blocks sit between the slot table and the header
+# as [u32be type][u32be length][payload]; type 2 is the package manifest
+# in YAML. The application slice is the slot mounted at /__tfs__; its
+# bytes are a LimniFS image, identified by the LMFS magic. See
+# https://tebako.org/docs/architecture/concepts/ and the tpkg crate in
+# tamatebako/tebako for the authoritative layout.
+TPKG_MAGIC = b"TEBAKOTFS\x00"
+TPKG_HEADER_SIZE = 166
+TPKG_SLOT_SIZE = 280
+TPKG_APP_MOUNT = "/__tfs__"
+
+
+@dataclass(frozen=True)
+class TpkgSlot:
+    offset: int
+    size: int
+    format_id: int
+    mount_point: str
+
+
+@dataclass(frozen=True)
+class TpkgPackage:
+    slots: list[TpkgSlot]
+    manifest: str
+
+
+def tpkg_trailer(binary: bytes) -> TpkgPackage | None:
+    """Parse the trailer of a pressed (tpkg) package, or return None when
+    the binary is a classic package with no trailer. A trailer whose magic
+    is present but whose contents do not check out is corrupt, not classic:
+    that raises rather than falling back."""
+    if len(binary) < TPKG_HEADER_SIZE:
+        return None
+    header = binary[-TPKG_HEADER_SIZE:]
+    if header[: len(TPKG_MAGIC)] != TPKG_MAGIC:
+        return None
+    (version,) = struct.unpack_from("<I", header, 10)
+    (slot_count,) = struct.unpack_from("<I", header, 18)
+    (slot_table_offset,) = struct.unpack_from("<Q", header, 22)
+    (header_crc,) = struct.unpack_from("<I", header, 162)
+    if version != 1:
+        raise UpdateError(f"Unsupported pressed package trailer version {version}.")
+    if not 1 <= slot_count <= 8:
+        raise UpdateError(f"Unsupported pressed package slot count {slot_count}.")
+    if zlib.crc32(header[:162]) & 0xFFFFFFFF != header_crc:
+        raise UpdateError("The pressed package trailer checksum does not match.")
+    if slot_table_offset + slot_count * TPKG_SLOT_SIZE > len(binary) - TPKG_HEADER_SIZE:
+        raise UpdateError("The pressed package slot table runs past the trailer.")
+    slots: list[TpkgSlot] = []
+    for number in range(slot_count):
+        record = binary[
+            slot_table_offset + number * TPKG_SLOT_SIZE :
+            slot_table_offset + (number + 1) * TPKG_SLOT_SIZE
+        ]
+        offset, size = struct.unpack_from("<QQ", record, 0)
+        (format_id,) = struct.unpack_from("<I", record, 16)
+        mount_point = record[24:].split(b"\x00", 1)[0].decode()
+        if offset + size > slot_table_offset:
+            raise UpdateError("A pressed package slot runs past the slot table.")
+        slots.append(TpkgSlot(offset, size, format_id, mount_point))
+    manifest: str | None = None
+    position = slot_table_offset + slot_count * TPKG_SLOT_SIZE
+    end = len(binary) - TPKG_HEADER_SIZE
+    while position < end:
+        if position + 8 > end:
+            raise UpdateError("A pressed package extension block is truncated.")
+        block_type, block_length = struct.unpack_from(">II", binary, position)
+        if position + 8 + block_length > end:
+            raise UpdateError("A pressed package extension block is truncated.")
+        if block_type == 2 and manifest is None:
+            manifest = binary[position + 8 : position + 8 + block_length].decode(
+                "utf-8"
+            )
+        position += 8 + block_length
+    if manifest is None:
+        raise UpdateError("The pressed package has no manifest extension block.")
+    return TpkgPackage(slots, manifest)
+
+
+def _manifest_value(manifest: str, key: str) -> str:
+    match = re.search(rf"^{key}: '([^']+)'$", manifest, re.MULTILINE)
+    if match is None:
+        raise UpdateError(f"The pressed package manifest has no {key}.")
+    return match.group(1)
+
+
+def _manifest_slice_sha256(manifest: str, slot: int) -> str:
+    """Return the manifest checksum for the slice stored in the given slot."""
+    lines = manifest.splitlines()
+    in_slices = False
+    for index, line in enumerate(lines):
+        if line == "  slices:":
+            in_slices = True
+            continue
+        if not in_slices:
+            continue
+        if line == f"    slot: {slot}":
+            for following in lines[index + 1 :]:
+                if following.startswith("  - "):
+                    break
+                match = re.fullmatch(r"    sha256: '([0-9a-f]{64})'", following)
+                if match:
+                    return match.group(1)
+            break
+    raise UpdateError(
+        f"The pressed package manifest has no checksum for slice {slot}."
+    )
+
+
+def app_filesystem(binary: bytes) -> tuple[bytes, str, dict[str, str]]:
+    """Return the application filesystem image from a released Liquid CLI
+    binary, its format, and the pressed-package provenance (empty for a
+    classic package). Pressed packages carry the slice as a LimniFS image;
+    classic packages embed a DwarFS image, which is still accepted."""
+    package = tpkg_trailer(binary)
+    if package is None:
+        return embedded_filesystem(binary), "dwarfs", {}
+    app_index = next(
+        (
+            index
+            for index, slot in enumerate(package.slots)
+            if slot.mount_point == TPKG_APP_MOUNT
+        ),
+        None,
+    )
+    if app_index is None:
+        raise UpdateError("The pressed package has no application slice.")
+    slot = package.slots[app_index]
+    image = binary[slot.offset : slot.offset + slot.size]
+    if len(image) != slot.size:
+        raise UpdateError("The pressed package application slice is truncated.")
+    digest = hashlib.sha256(image).hexdigest()
+    if digest != _manifest_slice_sha256(package.manifest, app_index):
+        raise UpdateError(
+            "The application slice does not match the package manifest."
+        )
+    if image[:4] == b"LMFS":
+        filesystem = "limnifs"
+    elif image[:6] == b"DWARFS":
+        filesystem = "dwarfs"
+    else:
+        raise UpdateError(
+            "The application slice is not a supported filesystem image."
+        )
+    return image, filesystem, {
+        "pressed_by": _manifest_value(package.manifest, "pressed_by"),
+        "slice_sha256": digest,
+    }
+
+
 def publish(package: Path, files: dict[str, bytes]) -> None:
     originals = {name: (package / name).read_bytes() for name in files}
     with tempfile.TemporaryDirectory(dir=package) as directory:
@@ -74,6 +231,32 @@ def publish(package: Path, files: dict[str, bytes]) -> None:
         except OSError:
             for name, content in originals.items():
                 (package / name).write_bytes(content)
+            raise
+
+
+def publish_tree(package: Path, name: str, source: Path) -> None:
+    """Replace package/<name> with the contents of source, restoring the
+    original tree if the replacement fails part-way. The copied tree is
+    made writable: source trees come from a read-only Nix store, and a
+    read-only copy would block the next update from replacing it."""
+    target = package / name
+    with tempfile.TemporaryDirectory(dir=package) as directory:
+        backup = Path(directory) / name
+        if target.is_dir():
+            shutil.copytree(target, backup)
+        try:
+            if target.is_dir():
+                shutil.rmtree(target)
+            shutil.copytree(source, target)
+            for root, dirs, files in os.walk(target):
+                os.chmod(root, 0o755)
+                for filename in files:
+                    os.chmod(Path(root) / filename, 0o644)
+        except OSError:
+            if target.is_dir():
+                shutil.rmtree(target)
+            if backup.is_dir():
+                shutil.copytree(backup, target)
             raise
 
 
@@ -248,8 +431,11 @@ def update(package: Path, force: bool) -> None:
     root = Path(run(["git", "rev-parse", "--show-toplevel"], cwd=package))
     with tempfile.TemporaryDirectory(prefix="liquid-cli-update-") as directory:
         temporary = Path(directory)
-        image = temporary / "filesystem.dwarfs"
-        image.write_bytes(embedded_filesystem(binary))
+        image_bytes, filesystem, pressed = app_filesystem(binary)
+        image = temporary / (
+            "filesystem.tfs" if filesystem == "limnifs" else "filesystem.dwarfs"
+        )
+        image.write_bytes(image_bytes)
         expression = (
             f"(builtins.getFlake {json.dumps(str(root))}).packages.aarch64-linux.trmnl-liquid-cli.extractSource "
             f'(builtins.path {{ path = {json.dumps(str(image))}; name = "trmnl-liquid-cli-filesystem"; }})'
@@ -278,12 +464,28 @@ def update(package: Path, force: bool) -> None:
         if record.get("library") != provenance["library"]:
             record.pop("library_git_tag", None)
             record.pop("library_git_commit", None)
-        ruby = re.search(rb"ruby (\d+\.\d+\.\d+) \(", binary)
+        # The Ruby version comes from the lockfile the release was pressed
+        # with, not from the binary: the pressed binary no longer carries a
+        # plain-text version string to match against.
+        ruby = re.search(
+            rb"^RUBY VERSION\n\s+ruby (\d+\.\d+\.\d+)", lockfile, re.MULTILINE
+        )
         if ruby is None:
-            record.pop("ruby_version", None)
-        if ruby is not None:
-            record["ruby_version"] = ruby[1].decode()
+            raise UpdateError("The released lockfile has no Ruby version.")
+        record["ruby_version"] = ruby[1].decode()
         record.update(provenance)
+        if filesystem == "limnifs":
+            record.update(pressed)
+        else:
+            record.pop("pressed_by", None)
+            record.pop("slice_sha256", None)
+        record["filesystem"] = filesystem
+        if raw == normalized:
+            source_change = "No trailing-newline changes; all other source bytes match the recovered file"
+        elif raw == normalized + b"\n":
+            source_change = "Removed one trailing blank line; all other source bytes match the recovered file"
+        else:
+            source_change = "Normalised trailing newlines; all other source bytes match the recovered file"
         record.update(
             {
                 "image": f"{registry.repository}:{release.version}",
@@ -293,14 +495,21 @@ def update(package: Path, force: bool) -> None:
                 "cli_source_sha256": hashlib.sha256(raw).hexdigest(),
                 "lockfile_sha256": hashlib.sha256(lockfile).hexdigest(),
                 "packaged_cli_source_sha256": hashlib.sha256(normalized).hexdigest(),
-                "packaged_cli_source_change": "Removed one trailing blank line; all other source bytes match the recovered file"
-                if raw == normalized + b"\n"
-                else "Normalised trailing newlines; all other source bytes match the recovered file",
+                "packaged_cli_source_change": source_change,
             }
         )
         (temporary / "Gemfile").write_bytes((extracted / "Gemfile").read_bytes())
         (temporary / "Gemfile.lock").write_bytes(lockfile)
         run(["bundix"], cwd=temporary)
+        locales = extracted / "locales"
+        has_locales = locales.is_dir() and any(locales.iterdir())
+        # The pressed CLI loads its locales from next to the script, so
+        # they are vendored with the package. A pressed release without
+        # them would silently render every locale as English.
+        if filesystem == "limnifs" and not has_locales:
+            raise UpdateError("The released source has no locales directory.")
+        if has_locales:
+            publish_tree(package, "locales", locales)
         files = {
             "trmnl-liquid-cli.rb": normalized,
             "Gemfile": (temporary / "Gemfile").read_bytes(),
