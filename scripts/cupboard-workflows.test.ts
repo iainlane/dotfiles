@@ -598,6 +598,57 @@ exit 1
     });
   });
 
+  it("keeps failure reasons from the failed section in the pull request body", () => {
+    const report = [
+      "## Updated\n\n- independent",
+      "## Update notices\n\n- teamclaude\n  > Review the newer upstream release.",
+      "## Failed or skipped updates\n\n- pi-planning\n  > Skipped because a required provider failed: pi-pretty.",
+    ].join("\n\n") + "\n";
+    const run = runUpdateWorkflow(
+      dependencyWorkflow,
+      manualRun,
+      `
+if [ "$*" != 'combined --stage' ]; then exit 2; fi
+printf 'after\\n' > flake.lock
+printf 'locked\\n' > pkgs/fixture/new-lock.json
+git add -- flake.lock pkgs/fixture/new-lock.json
+printf 'unstaged\\n' > flake.lock
+printf '%s' ${quote(report)}
+exit 1
+`,
+      { "flake.lock": "before\n", "pkgs/fixture/version": "unchanged\n" },
+      { branches: [previousCandidate] },
+    );
+    assert.deepEqual(run, {
+      status: 0,
+      stderr: "",
+      body: [
+        ...relockSummary,
+        "",
+        [
+          "## Updated\n\n- independent",
+          "## Update notices\n\n- teamclaude",
+          "## Failed or skipped updates\n\n- pi-planning\n  > Skipped because a required provider failed: pi-pretty.",
+        ].join("\n\n"),
+        "",
+        reportLink,
+        ...cupboardFooter,
+      ].join("\n"),
+      summary: report,
+      pushed: {
+        [candidateRef]: {
+          author: bot,
+          subject: candidateSubject,
+          files: {
+            "flake.lock": "after\n",
+            "pkgs/fixture/version": "unchanged\n",
+            "pkgs/fixture/new-lock.json": "locked\n",
+          },
+        },
+      },
+    });
+  });
+
   it("removes a failed publication branch and preserves the previous candidate", () => {
     const report = "## Updated\n\n- fixture\n";
     const run = runUpdateWorkflow(
