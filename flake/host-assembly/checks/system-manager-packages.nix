@@ -2,7 +2,19 @@
   inputs,
   lib,
 }: {pkgs, ...}: let
+  # The `allowUnsupportedNixpkgs` bypass in `evaluate` below is only
+  # needed while system-manager does not support the nixpkgs release in
+  # use. Probe the release check without the flag: as soon as upstream
+  # supports the release, the probe succeeds and the assertion in
+  # `evaluate` fails, so the flag gets removed instead of lingering.
+  # The probe only forces the check itself, not the configuration.
+  bypassStillNeeded =
+    !((builtins.tryEval (inputs.system-manager.lib.makeSystemConfig {
+      modules = [ ];
+    })).success);
   evaluate = module:
+    assert lib.assertMsg bypassStillNeeded
+      "system-manager now supports nixpkgs ${lib.trivial.release}: remove `allowUnsupportedNixpkgs = true` from os/generic-linux/default.nix and flake/host-assembly/checks/system-manager-packages.nix.";
     inputs.system-manager.lib.makeSystemConfig {
       # As in os/generic-linux/default.nix: bypass the release check
       # until system-manager supports nixpkgs 27.05.
