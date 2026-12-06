@@ -812,9 +812,7 @@ def run(configuration: StartupConfiguration) -> None:
                             ]["statefulCodeSessions"]["allowedEnvironments"],
                             "deferred_tools": "deferred_tools"
                             in runtime_config["endpoints"]["agents"]["capabilities"],
-                            "authorizationMode": runtime_config["mcpSettings"][
-                                "authorizationMode"
-                            ],
+                            "mcpSettings": runtime_config["mcpSettings"],
                         } == {
                             "interface": DEFAULT_INTERFACE,
                             "modelSpecs": None,
@@ -831,7 +829,12 @@ def run(configuration: StartupConfiguration) -> None:
                             },
                             "allowedEnvironments": ["conversation"],
                             "deferred_tools": True,
-                            "authorizationMode": "nonblocking",
+                            "mcpSettings": {
+                                "allowedAddresses": [],
+                                "authorizationMode": "nonblocking",
+                                "initializationTimeoutMs": 30_000,
+                                "catalogRecovery": {"discoveryTimeoutMs": 30_000},
+                            },
                         }
                         status, page = response(base_url + "/")
                         assert {

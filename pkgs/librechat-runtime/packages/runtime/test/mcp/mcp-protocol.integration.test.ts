@@ -166,7 +166,7 @@ it.each([true, false])(
       token,
       servers: new Set(["git"]),
       sessions,
-      catalogue: (signal) => sessions.acquireCodeRuntime(catalogueId, signal),
+      catalogue: () => sessions.acquireCodeRuntime(catalogueId),
       catalogueRunning: (signal) =>
         sessions.acquireRunning(catalogueId, signal),
       forward: async (guest, _server, request) => {

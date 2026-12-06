@@ -652,7 +652,7 @@ export class NativeHostStack {
       token: secrets.controller,
       servers: new Set(manifest.localMcpServers),
       sessions,
-      catalogue: (signal) => sessions.acquireCodeRuntime(catalogueId, signal),
+      catalogue: () => sessions.acquireCodeRuntime(catalogueId),
       catalogueRunning: (signal) =>
         sessions.acquireRunning(catalogueId, signal),
       forward: async (guest, server, request) => {
@@ -938,6 +938,8 @@ export class NativeHostStack {
       mcpSettings: {
         ...localMcp.mcpSettings,
         authorizationMode: "nonblocking",
+        initializationTimeoutMs: 30_000,
+        catalogRecovery: { discoveryTimeoutMs: 30_000 },
       },
     });
 

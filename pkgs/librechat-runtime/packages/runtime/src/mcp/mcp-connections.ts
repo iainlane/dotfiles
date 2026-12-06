@@ -116,7 +116,7 @@ function backendRequest(
 
 export interface McpConnectionOptions {
   sessions: Pick<SessionManager, "register" | "acquire" | "acquireRunning">;
-  catalogue(signal?: AbortSignal): Promise<SessionLease>;
+  catalogue(): Promise<SessionLease>;
   catalogueRunning(signal?: AbortSignal): Promise<SessionLease | null>;
   forward(guest: Guest, server: string, request: Request): Promise<Response>;
 }
@@ -280,7 +280,10 @@ export class McpConnections {
     server: string,
     body: string,
   ): Promise<McpConnectionResponse> {
-    const lease = await this.options.catalogue(request.signal);
+    request.signal.throwIfAborted();
+
+    // The shared catalogue VM must finish booting even if this request expires.
+    const lease = await this.options.catalogue();
 
     try {
       request.signal.throwIfAborted();

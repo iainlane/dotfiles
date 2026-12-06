@@ -151,7 +151,7 @@ class FixtureGuests {
           await this.lease("conversation", signal),
         acquireRunning: async () => await this.leaseRunning("conversation"),
       },
-      catalogue: async (signal) => await this.lease("catalogue", signal),
+      catalogue: async () => await this.lease("catalogue"),
       catalogueRunning: async () => await this.leaseRunning("catalogue"),
       forward: async (guest, server, request) =>
         await this.forward(guest, server, request),
@@ -647,22 +647,38 @@ it.each([
   },
 );
 
-it("cancels catalogue discovery without acquiring a conversation lease", async () => {
+it("keeps the catalogue VM ready for a retry after discovery is cancelled", async () => {
   const controller = new AbortController();
+  const cancellation = new DOMException("Discovery cancelled", "AbortError");
   guests.whileStarting = () => {
-    controller.abort(new DOMException("Discovery cancelled", "AbortError"));
+    controller.abort(cancellation);
   };
+  const router = new McpRouter(guests.options());
   const request = new Request(mcpRequest("initialize"), {
     signal: controller.signal,
   });
 
-  await expect(
-    new McpRouter(guests.options()).route(request),
-  ).rejects.toStrictEqual(
-    new DOMException("Discovery cancelled", "AbortError"),
-  );
+  await expect(router.route(request)).rejects.toStrictEqual(cancellation);
 
-  expect(guests.state()).toStrictEqual({ running: [], leases: [] });
+  expect(guests.state()).toStrictEqual({ running: ["catalogue"], leases: [] });
+
+  const retry = await settled(await router.route(mcpRequest("initialize")));
+  expect({ retry, guests: guests.state() }).toStrictEqual({
+    retry: {
+      status: StatusCodes.OK,
+      body: {
+        jsonrpc: "2.0",
+        id: 1,
+        result: {
+          protocolVersion: "2025-03-26",
+          socket: "catalogue",
+          server: "git",
+          headers: { "content-type": "application/json" },
+        },
+      },
+    },
+    guests: { running: ["catalogue"], leases: [] },
+  });
 });
 
 async function discoveryResponse(body: ReadableStream): Promise<Response> {
