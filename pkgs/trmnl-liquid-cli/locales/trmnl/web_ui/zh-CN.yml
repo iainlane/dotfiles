@@ -1,0 +1,591 @@
+---
+zh-CN:
+  locale_name: 简体中文
+  about: 关于
+  add: 添加
+  add_new: 添加新设备
+  ago: 之前
+  already_have_account: 已经有账号？
+  are_you_sure: 您确定吗？
+  back: 后退
+  back_to_all_blog_posts: 返回首页
+  blog: 博客
+  brand: 品牌
+  buy_now: 立即购买
+  cancel: 取消
+  change_password: 修改密码
+  charge_level: 充电状态
+  charged: 电量
+  charging: 充电中
+  claim_plus_trial: 领取 6 个月免费试用
+  close: 取消
+  confirm_change_password: 确认修改密码
+  confirm_password: 确认密码
+  copy: 复制
+  copied_to_clipboard: 已复制
+  copy_to_clipboard: 复制到剪贴板
+  created: 新建于
+  create_an_account: 创建账号
+  current_device: 当前设备
+  days: 天
+  delete: 删除
+  developers: 开发者
+  developer_edition_required: 此功能需要升级至开发者版。
+  device_id: 设备ID
+  device: 设备
+  edit: 编辑
+  email_address: 邮箱
+  export: 导出
+  fetching: 正在获取
+  first_name: 名
+  forgot_password: 忘记密码
+  forgot_password_title: 重新设置密码
+  friendly_id: 友好 ID
+  get_started: 开始使用
+  hidden: 隐藏
+  identify: 识别
+  import: 导入
+  import_new: 导入新设备
+  integrations: 整合
+  keep_me_signed_in: 保持登录
+  knowledge_base: 说明书
+  last_name: 姓
+  learn_more: 了解更多
+  loading: 加载中
+  login: 登录
+  log_out: 登出
+  manage: 管理
+  minimum_characters: 最少字符
+  mins: 分
+  my_playlist: 我的播放列表
+  new_password: 新密码
+  password: 密码
+  please_wait: 请等待……
+  plugin_not_found: 未发现插件
+  preview: 预览
+  privacy: 隐私
+  refresh_rate: Refresh rate
+  refresh_rates_hint: 点击 __此处__ 了解刷新频次。
+  reset_password: 重置密码
+  reset_to_defaults: Reset to defaults
+  required: 必填
+  save: 保存
+  shown: 显示
+  section: 分区
+  settings: 设置
+  sign_in: 登录
+  sign_up: 注册
+  something_went_wrong: 未知错误
+  status: 状态
+  subscribe: 订阅
+  help_center: 技术支持
+  terms: 条款
+  update: 更新
+  view: 查看
+  collaboration_request: 想合作吗？
+  collaboration_request_hint: 合作伙伴、团体采购、特别项目，由您决定。
+  collaboration_request_cta: 联系我们聊聊
+  welcome: 欢迎
+  time:
+    formats:
+      shorter: "%-H:%M"
+    start_of_week: 1
+  account:
+    index:
+      title: 账号
+      tagline: 修改账号设置
+      api_key_confirm: 您确定要重新生成您的API密钥吗？ 旧的密钥会失效。
+      api_key_hint: 查看__文档__，了解如何配置您的本地环境。
+      api_key_label: 用于验证本地开发工具的凭据
+      api_key_not_generated: "（无）"
+      api_key_reset: 重新生成
+      api_key: API密钥
+      beta_features: 测试功能
+      beta_features_hint: 试用新功能。选项可能随时消失。
+      discord_community: Discord社区
+      discord_username: 您的Discord用户名是什么？
+      discord_username_hint: 可能会用于支持，在已发布的配方中署名等用途。
+      email_address: 邮箱
+      refer_and_earn: 返利
+      refer_and_earn_hint: 通过个性化的优惠券赠送 TRMNL 设备。按使用次数付费，按月支付。
+      refer_and_earn_redemptions: 兑换次数
+      refer_and_earn_request_code: 生成兑换码
+      device_invoice: 设备发票
+      device_invoice_label: 下载您的商业发票或者 PDF 汇款证明。
+      device_invoice_hint: 您可以在包裹追踪页面或发货提醒的电子邮箱中找到。
+      email_address_hint: 用于登陆TRMNL和接收系统通知
+      first_name_hint: 用于TRMNL界面
+      last_name_hint: 用于TRMNL界面
+      password_hint: 用于TRMNL账号登录
+      enable_2fa: 启用双重因子认证（2FA）吗？
+      enable_2fa_hint: __点击此处__启用一次性口令（OTP）。
+      disable_2fa: 禁用双重因子认证（2FA）
+      disable_2fa_hint: 若需禁用此功能，请在上方提供有效的一次性口令（OTP）及当前密码。
+      plus_subscription: TRMNL+ 订阅
+      plus_subscription_trial_until: 您的免费试用将于 %{plus_trial_end_at} 结束。
+      plus_subscription_hint: 享用更快的刷新率和更高的速率限制。__了解更多__。
+      plus_subscription_modify: 需要更改支付方法或者取消订阅？
+      session: 登录会话
+      session_hint: 当前登录的用户名：%{user}
+      show_title_bar: 显示标题栏
+      show_title_bar_hint: 关闭的时候, 原生插件（非全局插件）和第三方插件将会更简约。
+      theme_hint: Personalize TRMNL's interface by setting a theme or syncing to your device.
+      time_zone: 时区
+      time_zone_hint: 用于自动调整刷新率与设备休眠
+      locale: 语言
+      locale_hint: 您喜欢哪种语言和区域设置？__前往此处__。
+    update:
+      success: 账户修改成功
+    reset_api_key:
+      success: API 密钥重新生成成功。
+  dashboard:
+    index:
+      title: 仪表盘
+      last_7_days: 过去7日
+      last_30_days: 过去30日
+      last_90_days: 过去90日
+      today: 今日
+      yesterday: 昨日
+    health:
+      bad: 插件出现错误
+      good: 插件正常
+      next_steps: 若有进一步变化，将通知您
+    news:
+      title: 通知
+      cta: 全部显示
+    playlist_items:
+      title: 播放列表
+      cta: 修改播放列表
+      pieces_of_content_displayed: 显示信息数量
+    plugins:
+      title: 插件
+      cta: 前往插件
+      connected: 已连接
+      new_and_popular: 热门插件
+    shop:
+      title: 店铺
+      need_another: 又需要一个TRMNL吗？
+    time_saved:
+      title: 节省时间
+      cta: 详细信息
+    welcome_message:
+      morning_salutation: 早上好
+      afternoon_salutation: 下午好
+      evening_salutation: 晚上好
+  devices:
+    edit:
+      accepts_beta_firmware: beta测试固件
+      accepts_beta_firmware_hint: 打开以提前使用最新固件
+      back_to_devices: 返回设备列表
+      battery_and_sleep: 电池与睡眠
+      battery_consumption: 电池消耗
+      battery_consumption_hint: 在晚上10点到早上8点之间启用睡眠模式，节省电量并延长电池寿命。
+      battery_learn_more: __点击此处__了解更多关于充电的信息。
+      battery_refresh: 刷新
+      developer_perks: 开发者选项
+      developer_perks_hint: 下列选项需要__开发者选项__
+      device_credentials: 设备密码
+      device_credentials_hint: __点击此处__了解如果使用这些密码。
+      device_name: 设备名称
+      device_name_hint: 用于TRMNL界面
+      device_model: 设备型号
+      device_model_hint: 您的设备型号
+      device_model_switch_warning: 这是一个危险操作，__了解详情__。
+      device_info: Device Info
+      current_firmware: Current firmware
+      last_ping: Last ping
+      unknown: Unknown
+      never: Never
+      display_calibration: Display Calibration
+      display_calibration_hint: Fine-tune rendering for your display. Leave empty to use model defaults.
+      display_calibration_pixel_ratio: Pixel Ratio
+      display_calibration_pixel_ratio_hint: 'Image zoom level (0.5–3.0). Default:'
+      display_calibration_ui_scale: UI Scale
+      display_calibration_ui_scale_hint: 'Text and element sizes (0.5–2.0). Default:'
+      edit_device: 修改设备
+      firmware: 固件
+      firmware_updates_enabled: 更新已启用
+      firmware_updates_disabled: 更新已禁用
+      guest_mode: 访客模式
+      guest_mode_hint: 设置访客模式下显示的内容与时长。
+      guest_mode_item_placeholder: 选择项目
+      guest_mode_duration_placeholder: 选择时长
+      identify: 识别
+      identify_device: 识别设备
+      identify_device_hint: 点击以在此设备上显示识别信息
+      logs: 日志
+      logs_hint: 通过实时原始错误日志流对设备和插件进行故障排查。
+      low_battery_email_notification: 低电量邮件通知
+      low_battery_email_notification_hint: 在您的设备电量过低时获得邮件通知。
+      mirror: 镜像
+      mirror_device: 镜像其他设备
+      mirror_device_hint: 生成一个设备ID，用于镜像播放列表
+      mirror_disabled: 镜像已禁用
+      mirror_enabled: 镜像已启用
+      mirror_stop: 取消镜像
+      mirror_sync: 同步画面
+      ota_enabled: 启用OTA更新
+      ota_enabled_hint: 自动安装新固件。禁用以手动更新。
+      ota_byod_not_supported: 自带设备（BYOD）不支持 OTA 固件更新。请直接从 usetrmnl.com/flash 刷入兼容版本。
+      maximum_compatibility: 启用最大兼容模式
+      maximum_compatibility_hint: 解决由某些电子墨水驱动芯片引发的显示问题。禁用快速刷新功能。需固件版本 1.6.0 及以上。
+      palette: 调色板
+      palette_hint: 选择生成此设备屏幕时使用的颜色集。较大的调色板看起来更好，但较小的调色板在电子墨水屏上绘制速度更快。单个播放列表项可以覆盖此设置。
+      sleep_mode: 睡眠模式
+      sleep_mode_hint: 降低刷新率以优化焦点和电池寿命
+      sleep_screen: 休眠画面
+      sleep_screen_tooltip: 需开启睡眠模式以使用此功能
+      sleep_screen_hint: 在睡眠模式启用时显示休眠画面
+      special_function: 双击背部按键
+      special_function_hint: 设置设备背部按键的双击功能
+      special_function_learn_more: 点击__此处__以了解更多
+      temperature_profile: 温度曲线
+      temperature_profile_hint: 除非另有指示，否则请勿更改。适用于显示画面褪色情况。
+      tidbyt_credentials: Tidbyt 凭据
+      tidbyt_credentials_hint: 从 Tidbyt 应用的「设置」→「开发者」→「获取 API 密钥」中输入您的 Tidbyt 设备的 API 凭据。
+      tidbyt_credentials_invalid: Tidbyt API 凭据无效。请仔细检查后重试。
+      tidbyt_device_id: 设备 ID
+      tidbyt_device_api_key: API 密钥
+      unlink: 解绑
+      unlink_confirm: 您确定吗？此操作将删除所有基础插件设置和播放列表项目，以便该设备可添加至其他账户。
+      unlink_device: 解绑设备
+      unlink_device_hint: 解绑TRMNL设备以转移用户
+      unlink_device_learn_more: __点击此处__阅读完整说明。
+      visibility: 隐藏
+      visibility_hint: 让TRMNL设备显示镜像播放列表
+      your_device: 您的TRMNL
+      upgrade_og:
+        title: 可升级至 2 位显示
+        sub_title: 您的设备可升级至增强型灰度显示，支持从 2 级色彩升级至 4 级。
+        warning_1: 我理解此升级操作<strong>不可逆转</strong>且无法撤销。
+        warning_2: 本人知悉此操作<strong>存在风险</strong>，可能导致设备变砖。
+        cta: 升级至 TRMNL OG（2 位）
+    index:
+      title: 设备列表
+      tagline: 您的的TRMNL设备
+      add_device_modal_title: 添加新TRMNL设备
+      add_first_device: 添加您的第一个TRMNL设备！
+    new:
+      title: 添加新TRMNL设备
+      description: 输入您的TRMNL设备ID以添加新TRMNL设备
+      add_device: 添加新添加新TRMNL设备设备
+    associate:
+      error: 设备连接错误
+      success: 设备连接成功
+    dissociate:
+      error: 设备解绑错误
+      success: 设备解绑成功
+    external_credentials:
+      error: 无效的设备凭据
+      success: 设备凭据更新成功
+    identify:
+      error: 设备识别请求错误
+      success: 设备识别请求成功
+    mirror:
+      error: 设备镜像错误
+      error_not_shared: 提供的设备ID不可共享
+      error_oneself: 禁止镜像自己
+      success: 设备ID：%{friendly_id} 镜像成功
+      success_removed: 镜像已删除
+    switch:
+      error: 禁止切换设备
+      success: 设备切换成功
+    update:
+      error: 设备更新错误
+      success: "“%{device} 更新成功”"
+  invoices:
+    rate_limit: 尝试次数过多，请耐心等待之后再次尝试
+    invoice_not_found: 未找到发票
+  logs:
+    index:
+      title: 日志
+      all: 全部
+      bulk_destroy: 批量删除
+      dump: 导出
+      id: ID
+      private_plugins: 私有插件
+      source: 来源
+      time: 时间
+  markups:
+    console_logs:
+      js_logs: JS 日志
+    form:
+      back_to_plugin_settings: 返回插件设置
+      design_system: 利用我们的原生设计系统
+      design_system_docs: 设计系统文档
+      dirty_confirm: 您有未保存的更改。确定要离开此页面吗？
+      edit_markup: 编辑标记
+      edit_markup_for_plugin: 为 %{plugin_setting_name} 编辑标记
+      edit_markup_please_save_first: 请先保存后再编辑标记
+      edit_markup_without_preview: 编辑标记（无预览）
+      error_rendering_markup: 渲染该标记时出错
+      fix_indentation: 修复缩进
+      go_to_preview: 前往预览
+      live_preview: 实时预览
+      no_changes_to_save: 没有可以保存的更改
+      pop_out_preview: 弹出预览窗口
+      quickstart_examples: 快速入门示例
+      quickstart_example_applied: 已应用！
+      quickstart_use_this_example: 使用此示例
+      revert: 还原
+      revert_confirm: 确定要还原吗？所有未保存的更改都将丢失。
+      save_changes: 保存更改（⌘﹢S）
+      separate_preview: 预览已在单独窗口中打开
+    merge_variables:
+      your_variables: 您的变量
+    no_merge_variables:
+      force_refresh: 如果您已提供变量但未被检测到，请尝试进行__强制刷新__。
+      no_variables_detected: 未检测到变量。
+  mfa:
+    disable_otp:
+      success: 已禁用双重认证
+      invalid_otp: 一次性验证码（OTP）无效
+      invalid_password: 密码无效
+      invalid_otp_and_password: 一次性验证码（OTP）和密码均无效
+    enable_otp:
+      input_otp: 输入一次性验证码（OTP）
+      submit: 验证并启用
+      already_enabled: 已启用双重认证
+    enable_otp_verify:
+      success: 已启用双重认证
+      error: 一次性验证码（OTP）无效
+    verify_otp:
+      verify: 验证
+      reset: 重置双重认证
+      reset_instructions: 按下 TRMNL 背面的按钮生成重置码
+      success: 双重认证成功
+      error: 一次性验证码（OTP）无效
+  playlist_items:
+    index:
+      title: 播放列表
+      tagline: 选择您的播放列表
+      add_a_group: 添加分组
+      add_a_plugin: 添加插件
+      add_first_device_cta: 添加您的第一个TRMNL设备！
+      add_to_playlist: 添加到播放列表
+      create_first_playlist_cta: 连接您的第一个插件以创建播放列表！
+      custom: 自定义
+      device_default: 系统默认
+      display_period_from: 开始时间
+      display_period_to: 结束时间
+      display_period_validation: 开始时间必须早于结束时间。请创建另一个组来覆盖跨夜时段。
+      every: 每
+      never_skip: 不跳过屏幕
+      smart_playlist: 智能播放列表
+      smart_playlist_hint: 自动跳过内容长时间未更新的画面。
+      skip_after:
+        one: Skip stale screens after 1 day
+        other: 跳过超过 %{count} 天未更新的画面
+    playlist_item:
+      adjust_schedule: 调整定时
+      delete: 确认删除设备？尽在设备上删除，不会影响插件连接。
+      displayed_now: 正在显示
+      not_displayed_yet: 尚未显示
+      remove_from_playlist: 从播放列表中删除
+      hide_playlist: 隐藏此项
+      show_playlist: 显示此项
+      refresh_rate_disabled:
+        default: This plugin's refresh rate cannot be configured.
+        external: This plugin fetches data on the fly, so refresh rate settings don't apply.
+        global: This plugin gets refreshed platform-wide on a fixed schedule.
+        mashup: The mashup will refresh as often as its fastest plugin.
+        readonly: This plugin has a fixed refresh rate that cannot be configured.
+    create:
+      error: 创建播放列表错误
+      success: 播放列表创建成功
+    destroy:
+      error: 删除播放列表错误
+      success: 播放列表删除成功
+    toggle_visibility:
+      success: 成功%{change}此项
+    duplicate:
+      success: 复制成功
+    sort:
+      success: 更新顺序成功
+    set_preferences:
+      success: 智能播放列表设定更新成功
+    update:
+      success: 播放列表更新成功
+  plugins:
+    index:
+      title: 插件
+      tagline: 让您的TRMNL更加强大
+      available: 可用
+      connected: 已连接
+      recipes: 配方
+      recipes_hint: 社区成员开发的私有插件，支持一键安装。__了解更多__。
+    search:
+      placeholder: 搜索所有插件
+    my:
+      index:
+        title: 我的插件
+        tagline: 开发插件并与其他用户共享
+      card:
+        connections: 连接
+        install: 安装
+        review_are_you_sure: 您确定吗？TRMNL 团队将进行测试，如有任何疑问会通过邮件联系您。
+        submit_for_review: 提交审核
+    new:
+      title: 创建插件
+      tagline: 开发您的第一个插件
+      name: 名称
+      category: 类别
+      category_hint: 按住 Command 或 Ctrl 以多选，最多选择 3 项。
+      refresh_every: 支持的刷新间隔
+      refresh_every_hint: 插件所能支持的最快刷新间隔。
+      description: 简介
+      description_hint: 最多 50 字符
+      icon: 图标
+      icon_hint: 推荐大小 512 × 512 像素
+      installation_url: 安装 URL
+      installation_url_hint: __了解__更多关于安装流程
+      installation_success_webhook_url: 安装成功用 Webhook URL
+      knowledge_base_url: 知识库 URL
+      management_url: 插件管理 URL
+      management_url_hint: __了解__更多关于插件管理
+      markup_url: 插件标记 URL
+      markup_url_hint: __了解__更多关于插件标记
+      no_screen_padding: 无屏幕边距
+      no_screen_padding_hint: 在全屏模式下移除最外层的边距。
+      uninstallation_webhook_url: 卸载用 Webhook URL
+    edit:
+      title: 编辑插件
+      tagline: 修改您的插件
+      name: 名称
+      description: 简介
+  plugin_recipes:
+    connected: 已连接配方
+    connections:
+      one: Connection
+      other: 连接
+    forks:
+      one: Fork
+      other: 分支
+    new:
+      error: 未找到配方
+  plugin_settings:
+    active: 激活
+    copy_are_you_sure: 您确定要复制此设置吗？
+    delete_are_you_sure: 您确定要删除此设置吗？
+    delete: 删除。这将完全删除插件的设置。要仅隐藏此插件，请从播放列表中删除。
+    inactive: 停用
+    no_plugin_settings_found: 未找到插件信息
+    not_supported: 不支持当前设备
+    refreshing_now_please_wait: 正在刷新，请稍后重新加载此页面。
+    reset_credentials: "%{plugin_name} 账户重置成功"
+    form:
+      active_hint: 显示/隐藏此插件
+      advanced_settings: 高级设置
+      back_to_playlist: Back to Playlist
+      back_to_plugin: 返回 %{plugin}
+      back_to_plugins: 返回插件
+      connect_with: 已连接 %{plugin}
+      debug_logs: 调试日志
+      debug_logs_click_here: 点击此处
+      debug_logs_click_here_hint: 启用此插件实例的调试日志。
+      debug_logs_enabled: 调试日志已启用，持续时间为 %{hours} 小时。
+      debug_logs_enabled_link: 查看日志
+      disconnect_account: 断开账户连接
+      manage_plugin: 设置 %{plugin}
+      force_refresh: 强制刷新
+      force_refresh_hint: 测试功能，请勿滥用
+      force_refresh_click_here: 点击此处
+      force_refresh_click_here_hint: 立即刷新插件
+      force_refresh_not_possible: 此插件无法强制刷新，因为 TRMNL 服务器不执行图像处理。__点击此处__了解如何测试您的实例。
+      learn_more: 了解更多
+      learn_more_fork: 此插件从配方分支而来。
+      learn_more_fork_original: 查看原始版本
+      learn_more_native_long: 此插件为原生插件，由 TRMNL 维护。
+      learn_more_native_short: 此插件由 TRMNL 维护。
+      learn_more_recipe_author: 需要帮助？请在 Discord 上联系 %{recipe_author}。
+      learn_more_recipe_long: 此插件为社区配方，不由 TRMNL 维护。
+      learn_more_recipe_short: 注意：此插件为配方。
+      learn_more_third_party_long: 此插件由第三方提供，不由 TRMNL 维护。
+      learn_more_third_party_short: 注意：此插件由第三方提供。
+      linked_account: 关联账户
+      linked_account_success: 已成功关联 %{plugin_name}
+      link_oauth: 链接账户
+      link_oauth_hint: 在继续之前，请按照 %{plugin} 提供的授权流程操作
+      mirrored: Mirrored
+      multiple_instances_hint: 此插件支持多实例
+      name: 名称
+      name_hint: 起一个好听的名字
+      parse: 解析
+      parse_save_first: 解析（请先保存插件）
+      parsed: 已解析
+      plugin_uuid: 插件UUID
+      plugin_uuid_hint: 用于发起 Webhook API 请求
+      preview: 预览
+      recipe_cta_heading_published: 此插件为配方
+      recipe_cta_heading_unlisted: 此插件未公开
+      recipe_cta_heading_in_review: 配方审核中
+      recipe_cta_heading_not_published: 发布配方？
+      recipe_cta_body_published: 更改将反映到现有安装和未来的安装和分支上。
+      recipe_cta_body_in_review: 此插件已提交至我们的团队。请稍候。
+      recipe_cta_body_not_published: 发布此插件以供他人安装。__了解更多__。
+      recipe_cta_confirm: 您确定吗？我们的团队将进行审核，并在几天内与您联系。您可以继续进行更改。
+      recipe_mirrored: This screen is mirrored from the recipe.
+      recipe_visibility_title: 您希望如何发布？
+      recipe_visibility_edit_title: 编辑提交
+      recipe_visibility_public: 公开
+      recipe_visibility_public_hint: 任何人都可以检索并安装。
+      recipe_visibility_private: 私有
+      recipe_visibility_private_hint: 将中断他人的现有安装。
+      recipe_visibility_unlisted: 不公开
+      recipe_visibility_unlisted_hint: 任何拥有链接的人都可以安装。
+      refresh_rate: 刷新率
+      refresh_rate_hint: 设置插件刷新频率
+      refresh_rate_not_configurable: "%{refresh_rate}同步（不可配置）"
+      refreshed: 已刷新
+      remove_plugin: 移除插件
+      remove_plugin_hint: 移除插件的同时也会将其从播放列表中删除
+      synced: 已同步
+      refresh_paused: 刷新已暂停
+      refresh_paused_hint: 自动刷新已暂停。添加到播放列表以重新开始。
+      refresh_paused_hidden_hint: 由于插件在播放列表中已隐藏，自动刷新已暂停。数据同步仍处于活动状态。
+      refresh_paused_mashup: 正在刷新混搭
+      refresh_paused_mashup_hint: 全屏模式的自动刷新已暂停。混搭仍在更新。
+      refresh_stopped: 自动刷新已停止。请修复插件错误以继续。
+      view_recipe: View Recipe
+      visit_docs: 查看文档
+    import:
+      archive_too_large: ZIP 文件过大（最大 %{max_mb} MB）
+      missing_entry: ZIP 文件不包含 %{filename}
+      entry_too_large: "%{filename} 过大"
+      malformed: "%{filename} 格式错误"
+    create:
+      success: 插件设置创建并添加成功
+      playlist: 播放列表
+    destroy:
+      success: 插件设置删除成功
+    handle_canceled_consent: 用户取消授权
+    update:
+      success: 插件成功更新设置
+    add_to_playlist:
+      success: 插件成功添加到播放列表
+  referral_code:
+    create:
+      request_received: 已收到请求，请查收邮箱
+  recipes:
+    index:
+      newest_to_oldest: 从新到旧
+      oldest_to_newest: 从旧到新
+      most_popular: 最受欢迎
+      install: 安装数
+      fork: 分支数
+  schedules:
+    form:
+      add: 添加自定义时间表
+      append: 追加时段…
+      no_schedule: 此屏幕将始终显示。
+      some_schedule: 仅在以下时间显示此屏幕…
+      to: 到
+      copy_prompt: 复制现有时间表…
+  upgrade:
+    index:
+      title: 正在升级设备：
+      tagline: 选择您的升级计划
+      pay: 支付
+      error: 设备 %{device_name} 已升级，请切换至其他设备
+    confirm:
+      success: 开发者版附加组件现已启用

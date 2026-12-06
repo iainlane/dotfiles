@@ -1,5 +1,14 @@
-# Gemfile for packaging trmnl-liquid-cli.rb with Tebako
-source 'https://rubygems.org'
+# Gemfile for packaging trmnl-liquid-cli.rb with Tebako (v2)
+source "https://rubygems.org"
 
-gem 'trmnl-liquid', '~> 0.4'
-gem 'optparse', '~> 0.8.0'
+ruby "~> 4.0.9"
+
+gem "trmnl-liquid", "~> 0.8.2"
+gem "optparse", "~> 0.8.0"
+gem "base64" # required by liquid, not a default gem since Ruby 3.4
+
+# i18n + ActionView helpers, the same as TRMNL::Liquid.load :rails, but without railties:
+# rails-i18n and trmnl-i18n only ship YAML (bin/fetch_locales.sh fetches it) but depend on
+# railties, which pulls in actionpack, rack, irb, rdoc, rbs, ...
+gem "i18n", "~> 1.15"
+gem "actionview", "~> 8.1"

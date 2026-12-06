@@ -1,0 +1,591 @@
+---
+hu:
+  locale_name: Magyar
+  about: About
+  add: Hozzáadás
+  add_new: Új hozzáadása
+  ago: ezelőtt
+  already_have_account: Már van fiókom
+  are_you_sure: Are you sure?
+  back: Vissza
+  back_to_all_blog_posts: Vissza az összes bejegyzéshez
+  blog: Blog
+  brand: Brand
+  buy_now: Megveszem
+  cancel: Mégsem
+  change_password: Jelszó módosítása
+  charge_level: Töltöttségi szint
+  charged: Feltöltve
+  charging: Töltés alatt
+  claim_plus_trial: Claim 6 Months Free
+  close: Bezárás
+  confirm_change_password: Jelszó megváltoztatása
+  confirm_password: Új jelszó megerősítése
+  copy: Másolás
+  copied_to_clipboard: Másolva!
+  copy_to_clipboard: Másolás a vágólapra
+  created: Létrehozva
+  create_an_account: Fiók létrehozása
+  current_device: Jelenlegi eszköz
+  days: nap
+  delete: Törlés
+  developers: Developers
+  developer_edition_required: A funkció használatához fejlesztői kiadás szükséges.
+  device_id: Eszközazonosító
+  device: Eszköz
+  edit: Szerkesztés
+  email_address: E-mail cím
+  export: Exportálás
+  fetching: Betöltés...
+  first_name: Keresztnév
+  forgot_password: Elfelejtettem a jelszavam
+  forgot_password_title: Semmi gond, megoldjuk!
+  friendly_id: Friendly ID
+  get_started: Kezdjük el!
+  hidden: hidden
+  identify: Azonosítás
+  import: Importálás
+  import_new: Új importálása
+  integrations: Integrációk
+  keep_me_signed_in: Maradjak bejelentkezve
+  knowledge_base: Tudásbázis
+  last_name: Vezetéknév
+  learn_more: Tudj meg többet
+  loading: Betöltés
+  login: Bejelentkezés
+  log_out: Kijelentkezés
+  manage: Kezelés
+  minimum_characters: minimum karakter
+  mins: perc
+  my_playlist: Saját lejátszási lista
+  new_password: Új jelszó
+  password: Jelszó
+  please_wait: Kérlek, várj...
+  plugin_not_found: A bővítmény nem található
+  preview: Preview
+  privacy: Privacy
+  refresh_rate: Refresh rate
+  refresh_rates_hint: Itt megtudhatod, hogyan működnek a frissítési gyakoriságok __itt__.
+  reset_password: Jelszó visszaállítása
+  reset_to_defaults: Reset to defaults
+  required: Required
+  save: Mentés
+  shown: shown
+  section: Szakasz
+  settings: Beállítások
+  sign_in: Bejelentkezés
+  sign_up: Regisztráció
+  something_went_wrong: Valami hiba történt
+  status: Status
+  subscribe: Feliratkozás
+  help_center: Technikai támogatás
+  terms: Terms
+  update: Frissítés
+  view: Megtekintés
+  collaboration_request: Wanna collaborate?
+  collaboration_request_hint: Partnerships, group sales, special projects, your call.
+  collaboration_request_cta: Let's talk
+  welcome: Üdvözlünk
+  time:
+    formats:
+      shorter: "%-I:%M %p"
+    start_of_week: 0
+  account:
+    index:
+      title: Fiók
+      tagline: Fiókbeállítások kezelése
+      api_key_confirm: Biztosan újra szeretnéd generálni az API-kulcsodat? A régi kulcs érvénytelenné válik.
+      api_key_hint: Nézd meg __a dokumentációt__, hogy megtudd, hogyan állíthatod be a helyi környezetedet.
+      api_key_label: Hitelesítési adat a helyi fejlesztői eszközök számára
+      api_key_not_generated: "(még nincs létrehozva)"
+      api_key_reset: Újragenerálás
+      api_key: API-kulcs
+      beta_features: Béta funkciók
+      beta_features_hint: Itt kipróbálhatsz új funkciókat. A lehetőségek bármikor eltűnhetnek.
+      discord_community: Discord közösség
+      discord_username: Mi a Discord felhasználóneved?
+      discord_username_hint: Támogatás, valamint közzétett receptek szerzőjeként való feltüntetés során használható.
+      email_address: E-mail cím
+      refer_and_earn: Ajánlj és keress
+      refer_and_earn_hint: Ajándékozd meg barátaidat egy személyre szabott TRMNL-kuponnal, és szerezz jutalmat minden használat után (havonta fizetve).
+      refer_and_earn_redemptions: Beváltások
+      refer_and_earn_request_code: Kód igénylése
+      device_invoice: Eszköz számla
+      device_invoice_label: Töltsd le a számlád.
+      device_invoice_hint: Ezt megtalálod a csomagkövetési oldalon vagy a szállítási értesítő e-mailben.
+      email_address_hint: A TRMNL-ba való bejelentkezéshez és rendszerüzenetek fogadásához használjuk.
+      first_name_hint: A keresztneved segít személyesebbé tenni a TRMNL felületét.
+      last_name_hint: A vezetékneved segít személyesebbé tenni a TRMNL felületét.
+      password_hint: A fiókod védelmére szolgál.
+      enable_2fa: Kétlépcsős azonosítás engedélyezése
+      enable_2fa_hint: __Kattints ide__ az egyszeri jelszó (OTP) engedélyezéséhez.
+      disable_2fa: Kétlépcsős azonosítás kikapcsolása
+      disable_2fa_hint: Add meg az érvényes OTP-t és a jelenlegi jelszavad a funkció letiltásához.
+      plus_subscription: TRMNL+ előfizetés
+      plus_subscription_trial_until: You're on a free trial until %{plus_trial_end_at}.
+      plus_subscription_hint: Oldd fel a gyorsabb frissítési rátákat és a magasabb korlátokat. __Tudj meg többet__.
+      plus_subscription_modify: Frissítenéd a fizetési módot vagy lemondanád?
+      session: Munkamenet
+      session_hint: Be vagy jelentkezve mint %{user}
+      show_title_bar: Címsor megjelenítése
+      show_title_bar_hint: Ha kikapcsolod, a natív és harmadik féltől származó bővítmények minimalizáltabban jelennek meg.
+      theme_hint: Personalize TRMNL's interface by setting a theme or syncing to your device.
+      time_zone: Időzóna
+      time_zone_hint: Meghatározza a frissítési rátákat és az eszköz alvási idejét.
+      locale: Nyelv és lokalizáció
+      locale_hint: Milyen nyelvet és formátumot részesítesz előnyben? __Kattints ide__.
+    update:
+      success: A profil sikeresen frissült
+    reset_api_key:
+      success: Az API-kulcs sikeresen újragenerálva
+  dashboard:
+    index:
+      title: Irányítópult
+      last_7_days: Az elmúlt 7 napban
+      last_30_days: Az elmúlt 30 napban
+      last_90_days: Az elmúlt 90 napban
+      today: Ma
+      yesterday: Tegnap
+    health:
+      bad: A bővítmények hibákat tapasztalnak
+      good: A bővítmények rendben működnek
+      next_steps: Értesítünk, ha bármi változás történik
+    news:
+      title: Hírek
+      cta: Összes megtekintése
+    playlist_items:
+      title: Lejátszási lista
+      cta: Lejátszási lista szerkesztése
+      pieces_of_content_displayed: Megjelenített tartalmi elemek
+    plugins:
+      title: Bővítmények
+      cta: Ugrás a bővítményekhez
+      connected: Csatlakoztatva
+      new_and_popular: Új és népszerű
+    shop:
+      title: Áruház
+      need_another: Szükséged van egy másik TRMNL-re?
+    time_saved:
+      title: Megtakarított idő
+      cta: Olvass róla
+    welcome_message:
+      morning_salutation: Jó reggelt
+      afternoon_salutation: Jó napot
+      evening_salutation: Jó estét
+  devices:
+    edit:
+      accepts_beta_firmware: Korai firmware kiadás
+      accepts_beta_firmware_hint: Kapcsold be, hogy a legújabb firmware-fejlesztéseket a többiek előtt megkapd.
+      back_to_devices: Vissza az eszközökhöz
+      battery_and_sleep: Battery & Sleep
+      battery_consumption: Akkumulátorhasználat
+      battery_consumption_hint: Spórolj energiát és élvezd a hosszabb üzemidőt az alvó mód bekapcsolásával.
+      battery_learn_more: Tudj meg többet az akkumulátortöltésről __itt__.
+      battery_refresh: Refresh
+      developer_perks: Fejlesztői extrák
+      developer_perks_hint: Az alábbi opciók használatához a __Fejlesztői bővítmény__ szükséges.
+      device_credentials: Eszköz hitelesítő adatok
+      device_credentials_hint: Nézd meg, mit tehetsz ezekkel az adatokkal __itt__.
+      device_name: Eszköz neve
+      device_name_hint: A TRMNL felület személyre szabásához használjuk ezt a nevet.
+      device_model: Eszközmodell
+      device_model_hint: A hardvered típusa
+      device_model_switch_warning: Ez veszélyes művelet, tudj meg róla többet __itt__.
+      device_info: Device Info
+      current_firmware: Current firmware
+      last_ping: Last ping
+      unknown: Unknown
+      never: Never
+      display_calibration: Display Calibration
+      display_calibration_hint: Fine-tune rendering for your display. Leave empty to use model defaults.
+      display_calibration_pixel_ratio: Pixel Ratio
+      display_calibration_pixel_ratio_hint: 'Image zoom level (0.5–3.0). Default:'
+      display_calibration_ui_scale: UI Scale
+      display_calibration_ui_scale_hint: 'Text and element sizes (0.5–2.0). Default:'
+      edit_device: Eszköz szerkesztése
+      firmware: Firmware
+      firmware_updates_enabled: Updates enabled
+      firmware_updates_disabled: Updates disabled
+      guest_mode: Vendég mód
+      guest_mode_hint: Válaszd ki, mit (és mennyi ideig) jelenítsen meg az eszköz, amikor a vendég mód be van kapcsolva.
+      guest_mode_item_placeholder: Válassz egy elemet
+      guest_mode_duration_placeholder: Válassz egy időtartamot
+      identify: Azonosítás
+      identify_device: Eszköz azonosítása
+      identify_device_hint: Kattints a lenti gombra, hogy az eszköz kijelzőjén megjelenjen egy azonosító képernyő.
+      logs: Naplók
+      logs_hint: Figyeld az eszköz és a bővítmények hibajegyzékét élőben.
+      low_battery_email_notification: Alacsony akkumulátor e-mail értesítés
+      low_battery_email_notification_hint: Kapsz egy e-mailt, ha az eszköz akkumulátora lemerülőben van.
+      mirror: Tükrözés
+      mirror_device: Másik eszköz tükrözése
+      mirror_device_hint: Adj meg egy megosztható eszközazonosítót, hogy tükrözd annak lejátszási listáját. A saját listád továbbra is megjelenik.
+      mirror_disabled: Mirroring disabled
+      mirror_enabled: Mirroring
+      mirror_stop: Tükrözés leállítása
+      mirror_sync: Képernyők szinkronizálása
+      ota_enabled: OTA frissítések engedélyezve
+      ota_enabled_hint: Automatikusan telepíti az új firmware-t. Kapcsold ki, ha saját firmware-t szeretnél használni.
+      ota_byod_not_supported: Az OTA nem támogatott a saját eszközök (BYOD) esetén. Tölts le egy kompatibilis verziót közvetlenül a usetrmnl.com/flash oldalról.
+      maximum_compatibility: Maximális kompatibilitás engedélyezése
+      maximum_compatibility_hint: Kijavítja az egyes e-ink kijelzőchipek által okozott megjelenítési hibákat. Kikapcsolja a gyors frissítést. Firmware 1.6.0+ szükséges.
+      palette: Color Palette
+      palette_hint: Select the set of colors to use when generating screens for this device. A larger palette looks nicer, but a smaller palette draws faster on e-ink. Individual playlist items can override this setting.
+      sleep_mode: Alvó mód
+      sleep_mode_hint: Állítsd be a frissítési rátát a fókusz és az akkumulátor-élettartam optimalizálásához.
+      sleep_screen: Alvóképernyő
+      sleep_screen_tooltip: Engedélyezd az alvó módot ennek a funkciónak a használatához.
+      sleep_screen_hint: Alvó mód idején jelenítsen meg egy alvóképernyőt.
+      special_function: Különleges funkció
+      special_function_hint: Állíts be egy egyedi funkciót az eszköz hátulján lévő gombhoz.
+      special_function_learn_more: Tudj meg többet a különleges funkciókról __itt__.
+      temperature_profile: Hőmérsékleti profil
+      temperature_profile_hint: Ne módosítsd, hacsak nem utasítottak rá. Kifehéredett kijelzők esetén hasznos.
+      tidbyt_credentials: Tidbyt Credentials
+      tidbyt_credentials_hint: Enter your Tidbyt device's API credentials from the Tidbyt app under Settings → Developer → Get API Key.
+      tidbyt_credentials_invalid: Tidbyt API credentials are invalid. Please double-check and try again.
+      tidbyt_device_id: Device ID
+      tidbyt_device_api_key: API Key
+      unlink: Leválasztás
+      unlink_confirm: Biztos vagy benne? Ez törli az összes kapcsolódó bővítménybeállítást és lejátszási listát, hogy az eszközt másik fiókhoz lehessen adni.
+      unlink_device: Eszköz leválasztása
+      unlink_device_hint: A TRMNL leválasztása biztonságossá teszi az újraértékesítést vagy ajándékozást.
+      unlink_device_learn_more: Kövesd a teljes útmutatót __itt__.
+      visibility: Láthatóság
+      visibility_hint: Állítsd be, hogy a TRMNL eszközöd tükrözhető legyen az alábbi beállításokkal.
+      your_device: A te TRMNL-ed
+      upgrade_og:
+        title: Elérhető 2-bites kijelző frissítés
+        sub_title: Az eszközöd frissíthető, hogy 2 helyett 4 szürkeárnyalati szintet támogasson.
+        warning_1: Megértem, hogy ez a frissítés <strong>visszavonhatatlan</strong> és nem vonható vissza.
+        warning_2: Megértem, hogy ez egy <strong>veszélyes</strong> művelet, amely tönkreteheti az eszközt.
+        cta: Frissítés TRMNL OG (2-bit) verzióra
+    index:
+      title: Eszközök
+      tagline: A te TRMNL eszközeid
+      add_device_modal_title: Új eszköz hozzáadása
+      add_first_device: Kezdd az első eszközöd hozzáadásával!
+    new:
+      title: Új eszköz hozzáadása
+      description: Add meg az eszközazonosítót, hogy új TRMNL eszközt kapcsolj a fiókodhoz.
+      add_device: Új eszköz hozzáadása
+    associate:
+      error: Hiba az eszköz összekapcsolása közben
+      success: Az eszköz sikeresen csatlakoztatva
+    dissociate:
+      error: Hiba az eszköz leválasztása közben
+      success: Az eszköz sikeresen leválasztva
+    external_credentials:
+      error: Invalid device credentials
+      success: Device credentials updated successfully
+    identify:
+      error: Hiba az eszköz frissítésekor
+      success: Eszközazonosítási kérés elküldve
+    mirror:
+      error: Hiba az eszköz tükrözésekor
+      error_not_shared: A megadott eszközazonosító nem megosztható
+      error_oneself: Saját eszközt nem lehet tükrözni
+      success: Az %{friendly_id} eszköz sikeresen tükrözve
+      success_removed: A tükrözés megszüntetve
+    switch:
+      error: Hiba az eszközváltáskor
+      success: Az eszköz sikeresen átváltva
+    update:
+      error: Hiba az eszköz frissítésekor
+      success: "%{device} eszközbeállításai sikeresen frissítve"
+  invoices:
+    rate_limit: Túl sok próbálkozás, kérlek várj, majd próbáld újra
+    invoice_not_found: A számla nem található
+  logs:
+    index:
+      title: Naplók
+      all: Összes
+      bulk_destroy: Bulk Destroy
+      dump: Adatkiíratás
+      id: Azonosító
+      private_plugins: Saját bővítmények
+      source: Forrás
+      time: Idő
+  markups:
+    console_logs:
+      js_logs: JavaScript naplók
+    form:
+      back_to_plugin_settings: Vissza a bővítmény beállításaihoz
+      design_system: Használd a beépített tervezési rendszert
+      design_system_docs: Tervezési rendszer dokumentáció
+      dirty_confirm: Vannak nem mentett módosításaid. Biztosan el szeretnéd hagyni az oldalt?
+      edit_markup: Jelölés szerkesztése
+      edit_markup_for_plugin: 'Jelölés szerkesztése ehhez a bővítményhez: %{plugin_setting_name}'
+      edit_markup_please_save_first: Kérlek, mentsd el a módosításokat, mielőtt szerkesztenéd a jelölést
+      edit_markup_without_preview: Jelölés szerkesztése (előnézet nélkül)
+      error_rendering_markup: Hiba történt a jelölés megjelenítése közben
+      fix_indentation: Behúzás javítása
+      go_to_preview: Ugrás az előnézethez
+      live_preview: Élő előnézet
+      no_changes_to_save: Nincs mentendő módosítás
+      pop_out_preview: Előnézet megnyitása külön ablakban
+      quickstart_examples: Gyorsindítási példák
+      quickstart_example_applied: Alkalmazva!
+      quickstart_use_this_example: Használd ezt a példát
+      revert: Visszaállítás
+      revert_confirm: Biztosan vissza szeretnéd állítani? Minden nem mentett változtatás elvész.
+      save_changes: Módosítások mentése (⌘﹢S)
+      separate_preview: Az előnézet külön ablakban van megnyitva
+    merge_variables:
+      your_variables: Saját változóid
+    no_merge_variables:
+      force_refresh: Ha megadtál változókat, de nem érzékeli őket, próbáld meg a __kényszerített frissítést__.
+      no_variables_detected: Nem észleltek változókat.
+  mfa:
+    disable_otp:
+      success: Kétlépcsős azonosítás kikapcsolva
+      invalid_otp: Érvénytelen egyszeri kód
+      invalid_password: Érvénytelen jelszó
+      invalid_otp_and_password: Érvénytelen egyszeri kód és jelszó
+    enable_otp:
+      input_otp: Add meg az egyszeri kódot (OTP)
+      submit: Ellenőrzés és engedélyezés
+      already_enabled: A kétlépcsős azonosítás már engedélyezve van
+    enable_otp_verify:
+      success: Kétlépcsős azonosítás engedélyezve
+      error: Érvénytelen egyszeri kód
+    verify_otp:
+      verify: Ellenőrzés
+      reset: MFA visszaállítása
+      reset_instructions: Nyomd meg a TRMNL hátulján lévő gombot a visszaállítási kód generálásához
+      success: Kétlépcsős azonosítás sikeres
+      error: Érvénytelen egyszeri kód
+  playlist_items:
+    index:
+      title: Lejátszási lista
+      tagline: Válaszd ki, mi jelenjen meg a
+      add_a_group: Csoport hozzáadása
+      add_a_plugin: Bővítmény hozzáadása
+      add_first_device_cta: Kezdd azzal, hogy __hozzáadod__ az első TRMNL eszközödet!
+      add_to_playlist: Hozzáadás a lejátszási listához
+      create_first_playlist_cta: Hozd létre az első lejátszási listádat, miután __összekapcsoltad__ az első bővítményedet!
+      custom: Egyéni
+      device_default: Eszköz alapértelmezés
+      display_period_from: Megjelenítés ettől
+      display_period_to: "-ig"
+      display_period_validation: A kezdési időpontnak a befejezés előtt kell lennie. Hozz létre egy másik csoportot az éjszakai órák lefedéséhez.
+      every: Minden
+      never_skip: Soha ne hagyja ki a képernyőket
+      smart_playlist: Intelligens lejátszási lista
+      smart_playlist_hint: Automatikusan kihagyja azokat a képernyőket, amelyek tartalma egy ideje nem változott.
+      skip_after:
+        one: A régi képernyők kihagyása 1 nap után
+        other: A régi képernyők kihagyása %{count} nap után
+    playlist_item:
+      adjust_schedule: Ütemezés módosítása
+      delete: Biztosan el szeretnéd távolítani ezt az elemet? A bővítmény megmarad, csak nem fog megjelenni az eszközön.
+      displayed_now: Jelenleg megjelenítve
+      not_displayed_yet: Még nem jelent meg
+      remove_from_playlist: Eltávolítás a lejátszási listáról
+      hide_playlist: Elem elrejtése
+      show_playlist: Elem megjelenítése
+      refresh_rate_disabled:
+        default: This plugin's refresh rate cannot be configured.
+        external: This plugin fetches data on the fly, so refresh rate settings don't apply.
+        global: This plugin gets refreshed platform-wide on a fixed schedule.
+        mashup: The mashup will refresh as often as its fastest plugin.
+        readonly: This plugin has a fixed refresh rate that cannot be configured.
+    create:
+      error: Hiba történt a lejátszási lista frissítésekor
+      success: Lejátszási lista frissítve
+    destroy:
+      error: Hiba történt az elem eltávolításakor a lejátszási listáról
+      success: A bővítmény eltávolítva a lejátszási listáról
+    toggle_visibility:
+      success: A lejátszási lista eleme %{change}
+    duplicate:
+      success: Lejátszási lista duplikálva
+    sort:
+      success: A lejátszási lista sorrendje frissítve
+    set_preferences:
+      success: Az intelligens lejátszási lista beállítása frissítve
+    update:
+      success: Playlist order updated
+  plugins:
+    index:
+      title: Bővítmények
+      tagline: Mit szeretnél megjeleníteni a TRMNL-on?
+      available: Elérhető
+      connected: Csatlakoztatva
+      recipes: Receptek
+      recipes_hint: Közösségi tagok által készített privát bővítmények, amelyek egy kattintással telepíthetők. __Tudj meg többet__.
+    search:
+      placeholder: Bővítmények keresése
+    my:
+      index:
+        title: Saját bővítményeim
+        tagline: Készíts bővítményeket a nyilvános piactérre
+      card:
+        connections: kapcsolatok
+        install: Telepítés
+        review_are_you_sure: Biztosan szeretnéd? A TRMNL csapat tesztelni fogja, és e-mailben keres, ha kérdés merül fel.
+        submit_for_review: Beküldés ellenőrzésre
+    new:
+      title: Új bővítmény létrehozása
+      tagline: Más felhasználók is telepíthetik majd a bővítményedet.
+      name: Név
+      category: Kategória
+      category_hint: Tartsd lenyomva a cmd vagy ctrl gombot, hogy legfeljebb 3-at válassz
+      refresh_every: Támogatott frissítési időköz
+      refresh_every_hint: A leggyorsabb frissítési gyakoriság, amit a bővítményed támogat.
+      description: Leírás
+      description_hint: Legfeljebb 50 karakter
+      icon: Ikon
+      icon_hint: 512x512 px ajánlott
+      installation_url: Telepítési URL
+      installation_url_hint: Tudj meg többet a telepítési folyamatról __itt__.
+      installation_success_webhook_url: Sikeres telepítés Webhook URL
+      knowledge_base_url: Tudásbázis URL
+      management_url: Bővítménykezelő URL
+      management_url_hint: Tudj meg többet a kezelési folyamatról __itt__.
+      markup_url: Bővítmény Markup URL
+      markup_url_hint: Tudj meg többet a képernyő generálásról __itt__.
+      no_screen_padding: Nincs képernyőmargó
+      no_screen_padding_hint: Eltávolítja a külső margót teljes képernyős módban.
+      uninstallation_webhook_url: Eltávolítási Webhook URL
+    edit:
+      title: Bővítmény szerkesztése
+      tagline: Frissítsd a bővítmény részleteit.
+      name: Név
+      description: Leírás
+  plugin_recipes:
+    connected: Recept csatlakoztatva
+    connections:
+      one: Kapcsolat
+      other: Kapcsolatok
+    forks:
+      one: Fork
+      other: Forks
+    new:
+      error: A recept nem található
+  plugin_settings:
+    active: Aktív
+    copy_are_you_sure: Biztosan másolni szeretnéd ezt a beállítást?
+    delete_are_you_sure: Biztosan törölni szeretnéd ezt a beállítást?
+    delete: Ez teljesen eltávolítja a bővítmény beállításait. Ha csak elrejteni szeretnéd a bővítményt az eszközödről, töröld azt a lejátszási listádról.
+    inactive: Inaktív
+    no_plugin_settings_found: Nem találhatók bővítménybeállítások.
+    not_supported: Not supported on current device
+    refreshing_now_please_wait: Frissítés folyamatban, kérlek frissítsd az oldalt néhány másodperc múlva.
+    reset_credentials: "%{plugin_name} fiók sikeresen visszaállítva"
+    form:
+      active_hint: Megjeleníti vagy elrejti ezt a bővítmény példányt az eszközödön
+      advanced_settings: Speciális beállítások
+      back_to_playlist: Back to Playlist
+      back_to_plugin: 'Vissza ide: %{plugin}'
+      back_to_plugins: Vissza a bővítményekhez
+      connect_with: 'Kapcsolódás a következőhöz: %{plugin}'
+      debug_logs: Hibakeresési naplók
+      debug_logs_click_here: Kattints ide
+      debug_logs_click_here_hint: hogy engedélyezd a hibakeresési naplókat ehhez a bővítmény példányhoz.
+      debug_logs_enabled: Hibakeresési naplók engedélyezve %{hours} órára.
+      debug_logs_enabled_link: Naplók megtekintése
+      disconnect_account: Fiók leválasztása
+      manage_plugin: "%{plugin} beállítása"
+      force_refresh: Kényszerített frissítés
+      force_refresh_hint: Ez a funkció csak tesztelési célokra készült — kérlek, ne használd túl gyakran.
+      force_refresh_click_here: Kattints ide
+      force_refresh_click_here_hint: hogy azonnal új képernyőt generálj
+      force_refresh_not_possible: This plugin cannot be force-refreshed because the TRMNL server does not perform image processing. Learn how to test your instance __here__.
+      learn_more: Tudj meg többet erről a bővítményről a tudásbázisunkban
+      learn_more_fork: Ez a bővítmény egy receptből lett létrehozva.
+      learn_more_fork_original: Eredeti megtekintése
+      learn_more_native_long: This plugin is native and maintained by TRMNL.
+      learn_more_native_short: This plugin is maintained by TRMNL.
+      learn_more_recipe_author: Segítségre van szükséged? Lépj kapcsolatba %{recipe_author}-ral Discordon.
+      learn_more_recipe_long: Ez a bővítmény egy közösségi recept, amelyet nem a TRMNL tart karban.
+      learn_more_recipe_short: 'Megjegyzés: ez a bővítmény egy recept.'
+      learn_more_third_party_long: This plugin is by a 3rd party and not maintained by TRMNL.
+      learn_more_third_party_short: 'Note: this plugin is by a 3rd party.'
+      linked_account: Összekapcsolt fiók
+      linked_account_success: 'Sikeres összekapcsolás a következővel: %{plugin_name}'
+      link_oauth: Fiók összekapcsolása
+      link_oauth_hint: Mielőtt folytatod, kövesd a %{plugin} által biztosított biztonságos hitelesítési folyamatot.
+      mirrored: Mirrored
+      multiple_instances_hint: Ez a bővítmény több példányt is támogat.
+      name: Név
+      name_hint: Adj neki egy nevet a könnyebb azonosításhoz
+      parse: Feldolgozás
+      parse_save_first: Feldolgozás (előbb mentsd el a bővítményt)
+      parsed: Feldolgozva
+      plugin_uuid: Bővítmény UUID
+      plugin_uuid_hint: Ezt használd a Webhook API-kérésekhez.
+      preview: Előnézet – az eszközöd valós adatokat fog megjeleníteni
+      recipe_cta_heading_published: Ez a bővítmény nyilvános
+      recipe_cta_heading_unlisted: Ez a bővítmény rejtett
+      recipe_cta_heading_in_review: Bővítmény ellenőrzés alatt
+      recipe_cta_heading_not_published: Közzéteszed a bővítményt?
+      recipe_cta_body_published: A változások megjelennek a meglévő és a jövőbeli telepítéseknél is.
+      recipe_cta_body_in_review: Ez a bővítmény be lett nyújtva a csapatunkhoz. Kérlek, várj türelemmel.
+      recipe_cta_body_not_published: Küldd be a bővítményt, hogy mások is telepíthessék. __Tudj meg többet__.
+      recipe_cta_confirm: Biztos vagy benne? A csapatunk pár napon belül visszajelez. Közben folytathatod a módosításokat.
+      recipe_mirrored: This screen is mirrored from the recipe.
+      recipe_visibility_title: Hogyan szeretnéd közzétenni?
+      recipe_visibility_edit_title: Beküldés szerkesztése
+      recipe_visibility_public: Nyilvános
+      recipe_visibility_public_hint: Bárki megtalálhatja és telepítheti.
+      recipe_visibility_private: Privát
+      recipe_visibility_private_hint: Megakadályozza a külső telepítéseket.
+      recipe_visibility_unlisted: Rejtett
+      recipe_visibility_unlisted_hint: Bárki, aki ismeri a linket, telepítheti.
+      refresh_rate: Frissítési gyakoriság
+      refresh_rate_hint: Add meg, milyen gyakran frissítse ez a bővítmény az adatokat
+      refresh_rate_not_configurable: Syncs %{refresh_rate} (not configurable)
+      refreshed: Frissítve
+      remove_plugin: Bővítmény eltávolítása
+      remove_plugin_hint: A bővítmény eltávolítása a lejátszási listáról is törli azt
+      synced: Szinkronizálva
+      refresh_paused: Frissítés szüneteltetve
+      refresh_paused_hint: Az automatikus frissítés szünetel. Add hozzá a lejátszási listához a folytatáshoz.
+      refresh_paused_hidden_hint: Az automatikus frissítés szünetel, mert a bővítmény el van rejtve a lejátszási listában. Az adatszinkron aktív.
+      refresh_paused_mashup: Összevonások frissítése
+      refresh_paused_mashup_hint: Az automatikus frissítés teljes képernyős módban szünetel. Az összevonások frissülnek.
+      refresh_stopped: Az automatikus frissítés leállt. Kérlek, javítsd a bővítmény hibáját a folytatáshoz.
+      view_recipe: View Recipe
+      visit_docs: Dokumentáció megtekintése
+    import:
+      archive_too_large: A ZIP fájl túl nagy (%{max_mb} MB a maximális méret)
+      missing_entry: A ZIP fájl nem tartalmazza a(z) %{filename} fájlt
+      entry_too_large: "%{filename} túl nagy"
+      malformed: "%{filename} hibás"
+    create:
+      success: Bővítmény létrehozva és hozzáadva a
+      playlist: lejátszási listához
+    destroy:
+      success: Bővítmény törölve
+    handle_canceled_consent: A jóváhagyás megszakítva, kérlek próbáld újra
+    update:
+      success: A bővítmény konfigurációja sikeresen frissült
+    add_to_playlist:
+      success: Bővítmény hozzáadva a lejátszási listához
+  referral_code:
+    create:
+      request_received: Kérés fogadva, ellenőrizd az e-mail fiókodat
+  recipes:
+    index:
+      newest_to_oldest: Legújabbtól a legrégebbiig
+      oldest_to_newest: Legrégebbitől a legújabbig
+      most_popular: Legnépszerűbb
+      install: Telepítés
+      fork: Fork létrehozása
+  schedules:
+    form:
+      add: Egyéni ütemezés hozzáadása
+      append: És ez idő alatt…
+      no_schedule: Ez a képernyő mindig megjelenik.
+      some_schedule: Csak ebben az időszakban jelenjen meg…
+      to: "-ig"
+      copy_prompt: Ütemezés másolása innen…
+  upgrade:
+    index:
+      title: 'Eszköz frissítése:'
+      tagline: Oldd fel az egyedi bővítményeket és __további funkciókat__.
+      pay: Fizetés
+      error: A(z) %{device_name} eszköz már frissítve van, válassz másikat
+    confirm:
+      success: A fejlesztői bővítmény mostantól engedélyezve van
