@@ -1,0 +1,280 @@
+---
+ru:
+  renders:
+    and_x_more_prefix: И
+    and_x_more_suffix: ещё
+    days_left_year:
+      title: Осталось дней в этом году
+      days_passed: Прошло дней
+      days_left: Осталось дней
+    lunar_calendar:
+      title: Лунный календарь
+      age: Лунный возраст
+      current_phase: Текущая фаза
+      illumination: Освещённость Луны
+      next_full_moon: Следующее полнолуние
+      next_new_moon: Следующее новолуние
+      next_phase: Следующая фаза
+      next_phase_short: Далее
+      moon_phases:
+        new_moon: Новолуние
+        waxing_crescent: Растущий полумесяц
+        first_quarter: Первая четверть
+        waxing_gibbous: Растущая Луна
+        full_moon: Полнолуние
+        waning_gibbous: Убывающая Луна
+        third_quarter: Третья четверть
+        waning_crescent: Убывающий полумесяц
+    netatmo_weather_station:
+      title: Netatmo Weather
+      title_short: Netatmo
+      indoor_temp: Indoor Temp.
+      indoor_temp_short: Indoor
+      indoor_humidity: Indoor Humidity
+      indoor_humidity_short: Indoor Hum.
+      outdoor_humidity: Outdoor Humidity
+      outdoor_humidity_short: Out. Hum.
+      co2: CO₂
+      co2_ppm: CO₂ ppm
+      pressure: Pressure
+      noise: Noise
+      min_max: Min/Max
+      feels: Feels
+      rain: Rain
+      wind: Wind
+      gust: Gust
+      default_station_name: Netatmo Station
+      default_outdoor_module: Outdoor Temp.
+      default_indoor_module: Indoor
+      trends_title: "%{metric} Trends"
+      trends_title_short: Trends
+      temperature_trends: Temperature Trends
+      temperature_trends_short: Temp Trends
+      outdoor_now: Outdoor Now
+      indoor_now: Indoor Now
+      now: Now
+      low_high_24h: 24h Low / High
+      average_24h: 24h Average
+      outdoor: Outdoor
+      indoor: Indoor
+      rain_gauge_not_connected: Rain gauge not connected
+      wind_gauge_not_connected: Wind gauge not connected
+      no_rain_gauge: No rain gauge
+      no_wind_gauge: No wind gauge
+      add_module_hint: Add the optional %{module} module to see this data
+      range_24h: 24h Range
+      errors:
+        missing_access_token: Missing access token. Please reconnect your Netatmo account.
+        no_station_selected: No weather station selected. Please choose a station in settings.
+        connection_failed: Unable to connect to Netatmo station. Please check your internet connection.
+        data_retrieval_failed: Unable to retrieve weather data. Please try again later.
+        session_expired: Session expired. Please reconnect your Netatmo account in settings.
+    parcel:
+      delivery_by: Доставка до
+      empty: Нет доставок
+      errors:
+        api: Ошибка API посылок
+        http: HTTP-ошибка %{code}
+        internal: Внутренняя ошибка
+      filter_modes:
+        active:
+          one: Активная доставка
+          other: Активные доставки
+        recent:
+          one: Недавняя доставка
+          other: Недавние доставки
+      status:
+        delivered: Доставлено
+        delivery_exception: Исключение доставки
+        expecting_pickup: Ожидается получение
+        failed_delivery_attempt: Неудачная попытка доставки
+        frozen: Заморожено
+        in_transit: В пути
+        information_received: Информация получена
+        not_found: Не найдено
+        out_for_delivery: Передано для доставки
+        unknown: Неизвестно
+      today: Сегодня
+      tomorrow: Завтра
+    weather:
+      title: Погода
+      temperature: Температура
+      feels_like: Ощущается как
+      humidity: Влажность
+      low: Низкая
+      high: Высокая
+      uv: УФ
+      right_now: Прямо сейчас
+      today: Сегодня
+      tomorrow: Завтра
+      low_high_short: L/H
+      uv_short: UV
+      max: Max
+      tempest:
+        conditions:
+          clear: Clear
+          cloudy: Cloudy
+          foggy: Foggy
+          partly_cloudy: Partly Cloudy
+          rain_likely: Rain Likely
+          rain_possible: Rain Possible
+          snow: Snow
+          snow_possible: Snow Possible
+          thunderstorms_likely: Thunderstorms Likely
+          thunderstorms_possible: Thunderstorms Possible
+          very_light_rain: Very Light Rain
+          windy: Windy
+          wintry_mix_likely: Wintry Mix Likely
+          wintry_mix_possible: Wintry Mix Possible
+      weatherapi:
+        uv:
+          low: Низкий
+          moderate: Умеренный
+          high: Высокий
+          very_high: Очень высокий
+          extreme: Экстремальный
+        conditions:
+        - code: 1000
+          day: Солнечно
+          night: Ясно
+        - code: 1003
+          day: Переменная облачность
+          night: Переменная облачность
+        - code: 1006
+          day: Облачно
+          night: Облачно
+        - code: 1009
+          day: Пасмурно
+          night: Пасмурно
+        - code: 1030
+          day: Дымка
+          night: Дымка
+        - code: 1063
+          day: Небольшой дождь
+          night: Небольшой дождь
+        - code: 1066
+          day: Небольшой снег
+          night: Небольшой снег
+        - code: 1069
+          day: Мокрый снег
+          night: Мокрый снег
+        - code: 1072
+          day: Ледяная морось
+          night: Ледяная морось
+        - code: 1087
+          day: Гроза
+          night: Гроза
+        - code: 1114
+          day: Метель
+          night: Метель
+        - code: 1117
+          day: Вьюга
+          night: Вьюга
+        - code: 1135
+          day: Туман
+          night: Туман
+        - code: 1147
+          day: Ледяной туман
+          night: Ледяной туман
+        - code: 1150
+          day: Небольшая морось
+          night: Небольшая морось
+        - code: 1153
+          day: Морось
+          night: Морось
+        - code: 1168
+          day: Ледяная морось
+          night: Ледяная морось
+        - code: 1171
+          day: Сильный ледяной дождь
+          night: Сильный ледяной дождь
+        - code: 1180
+          day: Небольшой дождь
+          night: Небольшой дождь
+        - code: 1183
+          day: Небольшой дождь
+          night: Небольшой дождь
+        - code: 1186
+          day: Умеренный дождь
+          night: Умеренный дождь
+        - code: 1189
+          day: Умеренный дождь
+          night: Умеренный дождь
+        - code: 1192
+          day: Сильный дождь
+          night: Сильный дождь
+        - code: 1195
+          day: Сильный дождь
+          night: Сильный дождь
+        - code: 1198
+          day: Лёгкий ледяной дождь
+          night: Лёгкий ледяной дождь
+        - code: 1201
+          day: Сильный ледяной дождь
+          night: Сильный ледяной дождь
+        - code: 1204
+          day: Небольшой мокрый снег
+          night: Небольшой мокрый снег
+        - code: 1207
+          day: Сильный мокрый снег
+          night: Сильный мокрый снег
+        - code: 1210
+          day: Небольшой снег
+          night: Небольшой снег
+        - code: 1213
+          day: Небольшой снег
+          night: Небольшой снег
+        - code: 1216
+          day: Умеренный снег
+          night: Умеренный снег
+        - code: 1219
+          day: Умеренный снег
+          night: Умеренный снег
+        - code: 1222
+          day: Сильный снег
+          night: Сильный снег
+        - code: 1225
+          day: Сильный снег
+          night: Сильный снег
+        - code: 1237
+          day: Ледяная крупа
+          night: Ледяная крупа
+        - code: 1240
+          day: Небольшой дождь
+          night: Небольшой дождь
+        - code: 1243
+          day: Сильный дождь
+          night: Сильный дождь
+        - code: 1246
+          day: Ливневый дождь
+          night: Ливневый дождь
+        - code: 1249
+          day: Небольшой мокрый снег
+          night: Небольшой мокрый снег
+        - code: 1252
+          day: Сильный мокрый снег
+          night: Сильный мокрый снег
+        - code: 1255
+          day: Небольшой снег
+          night: Небольшой снег
+        - code: 1258
+          day: Сильный снег
+          night: Сильный снег
+        - code: 1261
+          day: Лёгкий лёд
+          night: Лёгкий лёд
+        - code: 1264
+          day: Сильный лёд
+          night: Сильный лёд
+        - code: 1273
+          day: Гроза и дождь
+          night: Гроза и дождь
+        - code: 1276
+          day: Гроза и дождь
+          night: Гроза и дождь
+        - code: 1279
+          day: Гроза и снег
+          night: Гроза и снег
+        - code: 1282
+          day: Гроза и снег
+          night: Гроза и снег

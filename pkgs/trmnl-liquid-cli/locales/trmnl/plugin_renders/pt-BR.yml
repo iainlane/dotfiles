@@ -1,0 +1,280 @@
+---
+pt-BR:
+  renders:
+    and_x_more_prefix: E
+    and_x_more_suffix: mais
+    days_left_year:
+      title: Dias Restantes Neste Ano
+      days_passed: Dias Corridos
+      days_left: Dias Restantes
+    lunar_calendar:
+      title: Calendário Lunas
+      age: Era Lunar
+      current_phase: Fase Atual
+      illumination: Iluminação
+      next_full_moon: Próxima Lua Cheia
+      next_new_moon: Próxima Lua Nova
+      next_phase: Próxima Fase
+      next_phase_short: Próxima
+      moon_phases:
+        new_moon: Lua Nova
+        waxing_crescent: Lua Crescente
+        first_quarter: Quarto Crescente
+        waxing_gibbous: Crescente Gibosa
+        full_moon: Lua Cheia
+        waning_gibbous: Minguante Gibosa
+        third_quarter: Quarto Minguante
+        waning_crescent: Lua Minguante
+    netatmo_weather_station:
+      title: Netatmo Weather
+      title_short: Netatmo
+      indoor_temp: Indoor Temp.
+      indoor_temp_short: Indoor
+      indoor_humidity: Indoor Humidity
+      indoor_humidity_short: Indoor Hum.
+      outdoor_humidity: Outdoor Humidity
+      outdoor_humidity_short: Out. Hum.
+      co2: CO₂
+      co2_ppm: CO₂ ppm
+      pressure: Pressure
+      noise: Noise
+      min_max: Min/Max
+      feels: Feels
+      rain: Rain
+      wind: Wind
+      gust: Gust
+      default_station_name: Netatmo Station
+      default_outdoor_module: Outdoor Temp.
+      default_indoor_module: Indoor
+      trends_title: "%{metric} Trends"
+      trends_title_short: Trends
+      temperature_trends: Temperature Trends
+      temperature_trends_short: Temp Trends
+      outdoor_now: Outdoor Now
+      indoor_now: Indoor Now
+      now: Now
+      low_high_24h: 24h Low / High
+      average_24h: 24h Average
+      outdoor: Outdoor
+      indoor: Indoor
+      rain_gauge_not_connected: Rain gauge not connected
+      wind_gauge_not_connected: Wind gauge not connected
+      no_rain_gauge: No rain gauge
+      no_wind_gauge: No wind gauge
+      add_module_hint: Add the optional %{module} module to see this data
+      range_24h: 24h Range
+      errors:
+        missing_access_token: Missing access token. Please reconnect your Netatmo account.
+        no_station_selected: No weather station selected. Please choose a station in settings.
+        connection_failed: Unable to connect to Netatmo station. Please check your internet connection.
+        data_retrieval_failed: Unable to retrieve weather data. Please try again later.
+        session_expired: Session expired. Please reconnect your Netatmo account in settings.
+    parcel:
+      delivery_by: Entregue por
+      empty: Não há entregas
+      errors:
+        api: Erro na API do Parcel
+        http: Erro HTTP %{code}
+        internal: Erro interno
+      filter_modes:
+        active:
+          one: Entrega Activa
+          other: Entregas Ativas
+        recent:
+          one: Entrega Recente
+          other: Entregas Recentes
+      status:
+        delivered: Entregue
+        delivery_exception: Exceção
+        expecting_pickup: Aguardando Retirada
+        failed_delivery_attempt: Falha na Tentativa de Entrega
+        frozen: Suspenso
+        in_transit: Em Trânsito
+        information_received: Informação Recebida
+        not_found: Não Encontrado
+        out_for_delivery: Saiu para Entrega
+        unknown: Desconhecido
+      today: Hoje
+      tomorrow: Amanhã
+    weather:
+      title: Clima
+      temperature: Temperatura
+      feels_like: Sensação Térmica
+      humidity: Umidade
+      low: Mínima
+      high: Máxima
+      uv: UV
+      right_now: Agora
+      today: Hoje
+      tomorrow: Amanhã
+      low_high_short: L/H
+      uv_short: UV
+      max: Max
+      tempest:
+        conditions:
+          clear: Clear
+          cloudy: Cloudy
+          foggy: Foggy
+          partly_cloudy: Partly Cloudy
+          rain_likely: Rain Likely
+          rain_possible: Rain Possible
+          snow: Snow
+          snow_possible: Snow Possible
+          thunderstorms_likely: Thunderstorms Likely
+          thunderstorms_possible: Thunderstorms Possible
+          very_light_rain: Very Light Rain
+          windy: Windy
+          wintry_mix_likely: Wintry Mix Likely
+          wintry_mix_possible: Wintry Mix Possible
+      weatherapi:
+        uv:
+          low: Baixo
+          moderate: Moderado
+          high: Alto
+          very_high: Muito Alto
+          extreme: Extremo
+        conditions:
+        - code: 1000
+          day: Ensolarado
+          night: Limpo
+        - code: 1003
+          day: Parcialmente Nublado
+          night: Parcialmente Nublado
+        - code: 1006
+          day: Nublado
+          night: Nublado
+        - code: 1009
+          day: Encoberto
+          night: Encoberto
+        - code: 1030
+          day: Névoa
+          night: Névoa
+        - code: 1063
+          day: Chuva Leve
+          night: Chuva Leve
+        - code: 1066
+          day: Neve Leve
+          night: Neve Leve
+        - code: 1069
+          day: Granizo Fino
+          night: Granizo Fino
+        - code: 1072
+          day: Garoa Congelante
+          night: Garoa Congelante
+        - code: 1087
+          day: Trovoadas
+          night: Trovoadas
+        - code: 1114
+          day: Neve Soprada
+          night: Neve Soprada
+        - code: 1117
+          day: Nevasca
+          night: Nevasca
+        - code: 1135
+          day: Nevoeiro
+          night: Nevoeiro
+        - code: 1147
+          day: Nevoeiro Congelante
+          night: Nevoeiro Congelante
+        - code: 1150
+          day: Garoa Leve
+          night: Garoa Leve
+        - code: 1153
+          day: Garoa
+          night: Garoa
+        - code: 1168
+          day: Garoa Congelante
+          night: Garoa Congelante
+        - code: 1171
+          day: Geada Forte
+          night: Geada Forte
+        - code: 1180
+          day: Chuva Leve
+          night: Chuva Leve
+        - code: 1183
+          day: Chuva Leve
+          night: Chuva Leve
+        - code: 1186
+          day: Chuva Moderada
+          night: Chuva Moderada
+        - code: 1189
+          day: Chuva Moderada
+          night: Chuva Moderada
+        - code: 1192
+          day: Chuva Forte
+          night: Chuva Forte
+        - code: 1195
+          day: Chuva Forte
+          night: Chuva Forte
+        - code: 1198
+          day: Geada Leve
+          night: Geada Leve
+        - code: 1201
+          day: Geada Forte
+          night: Geada Forte
+        - code: 1204
+          day: Granizo Leve
+          night: Granizo Leve
+        - code: 1207
+          day: Granizo Pesado
+          night: Granizo Pesado
+        - code: 1210
+          day: Neve Leve
+          night: Neve Leve
+        - code: 1213
+          day: Neve Leve
+          night: Neve Leve
+        - code: 1216
+          day: Neve Moderada
+          night: Neve Moderada
+        - code: 1219
+          day: Neve Moderada
+          night: Neve Moderada
+        - code: 1222
+          day: Neve Pesada
+          night: Neve Pesada
+        - code: 1225
+          day: Neve Pesada
+          night: Neve Pesada
+        - code: 1237
+          day: Granizo
+          night: Granizo
+        - code: 1240
+          day: Chuva Leve
+          night: Chuva Leve
+        - code: 1243
+          day: Chuva Pesada
+          night: Chuva Pesada
+        - code: 1246
+          day: Chuva Torrencial
+          night: Chuva Torrencial
+        - code: 1249
+          day: Granizo Leve
+          night: Granizo Leve
+        - code: 1252
+          day: Granizo Pesado
+          night: Granizo Pesado
+        - code: 1255
+          day: Neve Leve
+          night: Neve Leve
+        - code: 1258
+          day: Neve Pesada
+          night: Neve Pesada
+        - code: 1261
+          day: Gelo Leve
+          night: Gelo Leve
+        - code: 1264
+          day: Gelo Pesado
+          night: Gelo Pesado
+        - code: 1273
+          day: Trovões e Chuva
+          night: Trovões e Chuva
+        - code: 1276
+          day: Trovões e Chuva
+          night: Trovões e Chuva
+        - code: 1279
+          day: Trovões e Neve
+          night: Trovões e Neve
+        - code: 1282
+          day: Trovões e Neve
+          night: Trovões e Neve

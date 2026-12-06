@@ -1,64 +1,90 @@
-require 'trmnl/liquid'
-require 'optparse'
-require 'json'
-require 'cgi'
+require "trmnl/liquid"
+require "optparse"
+require "json"
+require "i18n"
 
-# CLI examples:
-# - Template from file, context inline: ruby trmnl-liquid-cli.rb -i template.liquid -c '{"count":1337}'
-# - Template from file, context from file: ruby trmnl-liquid-cli.rb -i template.liquid -C context.json
-# - From string (HTML-encoded): ruby trmnl-liquid-cli.rb -t "Hello {{ name }}" -c '{"name":"World"}'
-#   Note: when using -t/--template, pass a template string that was encoded via PHP: htmlspecialchars($template, ENT_QUOTES, 'UTF-8')
+VERSION = "0.3.0"
+
+# ActionView helpers for the number/text filters (locale-aware pluralize, number_to_currency, ...).
+# Same as TRMNL::Liquid.load :rails, which would also need the rails-i18n gem (and so railties).
+require "trmnl/liquid/rails_helpers"
+
+# Renders a TRMNL Liquid template.
+#
+# Markup and context are passed as file paths (not inline argv strings) so large
+# payloads don't run into the OS argument size limit. Either one (not both) may be
+# "-" to read from stdin.
+#
+# Examples:
+#   trmnl-liquid-cli -i markup.liquid -C context.json
+#   trmnl-liquid-cli -i markup.liquid -C - < context.json
+#   trmnl-liquid-cli -i markup.liquid -C context.json --locale de
+#
+# markup.liquid is the combined markup (e.g. shared.liquid + full.liquid concatenated),
+# context.json is the combined JSON context (plugin data + trmnl metadata).
+#
+# Locale precedence: --locale, then trmnl.user.locale from the context, then "en".
+
+def fail_with(message, code = 1)
+  warn "Error: #{message}"
+  exit code
+end
+
 options = {}
-OptionParser.new do |opts|
-  opts.banner = 'Usage: ruby trmnl-liquid-cli.rb (-i INPUT_FILE | -t TEMPLATE) (-c JSON_CONTEXT | -C CONTEXT_FILE)'
-  opts.on('-iFILE', '--input=FILE', 'Path to Liquid template file') { |v| options[:input] = v }
-  opts.on('-tTEMPLATE', '--template=TEMPLATE', 'HTML-encoded Liquid template string (alternative to -i)') { |v| options[:template] = v }
-  opts.on('-cJSON', '--context=JSON', 'JSON context (php json_encode with UNESCAPED flags supported)') { |v| options[:context] = v }
-  opts.on('-CFILE', '--context-file=FILE', 'Path to JSON file for context (alternative to -c)') { |v| options[:context_file] = v }
-  opts.on('-h', '--help', 'Show help') do
+parser = OptionParser.new do |opts|
+  opts.banner = "Usage: trmnl-liquid-cli -i MARKUP_FILE -C CONTEXT_FILE\n" \
+                "       (use - as a file name to read it from stdin)"
+  opts.on("-iFILE", "--input=FILE", "--markup-file=FILE", "Path to the combined Liquid markup file (- for stdin)") { |v| options[:input] = v }
+  opts.on("-CFILE", "--context-file=FILE", "Path to the combined JSON context file (- for stdin)") { |v| options[:context_file] = v }
+  opts.on("-lLOCALE", "--locale=LOCALE", "i18n locale (default: trmnl.user.locale from context, else en)") { |v| options[:locale] = v }
+  opts.on("-tTEMPLATE", "--template=TEMPLATE", "Removed: use -i/--markup-file") do
+    fail_with("-t/--template was removed; write the markup to a file and pass -i FILE (or -i - for stdin)")
+  end
+  opts.on("-cJSON", "--context=JSON", "Removed: use -C/--context-file") do
+    fail_with("-c/--context was removed; write the context to a file and pass -C FILE (or -C - for stdin)")
+  end
+  opts.on("-v", "--version", "Show version") do
+    puts VERSION
+    exit 0
+  end
+  opts.on("-h", "--help", "Show help") do
     puts opts
     exit 0
   end
-end.parse!(ARGV)
+end
 
-# Validate that exactly one of -i/--input or -t/--template is provided
-input_provided = options[:input] && !options[:input].strip.empty?
-template_provided = options[:template] && !options[:template].strip.empty?
-
-if input_provided && template_provided
-  warn 'Error: provide either -i/--input or -t/--template, not both'
-  exit 1
-elsif !input_provided && !template_provided
-  warn 'Error: missing template. Provide -i FILE or -t TEMPLATE'
+if ARGV.empty?
+  warn parser
   exit 1
 end
 
-if input_provided && !File.file?(options[:input])
-  warn "Error: input file not found: #{options[:input]}"
-  exit 1
+begin
+  parser.parse!(ARGV)
+rescue OptionParser::ParseError => e
+  fail_with(e.message)
 end
 
-context_inline = options[:context]
-context_file = options[:context_file] && !options[:context_file].strip.empty?
+fail_with("unexpected argument(s): #{ARGV.join(' ')}") unless ARGV.empty?
 
-if context_inline && context_file
-  warn 'Error: provide either -c/--context or -C/--context-file, not both'
-  exit 1
-elsif !context_inline && !context_file
-  warn 'Error: missing context. Provide -c JSON or -C CONTEXT_FILE'
-  exit 1
-end
+input = options[:input].to_s.strip
+context_file = options[:context_file].to_s.strip
 
-vars_str = if context_file
-  path = options[:context_file]
-  unless File.file?(path)
-    warn "Error: context file not found: #{path}"
-    exit 1
+fail_with("missing markup. Provide -i FILE (or -i - for stdin)\n\n#{parser}") if input.empty?
+fail_with("missing context. Provide -C FILE (or -C - for stdin)\n\n#{parser}") if context_file.empty?
+fail_with("only one of -i and -C can read from stdin") if input == "-" && context_file == "-"
+
+def read_source(path, label)
+  if path == "-"
+    $stdin.set_encoding(Encoding::UTF_8)
+    $stdin.read
+  else
+    fail_with("#{label} file not found: #{path}") unless File.file?(path)
+    File.read(path, encoding: Encoding::UTF_8)
   end
-  File.read(path)
-else
-  context_inline
 end
+
+markup = read_source(input, "input")
+vars_str = read_source(context_file, "context")
 
 def deep_stringify_keys(obj)
   case obj
@@ -73,28 +99,35 @@ def deep_stringify_keys(obj)
   end
 end
 
-# Parse context strictly as JSON (expects php json_encode with UNESCAPED_UNICODE | UNESCAPED_SLASHES)
 variables = begin
   JSON.parse(vars_str)
 rescue JSON::ParserError => e
-  warn "Error: failed to parse context as JSON: #{e.message}"
-  exit 2
+  fail_with("failed to parse context as JSON: #{e.message}", 2)
 end
 
-unless variables.is_a?(Hash)
-  warn 'Error: context must decode to a JSON object/map'
-  exit 2
-end
+fail_with("context must decode to a JSON object/map", 2) unless variables.is_a?(Hash)
 
 variables = deep_stringify_keys(variables)
 
-markup = if input_provided
-  File.read(options[:input])
-else
-  CGI.unescapeHTML(options[:template].to_s)
+def context_locale(data)
+  trmnl = data.is_a?(Hash) ? data["trmnl"] : nil
+  user = trmnl.is_a?(Hash) ? trmnl["user"] : nil
+  user.is_a?(Hash) ? user["locale"] : nil
 end
-environment = TRMNL::Liquid.build_environment
+
+# Plain i18n without Rails: the same YAML files TRMNL::Liquid.load :rails would load
+# (trmnl-i18n + rails-i18n), fetched by bin/fetch_locales.sh into locales/ next to this script.
+I18n.load_path += Dir[File.join(__dir__, "locales", "**", "*.yml")]
+
+requested_locale = options[:locale] || context_locale(variables) || "en"
+locale = requested_locale.to_s.strip.to_sym
+unless I18n.available_locales.include?(locale)
+  warn "Warning: unknown locale #{requested_locale.inspect}, falling back to en"
+  locale = :en
+end
+
+environment = TRMNL::Liquid.new
 template = Liquid::Template.parse(markup, environment: environment)
-rendered = template.render(variables)
+rendered = I18n.with_locale(locale) { template.render(variables) }
 
 print rendered

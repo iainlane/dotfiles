@@ -1,0 +1,280 @@
+---
+es-ES:
+  renders:
+    and_x_more_prefix: "y"
+    and_x_more_suffix: más
+    days_left_year:
+      title: Días Restantes En Este Año
+      days_passed: Días Pasados
+      days_left: Días Restantes
+    lunar_calendar:
+      title: Calendario Lunar
+      age: Edad Lunar
+      current_phase: Fase Actual
+      illumination: Luminosidad Lunar
+      next_full_moon: Próxima Luna Llena
+      next_new_moon: Próxima Luna Nueva
+      next_phase: Próxima Fase
+      next_phase_short: Próx.
+      moon_phases:
+        new_moon: Luna Nueva
+        waxing_crescent: Luna Creciente
+        first_quarter: Cuarto Creciente
+        waxing_gibbous: Gibosa Creciente
+        full_moon: Luna Llena
+        waning_gibbous: Gibosa Menguante
+        third_quarter: Cuarto Menguante
+        waning_crescent: Luna Menguante
+    netatmo_weather_station:
+      title: Netatmo Weather
+      title_short: Netatmo
+      indoor_temp: Indoor Temp.
+      indoor_temp_short: Indoor
+      indoor_humidity: Indoor Humidity
+      indoor_humidity_short: Indoor Hum.
+      outdoor_humidity: Outdoor Humidity
+      outdoor_humidity_short: Out. Hum.
+      co2: CO₂
+      co2_ppm: CO₂ ppm
+      pressure: Pressure
+      noise: Noise
+      min_max: Min/Max
+      feels: Feels
+      rain: Rain
+      wind: Wind
+      gust: Gust
+      default_station_name: Netatmo Station
+      default_outdoor_module: Outdoor Temp.
+      default_indoor_module: Indoor
+      trends_title: "%{metric} Trends"
+      trends_title_short: Trends
+      temperature_trends: Temperature Trends
+      temperature_trends_short: Temp Trends
+      outdoor_now: Outdoor Now
+      indoor_now: Indoor Now
+      now: Now
+      low_high_24h: 24h Low / High
+      average_24h: 24h Average
+      outdoor: Outdoor
+      indoor: Indoor
+      rain_gauge_not_connected: Rain gauge not connected
+      wind_gauge_not_connected: Wind gauge not connected
+      no_rain_gauge: No rain gauge
+      no_wind_gauge: No wind gauge
+      add_module_hint: Add the optional %{module} module to see this data
+      range_24h: 24h Range
+      errors:
+        missing_access_token: Missing access token. Please reconnect your Netatmo account.
+        no_station_selected: No weather station selected. Please choose a station in settings.
+        connection_failed: Unable to connect to Netatmo station. Please check your internet connection.
+        data_retrieval_failed: Unable to retrieve weather data. Please try again later.
+        session_expired: Session expired. Please reconnect your Netatmo account in settings.
+    parcel:
+      delivery_by: Entrega de
+      empty: No hay entregas
+      errors:
+        api: Error en la API de Parcel
+        http: Error HTTP %{code}
+        internal: Error interno
+      filter_modes:
+        active:
+          one: Entrega Activa
+          other: Entregas Activas
+        recent:
+          one: Entrega Reciente
+          other: Entregas Recientes
+      status:
+        delivered: Entregado
+        delivery_exception: Excepción en la Entrega
+        expecting_pickup: En Espera de Recolección
+        failed_delivery_attempt: Intento de Entrega Fallido
+        frozen: Congelado
+        in_transit: En Tránsito
+        information_received: Información Recibida
+        not_found: No Encontrado
+        out_for_delivery: En Reparto
+        unknown: Desconocido
+      today: Hoy
+      tomorrow: Mañana
+    weather:
+      title: El Tiempo
+      temperature: Temperatura
+      feels_like: Sensación Térmica
+      humidity: Humedad
+      low: Mínima
+      high: Máxima
+      uv: UV
+      right_now: Ahora
+      today: Hoy
+      tomorrow: Mañana
+      low_high_short: Mín/Máx
+      uv_short: UV
+      max: Máx
+      tempest:
+        conditions:
+          clear: Despejado
+          cloudy: Nublado
+          foggy: Niebla
+          partly_cloudy: Parcialmente nublado
+          rain_likely: Lluvia probable
+          rain_possible: Posible lluvia
+          snow: Nieve
+          snow_possible: Posible nieve
+          thunderstorms_likely: Tormentas probables
+          thunderstorms_possible: Posibles tormentas
+          very_light_rain: Lluvia muy ligera
+          windy: Ventoso
+          wintry_mix_likely: Mezcla invernal probable
+          wintry_mix_possible: Posible mezcla invernal
+      weatherapi:
+        uv:
+          low: Bajo
+          moderate: Moderado
+          high: Alto
+          very_high: Muy Alto
+          extreme: Extremo
+        conditions:
+        - code: 1000
+          day: Soleado
+          night: Despejado
+        - code: 1003
+          day: Parcialmente Nublado
+          night: Parcialmente Nublado
+        - code: 1006
+          day: Nublado
+          night: Nublado
+        - code: 1009
+          day: Cubierto
+          night: Cubierto
+        - code: 1030
+          day: Neblina
+          night: Neblina
+        - code: 1063
+          day: Lluvia Ligera
+          night: Lluvia Ligera
+        - code: 1066
+          day: Nieve Ligera
+          night: Nieve Ligera
+        - code: 1069
+          day: Aguanieve
+          night: Aguanieve
+        - code: 1072
+          day: Llovizna Helada
+          night: Llovizna Helada
+        - code: 1087
+          day: Tormenta
+          night: Tormenta
+        - code: 1114
+          day: Nieve con Viento
+          night: Nieve con Viento
+        - code: 1117
+          day: Ventisca
+          night: Ventisca
+        - code: 1135
+          day: Niebla
+          night: Niebla
+        - code: 1147
+          day: Niebla Helada
+          night: Niebla Helada
+        - code: 1150
+          day: Llovizna Ligera
+          night: Llovizna Ligera
+        - code: 1153
+          day: Llovizna
+          night: Llovizna
+        - code: 1168
+          day: Llovizna Helada
+          night: Llovizna Helada
+        - code: 1171
+          day: Congelación Intensa
+          night: Congelación Intensa
+        - code: 1180
+          day: Lluvia Ligera
+          night: Lluvia Ligera
+        - code: 1183
+          day: Lluvia Ligera
+          night: Lluvia Ligera
+        - code: 1186
+          day: Lluvia Moderada
+          night: Lluvia Moderada
+        - code: 1189
+          day: Lluvia Moderada
+          night: Lluvia Moderada
+        - code: 1192
+          day: Lluvia Fuerte
+          night: Lluvia Fuerte
+        - code: 1195
+          day: Lluvia Fuerte
+          night: Lluvia Fuerte
+        - code: 1198
+          day: Ligera Congelación
+          night: Ligera Congelación
+        - code: 1201
+          day: Congelación Intensa
+          night: Congelación Intensa
+        - code: 1204
+          day: Aguanieve Ligera
+          night: Aguanieve Ligera
+        - code: 1207
+          day: Aguanieve Intensa
+          night: Aguanieve Intensa
+        - code: 1210
+          day: Nieve Ligera
+          night: Nieve Ligera
+        - code: 1213
+          day: Nieve Ligera
+          night: Nieve Ligera
+        - code: 1216
+          day: Nieve Moderada
+          night: Nieve Moderada
+        - code: 1219
+          day: Nieve Moderada
+          night: Nieve Moderada
+        - code: 1222
+          day: Nieve Intensa
+          night: Nieve Intensa
+        - code: 1225
+          day: Nieve Intensa
+          night: Nieve Intensa
+        - code: 1237
+          day: Granizo
+          night: Granizo
+        - code: 1240
+          day: Lluvia Ligera
+          night: Lluvia Ligera
+        - code: 1243
+          day: Lluvia Fuerte
+          night: Lluvia Fuerte
+        - code: 1246
+          day: Lluvia Torrencial
+          night: Lluvia Torrencial
+        - code: 1249
+          day: Aguanieve Ligera
+          night: Aguanieve Ligera
+        - code: 1252
+          day: Aguanieve Intensa
+          night: Aguanieve Intensa
+        - code: 1255
+          day: Nieve Ligera
+          night: Nieve Ligera
+        - code: 1258
+          day: Nieve Intensa
+          night: Nieve Intensa
+        - code: 1261
+          day: Hielo Ligero
+          night: Hielo Ligero
+        - code: 1264
+          day: Hielo Intenso
+          night: Hielo Intenso
+        - code: 1273
+          day: Tormenta con Lluvia
+          night: Tormenta con Lluvia
+        - code: 1276
+          day: Tormenta con Lluvia
+          night: Tormenta con Lluvia
+        - code: 1279
+          day: Tormenta con Nieve
+          night: Tormenta con Nieve
+        - code: 1282
+          day: Tormenta con Nieve
+          night: Tormenta con Nieve

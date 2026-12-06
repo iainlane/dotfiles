@@ -1,0 +1,280 @@
+---
+is:
+  renders:
+    and_x_more_prefix: Og
+    and_x_more_suffix: fleiri
+    days_left_year:
+      title: Dagar eftir á þessu ári
+      days_passed: Dagar liðnir
+      days_left: Dagar eftir
+    lunar_calendar:
+      title: Tungldagatal
+      age: Aldur tungls
+      current_phase: Núverandi fasi
+      illumination: Lýsing tungls
+      next_full_moon: Næsta fulla tungl
+      next_new_moon: Næsta nýja tungl
+      next_phase: Næsti fasi
+      next_phase_short: Næsti
+      moon_phases:
+        new_moon: Nýtt tungl
+        waxing_crescent: Vaxandi sigð
+        first_quarter: Fyrsta kvartil
+        waxing_gibbous: Gleiðmáni
+        full_moon: Fullt tungl
+        waning_gibbous: Minnkandi þríhyrningur
+        third_quarter: Þriðja kvartil
+        waning_crescent: Minnkandi sigð
+    netatmo_weather_station:
+      title: Netatmo Weather
+      title_short: Netatmo
+      indoor_temp: Indoor Temp.
+      indoor_temp_short: Indoor
+      indoor_humidity: Indoor Humidity
+      indoor_humidity_short: Indoor Hum.
+      outdoor_humidity: Outdoor Humidity
+      outdoor_humidity_short: Out. Hum.
+      co2: CO₂
+      co2_ppm: CO₂ ppm
+      pressure: Pressure
+      noise: Noise
+      min_max: Min/Max
+      feels: Feels
+      rain: Rain
+      wind: Wind
+      gust: Gust
+      default_station_name: Netatmo Station
+      default_outdoor_module: Outdoor Temp.
+      default_indoor_module: Indoor
+      trends_title: "%{metric} Trends"
+      trends_title_short: Trends
+      temperature_trends: Temperature Trends
+      temperature_trends_short: Temp Trends
+      outdoor_now: Outdoor Now
+      indoor_now: Indoor Now
+      now: Now
+      low_high_24h: 24h Low / High
+      average_24h: 24h Average
+      outdoor: Outdoor
+      indoor: Indoor
+      rain_gauge_not_connected: Rain gauge not connected
+      wind_gauge_not_connected: Wind gauge not connected
+      no_rain_gauge: No rain gauge
+      no_wind_gauge: No wind gauge
+      add_module_hint: Add the optional %{module} module to see this data
+      range_24h: 24h Range
+      errors:
+        missing_access_token: Missing access token. Please reconnect your Netatmo account.
+        no_station_selected: No weather station selected. Please choose a station in settings.
+        connection_failed: Unable to connect to Netatmo station. Please check your internet connection.
+        data_retrieval_failed: Unable to retrieve weather data. Please try again later.
+        session_expired: Session expired. Please reconnect your Netatmo account in settings.
+    parcel:
+      delivery_by: Afhending fyrir
+      empty: Engar sendingar
+      errors:
+        api: Villa í Parcel API
+        http: HTTP villa %{code}
+        internal: Innri villa
+      filter_modes:
+        active:
+          one: Virk sending
+          other: Virkar sendingar
+        recent:
+          one: Nýleg sending
+          other: Nýlegar sendingar
+      status:
+        delivered: Afhent
+        delivery_exception: Frávik í afhendingu
+        expecting_pickup: Bíð eftir afhendingu
+        failed_delivery_attempt: Misheppnuð afhendingartilraun
+        frozen: Frosið
+        in_transit: Á leiðinni
+        information_received: Upplýsingar mótteknar
+        not_found: Fannst ekki
+        out_for_delivery: Í afhendingu
+        unknown: Óþekkt
+      today: Í dag
+      tomorrow: Á morgun
+    weather:
+      title: Veður
+      temperature: Hiti
+      feels_like: Er eins og
+      humidity: Rakastig
+      low: Lágmark
+      high: Hámark
+      uv: Útfjólublá geislun
+      right_now: Núna
+      today: Í dag
+      tomorrow: Á morgun
+      low_high_short: L/H
+      uv_short: UV
+      max: Max
+      tempest:
+        conditions:
+          clear: Clear
+          cloudy: Cloudy
+          foggy: Foggy
+          partly_cloudy: Partly Cloudy
+          rain_likely: Rain Likely
+          rain_possible: Rain Possible
+          snow: Snow
+          snow_possible: Snow Possible
+          thunderstorms_likely: Thunderstorms Likely
+          thunderstorms_possible: Thunderstorms Possible
+          very_light_rain: Very Light Rain
+          windy: Windy
+          wintry_mix_likely: Wintry Mix Likely
+          wintry_mix_possible: Wintry Mix Possible
+      weatherapi:
+        uv:
+          low: Lágt
+          moderate: Miðlungs
+          high: Hátt
+          very_high: Mjög hátt
+          extreme: Mjög sterkt
+        conditions:
+        - code: 1000
+          day: Sólskin
+          night: Heiðskírt
+        - code: 1003
+          day: Hálfskýjað
+          night: Hálfskýjað
+        - code: 1006
+          day: Skýjað
+          night: Skýjað
+        - code: 1009
+          day: Alskýjað
+          night: Alskýjað
+        - code: 1030
+          day: Mistur
+          night: Mistur
+        - code: 1063
+          day: Dálítil rigning
+          night: Dálítil rigning
+        - code: 1066
+          day: Dálítil snjókoma
+          night: Dálítil snjókoma
+        - code: 1069
+          day: Slydda
+          night: Slydda
+        - code: 1072
+          day: Frostrigning
+          night: Frostrigning
+        - code: 1087
+          day: Þrumur
+          night: Þrumur
+        - code: 1114
+          day: Skafrenningur
+          night: Skafrenningur
+        - code: 1117
+          day: Snjóbylur
+          night: Snjóbylur
+        - code: 1135
+          day: Þoka
+          night: Þoka
+        - code: 1147
+          day: Frostþoka
+          night: Frostþoka
+        - code: 1150
+          day: Dálítil súld
+          night: Dálítil súld
+        - code: 1153
+          day: Úði
+          night: Úði
+        - code: 1168
+          day: Frosinn úði
+          night: Frosinn úði
+        - code: 1171
+          day: Mikið frost
+          night: Mikið frost
+        - code: 1180
+          day: Dálítil rigning
+          night: Dálítil rigning
+        - code: 1183
+          day: Dálítil rigning
+          night: Dálítil rigning
+        - code: 1186
+          day: Miðlungs rigning
+          night: Miðlungs rigning
+        - code: 1189
+          day: Miðlungs rigning
+          night: Miðlungs rigning
+        - code: 1192
+          day: Mikil rigning
+          night: Mikil rigning
+        - code: 1195
+          day: Mikil rigning
+          night: Mikil rigning
+        - code: 1198
+          day: Dálítil ísing
+          night: Dálítil ísing
+        - code: 1201
+          day: Mikil ísing
+          night: Mikil ísing
+        - code: 1204
+          day: Dálítil slydda
+          night: Dálítil slydda
+        - code: 1207
+          day: Mikil slydda
+          night: Mikil slydda
+        - code: 1210
+          day: Dálítil snjókoma
+          night: Dálítil snjókoma
+        - code: 1213
+          day: Dálítil snjókoma
+          night: Dálítil snjókoma
+        - code: 1216
+          day: Miðlungs snjókoma
+          night: Miðlungs snjókoma
+        - code: 1219
+          day: Miðlungs snjókoma
+          night: Miðlungs snjókoma
+        - code: 1222
+          day: Mikil snjókoma
+          night: Mikil snjókoma
+        - code: 1225
+          day: Mikil snjókoma
+          night: Mikil snjókoma
+        - code: 1237
+          day: Haglél
+          night: Haglél
+        - code: 1240
+          day: Dálítil rigning
+          night: Dálítil rigning
+        - code: 1243
+          day: Mikil rigning
+          night: Mikil rigning
+        - code: 1246
+          day: Úrfelli
+          night: Úrfelli
+        - code: 1249
+          day: Dálítil slydda
+          night: Dálítil slydda
+        - code: 1252
+          day: Mikil slydda
+          night: Mikil slydda
+        - code: 1255
+          day: Dálítil snjókoma
+          night: Dálítil snjókoma
+        - code: 1258
+          day: Mikil snjókoma
+          night: Mikil snjókoma
+        - code: 1261
+          day: Dálítil ísmyndun
+          night: Dálítil ísmyndun
+        - code: 1264
+          day: Mikil ísmyndun
+          night: Mikil ísmyndun
+        - code: 1273
+          day: Þrumur & rigning
+          night: Þrumur & rigning
+        - code: 1276
+          day: Þrumur & rigning
+          night: Þrumur & rigning
+        - code: 1279
+          day: Þrumur & snjókoma
+          night: Þrumur & snjókoma
+        - code: 1282
+          day: Þrumur & snjókoma
+          night: Þrumur & snjókoma

@@ -1,0 +1,280 @@
+---
+nl:
+  renders:
+    and_x_more_prefix: En nog
+    and_x_more_suffix:
+    days_left_year:
+      title: Dagen over dit jaar
+      days_passed: Verstreken dagen
+      days_left: Resterende dagen
+    lunar_calendar:
+      title: Maankalender
+      age: Maanleeftijd
+      current_phase: Huidige Fase
+      illumination: Maansverlichting
+      next_full_moon: Volgende Volle Maan
+      next_new_moon: Volgende Nieuwe Maan
+      next_phase: Volgende Fase
+      next_phase_short: Volgende
+      moon_phases:
+        new_moon: Nieuwe Maan
+        waxing_crescent: Jonge Maansikkel
+        first_quarter: Eerste Kwartier
+        waxing_gibbous: Wassende Maan
+        full_moon: Volle Maan
+        waning_gibbous: Afnemende Maan
+        third_quarter: Laatste Kwartier
+        waning_crescent: Asgrauwe Maan
+    netatmo_weather_station:
+      title: Netatmo Weather
+      title_short: Netatmo
+      indoor_temp: Indoor Temp.
+      indoor_temp_short: Indoor
+      indoor_humidity: Indoor Humidity
+      indoor_humidity_short: Indoor Hum.
+      outdoor_humidity: Outdoor Humidity
+      outdoor_humidity_short: Out. Hum.
+      co2: CO₂
+      co2_ppm: CO₂ ppm
+      pressure: Pressure
+      noise: Noise
+      min_max: Min/Max
+      feels: Feels
+      rain: Rain
+      wind: Wind
+      gust: Gust
+      default_station_name: Netatmo Station
+      default_outdoor_module: Outdoor Temp.
+      default_indoor_module: Indoor
+      trends_title: "%{metric} Trends"
+      trends_title_short: Trends
+      temperature_trends: Temperature Trends
+      temperature_trends_short: Temp Trends
+      outdoor_now: Outdoor Now
+      indoor_now: Indoor Now
+      now: Now
+      low_high_24h: 24h Low / High
+      average_24h: 24h Average
+      outdoor: Outdoor
+      indoor: Indoor
+      rain_gauge_not_connected: Rain gauge not connected
+      wind_gauge_not_connected: Wind gauge not connected
+      no_rain_gauge: No rain gauge
+      no_wind_gauge: No wind gauge
+      add_module_hint: Add the optional %{module} module to see this data
+      range_24h: 24h Range
+      errors:
+        missing_access_token: Missing access token. Please reconnect your Netatmo account.
+        no_station_selected: No weather station selected. Please choose a station in settings.
+        connection_failed: Unable to connect to Netatmo station. Please check your internet connection.
+        data_retrieval_failed: Unable to retrieve weather data. Please try again later.
+        session_expired: Session expired. Please reconnect your Netatmo account in settings.
+    parcel:
+      delivery_by: Levering door
+      empty: Er zijn geen leveringen
+      errors:
+        api: Parcel API error
+        http: HTTP error %{code}
+        internal: Internal error
+      filter_modes:
+        active:
+          one: Actieve Levering
+          other: Actieve Leveringen
+        recent:
+          one: Recente Levering
+          other: Recente Leveringen
+      status:
+        delivered: Afgeleverd
+        delivery_exception: Leveringsfout
+        expecting_pickup: Wacht Op Afhaling
+        failed_delivery_attempt: Mislukte Afleverpoging
+        frozen: Bevroren
+        in_transit: Onderweg
+        information_received: Informatie Ontvangen
+        not_found: Niet Gevonden
+        out_for_delivery: Onderweg Voor Levering
+        unknown: Onbekend
+      today: Vandaag
+      tomorrow: Morgen
+    weather:
+      title: Weer
+      temperature: Temperatuur
+      feels_like: Gevoelstemperatuur
+      humidity: Vochtigheid
+      low: Min
+      high: Max
+      uv: UV
+      right_now: Op dit moment
+      today: Vandaag
+      tomorrow: Morgen
+      low_high_short: L/H
+      uv_short: UV
+      max: Max
+      tempest:
+        conditions:
+          clear: Clear
+          cloudy: Cloudy
+          foggy: Foggy
+          partly_cloudy: Partly Cloudy
+          rain_likely: Rain Likely
+          rain_possible: Rain Possible
+          snow: Snow
+          snow_possible: Snow Possible
+          thunderstorms_likely: Thunderstorms Likely
+          thunderstorms_possible: Thunderstorms Possible
+          very_light_rain: Very Light Rain
+          windy: Windy
+          wintry_mix_likely: Wintry Mix Likely
+          wintry_mix_possible: Wintry Mix Possible
+      weatherapi:
+        uv:
+          low: Zwak
+          moderate: Matig
+          high: Sterk
+          very_high: Zeer Sterk
+          extreme: Extreem
+        conditions:
+        - code: 1000
+          day: Zonnig
+          night: Helder
+        - code: 1003
+          day: Deels Bewolkt
+          night: Deels Bewolkt
+        - code: 1006
+          day: Bewolkt
+          night: Bewolkt
+        - code: 1009
+          day: Zwaar Bewolkt
+          night: Zwaar Bewolkt
+        - code: 1030
+          day: Nevel
+          night: Nevel
+        - code: 1063
+          day: Lichte Regen
+          night: Lichte Regen
+        - code: 1066
+          day: Lichte Sneeuw
+          night: Lichte Sneeuw
+        - code: 1069
+          day: Natte Sneeuw
+          night: Natte Sneeuw
+        - code: 1072
+          day: Ijzel
+          night: Ijzel
+        - code: 1087
+          day: Onweer
+          night: Onweer
+        - code: 1114
+          day: Stuifsneeuw
+          night: Stuifsneeuw
+        - code: 1117
+          day: Sneeuwstorm
+          night: Sneeuwstorm
+        - code: 1135
+          day: Mist
+          night: Mist
+        - code: 1147
+          day: Ijzige mist
+          night: Ijzige mist
+        - code: 1150
+          day: Lichte Motregen
+          night: Licht Motregen
+        - code: 1153
+          day: Motregen
+          night: Motregen
+        - code: 1168
+          day: Ijzel
+          night: Ijzel
+        - code: 1171
+          day: Zware Ijzel
+          night: Zware Ijzel
+        - code: 1180
+          day: Lichte Regen
+          night: Lichte Regen
+        - code: 1183
+          day: Lichte Regen
+          night: Lichte Regen
+        - code: 1186
+          day: Matige Regen
+          night: Matige Regen
+        - code: 1189
+          day: Matige Regen
+          night: Matige Regen
+        - code: 1192
+          day: Zware Regen
+          night: Zware Regen
+        - code: 1195
+          day: Zware Regen
+          night: Zware Regen
+        - code: 1198
+          day: Lichte Ijzel
+          night: Lichte Ijzel
+        - code: 1201
+          day: Zware Ijzel
+          night: Zware Ijzel
+        - code: 1204
+          day: Lichte Natte Sneeuw
+          night: Lichte Natte Sneeuw
+        - code: 1207
+          day: Zware Natte Sneeuw
+          night: Zware Natte Sneeuw
+        - code: 1210
+          day: Lichte Sneeuw
+          night: Lichte Sneeuw
+        - code: 1213
+          day: Lichte Sneeuw
+          night: Lichte Sneeuw
+        - code: 1216
+          day: Matige Sneeuw
+          night: Matige Sneeuw
+        - code: 1219
+          day: Matige Sneeuw
+          night: Matige Sneeuw
+        - code: 1222
+          day: Zware Sneeuw
+          night: Zware Sneeuw
+        - code: 1225
+          day: Zware Sneeuw
+          night: Zware Sneeuw
+        - code: 1237
+          day: Ijsregen
+          night: Ijsregen
+        - code: 1240
+          day: Lichte Regen
+          night: Lichte Regen
+        - code: 1243
+          day: Zware Regen
+          night: Zware Regen
+        - code: 1246
+          day: Stortregen
+          night: Stortregen
+        - code: 1249
+          day: Lichte Natte Sneeuw
+          night: Lichte Natte Sneeuw
+        - code: 1252
+          day: Zware Natte Sneeuw
+          night: Zware Natte Sneeuw
+        - code: 1255
+          day: Lichte Sneeuw
+          night: Lichte Sneeuw
+        - code: 1258
+          day: Zware Sneeuw
+          night: Zware Sneeuw
+        - code: 1261
+          day: Lichte Ijzel
+          night: Lichte Ijzel
+        - code: 1264
+          day: Zware Ijzel
+          night: Zware Ijzel
+        - code: 1273
+          day: Onweer & Regen
+          night: Onweer & Regen
+        - code: 1276
+          day: Onweer & Regen
+          night: Onweer & Regen
+        - code: 1279
+          day: Onweer & Sneeuw
+          night: Onweer & Sneeuw
+        - code: 1282
+          day: Onweer & Sneeuw
+          night: Onweer & Sneeuw

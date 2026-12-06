@@ -1,0 +1,281 @@
+---
+pl:
+  renders:
+    and_x_more_prefix: i
+    and_x_more_suffix: więcej
+    days_left_year:
+      title: Dni do końca roku
+      days_passed: Minęło dni
+      days_left: Pozostało dni
+    lunar_calendar:
+      title: Kalendarz księżycowy
+      age: Wiek księżyca
+      current_phase: Obecna faza
+      illumination: Oświetlenie księżyca
+      next_full_moon: Następna pełnia
+      next_new_moon: Następny nów
+      next_phase: Następna faza
+      next_phase_short: Następna faza
+      moon_phases:
+        new_moon: Nów
+        waxing_crescent: Sierp przybywający
+        first_quarter: Pierwsza kwadra
+        waxing_gibbous: Rosnący garb
+        full_moon: Pełnia
+        waning_gibbous: Znikający garb
+        third_quarter: Trzecia kwadra
+        waning_crescent: Znikający sierp
+    netatmo_weather_station:
+      title: Netatmo Weather
+      title_short: Netatmo
+      indoor_temp: Temperatura wew.
+      indoor_temp_short: Wewnątrz
+      indoor_humidity: Wilgotność wewnętrzna
+      indoor_humidity_short: Wilg. wew.
+      outdoor_humidity: Wilgotność zewnętrzna
+      outdoor_humidity_short: Wilg. zew.
+      co2: CO₂
+      co2_ppm: CO₂ ppm
+      pressure: Ciśnienie
+      noise: Hałas
+      min_max: Min/Maks
+      feels: Odczuwalna
+      rain: Deszcz
+      wind: Wiatr
+      gust: Porywy
+      default_station_name: Stacja Netatmo
+      default_outdoor_module: Temp. zew.
+      default_indoor_module: Wewnątrz
+      trends_title: Trendy %{metric}
+      trends_title_short: Trendy
+      temperature_trends: Trendy temperatury
+      temperature_trends_short: Trendy temp.
+      outdoor_now: Na zew. teraz
+      indoor_now: Wew. teraz
+      now: Teraz
+      low_high_24h: Maks / Min 24h
+      average_24h: Średnia 24h
+      outdoor: Na zewnątrz
+      indoor: Wewnątrz
+      rain_gauge_not_connected: Nie podpięty czujnika deszczu
+      wind_gauge_not_connected: Nie podpięty czujnika wiatru
+      no_rain_gauge: Brak czujnika deszczu
+      no_wind_gauge: Brak czujnika wiatru
+      add_module_hint: Dodaj opcjonalny moduł %{module}, aby zobaczyć te dane
+      range_24h: Zakres 24h
+      errors:
+        missing_access_token: Brakuje tokena dostępowego. Ponownie połącz swoje konto Netatmo.
+        no_station_selected: Nie wybrano żadnej stacji pogody. Wybierz stację w ustawieniach.
+        connection_failed: Połączenie ze stacją Netatmo nie powiodło się. Sprawdź swoje połączenie z Internetem.
+        data_retrieval_failed: Nie można pobrać danych o pogodzie. Spróbuj ponownie później.
+        session_expired: Sesja wygasła. Proszę podłączyć swoje konto Netatmo w ustawieniach.
+      feels_like: Odczuwalna
+    parcel:
+      delivery_by: Dostawa do
+      empty: Brak dostaw
+      errors:
+        api: Błąd w paczkowym API
+        http: Błąd HTTP %{code}
+        internal: Błąd wewnętrzny
+      filter_modes:
+        active:
+          one: Aktywna dostawa
+          other: Aktywne dostawy
+        recent:
+          one: Niedawna dostawa
+          other: Niedawne dostawy
+      status:
+        delivered: Dostarczono
+        delivery_exception: Problem z dostawą
+        expecting_pickup: Oczekuje na odbiór
+        failed_delivery_attempt: Nieudana próba doręczenia
+        frozen: Wstrzymana
+        in_transit: W tranzycie
+        information_received: Otrzymano informacje
+        not_found: Nie znaleziono
+        out_for_delivery: Wydano do doręczenia
+        unknown: Nieznany
+      today: Dziś
+      tomorrow: Jutro
+    weather:
+      title: Pogoda
+      temperature: Temperatura
+      feels_like: Odczuwalna
+      humidity: Wilgotność
+      low: Min.
+      high: Maks.
+      uv: Indeks UV
+      right_now: Obecnie
+      today: Dziś
+      tomorrow: Jutro
+      low_high_short: L/H
+      uv_short: UV
+      max: Maks.
+      tempest:
+        conditions:
+          clear: Bezchmurnie
+          cloudy: Pochmurno
+          foggy: Mgliście
+          partly_cloudy: Częściowe zachmurzenie
+          rain_likely: Spodziewane opady deszczu
+          rain_possible: Możliwe opady deszczu
+          snow: Opady śniegu
+          snow_possible: Możliwe opady śniegu
+          thunderstorms_likely: Spodziewane burze
+          thunderstorms_possible: Możliwe burze
+          very_light_rain: Słabe opady deszczu
+          windy: Wietrznie
+          wintry_mix_likely: Spodziewany deszcz ze śniegiem
+          wintry_mix_possible: Możliwy deszcz ze śniegiem
+      weatherapi:
+        uv:
+          low: Niski
+          moderate: Umiarkowany
+          high: Wysoki
+          very_high: Bardzo wysoki
+          extreme: Ekstremalny
+        conditions:
+        - code: 1000
+          day: Słonecznie
+          night: Bezchmurnie
+        - code: 1003
+          day: Częściowe zachmurzenie
+          night: Częściowe zachmurzenie
+        - code: 1006
+          day: Pochmurno
+          night: Pochmurno
+        - code: 1009
+          day: Całkowite zachmurzenie
+          night: Całkowite zachmurzenie
+        - code: 1030
+          day: Mgła
+          night: Mgła
+        - code: 1063
+          day: Możliwe opady deszczu
+          night: Możliwe opady deszczu
+        - code: 1066
+          day: Możliwe opady śniegu
+          night: Możliwe opady śniegu
+        - code: 1069
+          day: Możliwe deszcze ze śniegiem
+          night: Możliwe deszcze ze śniegiem
+        - code: 1072
+          day: Przelotna marznąca mżawka
+          night: Przelotna marznąca mżawka
+        - code: 1087
+          day: Możliwe burze
+          night: Możliwe burze
+        - code: 1114
+          day: Zamieć śnieżna
+          night: Zamieć śnieżna
+        - code: 1117
+          day: Śnieżyca
+          night: Śnieżyca
+        - code: 1135
+          day: Mgła
+          night: Mgła
+        - code: 1147
+          day: Marznąca mgła
+          night: Marznąca mgła
+        - code: 1150
+          day: Przelotna mżawka
+          night: Przelotna mżawka
+        - code: 1153
+          day: Mżawka
+          night: Mżawka
+        - code: 1168
+          day: Marznąca mżawka
+          night: Marznąca mżawka
+        - code: 1171
+          day: Intensywne opady marznącej mżawki
+          night: Intensywne opady marznącej mżawki
+        - code: 1180
+          day: Przelotne słabe opady deszczu
+          night: Przelotne słabe opady deszczu
+        - code: 1183
+          day: Słabe opady deszczu
+          night: Słabe opady deszczu
+        - code: 1186
+          day: Przelotne umiarkowane opady deszczu
+          night: Przelotne umiarkowane opady deszczu
+        - code: 1189
+          day: Umiarkowane opady deszczu
+          night: Umiarkowane opady deszczu
+        - code: 1192
+          day: Przelotne intensywne opady deszczu
+          night: Przelotne intensywne opady deszczu
+        - code: 1195
+          day: Intensywne opady deszczu
+          night: Intensywne opady deszczu
+        - code: 1198
+          day: Słabe opady marznącego deszczu
+          night: Słabe opady marznącego deszczu
+        - code: 1201
+          day: Intensywne opady marznącego deszczu
+          night: Intensywne opady marznącego deszczu
+        - code: 1204
+          day: Deszcz ze śniegiem
+          night: Deszcz ze śniegiem
+        - code: 1207
+          day: Silny deszcz ze śniegiem
+          night: Silny deszcz ze śniegiem
+        - code: 1210
+          day: Przelotne słabe opady śniegu
+          night: Przelotne słabe opady śniegu
+        - code: 1213
+          day: Słabe opady śniegu
+          night: Słabe opady śniegu
+        - code: 1216
+          day: Przelotne umiarkowane opady śniegu
+          night: Przelotne umiarkowane opady śniegu
+        - code: 1219
+          day: Umiarkowane opady śniegu
+          night: Umiarkowane opady śniegu
+        - code: 1222
+          day: Przelotne intensywne opady śniegu
+          night: Przelotne intensywne opady śniegu
+        - code: 1225
+          day: Intensywne opady śniegu
+          night: Intensywne opady śniegu
+        - code: 1237
+          day: Deszcz lodowy
+          night: Deszcz lodowy
+        - code: 1240
+          day: Przelotne słabe opady deszczu
+          night: Przelotne słabe opady deszczu
+        - code: 1243
+          day: Przelotne intensywne opady deszczu
+          night: Przelotne intensywne opady deszczu
+        - code: 1246
+          day: Przelotne ulewne deszcze
+          night: Przelotne ulewne deszcze
+        - code: 1249
+          day: Słabe opady deszczu ze śniegiem
+          night: Słabe opady deszczu ze śniegiem
+        - code: 1252
+          day: Silne opady deszczu ze śniegiem
+          night: Silne opady deszczu ze śniegiem
+        - code: 1255
+          day: Przelotne słabe opady śniegu
+          night: Przelotne słabe opady śniegu
+        - code: 1258
+          day: Przelotne intensywne opady śniegu
+          night: Przelotne intensywne opady śniegu
+        - code: 1261
+          day: Przelotny słaby deszcz lodowy
+          night: Przelotny słaby deszcz lodowy
+        - code: 1264
+          day: Przelotny intensywny deszcz lodowy
+          night: Przelotny intensywny deszcz lodowy
+        - code: 1273
+          day: Burza z przelotnymi opadami deszczu
+          night: Burza z przelotnymi opadami deszczu
+        - code: 1276
+          day: Burza z intensywnymi opadami deszczu
+          night: Burza z intensywnymi opadami deszczu
+        - code: 1279
+          day: Burza z przelotnymi opadami śniegu
+          night: Burza z przelotnymi opadami śniegu
+        - code: 1282
+          day: Burza z intensywnymi opadami śniegu
+          night: Burza z intensywnymi opadami śniegu

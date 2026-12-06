@@ -2,7 +2,7 @@
   lib,
   stdenvNoCC,
   bundlerEnv,
-  ruby_3_4,
+  ruby_4_0,
   makeWrapper,
   callPackage,
   updaters,
@@ -12,7 +12,7 @@
   source = lib.importJSON ./source.json;
   gems = bundlerEnv {
     name = "trmnl-liquid-cli-gems";
-    ruby = ruby_3_4;
+    ruby = ruby_4_0;
     gemdir = ./.;
   };
 in
@@ -24,13 +24,22 @@ in
     nativeBuildInputs = [makeWrapper];
     installPhase = ''
       install -Dm644 "$src" "$out/libexec/trmnl-liquid-cli.rb"
+      # The CLI loads its locales from next to the script, so they are
+      # installed beside it; without them non-English locales fall back
+      # to English with an "unknown locale" warning.
+      cp -r ${./locales} "$out/libexec/locales"
       makeWrapper ${gems.wrappedRuby}/bin/ruby "$out/bin/trmnl-liquid-cli" \
         --add-flags "$out/libexec/trmnl-liquid-cli.rb"
     '';
     doInstallCheck = true;
     installCheckPhase = ''
       printf '{{ value | upcase }}' > template.liquid
-      test "$("$out/bin/trmnl-liquid-cli" --input template.liquid --context '{"value":"local"}')" = LOCAL
+      printf '{"value":"local"}' > context.json
+      test "$("$out/bin/trmnl-liquid-cli" --input template.liquid --context-file context.json)" = LOCAL
+      # A German render must not warn about an unknown locale: that would
+      # mean the locales were not installed next to the script.
+      test "$("$out/bin/trmnl-liquid-cli" --input template.liquid --context-file context.json --locale de 2> locale-stderr.txt)" = LOCAL
+      ! grep -q 'unknown locale' locale-stderr.txt
     '';
     passthru = {
       inherit gems;

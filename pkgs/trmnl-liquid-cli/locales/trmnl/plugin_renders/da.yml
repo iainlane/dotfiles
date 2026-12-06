@@ -1,0 +1,280 @@
+---
+da:
+  renders:
+    and_x_more_prefix: Og
+    and_x_more_suffix: mere
+    days_left_year:
+      title: Dage tilbage i år
+      days_passed: Dage gået
+      days_left: Dage tilbage
+    lunar_calendar:
+      title: Månekalender
+      age: Månealder
+      current_phase: Nuværende fase
+      illumination: Månens belysning
+      next_full_moon: Næste fuldmåne
+      next_new_moon: Næste nymåne
+      next_phase: Næste fase
+      next_phase_short: Næste
+      moon_phases:
+        new_moon: Nymåne
+        waxing_crescent: Tiltagende månesegl
+        first_quarter: Første kvarter
+        waxing_gibbous: Tiltagende måne
+        full_moon: Fuldmåne
+        waning_gibbous: Aftagende måne
+        third_quarter: Sidste kvarter
+        waning_crescent: Aftagende månesegl
+    netatmo_weather_station:
+      title: Netatmo Weather
+      title_short: Netatmo
+      indoor_temp: Indoor Temp.
+      indoor_temp_short: Indoor
+      indoor_humidity: Indoor Humidity
+      indoor_humidity_short: Indoor Hum.
+      outdoor_humidity: Outdoor Humidity
+      outdoor_humidity_short: Out. Hum.
+      co2: CO₂
+      co2_ppm: CO₂ ppm
+      pressure: Pressure
+      noise: Noise
+      min_max: Min/Max
+      feels: Feels
+      rain: Rain
+      wind: Wind
+      gust: Gust
+      default_station_name: Netatmo Station
+      default_outdoor_module: Outdoor Temp.
+      default_indoor_module: Indoor
+      trends_title: "%{metric} Trends"
+      trends_title_short: Trends
+      temperature_trends: Temperature Trends
+      temperature_trends_short: Temp Trends
+      outdoor_now: Outdoor Now
+      indoor_now: Indoor Now
+      now: Now
+      low_high_24h: 24h Low / High
+      average_24h: 24h Average
+      outdoor: Outdoor
+      indoor: Indoor
+      rain_gauge_not_connected: Rain gauge not connected
+      wind_gauge_not_connected: Wind gauge not connected
+      no_rain_gauge: No rain gauge
+      no_wind_gauge: No wind gauge
+      add_module_hint: Add the optional %{module} module to see this data
+      range_24h: 24h Range
+      errors:
+        missing_access_token: Missing access token. Please reconnect your Netatmo account.
+        no_station_selected: No weather station selected. Please choose a station in settings.
+        connection_failed: Unable to connect to Netatmo station. Please check your internet connection.
+        data_retrieval_failed: Unable to retrieve weather data. Please try again later.
+        session_expired: Session expired. Please reconnect your Netatmo account in settings.
+    parcel:
+      delivery_by: Leveres senest
+      empty: Der er ingen leveringer
+      errors:
+        api: Pakkesporings API fejl
+        http: HTTP fejl %{code}
+        internal: Intern fejl
+      filter_modes:
+        active:
+          one: Aktiv levering
+          other: Aktive leveringer
+        recent:
+          one: Seneste levering
+          other: Seneste leveringer
+      status:
+        delivered: Leveret
+        delivery_exception: Leveringsproblem
+        expecting_pickup: Forventer afhentning
+        failed_delivery_attempt: Mislykket leveringsforsøg
+        frozen: Frosset
+        in_transit: Undervejs
+        information_received: Oplysninger modtaget
+        not_found: Ikke fundet
+        out_for_delivery: På vej til levering
+        unknown: Ukendt
+      today: I dag
+      tomorrow: I morgen
+    weather:
+      title: Vejr
+      temperature: Temperatur
+      feels_like: Føles som
+      humidity: Fugtighed
+      low: Lav
+      high: Høj
+      uv: UV
+      right_now: Lige nu
+      today: I dag
+      tomorrow: I morgen
+      low_high_short: L/H
+      uv_short: UV
+      max: Max
+      tempest:
+        conditions:
+          clear: Clear
+          cloudy: Cloudy
+          foggy: Foggy
+          partly_cloudy: Partly Cloudy
+          rain_likely: Rain Likely
+          rain_possible: Rain Possible
+          snow: Snow
+          snow_possible: Snow Possible
+          thunderstorms_likely: Thunderstorms Likely
+          thunderstorms_possible: Thunderstorms Possible
+          very_light_rain: Very Light Rain
+          windy: Windy
+          wintry_mix_likely: Wintry Mix Likely
+          wintry_mix_possible: Wintry Mix Possible
+      weatherapi:
+        uv:
+          low: Lav
+          moderate: Moderat
+          high: Høj
+          very_high: Meget høj
+          extreme: Ekstrem
+        conditions:
+        - code: 1000
+          day: Solrigt
+          night: Klart
+        - code: 1003
+          day: Let skyet
+          night: Let skyet
+        - code: 1006
+          day: Skyet
+          night: Skyet
+        - code: 1009
+          day: Overskyet
+          night: Overskyet
+        - code: 1030
+          day: Dis
+          night: Dis
+        - code: 1063
+          day: Let regn
+          night: Let regn
+        - code: 1066
+          day: Let sne
+          night: Let sne
+        - code: 1069
+          day: Slud
+          night: Slud
+        - code: 1072
+          day: Underafkølet finregn
+          night: Underafkølet finregn
+        - code: 1087
+          day: Torden
+          night: Torden
+        - code: 1114
+          day: Snedfygning
+          night: Snedfygning
+        - code: 1117
+          day: Snestorm
+          night: Snestorm
+        - code: 1135
+          day: Tåge
+          night: Tåge
+        - code: 1147
+          day: Frosttåge
+          night: Frosttåge
+        - code: 1150
+          day: Let støvregn
+          night: Let støvregn
+        - code: 1153
+          day: Støvregn
+          night: Støvregn
+        - code: 1168
+          day: Underafkølet finregn
+          night: Underafkølet finregn
+        - code: 1171
+          day: Kraftig frost
+          night: Kraftig frost
+        - code: 1180
+          day: Let regn
+          night: Let regn
+        - code: 1183
+          day: Let regn
+          night: Let regn
+        - code: 1186
+          day: Moderat regn
+          night: Moderat regn
+        - code: 1189
+          day: Moderat regn
+          night: Moderat regn
+        - code: 1192
+          day: Kraftig regn
+          night: Kraftig regn
+        - code: 1195
+          day: Kraftig regn
+          night: Kraftig regn
+        - code: 1198
+          day: Let frost
+          night: Let frost
+        - code: 1201
+          day: Kraftig frost
+          night: Kraftig frost
+        - code: 1204
+          day: Let slud
+          night: Let slud
+        - code: 1207
+          day: Kraftig slud
+          night: Kraftig slud
+        - code: 1210
+          day: Let sne
+          night: Let sne
+        - code: 1213
+          day: Let sne
+          night: Let sne
+        - code: 1216
+          day: Moderat sne
+          night: Moderat sne
+        - code: 1219
+          day: Moderat sne
+          night: Moderat sne
+        - code: 1222
+          day: Kraftig sne
+          night: Kraftig sne
+        - code: 1225
+          day: Kraftig sne
+          night: Kraftig sne
+        - code: 1237
+          day: Hagl
+          night: Hagl
+        - code: 1240
+          day: Let regn
+          night: Let regn
+        - code: 1243
+          day: Kraftig regn
+          night: Kraftig regn
+        - code: 1246
+          day: Styrtregn
+          night: Styrtregn
+        - code: 1249
+          day: Let slud
+          night: Let slud
+        - code: 1252
+          day: Kraftig slud
+          night: Kraftig slud
+        - code: 1255
+          day: Let sne
+          night: Let sne
+        - code: 1258
+          day: Kraftig sne
+          night: Kraftig sne
+        - code: 1261
+          day: Let isdannelse
+          night: Let isdannelse
+        - code: 1264
+          day: Kraftig isdannelse
+          night: Kraftig isdannelse
+        - code: 1273
+          day: Torden og regn
+          night: Torden og regn
+        - code: 1276
+          day: Torden og regn
+          night: Torden og regn
+        - code: 1279
+          day: Torden og sne
+          night: Torden og sne
+        - code: 1282
+          day: Torden og sne
+          night: Torden og sne
