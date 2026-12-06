@@ -6,16 +6,16 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "wakaru";
-  version = "1.17.0";
+  version = "1.18.0";
 
   src = fetchFromGitHub {
     owner = "pionxzh";
     repo = "wakaru";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-SDpB2lrbzVxqhlJyd0iF1QmK3Mj7HV+9ZFigChyfuJI=";
+    hash = "sha256-9cH/mpvLuZjbn+aN/mwKJYPhKQIjMrhVg57PvvuuiGI=";
   };
 
-  cargoHash = "sha256-/KrAIkGtj2vgLqEEVsEC6elHlYQrCakkMLa/9Wmfjjc=";
+  cargoHash = "sha256-28BDqwGAOaZzbQxBmY19fjeB1U+JnFH4bbo4l6XBdjI=";
   cargoBuildFlags = ["--package" "wakaru-cli"];
   cargoTestFlags = ["--package" "wakaru-cli"];
 
