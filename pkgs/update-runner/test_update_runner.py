@@ -689,7 +689,7 @@ class TransactionTest(unittest.TestCase):
             {
                 "outcomes": [
                     Outcome("caddy", 1, "Failed."),
-                    Outcome("pi", 1, "Skipped because a required provider failed."),
+                    Outcome("pi", 1, "Skipped because a required provider failed: caddy."),
                     Outcome("independent", changed=True),
                 ],
                 "sources": {"caddy": "old", "pi": "old", "independent": "updated"},
@@ -869,7 +869,7 @@ class TransactionTest(unittest.TestCase):
                         1,
                         "The candidate package update failed the no-build evaluation gate.",
                     ),
-                    Outcome("pi", 1, "Skipped because a required provider failed."),
+                    Outcome("pi", 1, "Skipped because a required provider failed: caddy."),
                 ],
                 "staged": ["pkgs/independent/generated", "unrelated"],
                 "newFile": False,
