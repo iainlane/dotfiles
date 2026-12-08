@@ -3,63 +3,63 @@ sr:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Валидација није успела: %{errors}'
+        record_invalid: "Валидација није успела: %{errors}"
         restrict_dependent_destroy:
           has_one: Није могуће обрисати запис јер постоји зависан %{record}
           has_many: Није могуће обрисати запис јер постоје зависни %{record}
   date:
     abbr_day_names:
-    - Нед
-    - Пон
-    - Уто
-    - Сре
-    - Чет
-    - Пет
-    - Суб
+      - Нед
+      - Пон
+      - Уто
+      - Сре
+      - Чет
+      - Пет
+      - Суб
     abbr_month_names:
-    -
-    - Јан
-    - Феб
-    - Мар
-    - Апр
-    - Мај
-    - Јун
-    - Јул
-    - Авг
-    - Сеп
-    - Окт
-    - Нов
-    - Дец
+      -
+      - Јан
+      - Феб
+      - Мар
+      - Апр
+      - Мај
+      - Јун
+      - Јул
+      - Авг
+      - Сеп
+      - Окт
+      - Нов
+      - Дец
     day_names:
-    - Недеља
-    - Понедељак
-    - Уторак
-    - Среда
-    - Четвртак
-    - Петак
-    - Субота
+      - Недеља
+      - Понедељак
+      - Уторак
+      - Среда
+      - Четвртак
+      - Петак
+      - Субота
     formats:
       default: "%d. %m. %Y"
       long: "%-d. %B %Y"
       short: "%-d. %b"
     month_names:
-    -
-    - Јануар
-    - Фебруар
-    - Март
-    - Април
-    - Мај
-    - Јун
-    - Јул
-    - Август
-    - Септембар
-    - Октобар
-    - Новембар
-    - Децембар
+      -
+      - Јануар
+      - Фебруар
+      - Март
+      - Април
+      - Мај
+      - Јун
+      - Јул
+      - Август
+      - Септембар
+      - Октобар
+      - Новембар
+      - Децембар
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -141,7 +141,7 @@ sr:
       invalid: није исправно
       less_than: мора бити мање од %{count}
       less_than_or_equal_to: мора бити мање или једнако %{count}
-      model_invalid: 'Валидација није успела: %{errors}'
+      model_invalid: "Валидација није успела: %{errors}"
       not_a_number: није број
       not_an_integer: није цео број
       odd: мора бити непарно
@@ -165,12 +165,12 @@ sr:
         many: није одговарајуће дужине (треба бити %{count} знакова)
         other: није одговарајуће дужине (треба бити %{count} знакова)
     template:
-      body: 'Молим Вас да проверите следећа поља:'
+      body: "Молим Вас да проверите следећа поља:"
       header:
-        one: 'Нисам успео сачувати %{model}: %{count} грешка.'
-        few: 'Нисам успео сачувати %{model}: %{count} грешке.'
-        many: 'Нисам успео сачувати %{model}: %{count} грешки.'
-        other: 'Нисам успео сачувати %{model}: %{count} грешки.'
+        one: "Нисам успео сачувати %{model}: %{count} грешка."
+        few: "Нисам успео сачувати %{model}: %{count} грешке."
+        many: "Нисам успео сачувати %{model}: %{count} грешки."
+        other: "Нисам успео сачувати %{model}: %{count} грешки."
   helpers:
     select:
       prompt: Изаберите
@@ -223,9 +223,9 @@ sr:
             few: трилиона
             many: трилиона
             other: трилиона
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -243,11 +243,11 @@ sr:
           tb: ТБ
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", и "

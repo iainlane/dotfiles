@@ -3,63 +3,64 @@ st:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Netefatso e fosahetse: %{errors}'
+        record_invalid: "Netefatso e fosahetse: %{errors}"
         restrict_dependent_destroy:
           has_one: E ka se hlakolehe hobane kamano e le ٰngoe teng le %{record}
-          has_many: E ka se hlakolehe hobane kamano tse ngata li teng le %{record}
+          has_many:
+            E ka se hlakolehe hobane kamano tse ngata li teng le %{record}
   date:
     abbr_day_names:
-    - Son
-    - ٰMan
-    - Labob
-    - Labor
-    - Labon
-    - Laboh
-    - Moq
+      - Son
+      - ٰMan
+      - Labob
+      - Labor
+      - Labon
+      - Laboh
+      - Moq
     abbr_month_names:
-    -
-    - Phe
-    - Hlako
-    - Tlha
-    - ٰMes
-    - Motš
-    - Phupt
-    - Phup
-    - Pha
-    - Loe
-    - Mph
-    - Pul
-    - Tši
+      -
+      - Phe
+      - Hlako
+      - Tlha
+      - ٰMes
+      - Motš
+      - Phupt
+      - Phup
+      - Pha
+      - Loe
+      - Mph
+      - Pul
+      - Tši
     day_names:
-    - Sontaha
-    - ٰMantaha
-    - Labobeli
-    - Laboraro
-    - Labone
-    - Labohlano
-    - Moqebelo
+      - Sontaha
+      - ٰMantaha
+      - Labobeli
+      - Laboraro
+      - Labone
+      - Labohlano
+      - Moqebelo
     formats:
       default: "%Y-%m-%d"
       long: "%d %B %Y"
       short: "%d %b"
     month_names:
-    -
-    - Pherekhong
-    - Hlakola
-    - Hlakubele
-    - ٰMesa
-    - Motšeanong
-    - Phuptjane
-    - Phupu
-    - Phato
-    - Loetse
-    - Mphalane
-    - Pulungoana
-    - Tšitoe
+      -
+      - Pherekhong
+      - Hlakola
+      - Hlakubele
+      - ٰMesa
+      - Motšeanong
+      - Phuptjane
+      - Phupu
+      - Phato
+      - Loetse
+      - Mphalane
+      - Pulungoana
+      - Tšitoe
     order:
-    - :year
-    - :month
-    - :day
+      - :year
+      - :month
+      - :day
   datetime:
     distance_in_words:
       about_x_hours:
@@ -122,7 +123,7 @@ st:
       invalid: ha e sebetse
       less_than: e tlameha e be nyane ho %{count}
       less_than_or_equal_to: e tlameha e be nyane kapa e lekane le %{count}
-      model_invalid: 'Liphoso tsa netefatso: %{errors}'
+      model_invalid: "Liphoso tsa netefatso: %{errors}"
       not_a_number: ha se palo
       not_an_integer: e tšoanetse e be palo e felletseng
       odd: e tlameha ho makatsa
@@ -140,7 +141,7 @@ st:
         one: ke bolelele bo fosahetseng (e tšoanetse e be semelo se le seng)
         other: ke bolelele bo fosahetseng (e tšoanetse e be limelo tse %{count})
     template:
-      body: 'Ho bile le mathata ka a itseng makaleng a latelang:'
+      body: "Ho bile le mathata ka a itseng makaleng a latelang:"
       header:
         one: phoso e le ٰngoe e thibetse  %{model} ho bolokeha
         other: liphoso tse %{count} li thibetse %{model} ho bolokeha
@@ -176,9 +177,9 @@ st:
           quadrillion: Libilione tse likete
           thousand: Sekete
           trillion: Trilione
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -196,11 +197,11 @@ st:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", le "

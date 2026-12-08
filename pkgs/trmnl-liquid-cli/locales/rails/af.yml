@@ -3,63 +3,64 @@ af:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Validering het misluk: %{errors}'
+        record_invalid: "Validering het misluk: %{errors}"
         restrict_dependent_destroy:
-          has_one: Kan rekord nie skrap nie omdat 'n afhanklike %{record} bestaan
+          has_one:
+            Kan rekord nie skrap nie omdat 'n afhanklike %{record} bestaan
           has_many: Kan rekord nie skrap nie omdat afhanklike %{record} bestaan
   date:
     abbr_day_names:
-    - Son
-    - Maan
-    - Dins
-    - Woe
-    - Don
-    - Vry
-    - Sat
+      - Son
+      - Maan
+      - Dins
+      - Woe
+      - Don
+      - Vry
+      - Sat
     abbr_month_names:
-    -
-    - Jan
-    - Feb
-    - Mar
-    - Apr
-    - Mei
-    - Jun
-    - Jul
-    - Aug
-    - Sep
-    - Okt
-    - Nov
-    - Des
+      -
+      - Jan
+      - Feb
+      - Mar
+      - Apr
+      - Mei
+      - Jun
+      - Jul
+      - Aug
+      - Sep
+      - Okt
+      - Nov
+      - Des
     day_names:
-    - Sondag
-    - Maandag
-    - Dinsdag
-    - Woensdag
-    - Donderdag
-    - Vrydag
-    - Saterdag
+      - Sondag
+      - Maandag
+      - Dinsdag
+      - Woensdag
+      - Donderdag
+      - Vrydag
+      - Saterdag
     formats:
       default: "%Y-%m-%d"
       long: "%d %B %Y"
       short: "%d %b"
     month_names:
-    -
-    - Januarie
-    - Februarie
-    - Maart
-    - April
-    - Mei
-    - Junie
-    - Julie
-    - Augustus
-    - September
-    - Oktober
-    - November
-    - Desember
+      -
+      - Januarie
+      - Februarie
+      - Maart
+      - April
+      - Mei
+      - Junie
+      - Julie
+      - Augustus
+      - September
+      - Oktober
+      - November
+      - Desember
     order:
-    - :year
-    - :month
-    - :day
+      - :year
+      - :month
+      - :day
   datetime:
     distance_in_words:
       about_x_hours:
@@ -122,7 +123,7 @@ af:
       invalid: is ongeldig
       less_than: moet minder wees as %{count}
       less_than_or_equal_to: moet minder of gelykstaande wees aan %{count}
-      model_invalid: 'Validering het misluk: %{errors}'
+      model_invalid: "Validering het misluk: %{errors}"
       not_a_number: is nie 'n getal nie
       not_an_integer: moet 'n heelgetal wees
       odd: moet onewe wees
@@ -140,10 +141,11 @@ af:
         one: is die verkeerde lengte (moet %{count} karakter wees)
         other: is die verkeerde lengte (moet %{count} karakters wees)
     template:
-      body: 'There were problems with the following fields:'
+      body: "There were problems with the following fields:"
       header:
         one: "%{count} fout het verhoed dat hierdie %{model} gestoor kon word"
-        other: "%{count} foute het verhoed dat hierdie %{model} gestoor kon word"
+        other:
+          "%{count} foute het verhoed dat hierdie %{model} gestoor kon word"
   helpers:
     select:
       prompt: Kies asseblief
@@ -176,9 +178,9 @@ af:
           quadrillion: biljard
           thousand: duisend
           trillion: biljoen
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -194,11 +196,11 @@ af:
           tb: TG
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", en "

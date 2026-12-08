@@ -3,63 +3,63 @@ ar:
   activerecord:
     errors:
       messages:
-        record_invalid: 'فشل التحقّق من: %{errors}'
+        record_invalid: "فشل التحقّق من: %{errors}"
         restrict_dependent_destroy:
           has_one: لا يمكن حذف السجل لوجود سجل يعتمد عليه %{record}
           has_many: لا يمكن حذف السجل لوجود سجلات تعتمد عليه %{record}
   date:
     abbr_day_names:
-    - الأحد
-    - الإثنين
-    - الثّلاثاء
-    - الأربعاء
-    - الخميس
-    - الجمعة
-    - السّبت
+      - الأحد
+      - الإثنين
+      - الثّلاثاء
+      - الأربعاء
+      - الخميس
+      - الجمعة
+      - السّبت
     abbr_month_names:
-    -
-    - يناير
-    - فبراير
-    - مارس
-    - أبريل
-    - مايو
-    - يونيو
-    - يوليو
-    - أغسطس
-    - سبتمبر
-    - أكتوبر
-    - نوفمبر
-    - ديسمبر
+      -
+      - يناير
+      - فبراير
+      - مارس
+      - أبريل
+      - مايو
+      - يونيو
+      - يوليو
+      - أغسطس
+      - سبتمبر
+      - أكتوبر
+      - نوفمبر
+      - ديسمبر
     day_names:
-    - الأحد
-    - الإثنين
-    - الثّلاثاء
-    - الأربعاء
-    - الخميس
-    - الجمعة
-    - السّبت
+      - الأحد
+      - الإثنين
+      - الثّلاثاء
+      - الأربعاء
+      - الخميس
+      - الجمعة
+      - السّبت
     formats:
       default: "%d-%m-%Y"
       long: "%e %B، %Y"
       short: "%e %b"
     month_names:
-    -
-    - يناير
-    - فبراير
-    - مارس
-    - أبريل
-    - مايو
-    - يونيو
-    - يوليو
-    - أغسطس
-    - سبتمبر
-    - أكتوبر
-    - نوفمبر
-    - ديسمبر
+      -
+      - يناير
+      - فبراير
+      - مارس
+      - أبريل
+      - مايو
+      - يونيو
+      - يوليو
+      - أغسطس
+      - سبتمبر
+      - أكتوبر
+      - نوفمبر
+      - ديسمبر
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -158,11 +158,13 @@ ar:
       even: يجب أن يكون عدد %{attribute} زوجياً
       exclusion: حقل %{attribute} محجوز
       greater_than: يجب أن يكون عدد %{attribute} أكبر من %{count}
-      greater_than_or_equal_to: يجب أن يكون عدد %{attribute} أكبر أو يساوي %{count}
+      greater_than_or_equal_to:
+        يجب أن يكون عدد %{attribute} أكبر أو يساوي %{count}
       inclusion: "%{attribute} غير وارد في القائمة"
       invalid: محتوى %{attribute} غير صالح
       less_than: يجب أن يكون عدد %{attribute} أصغر من %{count}
-      less_than_or_equal_to: يجب أن يكون عدد %{attribute} أصغر أو  يساوي %{count}
+      less_than_or_equal_to:
+        يجب أن يكون عدد %{attribute} أصغر أو  يساوي %{count}
       not_a_number: يجب أن يكون محتوى %{attribute} رقماً
       not_an_integer: يجب أن يكون عدد %{attribute} عدد صحيحاً
       odd: يجب أن يكون عدد %{attribute} عدداً فردياً
@@ -195,7 +197,8 @@ ar:
         two: طول %{attribute} غير مطابق للحد المطلوب (يجب أن يكون حرفان)
         few: طول %{attribute} غير مطابق للحد المطلوب (يجب أن يكون %{count} أحرف)
         many: طول %{attribute} غير مطابق للحد المطلوب (يجب أن يكون %{count} حرف)
-        other: طول %{attribute} غير مطابق للحد المطلوب (يجب أن يكون %{count} حرف)
+        other:
+          طول %{attribute} غير مطابق للحد المطلوب (يجب أن يكون %{count} حرف)
     template:
       body: يُرجى التحقّق من الحقول التّالية:%{attribute}
       header:
@@ -237,9 +240,9 @@ ar:
           quadrillion: كدريليون
           thousand: ألفّ
           trillion: تريليون
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -259,11 +262,11 @@ ar:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " و "

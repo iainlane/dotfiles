@@ -6,57 +6,57 @@ ro:
         record_invalid: Validare nereuşită %{errors}
   date:
     abbr_day_names:
-    - dum
-    - lun
-    - mar
-    - mie
-    - joi
-    - vin
-    - sâm
+      - dum
+      - lun
+      - mar
+      - mie
+      - joi
+      - vin
+      - sâm
     abbr_month_names:
-    -
-    - ian
-    - feb
-    - mar
-    - apr
-    - mai
-    - iun
-    - iul
-    - aug
-    - sep
-    - oct
-    - noi
-    - dec
+      -
+      - ian
+      - feb
+      - mar
+      - apr
+      - mai
+      - iun
+      - iul
+      - aug
+      - sep
+      - oct
+      - noi
+      - dec
     day_names:
-    - duminică
-    - luni
-    - marți
-    - miercuri
-    - joi
-    - vineri
-    - sâmbătă
+      - duminică
+      - luni
+      - marți
+      - miercuri
+      - joi
+      - vineri
+      - sâmbătă
     formats:
       default: "%d-%m-%Y"
       long: "%d %B %Y"
       short: "%d %b"
     month_names:
-    -
-    - ianuarie
-    - februarie
-    - martie
-    - aprilie
-    - mai
-    - iunie
-    - iulie
-    - august
-    - septembrie
-    - octombrie
-    - noiembrie
-    - decembrie
+      -
+      - ianuarie
+      - februarie
+      - martie
+      - aprilie
+      - mai
+      - iunie
+      - iulie
+      - august
+      - septembrie
+      - octombrie
+      - noiembrie
+      - decembrie
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -135,11 +135,11 @@ ro:
       too_short: este prea scurt (minimum de caractere este %{count})
       wrong_length: nu are lungimea corectă (trebuie să aibă %{count} caractere)
     template:
-      body: 'Încearcă să corectezi urmatoarele câmpuri:'
+      body: "Încearcă să corectezi urmatoarele câmpuri:"
       header:
-        one: 'Nu am putut salva acest %{model}: o eroare'
-        few: 'Nu am putut salva acest %{model}: %{count} erori.'
-        other: 'Nu am putut salva acest %{model}: %{count} erori.'
+        one: "Nu am putut salva acest %{model}: o eroare"
+        few: "Nu am putut salva acest %{model}: %{count} erori."
+        other: "Nu am putut salva acest %{model}: %{count} erori."
   helpers:
     select:
       prompt: Alegeți
@@ -172,7 +172,7 @@ ro:
           quadrillion: quadrilion
           thousand: mie
           trillion: trilion
-          unit: ''
+          unit: ""
       format:
         delimiter: ","
         precision: 3
@@ -194,7 +194,7 @@ ro:
         delimiter: ","
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " și "

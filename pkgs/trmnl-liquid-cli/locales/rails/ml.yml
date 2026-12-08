@@ -3,63 +3,63 @@ ml:
   activerecord:
     errors:
       messages:
-        record_invalid: 'സാധൂകരണം പരാജയപ്പെട്ടു: %{errors}'
+        record_invalid: "സാധൂകരണം പരാജയപ്പെട്ടു: %{errors}"
         restrict_dependent_destroy:
           has_one: "%{record} ആയി ബന്ദം ഉള്ളതിനാൽ നീക്കം ചെയ്യാൻ പറ്റില്ല"
           has_many: "%{record} ആയി ബന്ദം ഉള്ളതിനാൽ നീക്കം ചെയ്യാൻ പറ്റില്ല"
   date:
     abbr_day_names:
-    - ഞാ.
-    - തി.
-    - ചൊ.
-    - ബു.
-    - വ്യാ.
-    - വെ.
-    - ശ.
+      - ഞാ.
+      - തി.
+      - ചൊ.
+      - ബു.
+      - വ്യാ.
+      - വെ.
+      - ശ.
     abbr_month_names:
-    -
-    - ജനു.
-    - ഫെബ്ര.
-    - മാർ.
-    - എപ്രി.
-    - മെയ്.
-    - ജൂണ്‍.
-    - ജൂലൈ.
-    - ആഗ.
-    - സെപ്തം.
-    - ഒക്ടോ.
-    - നവം.
-    - ഡിസം.
+      -
+      - ജനു.
+      - ഫെബ്ര.
+      - മാർ.
+      - എപ്രി.
+      - മെയ്.
+      - ജൂണ്‍.
+      - ജൂലൈ.
+      - ആഗ.
+      - സെപ്തം.
+      - ഒക്ടോ.
+      - നവം.
+      - ഡിസം.
     day_names:
-    - ഞായര്‍
-    - തിങ്കള്‍
-    - ചൊവ്വ
-    - ബുധൻ
-    - വ്യാഴം
-    - വെള്ളി
-    - ശനി
+      - ഞായര്‍
+      - തിങ്കള്‍
+      - ചൊവ്വ
+      - ബുധൻ
+      - വ്യാഴം
+      - വെള്ളി
+      - ശനി
     formats:
       default: "%d-%m-%Y"
       long: "%d %B, %Y"
       short: "%d %b"
     month_names:
-    -
-    - ജനുവരി
-    - ഫെബ്രുവരി
-    - മാർച്ച്
-    - ഏപ്രിൽ
-    - മെയ്
-    - ജൂണ്‍
-    - ജൂലൈ
-    - ഓഗസ്റ്റ്‌
-    - സെപ്റ്റംബർ
-    - ഒക്ടോബർ
-    - നവംബർ
-    - ഡിസംബർ
+      -
+      - ജനുവരി
+      - ഫെബ്രുവരി
+      - മാർച്ച്
+      - ഏപ്രിൽ
+      - മെയ്
+      - ജൂണ്‍
+      - ജൂലൈ
+      - ഓഗസ്റ്റ്‌
+      - സെപ്റ്റംബർ
+      - ഒക്ടോബർ
+      - നവംബർ
+      - ഡിസംബർ
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -123,7 +123,7 @@ ml:
       invalid: അസാധുവാണ്
       less_than: "%{count} നേകാൾ ചെറുതായിരിക്കണം"
       less_than_or_equal_to: "%{count} നു തുല്യമോ അല്ലെങ്കിൽ ചെറുതോ ആയിരിക്കണം"
-      model_invalid: 'മൂല്യനിർണ്ണയം പരാജയപ്പെട്ടു: %{errors}'
+      model_invalid: "മൂല്യനിർണ്ണയം പരാജയപ്പെട്ടു: %{errors}"
       not_a_number: ഒരു അക്കം അല്ല
       not_an_integer: ഒരു അക്കം ആയിരിക്കണം
       odd: ഒട്ടസന്ഘ്യ ആയിരിക്കണം
@@ -142,7 +142,7 @@ ml:
         one: തെറ്റായ നീളം ആണ്  (%{count} പ്രതീകം ആയിരിക്കണം)
         other: തെറ്റായ നീളം ആണ്  (%{count} പ്രതീകങ്ങൾ ആയിരിക്കണം)
     template:
-      body: 'താഴെ പറഞ്ഞവയിൽ തെറ്റുകൾ ഉണ്ട്:'
+      body: "താഴെ പറഞ്ഞവയിൽ തെറ്റുകൾ ഉണ്ട്:"
       header:
         one: "%{model} സേവ് ചെയ്യുനത്തിൽ നിന്നും ഒരു തെറ്റ് വിലക്കിയിരിക്കുന്നു"
         other: "%{model} സേവ് ചെയ്യുനത്തിൽ നിന്നും %{count} തെറ്റുകൾ വിലക്കിയിരിക്കുന്നു"
@@ -180,9 +180,9 @@ ml:
           quadrillion: ക്വാഡ്രില്യൺ
           thousand: ആയിരം
           trillion: ട്രില്യൺ
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -201,11 +201,11 @@ ml:
           zb: സി.ബി
     percentage:
       format:
-        delimiter: ''
-        format: ''
+        delimiter: ""
+        format: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", ഒപ്പം "

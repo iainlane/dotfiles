@@ -64,11 +64,17 @@ ru:
       add_module_hint: Add the optional %{module} module to see this data
       range_24h: 24h Range
       errors:
-        missing_access_token: Missing access token. Please reconnect your Netatmo account.
-        no_station_selected: No weather station selected. Please choose a station in settings.
-        connection_failed: Unable to connect to Netatmo station. Please check your internet connection.
-        data_retrieval_failed: Unable to retrieve weather data. Please try again later.
-        session_expired: Session expired. Please reconnect your Netatmo account in settings.
+        missing_access_token:
+          Missing access token. Please reconnect your Netatmo account.
+        no_station_selected:
+          No weather station selected. Please choose a station in settings.
+        connection_failed:
+          Unable to connect to Netatmo station. Please check your internet
+          connection.
+        data_retrieval_failed:
+          Unable to retrieve weather data. Please try again later.
+        session_expired:
+          Session expired. Please reconnect your Netatmo account in settings.
     parcel:
       delivery_by: Доставка до
       empty: Нет доставок
@@ -134,147 +140,147 @@ ru:
           very_high: Очень высокий
           extreme: Экстремальный
         conditions:
-        - code: 1000
-          day: Солнечно
-          night: Ясно
-        - code: 1003
-          day: Переменная облачность
-          night: Переменная облачность
-        - code: 1006
-          day: Облачно
-          night: Облачно
-        - code: 1009
-          day: Пасмурно
-          night: Пасмурно
-        - code: 1030
-          day: Дымка
-          night: Дымка
-        - code: 1063
-          day: Небольшой дождь
-          night: Небольшой дождь
-        - code: 1066
-          day: Небольшой снег
-          night: Небольшой снег
-        - code: 1069
-          day: Мокрый снег
-          night: Мокрый снег
-        - code: 1072
-          day: Ледяная морось
-          night: Ледяная морось
-        - code: 1087
-          day: Гроза
-          night: Гроза
-        - code: 1114
-          day: Метель
-          night: Метель
-        - code: 1117
-          day: Вьюга
-          night: Вьюга
-        - code: 1135
-          day: Туман
-          night: Туман
-        - code: 1147
-          day: Ледяной туман
-          night: Ледяной туман
-        - code: 1150
-          day: Небольшая морось
-          night: Небольшая морось
-        - code: 1153
-          day: Морось
-          night: Морось
-        - code: 1168
-          day: Ледяная морось
-          night: Ледяная морось
-        - code: 1171
-          day: Сильный ледяной дождь
-          night: Сильный ледяной дождь
-        - code: 1180
-          day: Небольшой дождь
-          night: Небольшой дождь
-        - code: 1183
-          day: Небольшой дождь
-          night: Небольшой дождь
-        - code: 1186
-          day: Умеренный дождь
-          night: Умеренный дождь
-        - code: 1189
-          day: Умеренный дождь
-          night: Умеренный дождь
-        - code: 1192
-          day: Сильный дождь
-          night: Сильный дождь
-        - code: 1195
-          day: Сильный дождь
-          night: Сильный дождь
-        - code: 1198
-          day: Лёгкий ледяной дождь
-          night: Лёгкий ледяной дождь
-        - code: 1201
-          day: Сильный ледяной дождь
-          night: Сильный ледяной дождь
-        - code: 1204
-          day: Небольшой мокрый снег
-          night: Небольшой мокрый снег
-        - code: 1207
-          day: Сильный мокрый снег
-          night: Сильный мокрый снег
-        - code: 1210
-          day: Небольшой снег
-          night: Небольшой снег
-        - code: 1213
-          day: Небольшой снег
-          night: Небольшой снег
-        - code: 1216
-          day: Умеренный снег
-          night: Умеренный снег
-        - code: 1219
-          day: Умеренный снег
-          night: Умеренный снег
-        - code: 1222
-          day: Сильный снег
-          night: Сильный снег
-        - code: 1225
-          day: Сильный снег
-          night: Сильный снег
-        - code: 1237
-          day: Ледяная крупа
-          night: Ледяная крупа
-        - code: 1240
-          day: Небольшой дождь
-          night: Небольшой дождь
-        - code: 1243
-          day: Сильный дождь
-          night: Сильный дождь
-        - code: 1246
-          day: Ливневый дождь
-          night: Ливневый дождь
-        - code: 1249
-          day: Небольшой мокрый снег
-          night: Небольшой мокрый снег
-        - code: 1252
-          day: Сильный мокрый снег
-          night: Сильный мокрый снег
-        - code: 1255
-          day: Небольшой снег
-          night: Небольшой снег
-        - code: 1258
-          day: Сильный снег
-          night: Сильный снег
-        - code: 1261
-          day: Лёгкий лёд
-          night: Лёгкий лёд
-        - code: 1264
-          day: Сильный лёд
-          night: Сильный лёд
-        - code: 1273
-          day: Гроза и дождь
-          night: Гроза и дождь
-        - code: 1276
-          day: Гроза и дождь
-          night: Гроза и дождь
-        - code: 1279
-          day: Гроза и снег
-          night: Гроза и снег
-        - code: 1282
-          day: Гроза и снег
-          night: Гроза и снег
+          - code: 1000
+            day: Солнечно
+            night: Ясно
+          - code: 1003
+            day: Переменная облачность
+            night: Переменная облачность
+          - code: 1006
+            day: Облачно
+            night: Облачно
+          - code: 1009
+            day: Пасмурно
+            night: Пасмурно
+          - code: 1030
+            day: Дымка
+            night: Дымка
+          - code: 1063
+            day: Небольшой дождь
+            night: Небольшой дождь
+          - code: 1066
+            day: Небольшой снег
+            night: Небольшой снег
+          - code: 1069
+            day: Мокрый снег
+            night: Мокрый снег
+          - code: 1072
+            day: Ледяная морось
+            night: Ледяная морось
+          - code: 1087
+            day: Гроза
+            night: Гроза
+          - code: 1114
+            day: Метель
+            night: Метель
+          - code: 1117
+            day: Вьюга
+            night: Вьюга
+          - code: 1135
+            day: Туман
+            night: Туман
+          - code: 1147
+            day: Ледяной туман
+            night: Ледяной туман
+          - code: 1150
+            day: Небольшая морось
+            night: Небольшая морось
+          - code: 1153
+            day: Морось
+            night: Морось
+          - code: 1168
+            day: Ледяная морось
+            night: Ледяная морось
+          - code: 1171
+            day: Сильный ледяной дождь
+            night: Сильный ледяной дождь
+          - code: 1180
+            day: Небольшой дождь
+            night: Небольшой дождь
+          - code: 1183
+            day: Небольшой дождь
+            night: Небольшой дождь
+          - code: 1186
+            day: Умеренный дождь
+            night: Умеренный дождь
+          - code: 1189
+            day: Умеренный дождь
+            night: Умеренный дождь
+          - code: 1192
+            day: Сильный дождь
+            night: Сильный дождь
+          - code: 1195
+            day: Сильный дождь
+            night: Сильный дождь
+          - code: 1198
+            day: Лёгкий ледяной дождь
+            night: Лёгкий ледяной дождь
+          - code: 1201
+            day: Сильный ледяной дождь
+            night: Сильный ледяной дождь
+          - code: 1204
+            day: Небольшой мокрый снег
+            night: Небольшой мокрый снег
+          - code: 1207
+            day: Сильный мокрый снег
+            night: Сильный мокрый снег
+          - code: 1210
+            day: Небольшой снег
+            night: Небольшой снег
+          - code: 1213
+            day: Небольшой снег
+            night: Небольшой снег
+          - code: 1216
+            day: Умеренный снег
+            night: Умеренный снег
+          - code: 1219
+            day: Умеренный снег
+            night: Умеренный снег
+          - code: 1222
+            day: Сильный снег
+            night: Сильный снег
+          - code: 1225
+            day: Сильный снег
+            night: Сильный снег
+          - code: 1237
+            day: Ледяная крупа
+            night: Ледяная крупа
+          - code: 1240
+            day: Небольшой дождь
+            night: Небольшой дождь
+          - code: 1243
+            day: Сильный дождь
+            night: Сильный дождь
+          - code: 1246
+            day: Ливневый дождь
+            night: Ливневый дождь
+          - code: 1249
+            day: Небольшой мокрый снег
+            night: Небольшой мокрый снег
+          - code: 1252
+            day: Сильный мокрый снег
+            night: Сильный мокрый снег
+          - code: 1255
+            day: Небольшой снег
+            night: Небольшой снег
+          - code: 1258
+            day: Сильный снег
+            night: Сильный снег
+          - code: 1261
+            day: Лёгкий лёд
+            night: Лёгкий лёд
+          - code: 1264
+            day: Сильный лёд
+            night: Сильный лёд
+          - code: 1273
+            day: Гроза и дождь
+            night: Гроза и дождь
+          - code: 1276
+            day: Гроза и дождь
+            night: Гроза и дождь
+          - code: 1279
+            day: Гроза и снег
+            night: Гроза и снег
+          - code: 1282
+            day: Гроза и снег
+            night: Гроза и снег

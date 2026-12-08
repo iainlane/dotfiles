@@ -64,11 +64,17 @@ da:
       add_module_hint: Add the optional %{module} module to see this data
       range_24h: 24h Range
       errors:
-        missing_access_token: Missing access token. Please reconnect your Netatmo account.
-        no_station_selected: No weather station selected. Please choose a station in settings.
-        connection_failed: Unable to connect to Netatmo station. Please check your internet connection.
-        data_retrieval_failed: Unable to retrieve weather data. Please try again later.
-        session_expired: Session expired. Please reconnect your Netatmo account in settings.
+        missing_access_token:
+          Missing access token. Please reconnect your Netatmo account.
+        no_station_selected:
+          No weather station selected. Please choose a station in settings.
+        connection_failed:
+          Unable to connect to Netatmo station. Please check your internet
+          connection.
+        data_retrieval_failed:
+          Unable to retrieve weather data. Please try again later.
+        session_expired:
+          Session expired. Please reconnect your Netatmo account in settings.
     parcel:
       delivery_by: Leveres senest
       empty: Der er ingen leveringer
@@ -134,147 +140,147 @@ da:
           very_high: Meget høj
           extreme: Ekstrem
         conditions:
-        - code: 1000
-          day: Solrigt
-          night: Klart
-        - code: 1003
-          day: Let skyet
-          night: Let skyet
-        - code: 1006
-          day: Skyet
-          night: Skyet
-        - code: 1009
-          day: Overskyet
-          night: Overskyet
-        - code: 1030
-          day: Dis
-          night: Dis
-        - code: 1063
-          day: Let regn
-          night: Let regn
-        - code: 1066
-          day: Let sne
-          night: Let sne
-        - code: 1069
-          day: Slud
-          night: Slud
-        - code: 1072
-          day: Underafkølet finregn
-          night: Underafkølet finregn
-        - code: 1087
-          day: Torden
-          night: Torden
-        - code: 1114
-          day: Snedfygning
-          night: Snedfygning
-        - code: 1117
-          day: Snestorm
-          night: Snestorm
-        - code: 1135
-          day: Tåge
-          night: Tåge
-        - code: 1147
-          day: Frosttåge
-          night: Frosttåge
-        - code: 1150
-          day: Let støvregn
-          night: Let støvregn
-        - code: 1153
-          day: Støvregn
-          night: Støvregn
-        - code: 1168
-          day: Underafkølet finregn
-          night: Underafkølet finregn
-        - code: 1171
-          day: Kraftig frost
-          night: Kraftig frost
-        - code: 1180
-          day: Let regn
-          night: Let regn
-        - code: 1183
-          day: Let regn
-          night: Let regn
-        - code: 1186
-          day: Moderat regn
-          night: Moderat regn
-        - code: 1189
-          day: Moderat regn
-          night: Moderat regn
-        - code: 1192
-          day: Kraftig regn
-          night: Kraftig regn
-        - code: 1195
-          day: Kraftig regn
-          night: Kraftig regn
-        - code: 1198
-          day: Let frost
-          night: Let frost
-        - code: 1201
-          day: Kraftig frost
-          night: Kraftig frost
-        - code: 1204
-          day: Let slud
-          night: Let slud
-        - code: 1207
-          day: Kraftig slud
-          night: Kraftig slud
-        - code: 1210
-          day: Let sne
-          night: Let sne
-        - code: 1213
-          day: Let sne
-          night: Let sne
-        - code: 1216
-          day: Moderat sne
-          night: Moderat sne
-        - code: 1219
-          day: Moderat sne
-          night: Moderat sne
-        - code: 1222
-          day: Kraftig sne
-          night: Kraftig sne
-        - code: 1225
-          day: Kraftig sne
-          night: Kraftig sne
-        - code: 1237
-          day: Hagl
-          night: Hagl
-        - code: 1240
-          day: Let regn
-          night: Let regn
-        - code: 1243
-          day: Kraftig regn
-          night: Kraftig regn
-        - code: 1246
-          day: Styrtregn
-          night: Styrtregn
-        - code: 1249
-          day: Let slud
-          night: Let slud
-        - code: 1252
-          day: Kraftig slud
-          night: Kraftig slud
-        - code: 1255
-          day: Let sne
-          night: Let sne
-        - code: 1258
-          day: Kraftig sne
-          night: Kraftig sne
-        - code: 1261
-          day: Let isdannelse
-          night: Let isdannelse
-        - code: 1264
-          day: Kraftig isdannelse
-          night: Kraftig isdannelse
-        - code: 1273
-          day: Torden og regn
-          night: Torden og regn
-        - code: 1276
-          day: Torden og regn
-          night: Torden og regn
-        - code: 1279
-          day: Torden og sne
-          night: Torden og sne
-        - code: 1282
-          day: Torden og sne
-          night: Torden og sne
+          - code: 1000
+            day: Solrigt
+            night: Klart
+          - code: 1003
+            day: Let skyet
+            night: Let skyet
+          - code: 1006
+            day: Skyet
+            night: Skyet
+          - code: 1009
+            day: Overskyet
+            night: Overskyet
+          - code: 1030
+            day: Dis
+            night: Dis
+          - code: 1063
+            day: Let regn
+            night: Let regn
+          - code: 1066
+            day: Let sne
+            night: Let sne
+          - code: 1069
+            day: Slud
+            night: Slud
+          - code: 1072
+            day: Underafkølet finregn
+            night: Underafkølet finregn
+          - code: 1087
+            day: Torden
+            night: Torden
+          - code: 1114
+            day: Snedfygning
+            night: Snedfygning
+          - code: 1117
+            day: Snestorm
+            night: Snestorm
+          - code: 1135
+            day: Tåge
+            night: Tåge
+          - code: 1147
+            day: Frosttåge
+            night: Frosttåge
+          - code: 1150
+            day: Let støvregn
+            night: Let støvregn
+          - code: 1153
+            day: Støvregn
+            night: Støvregn
+          - code: 1168
+            day: Underafkølet finregn
+            night: Underafkølet finregn
+          - code: 1171
+            day: Kraftig frost
+            night: Kraftig frost
+          - code: 1180
+            day: Let regn
+            night: Let regn
+          - code: 1183
+            day: Let regn
+            night: Let regn
+          - code: 1186
+            day: Moderat regn
+            night: Moderat regn
+          - code: 1189
+            day: Moderat regn
+            night: Moderat regn
+          - code: 1192
+            day: Kraftig regn
+            night: Kraftig regn
+          - code: 1195
+            day: Kraftig regn
+            night: Kraftig regn
+          - code: 1198
+            day: Let frost
+            night: Let frost
+          - code: 1201
+            day: Kraftig frost
+            night: Kraftig frost
+          - code: 1204
+            day: Let slud
+            night: Let slud
+          - code: 1207
+            day: Kraftig slud
+            night: Kraftig slud
+          - code: 1210
+            day: Let sne
+            night: Let sne
+          - code: 1213
+            day: Let sne
+            night: Let sne
+          - code: 1216
+            day: Moderat sne
+            night: Moderat sne
+          - code: 1219
+            day: Moderat sne
+            night: Moderat sne
+          - code: 1222
+            day: Kraftig sne
+            night: Kraftig sne
+          - code: 1225
+            day: Kraftig sne
+            night: Kraftig sne
+          - code: 1237
+            day: Hagl
+            night: Hagl
+          - code: 1240
+            day: Let regn
+            night: Let regn
+          - code: 1243
+            day: Kraftig regn
+            night: Kraftig regn
+          - code: 1246
+            day: Styrtregn
+            night: Styrtregn
+          - code: 1249
+            day: Let slud
+            night: Let slud
+          - code: 1252
+            day: Kraftig slud
+            night: Kraftig slud
+          - code: 1255
+            day: Let sne
+            night: Let sne
+          - code: 1258
+            day: Kraftig sne
+            night: Kraftig sne
+          - code: 1261
+            day: Let isdannelse
+            night: Let isdannelse
+          - code: 1264
+            day: Kraftig isdannelse
+            night: Kraftig isdannelse
+          - code: 1273
+            day: Torden og regn
+            night: Torden og regn
+          - code: 1276
+            day: Torden og regn
+            night: Torden og regn
+          - code: 1279
+            day: Torden og sne
+            night: Torden og sne
+          - code: 1282
+            day: Torden og sne
+            night: Torden og sne

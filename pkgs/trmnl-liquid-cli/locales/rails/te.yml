@@ -3,63 +3,63 @@ te:
   activerecord:
     errors:
       messages:
-        record_invalid: 'ధ్రువీకరన విఫలమైనది: %{errors}'
+        record_invalid: "ధ్రువీకరన విఫలమైనది: %{errors}"
         restrict_dependent_destroy:
           has_one: రికార్డ్ను తొలగించలేరు, ఎందుకంటే ఒక ఆధారపడిన %{record} ఉంది
           has_many: రికార్డ్ను తొలగించలేరు, ఎందుకంటే ఆధారపడిన %{record} ఉంది
   date:
     abbr_day_names:
-    - ఆది
-    - సోమ
-    - మంగళ
-    - బుధ
-    - గురు
-    - శుక్ర
-    - శని
+      - ఆది
+      - సోమ
+      - మంగళ
+      - బుధ
+      - గురు
+      - శుక్ర
+      - శని
     abbr_month_names:
-    -
-    - Jan
-    - Feb
-    - Mar
-    - Apr
-    - May
-    - Jun
-    - Jul
-    - Aug
-    - Sep
-    - Oct
-    - Nov
-    - Dec
+      -
+      - Jan
+      - Feb
+      - Mar
+      - Apr
+      - May
+      - Jun
+      - Jul
+      - Aug
+      - Sep
+      - Oct
+      - Nov
+      - Dec
     day_names:
-    - ఆదివారం
-    - సోమవారం
-    - మంగళవారం
-    - బుధవారం
-    - గురువారం
-    - శుక్రవారం
-    - శనివారం
+      - ఆదివారం
+      - సోమవారం
+      - మంగళవారం
+      - బుధవారం
+      - గురువారం
+      - శుక్రవారం
+      - శనివారం
     formats:
       default: "%d-%m-%Y"
       long: "%d %B %Y"
       short: "%d %b"
     month_names:
-    -
-    - జనవరి
-    - ఫిబ్రవరి
-    - మార్చి
-    - ఏప్రిల్
-    - మే
-    - జూన్
-    - జూలై
-    - ఆగస్టు
-    - సెప్టెంబరు
-    - అక్టోబరు
-    - నవంబరు
-    - డిసెంబరు
+      -
+      - జనవరి
+      - ఫిబ్రవరి
+      - మార్చి
+      - ఏప్రిల్
+      - మే
+      - జూన్
+      - జూలై
+      - ఆగస్టు
+      - సెప్టెంబరు
+      - అక్టోబరు
+      - నవంబరు
+      - డిసెంబరు
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -122,7 +122,7 @@ te:
       invalid: చెల్లనిది
       less_than: "%{count} కంటే తక్కువ ఉండాలి"
       less_than_or_equal_to: "%{count} నాలుగు కంటే తక్కువగా లేదా సమానంగా ఉండాలి"
-      model_invalid: 'ధృవీకరణ విఫలమైంది: %{errors}'
+      model_invalid: "ధృవీకరణ విఫలమైంది: %{errors}"
       not_a_number: సంఖ్య కాదు
       not_an_integer: పూర్ణాంకంగా ఉండాలి
       odd: బేసి సంఖ్య అయి ఉండాలి
@@ -140,7 +140,7 @@ te:
         one: తప్పు పొడవు (ఒక అక్షరం ఉండాలి)
         other: తప్పు పొడవు (%{count} అక్షరాలు ఉండాలి)
     template:
-      body: 'కింది రంగాలలో సమస్యలు ఉన్నాయి:'
+      body: "కింది రంగాలలో సమస్యలు ఉన్నాయి:"
       header:
         one: ఒక తప్పు ఈ %{model} ను ఆదా చెయ్యకుండా నిషేదించింది
         other: "%{count} తప్పులు ఈ %{model} ను ఆదా చెయ్యకుండా నిషేదించింది"
@@ -176,9 +176,9 @@ te:
           quadrillion: క్వాడ్రిలియన్
           thousand: వెయ్యి
           trillion: ట్రిలియన్
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -194,11 +194,11 @@ te:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", మరియు "

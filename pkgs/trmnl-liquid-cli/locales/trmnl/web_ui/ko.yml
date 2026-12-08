@@ -83,7 +83,8 @@ ko:
   update: 업데이트
   view: 보기
   collaboration_request: 함께 해볼까요?
-  collaboration_request_hint: 파트너십, 단체 구매, 특별 프로젝트 등 무엇이든 좋아요.
+  collaboration_request_hint:
+    파트너십, 단체 구매, 특별 프로젝트 등 무엇이든 좋아요.
   collaboration_request_cta: 연락하기
   welcome: 환영해요
   time:
@@ -101,18 +102,24 @@ ko:
       api_key_reset: 재생성
       api_key: 사용자 API 키
       beta_features: 베타 기능
-      beta_features_hint: 새로운 기능을 미리 써볼 수 있어요. 옵션이 예고 없이 사라질 수 있어요.
+      beta_features_hint:
+        새로운 기능을 미리 써볼 수 있어요. 옵션이 예고 없이 사라질 수 있어요.
       discord_community: Discord 커뮤니티
       discord_username: Discord 사용자명이 뭔가요?
-      discord_username_hint: 고객지원, 공개 레시피 기여자 표시 등에 사용될 수 있어요.
+      discord_username_hint:
+        고객지원, 공개 레시피 기여자 표시 등에 사용될 수 있어요.
       email_address: 이메일 주소
       refer_and_earn: 추천하고 보상받기
-      refer_and_earn_hint: 개인 쿠폰으로 TRMNL을 선물하세요. 사용 횟수당 보상을 받고, 매달 지급돼요.
+      refer_and_earn_hint:
+        개인 쿠폰으로 TRMNL을 선물하세요. 사용 횟수당 보상을 받고, 매달
+        지급돼요.
       refer_and_earn_redemptions: 사용 횟수
       refer_and_earn_request_code: 코드 요청하기
       device_invoice: 기기 인보이스
-      device_invoice_label: 회계용 문서를 다운로드하거나, (이상한) PDF 컬렉션에 추가하세요.
-      device_invoice_hint: 택배 조회 페이지 또는 배송 알림 이메일에서 확인하세요.
+      device_invoice_label:
+        회계용 문서를 다운로드하거나, (이상한) PDF 컬렉션에 추가하세요.
+      device_invoice_hint:
+        택배 조회 페이지 또는 배송 알림 이메일에서 확인하세요.
       email_address_hint: TRMNL 가입과 시스템 메시지 수신에 사용돼요.
       first_name_hint: TRMNL을 더 편안하게 만드는 데 사용돼요.
       last_name_hint: TRMNL을 더 편안하게 만드는 데 사용돼요.
@@ -120,16 +127,22 @@ ko:
       enable_2fa: 2단계 인증을 사용할까요?
       enable_2fa_hint: OTP를 사용하려면 __여기를 눌러주세요__.
       disable_2fa: 2단계 인증 비활성화
-      disable_2fa_hint: 이 기능을 비활성화하려면 유효한 OTP와 현재 비밀번호를 입력하세요.
+      disable_2fa_hint:
+        이 기능을 비활성화하려면 유효한 OTP와 현재 비밀번호를 입력하세요.
       plus_subscription: TRMNL+ 구독
-      plus_subscription_trial_until: "%{plus_trial_end_at}까지 무료 체험 중이에요."
-      plus_subscription_hint: 더 빠른 새로고침 주기와 높은 사용 한도를 써보세요. __자세히 알아보기__.
+      plus_subscription_trial_until:
+        "%{plus_trial_end_at}까지 무료 체험 중이에요."
+      plus_subscription_hint:
+        더 빠른 새로고침 주기와 높은 사용 한도를 써보세요. __자세히 알아보기__.
       plus_subscription_modify: 결제 수단을 변경하거나 구독을 취소하고 싶으세요?
       session: 세션
       session_hint: 현재 %{user}로 로그인되어 있어요.
       show_title_bar: 타이틀 바 표시
-      show_title_bar_hint: 비활성화하면 네이티브(비전역) 및 서드파티 플러그인이 더 간결하게 표시돼요.
-      theme_hint: 테마를 설정하거나 기기에 동기화해 TRMNL 인터페이스를 꾸밀 수 있어요.
+      show_title_bar_hint:
+        비활성화하면 네이티브(비전역) 및 서드파티 플러그인이 더 간결하게
+        표시돼요.
+      theme_hint:
+        테마를 설정하거나 기기에 동기화해 TRMNL 인터페이스를 꾸밀 수 있어요.
       time_zone: 시간대
       time_zone_hint: 새로고침 주기와 기기 절전 시간을 결정해요.
       locale: 언어 설정
@@ -183,54 +196,75 @@ ko:
       battery_learn_more: 배터리 충전에 대해 __여기서__ 알아보세요.
       battery_refresh: 새로고침
       developer_perks: 개발자 혜택
-      developer_perks_hint: 커스텀 플러그인 개발, MAC 주소 편집(BYOD 전용), 펌웨어 조기 배포, API 접근
+      developer_perks_hint:
+        커스텀 플러그인 개발, MAC 주소 편집(BYOD 전용), 펌웨어 조기 배포, API
+        접근
       device_credentials: 기기 인증 정보
-      device_credentials_hint: 이 인증 정보로 무엇을 할 수 있는지 __여기서__ 확인하세요.
+      device_credentials_hint:
+        이 인증 정보로 무엇을 할 수 있는지 __여기서__ 확인하세요.
       device_name: 기기 이름
       device_name_hint: TRMNL을 더 편안하게 만드는 데 사용돼요
       device_model: 기기 모델
       device_model_hint: 하드웨어 모델
-      device_model_switch_warning: 위험한 작업이에요. __여기서__ 자세히 알아보세요.
+      device_model_switch_warning:
+        위험한 작업이에요. __여기서__ 자세히 알아보세요.
       device_info: 기기 정보
       current_firmware: 현재 펌웨어
       last_ping: 마지막 응답
       unknown: 알 수 없음
       never: 없음
       display_calibration: 디스플레이 보정
-      display_calibration_hint: 렌더링을 세밀하게 조정하세요. 비워두면 모델 기본값이 적용돼요.
+      display_calibration_hint:
+        렌더링을 세밀하게 조정하세요. 비워두면 모델 기본값이 적용돼요.
       display_calibration_pixel_ratio: 픽셀 비율
-      display_calibration_pixel_ratio_hint: "이미지 확대 비율 (0.5–3.0). 기본값:"
+      display_calibration_pixel_ratio_hint:
+        "이미지 확대 비율 (0.5–3.0). 기본값:"
       display_calibration_ui_scale: UI 크기
-      display_calibration_ui_scale_hint: "텍스트 및 요소 크기 (0.5–2.0). 기본값:"
+      display_calibration_ui_scale_hint:
+        "텍스트 및 요소 크기 (0.5–2.0). 기본값:"
       edit_device: 기기 수정
       firmware: 펌웨어
       firmware_updates_enabled: 업데이트 활성화됨
       firmware_updates_disabled: 업데이트 비활성화됨
       guest_mode: 게스트 모드
-      guest_mode_hint: 게스트 모드로 전환될 때 무엇을 화면에 띄우고 얼마나 오래 띄울지 고르세요.
+      guest_mode_hint:
+        게스트 모드로 전환될 때 무엇을 화면에 띄우고 얼마나 오래 띄울지
+        고르세요.
       guest_mode_item_placeholder: 아이템을 고르세요
       guest_mode_duration_placeholder: 얼마나 오래 띄울지 고르세요
       identify: 확인하기
       identify_device: 기기 확인하기
-      identify_device_hint: 아래 버튼을 눌러 이 기기를 식별하는 화면을 표시하세요.
+      identify_device_hint:
+        아래 버튼을 눌러 이 기기를 식별하는 화면을 표시하세요.
       logs: 로그
       logs_hint: 에러 로그 피드로 기기와 플러그인을 디버그하세요.
       low_battery_email_notification: 배터리 부족 이메일 알림
-      low_battery_email_notification_hint: 기기 배터리가 부족하면 이메일로 알려드려요.
+      low_battery_email_notification_hint:
+        기기 배터리가 부족하면 이메일로 알려드려요.
       mirror: 미러링
       mirror_device: 다른 기기 미러링
-      mirror_device_hint: (공유 가능한) 기기 ID를 입력하면 플레이리스트를 미러링해요. 내 플레이리스트는 그대로 표시돼요.
+      mirror_device_hint:
+        (공유 가능한) 기기 ID를 입력하면 플레이리스트를 미러링해요. 내
+        플레이리스트는 그대로 표시돼요.
       mirror_disabled: 미러링 비활성화됨
       mirror_enabled: 미러링 중
       mirror_stop: 미러링 해제
       mirror_sync: 화면 동기화
       ota_enabled: OTA 업데이트 활성화됨
-      ota_enabled_hint: 새 펌웨어를 자동으로 설치해요. 직접 만든 펌웨어를 쓰려면 비활성화하세요.
-      ota_byod_not_supported: BYOD 기기는 OTA를 지원하지 않아요. usetrmnl.com/flash에서 직접 플래시하세요.
+      ota_enabled_hint:
+        새 펌웨어를 자동으로 설치해요. 직접 만든 펌웨어를 쓰려면 비활성화하세요.
+      ota_byod_not_supported:
+        BYOD 기기는 OTA를 지원하지 않아요. usetrmnl.com/flash에서 직접
+        플래시하세요.
       maximum_compatibility: 최대 호환성 활성화
-      maximum_compatibility_hint: 특정 e-ink 드라이버 칩의 디스플레이 문제를 해결해요. 빠른 새로고침이 비활성화돼요. 펌웨어 1.6.0 이상 필요.
+      maximum_compatibility_hint:
+        특정 e-ink 드라이버 칩의 디스플레이 문제를 해결해요. 빠른 새로고침이
+        비활성화돼요. 펌웨어 1.6.0 이상 필요.
       palette: 색상 팔레트
-      palette_hint: 화면 생성에 사용할 색상을 선택하세요. 팔레트가 클수록 보기 좋지만, 작을수록 e-ink에서 빠르게 그려져요. 개별 플레이리스트 항목에서 재설정할 수 있어요.
+      palette_hint:
+        화면 생성에 사용할 색상을 선택하세요. 팔레트가 클수록 보기 좋지만,
+        작을수록 e-ink에서 빠르게 그려져요. 개별 플레이리스트 항목에서 재설정할
+        수 있어요.
       sleep_mode: 절전 모드
       sleep_mode_hint: 새로고침 주기를 조정해서 집중력과 배터리를 아끼세요.
       sleep_screen: 절전 화면
@@ -238,16 +272,24 @@ ko:
       sleep_screen_hint: 절전 시간에 절전 화면을 표시해요.
       special_function: 특별 기능
       special_function_hint: 기기 뒷면 버튼의 커스텀 기능을 설정하세요.
-      special_function_learn_more: 특별 기능에 대해 __여기서__ 자세히 알아보세요.
+      special_function_learn_more:
+        특별 기능에 대해 __여기서__ 자세히 알아보세요.
       temperature_profile: 온도 프로파일
-      temperature_profile_hint: 안내가 없으면 변경하지 마세요. 화면이 바래 보이는 디스플레이용이에요.
+      temperature_profile_hint:
+        안내가 없으면 변경하지 마세요. 화면이 바래 보이는 디스플레이용이에요.
       tidbyt_credentials: Tidbyt 인증 정보
-      tidbyt_credentials_hint: Tidbyt 앱의 설정 → 개발자 → API 키 받기에서 기기 API 인증 정보를 입력하세요.
-      tidbyt_credentials_invalid: Tidbyt API 인증 정보가 올바르지 않아요. 다시 확인해주세요.
+      tidbyt_credentials_hint:
+        Tidbyt 앱의 설정 → 개발자 → API 키 받기에서 기기 API 인증 정보를
+        입력하세요.
+      tidbyt_credentials_invalid:
+        Tidbyt API 인증 정보가 올바르지 않아요. 다시 확인해주세요.
       tidbyt_device_id: 기기 ID
       tidbyt_device_api_key: API 키
       unlink: 연결 해제
-      unlink_confirm: 정말요? 기기를 다른 사람에게 주거나 BYOS로 전환할 때만 진행하세요. 연결 해제 시 모든 플러그인 설정과 플레이리스트가 삭제돼요. 문제 해결 중이라면 help.trmnl.com에서 고객지원에 문의하세요.
+      unlink_confirm:
+        정말요? 기기를 다른 사람에게 주거나 BYOS로 전환할 때만 진행하세요. 연결
+        해제 시 모든 플러그인 설정과 플레이리스트가 삭제돼요. 문제 해결 중이라면
+        help.trmnl.com에서 고객지원에 문의하세요.
       unlink_device: 기기 연결 해제
       unlink_device_hint: TRMNL 연결을 해제하면 되팔거나 선물할 때 안전해요.
       unlink_device_learn_more: 전체 가이드를 __여기서__ 확인하세요.
@@ -257,8 +299,11 @@ ko:
       upgrade_og:
         title: 2-bit 디스플레이 업그레이드 가능
         sub_title: 4단계 그레이스케일 디스플레이로 업그레이드할 수 있어요.
-        warning_1: 이 업그레이드는 <strong>되돌릴 수 없다</strong>는 걸 이해해요.
-        warning_2: 이 작업은 <strong>위험</strong>하고 기기가 벽돌이 될 수 있다는 걸 이해해요.
+        warning_1:
+          이 업그레이드는 <strong>되돌릴 수 없다</strong>는 걸 이해해요.
+        warning_2:
+          이 작업은 <strong>위험</strong>하고 기기가 벽돌이 될 수 있다는 걸
+          이해해요.
         cta: TRMNL OG (2-bit)로 업그레이드
     index:
       title: 기기 관리
@@ -334,7 +379,8 @@ ko:
     merge_variables:
       your_variables: 내 변수
     no_merge_variables:
-      force_refresh: 변수를 입력했는데 감지되지 않으면 __강제 새로고침__을 시도하세요.
+      force_refresh:
+        변수를 입력했는데 감지되지 않으면 __강제 새로고침__을 시도하세요.
       no_variables_detected: 변수를 찾을 수 없어요.
   mfa:
     disable_otp:
@@ -363,12 +409,15 @@ ko:
       add_a_plugin: 플러그인 추가
       add_first_device_cta: 첫 TRMNL 기기를 __추가__해서 시작하세요!
       add_to_playlist: 플레이리스트에 추가
-      create_first_playlist_cta: 첫 플러그인을 __연결__하면 플레이리스트를 만들 수 있어요!
+      create_first_playlist_cta:
+        첫 플러그인을 __연결__하면 플레이리스트를 만들 수 있어요!
       custom: 커스텀
       device_default: 기기 기본값
       display_period_from: 시작
       display_period_to: 종료
-      display_period_validation: 시작 시간이 종료 시간보다 빨라야 해요. 야간 시간대를 포함하려면 그룹을 하나 더 만드세요.
+      display_period_validation:
+        시작 시간이 종료 시간보다 빨라야 해요. 야간 시간대를 포함하려면 그룹을
+        하나 더 만드세요.
       every: 매
       never_skip: 화면 건너뛰지 않기
       smart_playlist: 스마트 플레이리스트
@@ -378,7 +427,8 @@ ko:
         other: "%{count}일 후 오래된 화면 건너뛰기"
     playlist_item:
       adjust_schedule: 스케줄 조정
-      delete: 이 항목을 삭제할까요? 플러그인 연결은 유지되지만 기기에 표시되지 않아요.
+      delete:
+        이 항목을 삭제할까요? 플러그인 연결은 유지되지만 기기에 표시되지 않아요.
       displayed_now: 현재 표시 중
       not_displayed_yet: 아직 표시되지 않음
       remove_from_playlist: 플레이리스트에서 삭제
@@ -386,7 +436,9 @@ ko:
       show_playlist: 이 항목 표시하기
       refresh_rate_disabled:
         default: 이 플러그인의 새로고침 주기는 설정할 수 없어요.
-        external: 이 플러그인은 실시간으로 데이터를 가져오므로 새로고침 주기 설정이 적용되지 않아요.
+        external:
+          이 플러그인은 실시간으로 데이터를 가져오므로 새로고침 주기 설정이
+          적용되지 않아요.
         global: 이 플러그인은 플랫폼 전체에서 고정 스케줄로 새로고침돼요.
         mashup: 매시업은 가장 빠른 플러그인과 같은 주기로 새로고침돼요.
         readonly: 이 플러그인의 새로고침 주기는 고정이라 변경할 수 없어요.
@@ -413,7 +465,9 @@ ko:
       available: 사용 가능
       connected: 연결됨
       recipes: 레시피
-      recipes_hint: 커뮤니티 멤버가 만든 비공개 플러그인을 한번의 클릭으로 설치할 수 있어요. __자세히 알아보기__.
+      recipes_hint:
+        커뮤니티 멤버가 만든 비공개 플러그인을 한번의 클릭으로 설치할 수 있어요.
+        __자세히 알아보기__.
     search:
       placeholder: 플러그인 검색
     my:
@@ -423,7 +477,8 @@ ko:
       card:
         connections: 연결 수
         install: 설치
-        review_are_you_sure: 정말요? TRMNL 팀이 테스트한 후 질문이 있으면 이메일로 연락드려요.
+        review_are_you_sure:
+          정말요? TRMNL 팀이 테스트한 후 질문이 있으면 이메일로 연락드려요.
         submit_for_review: 검토 요청
     new:
       title: 새 플러그인 만들기
@@ -467,11 +522,14 @@ ko:
     active: 활성
     copy_are_you_sure: 이 설정을 복사할까요?
     delete_are_you_sure: 이 설정을 삭제할까요?
-    delete: 플러그인 설정을 완전히 삭제해요. 기기에서 플러그인을 숨기고 싶다면 플레이리스트에서 삭제하세요.
+    delete:
+      플러그인 설정을 완전히 삭제해요. 기기에서 플러그인을 숨기고 싶다면
+      플레이리스트에서 삭제하세요.
     inactive: 비활성
     no_plugin_settings_found: 플러그인 설정이 없어요.
     not_supported: 현재 기기에서 지원하지 않아요
-    refreshing_now_please_wait: 새로고침 중이에요. 몇 초 후에 페이지를 다시 불러오세요.
+    refreshing_now_please_wait:
+      새로고침 중이에요. 몇 초 후에 페이지를 다시 불러오세요.
     reset_credentials: "%{plugin_name} 계정을 초기화했어요"
     form:
       active_hint: 기기에서 이 플러그인 인스턴스를 숨기거나 표시하기
@@ -482,7 +540,8 @@ ko:
       connect_with: "%{plugin} 연결하기"
       debug_logs: 디버그 로그
       debug_logs_click_here: 여기를 눌러
-      debug_logs_click_here_hint: 이 플러그인 인스턴스의 디버그 로그를 활성화하세요.
+      debug_logs_click_here_hint:
+        이 플러그인 인스턴스의 디버그 로그를 활성화하세요.
       debug_logs_enabled: "%{hours}시간 동안 디버그 로그가 활성화돼요."
       debug_logs_enabled_link: 로그 보기
       disconnect_account: 계정 연결 해제
@@ -491,21 +550,27 @@ ko:
       force_refresh_hint: 이 기능은 테스트 전용이에요. 남용하지 마세요.
       force_refresh_click_here: 여기를 눌러
       force_refresh_click_here_hint: 새 화면을 바로 생성하세요
-      force_refresh_not_possible: TRMNL 서버가 이미지 처리를 하지 않아서 이 플러그인은 강제 새로고침할 수 없어요. 인스턴스 테스트 방법은 __여기서__ 알아보세요.
+      force_refresh_not_possible:
+        TRMNL 서버가 이미지 처리를 하지 않아서 이 플러그인은 강제 새로고침할 수
+        없어요. 인스턴스 테스트 방법은 __여기서__ 알아보세요.
       learn_more: 이 플러그인에 대해 설명서에서 알아보세요
       learn_more_fork: 이 플러그인은 레시피에서 포크됐어요.
       learn_more_fork_original: 원본 보기
       learn_more_native_long: 이 플러그인은 TRMNL이 개발하고 관리해요.
       learn_more_native_short: TRMNL이 관리하는 플러그인이에요.
-      learn_more_recipe_author: 도움이 필요하면 Discord에서 %{recipe_author}에게 연락하세요.
-      learn_more_recipe_long: 이 플러그인은 커뮤니티 레시피이며 TRMNL이 관리하지 않아요.
+      learn_more_recipe_author:
+        도움이 필요하면 Discord에서 %{recipe_author}에게 연락하세요.
+      learn_more_recipe_long:
+        이 플러그인은 커뮤니티 레시피이며 TRMNL이 관리하지 않아요.
       learn_more_recipe_short: "참고: 이 플러그인은 레시피예요."
-      learn_more_third_party_long: 이 플러그인은 서드파티가 만들었으며 TRMNL이 관리하지 않아요.
+      learn_more_third_party_long:
+        이 플러그인은 서드파티가 만들었으며 TRMNL이 관리하지 않아요.
       learn_more_third_party_short: "참고: 이 플러그인은 서드파티 제공이에요."
       linked_account: 연결된 계정
       linked_account_success: "%{plugin_name}에 연결했어요"
       link_oauth: 계정 연결
-      link_oauth_hint: 계속하기 전에 %{plugin}에서 제공하는 인증 절차를 따라주세요.
+      link_oauth_hint:
+        계속하기 전에 %{plugin}에서 제공하는 인증 절차를 따라주세요.
       mirrored: 미러링됨
       multiple_instances_hint: 이 플러그인은 여러 인스턴스를 지원해요.
       name: 이름
@@ -520,10 +585,15 @@ ko:
       recipe_cta_heading_unlisted: 이 플러그인은 비공개 링크 상태예요
       recipe_cta_heading_in_review: 플러그인 검토 중
       recipe_cta_heading_not_published: 플러그인을 공개할까요?
-      recipe_cta_body_published: 변경사항이 기존 설치와 향후 설치/포크에 반영돼요.
-      recipe_cta_body_in_review: 이 플러그인을 팀에 제출했어요. 잠시 기다려주세요.
-      recipe_cta_body_not_published: 다른 사용자가 설치할 수 있도록 플러그인을 제출하세요. __자세히 알아보기__.
-      recipe_cta_confirm: 정말요? 팀이 검토한 후 며칠 내로 연락드려요. 계속 수정할 수 있어요.
+      recipe_cta_body_published:
+        변경사항이 기존 설치와 향후 설치/포크에 반영돼요.
+      recipe_cta_body_in_review:
+        이 플러그인을 팀에 제출했어요. 잠시 기다려주세요.
+      recipe_cta_body_not_published:
+        다른 사용자가 설치할 수 있도록 플러그인을 제출하세요. __자세히
+        알아보기__.
+      recipe_cta_confirm:
+        정말요? 팀이 검토한 후 며칠 내로 연락드려요. 계속 수정할 수 있어요.
       recipe_mirrored: 이 화면은 레시피에서 미러링됐어요.
       recipe_visibility_title: 어떻게 공개할까요?
       recipe_visibility_edit_title: 제출 수정
@@ -534,17 +604,23 @@ ko:
       recipe_visibility_unlisted: 비공개 링크
       recipe_visibility_unlisted_hint: 링크가 있는 사람만 설치할 수 있어요.
       refresh_rate: 새로고침 주기
-      refresh_rate_hint: 이 플러그인 인스턴스가 새 데이터를 가져오는 주기를 설정해요
+      refresh_rate_hint:
+        이 플러그인 인스턴스가 새 데이터를 가져오는 주기를 설정해요
       refresh_rate_not_configurable: "%{refresh_rate} 주기로 동기화 (변경 불가)"
       refreshed: 새로고침됨
       remove_plugin: 플러그인 삭제
       remove_plugin_hint: 플러그인을 삭제하면 플레이리스트에서도 삭제돼요
       synced: 동기화됨
       refresh_paused: 새로고침 일시정지
-      refresh_paused_hint: 자동 새로고침이 일시정지됐어요. 플레이리스트에 추가하면 다시 시작돼요.
-      refresh_paused_hidden_hint: 플레이리스트에서 플러그인이 숨겨져 있어서 자동 새로고침이 일시정지됐어요. 데이터 동기화는 계속돼요.
+      refresh_paused_hint:
+        자동 새로고침이 일시정지됐어요. 플레이리스트에 추가하면 다시 시작돼요.
+      refresh_paused_hidden_hint:
+        플레이리스트에서 플러그인이 숨겨져 있어서 자동 새로고침이
+        일시정지됐어요. 데이터 동기화는 계속돼요.
       refresh_paused_mashup: 매시업 새로고침 중
-      refresh_paused_mashup_hint: 전체 화면에서 자동 새로고침이 일시정지됐어요. 매시업은 업데이트 중이에요.
+      refresh_paused_mashup_hint:
+        전체 화면에서 자동 새로고침이 일시정지됐어요. 매시업은 업데이트
+        중이에요.
       refresh_stopped: 자동 새로고침이 중지됐어요. 플러그인 오류를 수정해주세요.
       view_recipe: 레시피 보기
       visit_docs: 문서 보기
@@ -586,6 +662,7 @@ ko:
       title: "기기 업그레이드:"
       tagline: 커스텀 플러그인과 __더 많은 기능__을 사용하세요.
       pay: 결제
-      error: "%{device_name} 기기는 이미 업그레이드됐어요. 다른 기기로 전환하세요"
+      error:
+        "%{device_name} 기기는 이미 업그레이드됐어요. 다른 기기로 전환하세요"
     confirm:
       success: 개발자 에디션 애드온이 활성화됐어요

@@ -65,7 +65,7 @@ EOF
 chmod +x "${test_dir}/bin/r2"
 
 DBS="$(printf '%s\n' "${databases[@]/#/${test_dir}/state/}")" \
-READY="${test_dir}/ready" STOP="${test_dir}/stop" python3 <<'PY' &
+	READY="${test_dir}/ready" STOP="${test_dir}/stop" python3 <<'PY' &
 import os
 import sqlite3
 import time

@@ -3,63 +3,63 @@ ta:
   activerecord:
     errors:
       messages:
-        record_invalid: 'சரிபார்த்தல் தோல்வியுற்றது: %{errors}'
+        record_invalid: "சரிபார்த்தல் தோல்வியுற்றது: %{errors}"
         restrict_dependent_destroy:
           has_one: பதிவை நீக்க முடியாது, ஏனெனில் ஒரு சார்பு %{record} உள்ளது
           has_many: பதிவை நீக்க முடியாது, ஏனெனில் சார்புகள் %{record} உள்ளது
   date:
     abbr_day_names:
-    - ஞாயிறு
-    - திங்கள்
-    - செவ்வாய்
-    - புதன்
-    - வியாழன்
-    - வெள்ளி
-    - சனி
+      - ஞாயிறு
+      - திங்கள்
+      - செவ்வாய்
+      - புதன்
+      - வியாழன்
+      - வெள்ளி
+      - சனி
     abbr_month_names:
-    -
-    - ஜன
-    - பிப்
-    - மார்ச்
-    - ஏப்
-    - மே
-    - ஜூன்
-    - ஜூலை
-    - ஆக
-    - செப்
-    - அக்
-    - நவ
-    - டிச
+      -
+      - ஜன
+      - பிப்
+      - மார்ச்
+      - ஏப்
+      - மே
+      - ஜூன்
+      - ஜூலை
+      - ஆக
+      - செப்
+      - அக்
+      - நவ
+      - டிச
     day_names:
-    - ஞாயிற்றுக்கிழமை
-    - திங்கட்கிழமை
-    - செவ்வாய்க்கிழமை
-    - புதன்கிழமை
-    - வியாழக்கிழமை
-    - வெள்ளிக்கிழமை
-    - சனிக்கிழமை
+      - ஞாயிற்றுக்கிழமை
+      - திங்கட்கிழமை
+      - செவ்வாய்க்கிழமை
+      - புதன்கிழமை
+      - வியாழக்கிழமை
+      - வெள்ளிக்கிழமை
+      - சனிக்கிழமை
     formats:
       default: "%d-%m-%Y"
       long: "%d %B %Y"
       short: "%d %b"
     month_names:
-    -
-    - ஜனவரி
-    - பிப்ரவரி
-    - மார்ச்
-    - ஏப்ரல்
-    - மே
-    - ஜூன்
-    - ஜூலை
-    - ஆகஸ்ட்
-    - செப்டம்பர்
-    - அக்டோபர்
-    - நவம்பர்
-    - டிசம்பர்
+      -
+      - ஜனவரி
+      - பிப்ரவரி
+      - மார்ச்
+      - ஏப்ரல்
+      - மே
+      - ஜூன்
+      - ஜூலை
+      - ஆகஸ்ட்
+      - செப்டம்பர்
+      - அக்டோபர்
+      - நவம்பர்
+      - டிசம்பர்
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -135,7 +135,7 @@ ta:
         one: தவறான நீளம் (%{count} எழுத்து இருக்கவேண்டும்)
         other: தவறான நீளம் (%{count} எழுத்துக்கள் இருக்கவேண்டும்)
     template:
-      body: 'பின்வரும் புலங்களில் பிரச்சினைகள் உள்ளது:'
+      body: "பின்வரும் புலங்களில் பிரச்சினைகள் உள்ளது:"
       header:
         one: "%{count} பிழை இந்த %{model} ஐ சேமிக்க தடையாக உள்ளது"
         other: "%{count} பிழைகள் இந்த %{model} ஐ சேமிக்க தடையாக உள்ளது"
@@ -171,9 +171,9 @@ ta:
           quadrillion: குவாட்ரில்லியன்
           thousand: ஆயிரம்
           trillion: டிரில்லியன்
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -189,11 +189,11 @@ ta:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", மற்றும் "

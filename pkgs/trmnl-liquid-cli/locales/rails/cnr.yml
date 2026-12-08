@@ -3,63 +3,63 @@ cnr:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Validacija nije uspjela: %{errors}'
+        record_invalid: "Validacija nije uspjela: %{errors}"
         restrict_dependent_destroy:
           has_one: Nije moguće izbrisati zapis jer postoji zavisan %{record}
           has_many: Nije moguće izbrisati zapis jer postoje zavisni %{record}
   date:
     abbr_day_names:
-    - ned
-    - pon
-    - uto
-    - sri
-    - čet
-    - pet
-    - sub
+      - ned
+      - pon
+      - uto
+      - sri
+      - čet
+      - pet
+      - sub
     abbr_month_names:
-    -
-    - jan
-    - feb
-    - mar
-    - apr
-    - maj
-    - jun
-    - jul
-    - avg
-    - sep
-    - okt
-    - nov
-    - dec
+      -
+      - jan
+      - feb
+      - mar
+      - apr
+      - maj
+      - jun
+      - jul
+      - avg
+      - sep
+      - okt
+      - nov
+      - dec
     day_names:
-    - nedjelja
-    - poneđeljak
-    - utorak
-    - srijeda
-    - četvrtak
-    - petak
-    - subota
+      - nedjelja
+      - poneđeljak
+      - utorak
+      - srijeda
+      - četvrtak
+      - petak
+      - subota
     formats:
       default: "%d.%m.%Y."
       long: "%e. %B %Y."
       short: "%e. %b. %Y."
     month_names:
-    -
-    - januar
-    - februar
-    - mart
-    - april
-    - maj
-    - jun
-    - jul
-    - avgust
-    - septembar
-    - oktobar
-    - novembar
-    - decembar
+      -
+      - januar
+      - februar
+      - mart
+      - april
+      - maj
+      - jun
+      - jul
+      - avgust
+      - septembar
+      - oktobar
+      - novembar
+      - decembar
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -151,7 +151,7 @@ cnr:
       too_short: je prekratko (predviđeno je minimalno %{count} znakova)
       wrong_length: je pogrešne dužine (trebalo bi biti tačno %{count} znakova)
     template:
-      body: 'Desili su se problemi sa sljedećim poljima:'
+      body: "Desili su se problemi sa sljedećim poljima:"
       header:
         one: "%{count} greška je spriječila da se ovaj %{model} sačuva"
         few: "%{count} greške su spriječile da se ovaj %{model} sačuva"
@@ -209,7 +209,7 @@ cnr:
             few: biliona
             many: biliona
             other: biliona
-          unit: ''
+          unit: ""
       format:
         delimiter: ","
         precision: 0
@@ -233,7 +233,7 @@ cnr:
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " i "

@@ -3,60 +3,60 @@ he:
   activerecord:
     errors:
       messages:
-        record_invalid: 'האימות נכשל: %{errors}'
+        record_invalid: "האימות נכשל: %{errors}"
   date:
     abbr_day_names:
-    - א
-    - ב
-    - ג
-    - ד
-    - ה
-    - ו
-    - ש
+      - א
+      - ב
+      - ג
+      - ד
+      - ה
+      - ו
+      - ש
     abbr_month_names:
-    -
-    - ינו
-    - פבר
-    - מרץ
-    - אפר
-    - מאי
-    - יונ
-    - יול
-    - אוג
-    - ספט
-    - אוק
-    - נוב
-    - דצמ
+      -
+      - ינו
+      - פבר
+      - מרץ
+      - אפר
+      - מאי
+      - יונ
+      - יול
+      - אוג
+      - ספט
+      - אוק
+      - נוב
+      - דצמ
     day_names:
-    - ראשון
-    - שני
-    - שלישי
-    - רביעי
-    - חמישי
-    - שישי
-    - שבת
+      - ראשון
+      - שני
+      - שלישי
+      - רביעי
+      - חמישי
+      - שישי
+      - שבת
     formats:
       default: "%d-%m-%Y"
       long: "%e ב%B, %Y"
       short: "%e %b"
     month_names:
-    -
-    - ינואר
-    - פברואר
-    - מרץ
-    - אפריל
-    - מאי
-    - יוני
-    - יולי
-    - אוגוסט
-    - ספטמבר
-    - אוקטובר
-    - נובמבר
-    - דצמבר
+      -
+      - ינואר
+      - פברואר
+      - מרץ
+      - אפריל
+      - מאי
+      - יוני
+      - יולי
+      - אוגוסט
+      - ספטמבר
+      - אוקטובר
+      - נובמבר
+      - דצמבר
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -126,10 +126,10 @@ he:
       too_short: קצר מדי (פחות מ- %{count} תווים)
       wrong_length: לא באורך הנכון (חייב להיות %{count} תווים)
     template:
-      body: 'אנא בדוק את השדות הבאים:'
+      body: "אנא בדוק את השדות הבאים:"
       header:
-        one: 'לא ניתן לשמור את ה%{model}: שגיאה אחת'
-        other: 'לא ניתן לשמור את ה%{model}: %{count} שגיאות.'
+        one: "לא ניתן לשמור את ה%{model}: שגיאה אחת"
+        other: "לא ניתן לשמור את ה%{model}: %{count} שגיאות."
   helpers:
     select:
       prompt: נא לבחור
@@ -162,9 +162,9 @@ he:
           quadrillion: קודריליון
           thousand: אלף
           trillion: טריליון
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -180,10 +180,10 @@ he:
           tb: טרה-בייט
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " ו"

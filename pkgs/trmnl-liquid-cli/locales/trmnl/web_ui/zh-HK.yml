@@ -129,7 +129,9 @@ zh-HK:
       session_hint: 你已登入為：%{user}
       show_title_bar: 顯示標題列
       show_title_bar_hint: 如停用此功能，原生（非全域）及第三方外掛功能會顯得更簡約。
-      theme_hint: Personalize TRMNL's interface by setting a theme or syncing to your device.
+      theme_hint:
+        Personalize TRMNL's interface by setting a theme or syncing to your
+        device.
       time_zone: 時區
       time_zone_hint: 決定重新整理頻率及裝置睡眠時間。
       locale: 地區語言
@@ -226,7 +228,9 @@ zh-HK:
       mirror_sync: 同步畫面
       ota_enabled: 啟用自動更新
       ota_enabled_hint: 自動安裝新的韌體。如要使用自訂韌體，請停用此設定。
-      ota_byod_not_supported: 自攜裝置 (BYOD) 不支援自動更新。請直接從 usetrmnl.com/flash 下載並刷寫兼容版本。
+      ota_byod_not_supported:
+        自攜裝置 (BYOD) 不支援自動更新。請直接從 usetrmnl.com/flash
+        下載並刷寫兼容版本。
       maximum_compatibility: 啟用最大兼容性
       maximum_compatibility_hint: 解決由某些電子墨水驅動晶片引起的顯示問題。會停用快速重新整理。需要韌體版本1.6.0或以上。
       palette: 色彩模式
@@ -242,7 +246,9 @@ zh-HK:
       temperature_profile: 色溫設定檔
       temperature_profile_hint: 除非獲得指示，否則請勿更改。適用於影像顯示褪色的螢幕。
       tidbyt_credentials: Tidbyt憑證
-      tidbyt_credentials_hint: 在Tidbyt應用程式前往「Settings → Developer → Get API Key」尋找你的Tidbyt裝置API憑證。
+      tidbyt_credentials_hint:
+        在Tidbyt應用程式前往「Settings → Developer → Get API
+        Key」尋找你的Tidbyt裝置API憑證。
       tidbyt_credentials_invalid: Tidbyt API憑證無效。請檢查並重試。
       tidbyt_device_id: 裝置ID
       tidbyt_device_api_key: API金鑰

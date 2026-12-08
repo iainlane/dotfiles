@@ -30,7 +30,8 @@ pl:
   days: dni
   delete: Usuń
   developers: Deweloperzy
-  developer_edition_required: Aby aktywować tę funkcję, wymagane jest posiadanie edycji deweloperskiej.
+  developer_edition_required:
+    Aby aktywować tę funkcję, wymagane jest posiadanie edycji deweloperskiej.
   device_id: ID urządzenia
   device: Urządzenie
   edit: Edytuj
@@ -65,7 +66,8 @@ pl:
   preview: Podgląd
   privacy: Prywatność
   refresh_rate: Refresh rate
-  refresh_rates_hint: __Tutaj__ dowiesz się więcej o częstotliwościach odświeżania.
+  refresh_rates_hint:
+    __Tutaj__ dowiesz się więcej o częstotliwościach odświeżania.
   reset_password: Zresetuj hasło
   reset_to_defaults: Przywróć ustawienia fabryczne
   required: Wymagany
@@ -83,7 +85,8 @@ pl:
   update: Aktualizacja
   view: Widok
   collaboration_request: Chcesz nawiązać współpracę?
-  collaboration_request_hint: Partnerstwo, sprzedaż grupowa, projekty specjalne, Twój wybór.
+  collaboration_request_hint:
+    Partnerstwo, sprzedaż grupowa, projekty specjalne, Twój wybór.
   collaboration_request_cta: Porozmawiajmy
   welcome: Witamy
   time:
@@ -94,42 +97,70 @@ pl:
     index:
       title: Konto
       tagline: Zarządzaj ustawieniami swojego konta
-      api_key_confirm: Czy na pewno chcesz zregenerować klucz API? Poprzedni klucz zostanie unieważniony.
-      api_key_hint: Przejrzyj __dokumentację__ aby dowiedzieć się, jak skonfigurować swoje lokalne środowisko.
-      api_key_label: Poświadczenie do autentykacji lokalnych narzędzi deweloperskich
+      api_key_confirm:
+        Czy na pewno chcesz zregenerować klucz API? Poprzedni klucz zostanie
+        unieważniony.
+      api_key_hint:
+        Przejrzyj __dokumentację__ aby dowiedzieć się, jak skonfigurować swoje
+        lokalne środowisko.
+      api_key_label:
+        Poświadczenie do autentykacji lokalnych narzędzi deweloperskich
       api_key_not_generated: "(jeszcze nic tu nie ma)"
       api_key_reset: Regeneruj
       api_key: Klucz API
       beta_features: Funkcje w wersji beta
-      beta_features_hint: Wypróbuj nasze nowe funkcje. Mogą one zniknąć w każdym momencie.
+      beta_features_hint:
+        Wypróbuj nasze nowe funkcje. Mogą one zniknąć w każdym momencie.
       discord_community: Społeczność Discord
       discord_username: Jaką masz nazwę użytkownika na platformie Discord?
-      discord_username_hint: Może być używana dla potrzeb wsparcia, przypisania własności opublikowanych Receptur, itp.
+      discord_username_hint:
+        Może być używana dla potrzeb wsparcia, przypisania własności
+        opublikowanych Receptur, itp.
       email_address: Adres e-mail
       refer_and_earn: Polecaj i Zarabiaj
-      refer_and_earn_hint: Udostępnij spersonalizowany kod polecający. Zarabiaj przy każdym użyciu (rozliczenie miesięczne).
+      refer_and_earn_hint:
+        Udostępnij spersonalizowany kod polecający. Zarabiaj przy każdym użyciu
+        (rozliczenie miesięczne).
       refer_and_earn_redemptions: Realizacje
       refer_and_earn_request_code: Zawnioskuj o kod
       device_invoice: Faktura za urządzenie
-      device_invoice_label: Pobierz dokumenty dla księgowości lub (dziwny) zbiór PDF-ów.
-      device_invoice_hint: Znajdziesz tę informację na stronie śledzenia paczki lub w e-mailu z powiadomieniem o wysyłce.
-      email_address_hint: Używany do logowania do TRMNL i odbioru wiadomości systemowych.
-      first_name_hint: Używamy Twojego imienia, aby uczynić korzystanie z TRMNL przyjemniejszym.
-      last_name_hint: Używamy Twojego nazwiska, aby uczynić korzystanie z TRMNL przyjemniejszym.
+      device_invoice_label:
+        Pobierz dokumenty dla księgowości lub (dziwny) zbiór PDF-ów.
+      device_invoice_hint:
+        Znajdziesz tę informację na stronie śledzenia paczki lub w e-mailu z
+        powiadomieniem o wysyłce.
+      email_address_hint:
+        Używany do logowania do TRMNL i odbioru wiadomości systemowych.
+      first_name_hint:
+        Używamy Twojego imienia, aby uczynić korzystanie z TRMNL
+        przyjemniejszym.
+      last_name_hint:
+        Używamy Twojego nazwiska, aby uczynić korzystanie z TRMNL
+        przyjemniejszym.
       password_hint: Służy do ochrony Twojego konta TRMNL.
       enable_2fa: Włączyć uwierzytelnianie dwuskładnikowe (2FA)?
       enable_2fa_hint: __Kliknij tutaj__ by włączyć hasła jednorazowe (OTP).
       disable_2fa: Wyłącz uwierzytelnianie dwuskładnikowe (2FA)
-      disable_2fa_hint: Podaj prawidłowe hasło jednorazowe (OTP) i obecne hasło, aby wyłączyć tę funkcję.
+      disable_2fa_hint:
+        Podaj prawidłowe hasło jednorazowe (OTP) i obecne hasło, aby wyłączyć tę
+        funkcję.
       plus_subscription: Subskrypcja TRMNL+
-      plus_subscription_trial_until: Korzystasz bezpłatnie do %{plus_trial_end_at}.
-      plus_subscription_hint: Odblokuj wyższe częstotliwości odświeżania i inne funkcje. __Dowiedz się więcej__.
-      plus_subscription_modify: Chcesz zaktualizować metodę płatności lub zrezygnować?
+      plus_subscription_trial_until:
+        Korzystasz bezpłatnie do %{plus_trial_end_at}.
+      plus_subscription_hint:
+        Odblokuj wyższe częstotliwości odświeżania i inne funkcje. __Dowiedz się
+        więcej__.
+      plus_subscription_modify:
+        Chcesz zaktualizować metodę płatności lub zrezygnować?
       session: Sesja
       session_hint: Zalogowano jako %{user}
       show_title_bar: Wyświetlaj pasek tytułowy
-      show_title_bar_hint: Gdy opcja jest wyłączona, pluginy oficjalne (nie globalne) oraz stworzone przez społeczność będą miały bardziej minimalistyczną formę.
-      theme_hint: Personalize TRMNL's interface by setting a theme or syncing to your device.
+      show_title_bar_hint:
+        Gdy opcja jest wyłączona, pluginy oficjalne (nie globalne) oraz
+        stworzone przez społeczność będą miały bardziej minimalistyczną formę.
+      theme_hint:
+        Personalize TRMNL's interface by setting a theme or syncing to your
+        device.
       time_zone: Strefa czasowa
       time_zone_hint: Wpływa na czasy odświeżania oraz tryb uśpienia urządzenia.
       locale: Język
@@ -175,90 +206,145 @@ pl:
   devices:
     edit:
       accepts_beta_firmware: Firmware - wczesny dostęp
-      accepts_beta_firmware_hint: Włącz, aby uzyskać najnowsze oprogramowanie układowe przed innymi użytkownikami.
+      accepts_beta_firmware_hint:
+        Włącz, aby uzyskać najnowsze oprogramowanie układowe przed innymi
+        użytkownikami.
       back_to_devices: Wróć do przeglądu urządzeń
       battery_and_sleep: Bateria i tryb uśpienia
       battery_consumption: Zużycie baterii
-      battery_consumption_hint: Oszczędzaj energię i ciesz się dłuższym działaniem dzięki Trybowi Uśpienia.
+      battery_consumption_hint:
+        Oszczędzaj energię i ciesz się dłuższym działaniem dzięki Trybowi
+        Uśpienia.
       battery_learn_more: Informacje o ładowaniu baterii znajdziesz __tutaj__.
       battery_refresh: Odśwież
       developer_perks: Opcje dla programistów
-      developer_perks_hint: Tworzenie własnych pluginów, edytowalny adres MAC (tylko BYOD), wczesny dostęp do firmware'u, dostęp do API.
+      developer_perks_hint:
+        Tworzenie własnych pluginów, edytowalny adres MAC (tylko BYOD), wczesny
+        dostęp do firmware'u, dostęp do API.
       device_credentials: Poświadczenia urządzenia
-      device_credentials_hint: __Tutaj__ przeczytasz, do czego służą poświadczenia.
+      device_credentials_hint:
+        __Tutaj__ przeczytasz, do czego służą poświadczenia.
       device_name: Nazwa urządzenia
       device_name_hint: Ułatwia korzystanie z interfejsu TRMNL.
       device_model: Model urządzenia
       device_model_hint: Twoja wersja sprzętu
-      device_model_switch_warning: Zmiana jest obarczona ryzykiem. Przeczytaj więcej __tutaj__
+      device_model_switch_warning:
+        Zmiana jest obarczona ryzykiem. Przeczytaj więcej __tutaj__
       device_info: Informacje o urządzeniu
       current_firmware: Obecny firmware
       last_ping: Ostatni ping
       unknown: Nieznane
       never: Nigdy
       display_calibration: Kalibracja wyświetlacza
-      display_calibration_hint: Dostosuj renderowanie na swoim wyświetlaczu. Zostaw puste, aby użyć wartości domyślnych.
+      display_calibration_hint:
+        Dostosuj renderowanie na swoim wyświetlaczu. Zostaw puste, aby użyć
+        wartości domyślnych.
       display_calibration_pixel_ratio: Proporcja pikseli
-      display_calibration_pixel_ratio_hint: 'Wartość przybliżenia (0.5–3.0). Domyślne:'
+      display_calibration_pixel_ratio_hint:
+        "Wartość przybliżenia (0.5–3.0). Domyślne:"
       display_calibration_ui_scale: UI Scale
-      display_calibration_ui_scale_hint: 'Rozmiar tekstu i elementów (0.5–2.0). Domyślne:'
+      display_calibration_ui_scale_hint:
+        "Rozmiar tekstu i elementów (0.5–2.0). Domyślne:"
       edit_device: Edytuj urządzenie
       firmware: Firmware
       firmware_updates_enabled: Aktualizacje włączone
       firmware_updates_disabled: Aktualizacje wyłączone
       guest_mode: Tryb gościa
-      guest_mode_hint: Wybierz co ma być wyświetlane (i przez jaki czas), kiedy tryb gościa jest włączony.
+      guest_mode_hint:
+        Wybierz co ma być wyświetlane (i przez jaki czas), kiedy tryb gościa
+        jest włączony.
       guest_mode_item_placeholder: Wybierz element
       guest_mode_duration_placeholder: Wybierz czas wyświetlania
       identify: Identyfikuj
       identify_device: Identyfikuj urządzenie
-      identify_device_hint: Kliknij poniżej, aby wyświetlić na tym urządzeniu ekran ułatwiający jego identyfikację.
+      identify_device_hint:
+        Kliknij poniżej, aby wyświetlić na tym urządzeniu ekran ułatwiający jego
+        identyfikację.
       logs: Logi
-      logs_hint: Debuguj swoje urządzenie i pluginy za pomocą wyświetlanych w czasie rzeczywistym informacji z logów błędów.
-      low_battery_email_notification: Powiadomienie e-mail o niskim stanie baterii
-      low_battery_email_notification_hint: Otrzymaj powiadomienie, gdy w Twoim urządzeniu zacznie wyczerpywać się bateria.
+      logs_hint:
+        Debuguj swoje urządzenie i pluginy za pomocą wyświetlanych w czasie
+        rzeczywistym informacji z logów błędów.
+      low_battery_email_notification:
+        Powiadomienie e-mail o niskim stanie baterii
+      low_battery_email_notification_hint:
+        Otrzymaj powiadomienie, gdy w Twoim urządzeniu zacznie wyczerpywać się
+        bateria.
       mirror: Kopia lustrzana
       mirror_device: Odzwierciedla zachowanie innego urządzenia
-      mirror_device_hint: Podaj identyfikator (ID) innego urządzenia, aby wyświetlać tę samą playlistę. Twoja playlista nadal będzie wyświetlana.
+      mirror_device_hint:
+        Podaj identyfikator (ID) innego urządzenia, aby wyświetlać tę samą
+        playlistę. Twoja playlista nadal będzie wyświetlana.
       mirror_disabled: Kopia lustrzana wyłączona
       mirror_enabled: Kopia lustrzana włączone
       mirror_stop: Wyłącz kopię lustrzaną
       mirror_sync: Synchronizuj wyświetlacze
       ota_enabled: Aktualizacje OTA włączone
-      ota_enabled_hint: Automatycznie instaluj nowy firmware. Wyłącz, jeśli chcesz instalować własny firmware.
-      ota_byod_not_supported: Aktualizacje OTA nie są wspierane na urządzeniach firm trzecich (BYOD). Wgraj kompatybilne oprogramowanie ze strony usetrmnl.com/flash
+      ota_enabled_hint:
+        Automatycznie instaluj nowy firmware. Wyłącz, jeśli chcesz instalować
+        własny firmware.
+      ota_byod_not_supported:
+        Aktualizacje OTA nie są wspierane na urządzeniach firm trzecich (BYOD).
+        Wgraj kompatybilne oprogramowanie ze strony usetrmnl.com/flash
       maximum_compatibility: Włącz maksymalną kompatybilność
-      maximum_compatibility_hint: Rozwiązuje problemy z wyświetlaniem na niektórych wyświetlaczach e-ink. Wyłącza szybkie odświeżanie. Wymaga oprogramowania 1.6.0 lub nowszego.
+      maximum_compatibility_hint:
+        Rozwiązuje problemy z wyświetlaniem na niektórych wyświetlaczach e-ink.
+        Wyłącza szybkie odświeżanie. Wymaga oprogramowania 1.6.0 lub nowszego.
       palette: Paleta kolorów
-      palette_hint: Wybierz zestaw kolorów, który ma być wyświetlany na tym urządzeniu. Większa paleta wygląda lepiej, ale mniejsza jest szybciej rysowana na wyświetlaczach e-ink. Ustawienie to da się zmienić indywidualnie dla każdego elementu playlisty.
+      palette_hint:
+        Wybierz zestaw kolorów, który ma być wyświetlany na tym urządzeniu.
+        Większa paleta wygląda lepiej, ale mniejsza jest szybciej rysowana na
+        wyświetlaczach e-ink. Ustawienie to da się zmienić indywidualnie dla
+        każdego elementu playlisty.
       sleep_mode: Tryb uśpienia
-      sleep_mode_hint: Dostosuj częstotliwość odświeżania, aby zoptymalizować skupienie i wydłużyć czas pracy na baterii.
+      sleep_mode_hint:
+        Dostosuj częstotliwość odświeżania, aby zoptymalizować skupienie i
+        wydłużyć czas pracy na baterii.
       sleep_screen: Ekran uśpienia
       sleep_screen_tooltip: Włącz tryb uśpienia, aby używać tej opcji
       sleep_screen_hint: Wyświetlaj ekran uśpienia w zdefiniowanym czasie.
       special_function: Funkcja specjalna
-      special_function_hint: Zdecyduj, co ma się stać po naciśnięciu przycisku na pleckach urządzenia.
+      special_function_hint:
+        Zdecyduj, co ma się stać po naciśnięciu przycisku na pleckach
+        urządzenia.
       special_function_learn_more: Szczegółowe informacje znajdziesz __tutaj__.
       temperature_profile: Profil temperaturowy
-      temperature_profile_hint: Nie należy zmieniać we własnym zakresie. Przeznaczone dla ekranów wyświetlających wyblakłe obrazy.
+      temperature_profile_hint:
+        Nie należy zmieniać we własnym zakresie. Przeznaczone dla ekranów
+        wyświetlających wyblakłe obrazy.
       tidbyt_credentials: Poświadczenia Tidbyt
-      tidbyt_credentials_hint: Wprowadź poświadczenia API swojego urządzenia Tidbyt. Znajdziesz je w aplikacji Tidbyt w menu Settings → Developer → Get API Key
-      tidbyt_credentials_invalid: Niepoprawne poświadczenia Tidbyt API. Sprawdź ich poprawność i spróbuj ponownie.
+      tidbyt_credentials_hint:
+        Wprowadź poświadczenia API swojego urządzenia Tidbyt. Znajdziesz je w
+        aplikacji Tidbyt w menu Settings → Developer → Get API Key
+      tidbyt_credentials_invalid:
+        Niepoprawne poświadczenia Tidbyt API. Sprawdź ich poprawność i spróbuj
+        ponownie.
       tidbyt_device_id: ID urządzenia
       tidbyt_device_api_key: Klucz API
       unlink: Odłącz
-      unlink_confirm: Czy na pewno chcesz to zrobić? To usunie wszystkie ustawienia pluginów i elementy playlist. Umożliwi to dołączenie urządzenia do innego konta.
+      unlink_confirm:
+        Czy na pewno chcesz to zrobić? To usunie wszystkie ustawienia pluginów i
+        elementy playlist. Umożliwi to dołączenie urządzenia do innego konta.
       unlink_device: Odłącz urządzenie
-      unlink_device_hint: Odłączenie urządzenia TRMNL od konta sprawia, że można bezpiecznie je sprzedać lub komuś podarować.
+      unlink_device_hint:
+        Odłączenie urządzenia TRMNL od konta sprawia, że można bezpiecznie je
+        sprzedać lub komuś podarować.
       unlink_device_learn_more: Szczegółowe informacje znajdziesz __tutaj__.
       visibility: Widoczność
-      visibility_hint: Przełączenie w tryb udostępniania umożliwi ustawienie urządzenia jako źródła kopii lustrzanej (mirror).
+      visibility_hint:
+        Przełączenie w tryb udostępniania umożliwi ustawienie urządzenia jako
+        źródła kopii lustrzanej (mirror).
       your_device: Twój TRMNL
       upgrade_og:
         title: Aktualizacja do 2-bitowego wyświetlacza dostępna
-        sub_title: Twoje urządzenie może być zaktualizowane, aby być w stanie wyświetlać 4 odcienie szarości zamiast standardowych 2.
-        warning_1: Rozumiem, że ta aktualizacja jest  <strong>nieodwracalna</strong> i nie da się jej w żaden sposób cofnąć.
-        warning_2: Rozumiem, że ten proces jest <strong>niebezpieczny</strong> i może on uszkodzić moje urządzenie.
+        sub_title:
+          Twoje urządzenie może być zaktualizowane, aby być w stanie wyświetlać
+          4 odcienie szarości zamiast standardowych 2.
+        warning_1:
+          Rozumiem, że ta aktualizacja jest  <strong>nieodwracalna</strong> i
+          nie da się jej w żaden sposób cofnąć.
+        warning_2:
+          Rozumiem, że ten proces jest <strong>niebezpieczny</strong> i może on
+          uszkodzić moje urządzenie.
         cta: Aktualizuj do TRMNL OG (2-bit)
     index:
       title: Urządzenia
@@ -267,7 +353,9 @@ pl:
       add_first_device: Zacznij, dodając swoje pierwsze urządzenie!
     new:
       title: Dodaj nowe urządzenie
-      description: Wprowadź swoje Przyjazne ID, aby przypisać nowe urządzenie do tego konta.
+      description:
+        Wprowadź swoje Przyjazne ID, aby przypisać nowe urządzenie do tego
+        konta.
       add_device: Dodaj nowe urządzenie
     associate:
       error: Błąd przy podłączaniu urządzenia
@@ -313,10 +401,12 @@ pl:
       back_to_plugin_settings: Wróć do ustawień pluginów
       design_system: Skorzystaj z naszego natywnego systemu projektowania
       design_system_docs: Dokumentacja systemu projektowania
-      dirty_confirm: Masz niezapisane zmiany. Czy na pewno chcesz opuścić tę stronę?
+      dirty_confirm:
+        Masz niezapisane zmiany. Czy na pewno chcesz opuścić tę stronę?
       edit_markup: Edytuj kod szablonu
-      edit_markup_for_plugin: 'Edytuj kod szablonu: %{plugin_setting_name}'
-      edit_markup_please_save_first: Zapisz zmiany przed rozpoczęciem edycji kodu szablonu
+      edit_markup_for_plugin: "Edytuj kod szablonu: %{plugin_setting_name}"
+      edit_markup_please_save_first:
+        Zapisz zmiany przed rozpoczęciem edycji kodu szablonu
       edit_markup_without_preview: Edytuj kod szablonu (bez podglądu)
       error_rendering_markup: Błąd podczas renderowania kodu szablonu
       fix_indentation: Popraw wcięcia
@@ -328,13 +418,16 @@ pl:
       quickstart_example_applied: Zastosowano!
       quickstart_use_this_example: Użyj tego przykładu
       revert: Cofnij
-      revert_confirm: Na pewno chcesz cofnąć? Wszystkie niezapisane zmiany zostaną utracone.
+      revert_confirm:
+        Na pewno chcesz cofnąć? Wszystkie niezapisane zmiany zostaną utracone.
       save_changes: Zapisz zmiany (⌘﹢S / Ctrl + S)
       separate_preview: Podgląd wyświetla się w osobnym oknie
     merge_variables:
       your_variables: Twoje zmienne
     no_merge_variables:
-      force_refresh: Jeśli zmienne nie są wykrywane po dodaniu, spróbuj użyć opcji __wymuś aktualizację__.
+      force_refresh:
+        Jeśli zmienne nie są wykrywane po dodaniu, spróbuj użyć opcji __wymuś
+        aktualizację__.
       no_variables_detected: Nie wykryto żadnych zmiennych.
   mfa:
     disable_otp:
@@ -352,44 +445,62 @@ pl:
     verify_otp:
       verify: Zweryfikuj
       reset: Resetuj 2FA
-      reset_instructions: Naciśnij przycisk na pleckach Twojego TRMNL, aby wygenerować kod resetowania
+      reset_instructions:
+        Naciśnij przycisk na pleckach Twojego TRMNL, aby wygenerować kod
+        resetowania
       success: Uwierzytelnianie powiodło się
       error: Nieprawidłowe hasło jednorazowe (OTP)
   playlist_items:
     index:
       title: Playlista
-      tagline: 'Wybierz, co ma się wyświetlać na:'
+      tagline: "Wybierz, co ma się wyświetlać na:"
       add_a_group: Dodaj grupę
       add_a_plugin: Dodaj plugin
       add_first_device_cta: Zacznij od __dodania__ Twojego pierwszego TRMNL!
       add_to_playlist: Dodaj do playlisty
-      create_first_playlist_cta: Stwórz playlistę po __dodaniu__ swojego pierwszego pluginu!
+      create_first_playlist_cta:
+        Stwórz playlistę po __dodaniu__ swojego pierwszego pluginu!
       custom: Niestandardowe
       device_default: Domyślne dla urządzenia
       display_period_from: Wyświetlaj od
       display_period_to: do
-      display_period_validation: Godzina startu nie może być późniejsza niż godzina zakończenia. Utwórz kolejną grupę, aby objąć godziny nocne.
+      display_period_validation:
+        Godzina startu nie może być późniejsza niż godzina zakończenia. Utwórz
+        kolejną grupę, aby objąć godziny nocne.
       every: Każdy
       never_skip: Nigdy nie pomijaj żadnych ekranów
       smart_playlist: Inteligentna playlista
-      smart_playlist_hint: Automatycznie pomiń ekrany, na których treści się nie zmieniły przez dłuższy czas.
+      smart_playlist_hint:
+        Automatycznie pomiń ekrany, na których treści się nie zmieniły przez
+        dłuższy czas.
       skip_after:
         one: Pomiń nieaktualne ekrany po 1 dniu
         other: Pomiń nieaktualne ekrany po %{count} dniach
     playlist_item:
       adjust_schedule: Dostosuj harmonogram
-      delete: Czy na pewno chcesz usunąć ten element? Plugin pozostanie połączony, ale nie będzie wyświetlany na Twoim urządzeniu.
+      delete:
+        Czy na pewno chcesz usunąć ten element? Plugin pozostanie połączony, ale
+        nie będzie wyświetlany na Twoim urządzeniu.
       displayed_now: Wyświetlane w tej chwili
       not_displayed_yet: Jeszcze niewyświetlone
       remove_from_playlist: Usuń z playlisty
       hide_playlist: Ukryj ten element
       show_playlist: Pokaż ten element
       refresh_rate_disabled:
-        default: Częstotliwość odświeżania tego pluginu nie może być skonfigurowana.
-        external: Ten plugin pobiera dane na bieżąco, więc częstotliwość odświeżania nie ma tu zastosowania.
-        global: Ten plugin jest odświeżany w ramach całej platformy w z góry ustalonym harmonogramie.
-        mashup: Mashup będzie odświeżany tak często, jak najczęściej odświeżany plugin.
-        readonly: Ten plugin ma stałą częstotliwość odświeżania i nie może być ona zmieniona.
+        default:
+          Częstotliwość odświeżania tego pluginu nie może być skonfigurowana.
+        external:
+          Ten plugin pobiera dane na bieżąco, więc częstotliwość odświeżania nie
+          ma tu zastosowania.
+        global:
+          Ten plugin jest odświeżany w ramach całej platformy w z góry ustalonym
+          harmonogramie.
+        mashup:
+          Mashup będzie odświeżany tak często, jak najczęściej odświeżany
+          plugin.
+        readonly:
+          Ten plugin ma stałą częstotliwość odświeżania i nie może być ona
+          zmieniona.
     create:
       error: Aktualizacja playlisty nie powiodła się
       success: Playlista zaktualizowana
@@ -413,7 +524,9 @@ pl:
       available: Dostępne
       connected: Połączone
       recipes: Receptury
-      recipes_hint: Prywatne pluginy stworzone przez społeczność, które mogą być zainstalowane jednym kliknięciem. __Więcej informacji__.
+      recipes_hint:
+        Prywatne pluginy stworzone przez społeczność, które mogą być
+        zainstalowane jednym kliknięciem. __Więcej informacji__.
     search:
       placeholder: Szukaj pluginów
     my:
@@ -423,7 +536,9 @@ pl:
       card:
         connections: połączenia
         install: Instaluj
-        review_are_you_sure: Na pewno? Zespół TRMNL przetestuje plugin i w razie potrzeby skontaktuje się z Tobą przez e-mail.
+        review_are_you_sure:
+          Na pewno? Zespół TRMNL przetestuje plugin i w razie potrzeby
+          skontaktuje się z Tobą przez e-mail.
         submit_for_review: Prześlij do weryfikacji
     new:
       title: Stwórz nowy plugin
@@ -432,19 +547,24 @@ pl:
       category: Kategoria
       category_hint: Przytrzymaj cmd lub ctrl, aby wybrać maksymalnie 3
       refresh_every: Obsługiwany interwał aktualizacji
-      refresh_every_hint: Najkrótszy interwał aktualizacji, jaki jest wspierany przez Twój plugin.
+      refresh_every_hint:
+        Najkrótszy interwał aktualizacji, jaki jest wspierany przez Twój plugin.
       description: Opis
       description_hint: Maksymalnie 50 znaków
       icon: Ikona
       icon_hint: Rekomendowane 512x512 pikseli
       installation_url: Adres URL - instalacja
-      installation_url_hint: Informacje na temat procesu instalacji znajdziesz __tutaj__.
-      installation_success_webhook_url: Adres URL Webhooka po pomyślnej instalacji
+      installation_url_hint:
+        Informacje na temat procesu instalacji znajdziesz __tutaj__.
+      installation_success_webhook_url:
+        Adres URL Webhooka po pomyślnej instalacji
       knowledge_base_url: Adres URL - baza wiedzy
       management_url: Adres URL - zarządzanie pluginem
-      management_url_hint: Informacje na temat sposobu zarządzania znajdziesz __tutaj__.
+      management_url_hint:
+        Informacje na temat sposobu zarządzania znajdziesz __tutaj__.
       markup_url: Adres URL szablonu pluginu
-      markup_url_hint: Informacje na temat procesu generowania ekranów znajdziesz __tutaj__.
+      markup_url_hint:
+        Informacje na temat procesu generowania ekranów znajdziesz __tutaj__.
       no_screen_padding: Bez paddingu ekranu
       no_screen_padding_hint: Usuwa skrajny padding w trybie pełnoekranowym.
       uninstallation_webhook_url: Adres URL Webhooka po pomyślnej dezinstalacji
@@ -467,14 +587,18 @@ pl:
     active: Aktywny
     copy_are_you_sure: Czy na pewno chcesz skopiować to ustawienie?
     delete_are_you_sure: Czy na pewno chcesz usunąć to ustawienie?
-    delete: To całkowicie usunie ustawienia pluginu. Jeśli nie chcesz, by plugin był wyświetlany na urządzeniu, po prostu usuń go z playlisty.
+    delete:
+      To całkowicie usunie ustawienia pluginu. Jeśli nie chcesz, by plugin był
+      wyświetlany na urządzeniu, po prostu usuń go z playlisty.
     inactive: Nieaktywny
     no_plugin_settings_found: Nie znaleziono ustawień pluginu.
     not_supported: Niewspierany na tym urządzeniu
-    refreshing_now_please_wait: Odświeżanie w toku, przeładuj tę stronę za kilka sekund.
+    refreshing_now_please_wait:
+      Odświeżanie w toku, przeładuj tę stronę za kilka sekund.
     reset_credentials: Pomyślnie zresetowano konto %{plugin_name}
     form:
-      active_hint: Pokazuje lub ukrywa instancję tego pluginu na Twoim urządzeniu
+      active_hint:
+        Pokazuje lub ukrywa instancję tego pluginu na Twoim urządzeniu
       advanced_settings: Zaawansowane
       back_to_playlist: Back to Playlist
       back_to_plugin: Wróć do %{plugin}
@@ -482,30 +606,44 @@ pl:
       connect_with: Połącz z %{plugin}
       debug_logs: Logi debugowania
       debug_logs_click_here: Kliknij tutaj
-      debug_logs_click_here_hint: aby włączyć logi debugowania dla tej instancji pluginu.
+      debug_logs_click_here_hint:
+        aby włączyć logi debugowania dla tej instancji pluginu.
       debug_logs_enabled: Logi debugowania włączone przez %{hours} godzin.
       debug_logs_enabled_link: Przejrzyj logi
       disconnect_account: Odłącz konto
       manage_plugin: Konfiguruj %{plugin}
       force_refresh: Wymuś odświeżenie
-      force_refresh_hint: Ta funkcjonalność jest przeznaczona na potrzeby testów. Prosimy, by jej nie nadużywać.
+      force_refresh_hint:
+        Ta funkcjonalność jest przeznaczona na potrzeby testów. Prosimy, by jej
+        nie nadużywać.
       force_refresh_click_here: Kliknij tutaj
       force_refresh_click_here_hint: aby natychmiast wygenerować nowy ekran
-      force_refresh_not_possible: Nie można wymusić odświeżenia tego pluginu, ponieważ serwer TRMNL nie wspiera przetwarzania obrazów. __Tutaj__ dowiesz się, jak przetestować swoją instancję.
+      force_refresh_not_possible:
+        Nie można wymusić odświeżenia tego pluginu, ponieważ serwer TRMNL nie
+        wspiera przetwarzania obrazów. __Tutaj__ dowiesz się, jak przetestować
+        swoją instancję.
       learn_more: Dowiedz się więcej o tym pluginie z naszej bazy wiedzy
       learn_more_fork: Ten plugin jest forkiem Receptury.
       learn_more_fork_original: Zobacz oryginał
       learn_more_native_long: To jest natywny plugin, wspierany przez TRMNL.
       learn_more_native_short: Ten plugin jest wspierany przez TRMNL.
-      learn_more_recipe_author: Potrzebujesz pomocy? Skontaktuj się z %{recipe_author} na Discordzie.
-      learn_more_recipe_long: Ten plugin jest Recepturą społecznościową i nie jest utrzymywany przez TRMNL.
-      learn_more_recipe_short: 'Uwaga: ten plugin jest Recepturą.'
-      learn_more_third_party_long: Wtyczka została stworzona przez osoby trzecie i nie jest wspierana przez TRMNL.
-      learn_more_third_party_short: 'Uwaga: wtyczka stworzona przez osoby trzecie.'
+      learn_more_recipe_author:
+        Potrzebujesz pomocy? Skontaktuj się z %{recipe_author} na Discordzie.
+      learn_more_recipe_long:
+        Ten plugin jest Recepturą społecznościową i nie jest utrzymywany przez
+        TRMNL.
+      learn_more_recipe_short: "Uwaga: ten plugin jest Recepturą."
+      learn_more_third_party_long:
+        Wtyczka została stworzona przez osoby trzecie i nie jest wspierana przez
+        TRMNL.
+      learn_more_third_party_short:
+        "Uwaga: wtyczka stworzona przez osoby trzecie."
       linked_account: Konto połączone
       linked_account_success: Pomyślnie połączono z %{plugin_name}
       link_oauth: Połącz konto
-      link_oauth_hint: Przed przejściem dalej, należy skorzystać z bezpiecznej autoryzacji zapewnionej przez %{plugin}
+      link_oauth_hint:
+        Przed przejściem dalej, należy skorzystać z bezpiecznej autoryzacji
+        zapewnionej przez %{plugin}
       mirrored: Mirrored
       multiple_instances_hint: Ten plugin obsługuje wieloinstancyjność.
       name: Nazwa
@@ -514,16 +652,24 @@ pl:
       parse_save_first: Analizuj (Najpierw zapisz plugin)
       parsed: Przeanalizowano
       plugin_uuid: UUID pluginu
-      plugin_uuid_hint: Użyj tego identyfikatora do wysyłania zapytań do interfejsu API webhook.
+      plugin_uuid_hint:
+        Użyj tego identyfikatora do wysyłania zapytań do interfejsu API webhook.
       preview: Podgląd - Twoje urządzenie będzie wyświetlało aktualne dane
       recipe_cta_heading_published: Ten plugin jest Recepturą
       recipe_cta_heading_unlisted: Ten plugin nie został opublikowany
       recipe_cta_heading_in_review: Receptura w trakcie testów
       recipe_cta_heading_not_published: Opublikować jako Recepturę?
-      recipe_cta_body_published: Zmiany będą miały wpływ na obecne i przyszłe instalacje/forki.
-      recipe_cta_body_in_review: Plugin został zgłoszony do przetestowania przez nasz zespół. Prosimy o cierpliwość.
-      recipe_cta_body_not_published: Opublikuj ten plugin, aby inni mogli go zainstalować. __Dowiedz się więcej__.
-      recipe_cta_confirm: Na pewno? Zespół TRMNL przetestuje plugin i odezwie się w ciągu kilku dni. Możesz nadal nanosić zmiany.
+      recipe_cta_body_published:
+        Zmiany będą miały wpływ na obecne i przyszłe instalacje/forki.
+      recipe_cta_body_in_review:
+        Plugin został zgłoszony do przetestowania przez nasz zespół. Prosimy o
+        cierpliwość.
+      recipe_cta_body_not_published:
+        Opublikuj ten plugin, aby inni mogli go zainstalować. __Dowiedz się
+        więcej__.
+      recipe_cta_confirm:
+        Na pewno? Zespół TRMNL przetestuje plugin i odezwie się w ciągu kilku
+        dni. Możesz nadal nanosić zmiany.
       recipe_mirrored: This screen is mirrored from the recipe.
       recipe_visibility_title: Wybierz sposób publikacji
       recipe_visibility_edit_title: Edytuj zgłoszenie
@@ -532,20 +678,31 @@ pl:
       recipe_visibility_private: Prywatny
       recipe_visibility_private_hint: Blokuje instalacje przez osoby trzecie.
       recipe_visibility_unlisted: Ukryty
-      recipe_visibility_unlisted_hint: Tylko osoby posiadające link mogą zainstalować.
+      recipe_visibility_unlisted_hint:
+        Tylko osoby posiadające link mogą zainstalować.
       refresh_rate: Częstotliwość odświeżania
-      refresh_rate_hint: Określ, jak często ta instancja pluginu ma pobierać świeże dane.
-      refresh_rate_not_configurable: Odświeżanie %{refresh_rate} (niekonfigurowalne)
+      refresh_rate_hint:
+        Określ, jak często ta instancja pluginu ma pobierać świeże dane.
+      refresh_rate_not_configurable:
+        Odświeżanie %{refresh_rate} (niekonfigurowalne)
       refreshed: Odświeżony
       remove_plugin: Usuń plugin
       remove_plugin_hint: Usunięcie pluginu usunie go również z Twojej playlisty
       synced: Zsynchronizowany
       refresh_paused: Odświeżanie wstrzymane
-      refresh_paused_hint: Automatyczne odświeżanie jest wstrzymane. Dodaj do playlisty, aby włączyć je z powrotem.
-      refresh_paused_hidden_hint: Automatyczne odświeżanie jest wstrzymane, bo plugin został ukryty na playliście. Synchronizacja danych jest aktywna.
+      refresh_paused_hint:
+        Automatyczne odświeżanie jest wstrzymane. Dodaj do playlisty, aby
+        włączyć je z powrotem.
+      refresh_paused_hidden_hint:
+        Automatyczne odświeżanie jest wstrzymane, bo plugin został ukryty na
+        playliście. Synchronizacja danych jest aktywna.
       refresh_paused_mashup: Odświeżanie szablonów
-      refresh_paused_mashup_hint: Automatyczne odświeżanie wstrzymane w trybie pełnoekranowym. Szablony się odświeżają.
-      refresh_stopped: Automatyczne odświeżanie wstrzymane. Należy naprawić błędy w pluginie, nim będzie można kontynuować.
+      refresh_paused_mashup_hint:
+        Automatyczne odświeżanie wstrzymane w trybie pełnoekranowym. Szablony
+        się odświeżają.
+      refresh_stopped:
+        Automatyczne odświeżanie wstrzymane. Należy naprawić błędy w pluginie,
+        nim będzie można kontynuować.
       view_recipe: View Recipe
       visit_docs: Przejrzyj dokumentację
     import:
@@ -583,9 +740,11 @@ pl:
       copy_prompt: Kopiuj harmonogram z…
   upgrade:
     index:
-      title: 'Aktualizowanie urządzenia:'
+      title: "Aktualizowanie urządzenia:"
       tagline: Odblokuj niestandardowe pluginy i __inne__.
       pay: Zapłać
-      error: Urządzenie %{device_name} zostało już zaktualizowane, wybierz inne urządzenie
+      error:
+        Urządzenie %{device_name} zostało już zaktualizowane, wybierz inne
+        urządzenie
     confirm:
       success: Edycja deweloperska została włączona

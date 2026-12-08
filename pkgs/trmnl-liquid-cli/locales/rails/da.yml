@@ -3,63 +3,63 @@ da:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Godkendelse gik galt: %{errors}'
+        record_invalid: "Godkendelse gik galt: %{errors}"
         restrict_dependent_destroy:
           has_one: Kunne ikke slette posten fordi en afhængig %{record} findes
           has_many: Kunne ikke slette posten fordi afhængige %{record} findes
   date:
     abbr_day_names:
-    - søn
-    - man
-    - tir
-    - ons
-    - tor
-    - fre
-    - lør
+      - søn
+      - man
+      - tir
+      - ons
+      - tor
+      - fre
+      - lør
     abbr_month_names:
-    -
-    - jan
-    - feb
-    - mar
-    - apr
-    - maj
-    - jun
-    - jul
-    - aug
-    - sep
-    - okt
-    - nov
-    - dec
+      -
+      - jan
+      - feb
+      - mar
+      - apr
+      - maj
+      - jun
+      - jul
+      - aug
+      - sep
+      - okt
+      - nov
+      - dec
     day_names:
-    - søndag
-    - mandag
-    - tirsdag
-    - onsdag
-    - torsdag
-    - fredag
-    - lørdag
+      - søndag
+      - mandag
+      - tirsdag
+      - onsdag
+      - torsdag
+      - fredag
+      - lørdag
     formats:
       default: "%d.%m.%Y"
       long: "%e. %B %Y"
       short: "%e. %b %Y"
     month_names:
-    -
-    - januar
-    - februar
-    - marts
-    - april
-    - maj
-    - juni
-    - juli
-    - august
-    - september
-    - oktober
-    - november
-    - december
+      -
+      - januar
+      - februar
+      - marts
+      - april
+      - maj
+      - juni
+      - juli
+      - august
+      - september
+      - oktober
+      - november
+      - december
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -122,7 +122,7 @@ da:
       invalid: er ikke gyldig
       less_than: skal være mindre end %{count}
       less_than_or_equal_to: skal være mindre end eller lig med %{count}
-      model_invalid: 'Godkendelse gik galt: %{errors}'
+      model_invalid: "Godkendelse gik galt: %{errors}"
       not_a_number: er ikke et tal
       not_an_integer: er ikke et heltal
       odd: skal være et ulige tal
@@ -140,7 +140,7 @@ da:
         one: har forkert længde (skulle være %{count} tegn)
         other: har forkert længde (skulle være %{count} tegn)
     template:
-      body: 'Der var problemer med følgende felter:'
+      body: "Der var problemer med følgende felter:"
       header:
         one: En fejl forhindrede %{model} i at blive gemt
         other: "%{count} fejl forhindrede %{model} i at blive gemt"
@@ -184,9 +184,9 @@ da:
           trillion:
             one: billion
             other: billioner
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -203,11 +203,11 @@ da:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n %"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " og "

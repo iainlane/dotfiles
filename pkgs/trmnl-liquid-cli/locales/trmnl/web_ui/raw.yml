@@ -335,7 +335,8 @@ raw:
       your_variables: markups.merge_variables.your_variables
     no_merge_variables:
       force_refresh: markups.no_merge_variables.force_refresh
-      no_variables_detected: markups.no_merge_variables.no_variables_detected __force refresh__.
+      no_variables_detected:
+        markups.no_merge_variables.no_variables_detected __force refresh__.
   mfa:
     disable_otp:
       success: mfa.disable_otp.success

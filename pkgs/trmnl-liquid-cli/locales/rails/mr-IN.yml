@@ -3,63 +3,63 @@ mr-IN:
   activerecord:
     errors:
       messages:
-        record_invalid: 'प्रमाणीकरण अयशस्वी: %{errors}'
+        record_invalid: "प्रमाणीकरण अयशस्वी: %{errors}"
         restrict_dependent_destroy:
           has_one: अवलंबून %{record} अस्तित्वात असल्याने रेकॉर्ड हटवू शकत नाही
           has_many: अवलंबून %{record} अस्तित्वात असल्याने रेकॉर्ड हटवू शकत नाही
   date:
     abbr_day_names:
-    - सोम
-    - मंगळ
-    - बुध
-    - गुरु
-    - शुक्र
-    - शनि
-    - रवि
+      - सोम
+      - मंगळ
+      - बुध
+      - गुरु
+      - शुक्र
+      - शनि
+      - रवि
     abbr_month_names:
-    -
-    - जाने
-    - फेब्रु
-    - मार्च
-    - एप्रि
-    - मे
-    - जून
-    - जुलै
-    - ऑग
-    - सेप्टें
-    - ऑक्टोबर
-    - नोव्हें
-    - डिसे
+      -
+      - जाने
+      - फेब्रु
+      - मार्च
+      - एप्रि
+      - मे
+      - जून
+      - जुलै
+      - ऑग
+      - सेप्टें
+      - ऑक्टोबर
+      - नोव्हें
+      - डिसे
     day_names:
-    - सोमवार
-    - मंगळवार
-    - बुधवार
-    - गुरुवार
-    - शुक्रवार
-    - शनिवार
-    - रविवार
+      - सोमवार
+      - मंगळवार
+      - बुधवार
+      - गुरुवार
+      - शुक्रवार
+      - शनिवार
+      - रविवार
     formats:
       default: "%d-%m-%Y"
       long: "%d %B %Y"
       short: "%d %b"
     month_names:
-    -
-    - जानेवारी
-    - फेब्रुवारी
-    - मार्च
-    - एप्रिल
-    - मे
-    - जून
-    - जुलै
-    - ऑगस्ट
-    - सप्टेंबर
-    - ऑक्टोबर
-    - नोव्हेंबर
-    - डिसेंबर
+      -
+      - जानेवारी
+      - फेब्रुवारी
+      - मार्च
+      - एप्रिल
+      - मे
+      - जून
+      - जुलै
+      - ऑगस्ट
+      - सप्टेंबर
+      - ऑक्टोबर
+      - नोव्हेंबर
+      - डिसेंबर
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -135,7 +135,7 @@ mr-IN:
         one: लांबी चुक आहे (एक वर्ण असणे आवश्यक आहे)
         other: लांबी चुक आहे (%{count} वर्ण असणे आवश्यक आहे)
     template:
-      body: 'खालील फील्ड सह समस्या होते:'
+      body: "खालील फील्ड सह समस्या होते:"
       header:
         one: एक चूक ह्या %{model} ला जतन करण्यापासून प्रतिबंधित करत आहे
         other: "%{count} चुका ह्या %{model} ला जतन करण्यापासून प्रतिबंधित करत आहे"
@@ -171,9 +171,9 @@ mr-IN:
           quadrillion: एकावर १५ शून्य इतकी संख्या
           thousand: हजार
           trillion: एकावर १२ शून्ये इतकी संख्या
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -189,10 +189,10 @@ mr-IN:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", आणि "

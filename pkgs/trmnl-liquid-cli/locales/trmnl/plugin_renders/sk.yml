@@ -64,11 +64,17 @@ sk:
       add_module_hint: Add the optional %{module} module to see this data
       range_24h: 24h Range
       errors:
-        missing_access_token: Missing access token. Please reconnect your Netatmo account.
-        no_station_selected: No weather station selected. Please choose a station in settings.
-        connection_failed: Unable to connect to Netatmo station. Please check your internet connection.
-        data_retrieval_failed: Unable to retrieve weather data. Please try again later.
-        session_expired: Session expired. Please reconnect your Netatmo account in settings.
+        missing_access_token:
+          Missing access token. Please reconnect your Netatmo account.
+        no_station_selected:
+          No weather station selected. Please choose a station in settings.
+        connection_failed:
+          Unable to connect to Netatmo station. Please check your internet
+          connection.
+        data_retrieval_failed:
+          Unable to retrieve weather data. Please try again later.
+        session_expired:
+          Session expired. Please reconnect your Netatmo account in settings.
     parcel:
       delivery_by: Doručenie do
       empty: Žiadne zásielky
@@ -134,147 +140,147 @@ sk:
           very_high: Veľmi vysoký
           extreme: Extrémny
         conditions:
-        - code: 1000
-          day: Jasno
-          night: Jasná obloha
-        - code: 1003
-          day: Polooblačno
-          night: Polooblačno
-        - code: 1006
-          day: Oblačno
-          night: Oblačno
-        - code: 1009
-          day: Zatiahnuté
-          night: Zatiahnuté
-        - code: 1030
-          day: Hmla
-          night: Hmla
-        - code: 1063
-          day: Slabý dážď
-          night: Slabý dážď
-        - code: 1066
-          day: Slabé sneženie
-          night: Slabé sneženie
-        - code: 1069
-          day: Dážď so snehom
-          night: Dážď so snehom
-        - code: 1072
-          day: Mrznúce mrholenie
-          night: Mrznúce mrholenie
-        - code: 1087
-          day: Búrka
-          night: Búrka
-        - code: 1114
-          day: Vietor so snehom
-          night: Vietor so snehom
-        - code: 1117
-          day: Snehová búrka
-          night: Snehová búrka
-        - code: 1135
-          day: Hmla
-          night: Hmla
-        - code: 1147
-          day: Mrznúca hmla
-          night: Mrznúca hmla
-        - code: 1150
-          day: Slabé mrholenie
-          night: Slabé mrholenie
-        - code: 1153
-          day: Mrholenie
-          night: Mrholenie
-        - code: 1168
-          day: Mrznúce mrholenie
-          night: Mrznúce mrholenie
-        - code: 1171
-          day: Silný mráz
-          night: Silný mráz
-        - code: 1180
-          day: Slabý dážď
-          night: Slabý dážď
-        - code: 1183
-          day: Slabý dážď
-          night: Slabý dážď
-        - code: 1186
-          day: Mierny dážď
-          night: Mierny dážď
-        - code: 1189
-          day: Mierny dážď
-          night: Mierny dážď
-        - code: 1192
-          day: Silný dážď
-          night: Silný dážď
-        - code: 1195
-          day: Silný dážď
-          night: Silný dážď
-        - code: 1198
-          day: Slabý mráz
-          night: Slabý mráz
-        - code: 1201
-          day: Silný mráz
-          night: Silný mráz
-        - code: 1204
-          day: Slabý dážď so snehom
-          night: Slabý dážď so snehom
-        - code: 1207
-          day: Silný dážď so snehom
-          night: Silný dážď so snehom
-        - code: 1210
-          day: Slabé sneženie
-          night: Slabé sneženie
-        - code: 1213
-          day: Slabé sneženie
-          night: Slabé sneženie
-        - code: 1216
-          day: Mierne sneženie
-          night: Mierne sneženie
-        - code: 1219
-          day: Mierne sneženie
-          night: Mierne sneženie
-        - code: 1222
-          day: Silné sneženie
-          night: Silné sneženie
-        - code: 1225
-          day: Silné sneženie
-          night: Silné sneženie
-        - code: 1237
-          day: Ľadové krúpy
-          night: Ľadové krúpy
-        - code: 1240
-          day: Slabý dážď
-          night: Slabý dážď
-        - code: 1243
-          day: Silný dážď
-          night: Silný dážď
-        - code: 1246
-          day: Prívalový dážď
-          night: Prívalový dážď
-        - code: 1249
-          day: Slabý dážď so snehom
-          night: Slabý dážď so snehom
-        - code: 1252
-          day: Silný dážď so snehom
-          night: Silný dážď so snehom
-        - code: 1255
-          day: Slabé sneženie
-          night: Slabé sneženie
-        - code: 1258
-          day: Silné sneženie
-          night: Silné sneženie
-        - code: 1261
-          day: Slabá poľadovica
-          night: Slabá poľadovica
-        - code: 1264
-          day: Silná poľadovica
-          night: Silná poľadovica
-        - code: 1273
-          day: Búrka s dažďom
-          night: Búrka s dažďom
-        - code: 1276
-          day: Búrka s dažďom
-          night: Búrka s dažďom
-        - code: 1279
-          day: Búrka so snehom
-          night: Búrka so snehom
-        - code: 1282
-          day: Búrka so snehom
-          night: Búrka so snehom
+          - code: 1000
+            day: Jasno
+            night: Jasná obloha
+          - code: 1003
+            day: Polooblačno
+            night: Polooblačno
+          - code: 1006
+            day: Oblačno
+            night: Oblačno
+          - code: 1009
+            day: Zatiahnuté
+            night: Zatiahnuté
+          - code: 1030
+            day: Hmla
+            night: Hmla
+          - code: 1063
+            day: Slabý dážď
+            night: Slabý dážď
+          - code: 1066
+            day: Slabé sneženie
+            night: Slabé sneženie
+          - code: 1069
+            day: Dážď so snehom
+            night: Dážď so snehom
+          - code: 1072
+            day: Mrznúce mrholenie
+            night: Mrznúce mrholenie
+          - code: 1087
+            day: Búrka
+            night: Búrka
+          - code: 1114
+            day: Vietor so snehom
+            night: Vietor so snehom
+          - code: 1117
+            day: Snehová búrka
+            night: Snehová búrka
+          - code: 1135
+            day: Hmla
+            night: Hmla
+          - code: 1147
+            day: Mrznúca hmla
+            night: Mrznúca hmla
+          - code: 1150
+            day: Slabé mrholenie
+            night: Slabé mrholenie
+          - code: 1153
+            day: Mrholenie
+            night: Mrholenie
+          - code: 1168
+            day: Mrznúce mrholenie
+            night: Mrznúce mrholenie
+          - code: 1171
+            day: Silný mráz
+            night: Silný mráz
+          - code: 1180
+            day: Slabý dážď
+            night: Slabý dážď
+          - code: 1183
+            day: Slabý dážď
+            night: Slabý dážď
+          - code: 1186
+            day: Mierny dážď
+            night: Mierny dážď
+          - code: 1189
+            day: Mierny dážď
+            night: Mierny dážď
+          - code: 1192
+            day: Silný dážď
+            night: Silný dážď
+          - code: 1195
+            day: Silný dážď
+            night: Silný dážď
+          - code: 1198
+            day: Slabý mráz
+            night: Slabý mráz
+          - code: 1201
+            day: Silný mráz
+            night: Silný mráz
+          - code: 1204
+            day: Slabý dážď so snehom
+            night: Slabý dážď so snehom
+          - code: 1207
+            day: Silný dážď so snehom
+            night: Silný dážď so snehom
+          - code: 1210
+            day: Slabé sneženie
+            night: Slabé sneženie
+          - code: 1213
+            day: Slabé sneženie
+            night: Slabé sneženie
+          - code: 1216
+            day: Mierne sneženie
+            night: Mierne sneženie
+          - code: 1219
+            day: Mierne sneženie
+            night: Mierne sneženie
+          - code: 1222
+            day: Silné sneženie
+            night: Silné sneženie
+          - code: 1225
+            day: Silné sneženie
+            night: Silné sneženie
+          - code: 1237
+            day: Ľadové krúpy
+            night: Ľadové krúpy
+          - code: 1240
+            day: Slabý dážď
+            night: Slabý dážď
+          - code: 1243
+            day: Silný dážď
+            night: Silný dážď
+          - code: 1246
+            day: Prívalový dážď
+            night: Prívalový dážď
+          - code: 1249
+            day: Slabý dážď so snehom
+            night: Slabý dážď so snehom
+          - code: 1252
+            day: Silný dážď so snehom
+            night: Silný dážď so snehom
+          - code: 1255
+            day: Slabé sneženie
+            night: Slabé sneženie
+          - code: 1258
+            day: Silné sneženie
+            night: Silné sneženie
+          - code: 1261
+            day: Slabá poľadovica
+            night: Slabá poľadovica
+          - code: 1264
+            day: Silná poľadovica
+            night: Silná poľadovica
+          - code: 1273
+            day: Búrka s dažďom
+            night: Búrka s dažďom
+          - code: 1276
+            day: Búrka s dažďom
+            night: Búrka s dažďom
+          - code: 1279
+            day: Búrka so snehom
+            night: Búrka so snehom
+          - code: 1282
+            day: Búrka so snehom
+            night: Búrka so snehom

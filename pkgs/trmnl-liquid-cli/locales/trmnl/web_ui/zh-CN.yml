@@ -107,7 +107,8 @@ zh-CN:
       discord_username_hint: 可能会用于支持，在已发布的配方中署名等用途。
       email_address: 邮箱
       refer_and_earn: 返利
-      refer_and_earn_hint: 通过个性化的优惠券赠送 TRMNL 设备。按使用次数付费，按月支付。
+      refer_and_earn_hint:
+        通过个性化的优惠券赠送 TRMNL 设备。按使用次数付费，按月支付。
       refer_and_earn_redemptions: 兑换次数
       refer_and_earn_request_code: 生成兑换码
       device_invoice: 设备发票
@@ -122,14 +123,18 @@ zh-CN:
       disable_2fa: 禁用双重因子认证（2FA）
       disable_2fa_hint: 若需禁用此功能，请在上方提供有效的一次性口令（OTP）及当前密码。
       plus_subscription: TRMNL+ 订阅
-      plus_subscription_trial_until: 您的免费试用将于 %{plus_trial_end_at} 结束。
+      plus_subscription_trial_until:
+        您的免费试用将于 %{plus_trial_end_at} 结束。
       plus_subscription_hint: 享用更快的刷新率和更高的速率限制。__了解更多__。
       plus_subscription_modify: 需要更改支付方法或者取消订阅？
       session: 登录会话
       session_hint: 当前登录的用户名：%{user}
       show_title_bar: 显示标题栏
-      show_title_bar_hint: 关闭的时候, 原生插件（非全局插件）和第三方插件将会更简约。
-      theme_hint: Personalize TRMNL's interface by setting a theme or syncing to your device.
+      show_title_bar_hint:
+        关闭的时候, 原生插件（非全局插件）和第三方插件将会更简约。
+      theme_hint:
+        Personalize TRMNL's interface by setting a theme or syncing to your
+        device.
       time_zone: 时区
       time_zone_hint: 用于自动调整刷新率与设备休眠
       locale: 语言
@@ -197,11 +202,14 @@ zh-CN:
       unknown: Unknown
       never: Never
       display_calibration: Display Calibration
-      display_calibration_hint: Fine-tune rendering for your display. Leave empty to use model defaults.
+      display_calibration_hint:
+        Fine-tune rendering for your display. Leave empty to use model defaults.
       display_calibration_pixel_ratio: Pixel Ratio
-      display_calibration_pixel_ratio_hint: 'Image zoom level (0.5–3.0). Default:'
+      display_calibration_pixel_ratio_hint:
+        "Image zoom level (0.5–3.0). Default:"
       display_calibration_ui_scale: UI Scale
-      display_calibration_ui_scale_hint: 'Text and element sizes (0.5–2.0). Default:'
+      display_calibration_ui_scale_hint:
+        "Text and element sizes (0.5–2.0). Default:"
       edit_device: 修改设备
       firmware: 固件
       firmware_updates_enabled: 更新已启用
@@ -226,9 +234,13 @@ zh-CN:
       mirror_sync: 同步画面
       ota_enabled: 启用OTA更新
       ota_enabled_hint: 自动安装新固件。禁用以手动更新。
-      ota_byod_not_supported: 自带设备（BYOD）不支持 OTA 固件更新。请直接从 usetrmnl.com/flash 刷入兼容版本。
+      ota_byod_not_supported:
+        自带设备（BYOD）不支持 OTA 固件更新。请直接从 usetrmnl.com/flash
+        刷入兼容版本。
       maximum_compatibility: 启用最大兼容模式
-      maximum_compatibility_hint: 解决由某些电子墨水驱动芯片引发的显示问题。禁用快速刷新功能。需固件版本 1.6.0 及以上。
+      maximum_compatibility_hint:
+        解决由某些电子墨水驱动芯片引发的显示问题。禁用快速刷新功能。需固件版本
+        1.6.0 及以上。
       palette: 调色板
       palette_hint: 选择生成此设备屏幕时使用的颜色集。较大的调色板看起来更好，但较小的调色板在电子墨水屏上绘制速度更快。单个播放列表项可以覆盖此设置。
       sleep_mode: 睡眠模式
@@ -242,7 +254,9 @@ zh-CN:
       temperature_profile: 温度曲线
       temperature_profile_hint: 除非另有指示，否则请勿更改。适用于显示画面褪色情况。
       tidbyt_credentials: Tidbyt 凭据
-      tidbyt_credentials_hint: 从 Tidbyt 应用的「设置」→「开发者」→「获取 API 密钥」中输入您的 Tidbyt 设备的 API 凭据。
+      tidbyt_credentials_hint:
+        从 Tidbyt 应用的「设置」→「开发者」→「获取 API 密钥」中输入您的 Tidbyt
+        设备的 API 凭据。
       tidbyt_credentials_invalid: Tidbyt API 凭据无效。请仔细检查后重试。
       tidbyt_device_id: 设备 ID
       tidbyt_device_api_key: API 密钥
@@ -386,10 +400,13 @@ zh-CN:
       show_playlist: 显示此项
       refresh_rate_disabled:
         default: This plugin's refresh rate cannot be configured.
-        external: This plugin fetches data on the fly, so refresh rate settings don't apply.
+        external:
+          This plugin fetches data on the fly, so refresh rate settings don't
+          apply.
         global: This plugin gets refreshed platform-wide on a fixed schedule.
         mashup: The mashup will refresh as often as its fastest plugin.
-        readonly: This plugin has a fixed refresh rate that cannot be configured.
+        readonly:
+          This plugin has a fixed refresh rate that cannot be configured.
     create:
       error: 创建播放列表错误
       success: 播放列表创建成功
@@ -423,7 +440,8 @@ zh-CN:
       card:
         connections: 连接
         install: 安装
-        review_are_you_sure: 您确定吗？TRMNL 团队将进行测试，如有任何疑问会通过邮件联系您。
+        review_are_you_sure:
+          您确定吗？TRMNL 团队将进行测试，如有任何疑问会通过邮件联系您。
         submit_for_review: 提交审核
     new:
       title: 创建插件
@@ -491,7 +509,9 @@ zh-CN:
       force_refresh_hint: 测试功能，请勿滥用
       force_refresh_click_here: 点击此处
       force_refresh_click_here_hint: 立即刷新插件
-      force_refresh_not_possible: 此插件无法强制刷新，因为 TRMNL 服务器不执行图像处理。__点击此处__了解如何测试您的实例。
+      force_refresh_not_possible:
+        此插件无法强制刷新，因为 TRMNL
+        服务器不执行图像处理。__点击此处__了解如何测试您的实例。
       learn_more: 了解更多
       learn_more_fork: 此插件从配方分支而来。
       learn_more_fork_original: 查看原始版本

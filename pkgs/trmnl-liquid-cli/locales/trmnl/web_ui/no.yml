@@ -1,5 +1,5 @@
 ---
-'no':
+"no":
   locale_name: Norwegian
   about: About
   add: Legg til
@@ -30,7 +30,8 @@
   days: dager
   delete: Slett
   developers: Developers
-  developer_edition_required: Utviklerutgaven kreves for å aktivere denne funksjonen.
+  developer_edition_required:
+    Utviklerutgaven kreves for å aktivere denne funksjonen.
   device_id: Enhets-ID
   device: Enhet
   edit: Innstillinger
@@ -83,7 +84,8 @@
   update: Oppdater
   view: Vis
   collaboration_request: Wanna collaborate?
-  collaboration_request_hint: Partnerships, group sales, special projects, your call.
+  collaboration_request_hint:
+    Partnerships, group sales, special projects, your call.
   collaboration_request_cta: Let's talk
   welcome: Velkommen
   time:
@@ -94,42 +96,64 @@
     index:
       title: Konto
       tagline: Administrer kontoinnstillingene dine
-      api_key_confirm: Are you sure you want to regenerate your API Key? The old key will be invalidated.
-      api_key_hint: See __the docs__ to learn how to configure your local environment.
+      api_key_confirm:
+        Are you sure you want to regenerate your API Key? The old key will be
+        invalidated.
+      api_key_hint:
+        See __the docs__ to learn how to configure your local environment.
       api_key_label: The credential for authenticating local development tools
       api_key_not_generated: "(none yet)"
       api_key_reset: Regenerate
       api_key: API Key
       beta_features: Beta Features
-      beta_features_hint: Try out new stuff here. Options may disappear at any time.
+      beta_features_hint:
+        Try out new stuff here. Options may disappear at any time.
       discord_community: Discord Community
       discord_username: What's your Discord username?
-      discord_username_hint: May be used for support, attribution on published Recipes, etc.
+      discord_username_hint:
+        May be used for support, attribution on published Recipes, etc.
       email_address: E-postadresse
       refer_and_earn: Henvis og tjen
-      refer_and_earn_hint: Gi gaven av TRMNL med en personlig kupong. Tjen per bruk, betalt månedlig.
+      refer_and_earn_hint:
+        Gi gaven av TRMNL med en personlig kupong. Tjen per bruk, betalt
+        månedlig.
       refer_and_earn_redemptions: Innbyttinger
       refer_and_earn_request_code: Be om en kode
       device_invoice: Enhetsfaktura
-      device_invoice_label: Last ned kommersielle dokumenter for regnskapsføreren din eller til PDF-samlingen (merkelig).
-      device_invoice_hint: Finnes på sporingssiden for pakken din eller i e-posten for forsendelsesvarsel.
-      email_address_hint: Brukes for å logge inn på TRMNL og motta systemmeldinger.
-      first_name_hint: Vi bruker navnet ditt for å gjøre TRMNL-grensesnittet mer personlig.
-      last_name_hint: Vi bruker navnet ditt for å gjøre TRMNL-grensesnittet mer personlig.
+      device_invoice_label:
+        Last ned kommersielle dokumenter for regnskapsføreren din eller til
+        PDF-samlingen (merkelig).
+      device_invoice_hint:
+        Finnes på sporingssiden for pakken din eller i e-posten for
+        forsendelsesvarsel.
+      email_address_hint:
+        Brukes for å logge inn på TRMNL og motta systemmeldinger.
+      first_name_hint:
+        Vi bruker navnet ditt for å gjøre TRMNL-grensesnittet mer personlig.
+      last_name_hint:
+        Vi bruker navnet ditt for å gjøre TRMNL-grensesnittet mer personlig.
       password_hint: Brukes for å beskytte TRMNL-kontoen din.
       enable_2fa: Aktiver 2FA?
       enable_2fa_hint: __Klikk her__ for å aktivere OTP.
       disable_2fa: Deaktiver 2FA
-      disable_2fa_hint: Oppgi gyldig OTP og nåværende passord ovenfor for å deaktivere denne funksjonen.
+      disable_2fa_hint:
+        Oppgi gyldig OTP og nåværende passord ovenfor for å deaktivere denne
+        funksjonen.
       plus_subscription: TRMNL+ Subscription
-      plus_subscription_trial_until: You're on a free trial until %{plus_trial_end_at}.
-      plus_subscription_hint: Unlock faster refresh rates and higher rate limits. __Learn more__.
+      plus_subscription_trial_until:
+        You're on a free trial until %{plus_trial_end_at}.
+      plus_subscription_hint:
+        Unlock faster refresh rates and higher rate limits. __Learn more__.
       plus_subscription_modify: Want to update your payment method or cancel?
       session: Økt
       session_hint: Du er logget inn som %{user}
       show_title_bar: Show title bar
-      show_title_bar_hint: If disabled, native (non global) and third party plugins will be more minimal.
-      theme_hint: Personalize TRMNL's interface by setting a theme or syncing to your device.
+      show_title_bar_hint:
+        If disabled, native (non global) and third party plugins will be more
+        minimal.
+      theme_hint:
+        Personalize TRMNL's interface by setting a theme or syncing to your
+        device.
       time_zone: Tidssone
       time_zone_hint: Bestemmer oppdateringsfrekvenser og enhetens hviletid.
       locale: Språk
@@ -175,90 +199,131 @@
   devices:
     edit:
       accepts_beta_firmware: Tidlig utgivelse av fastvare
-      accepts_beta_firmware_hint: Slå på for å få de nyeste fastvareoppdateringene før andre brukere.
+      accepts_beta_firmware_hint:
+        Slå på for å få de nyeste fastvareoppdateringene før andre brukere.
       back_to_devices: Tilbake til enheter
       battery_and_sleep: Battery & Sleep
       battery_consumption: Batteriforbruk
-      battery_consumption_hint: Spar strøm og få lengre batterilevetid ved å aktivere dvalemodus.
+      battery_consumption_hint:
+        Spar strøm og få lengre batterilevetid ved å aktivere dvalemodus.
       battery_learn_more: Learn more about battery charging __here__.
       battery_refresh: Refresh
       developer_perks: Utviklerfordeler
       developer_perks_hint: Valgene nedenfor krever __Utviklertillegget__.
       device_credentials: Enhetslegitimasjon
-      device_credentials_hint: Se hva du kan gjøre med denne legitimasjonen __her__
+      device_credentials_hint:
+        Se hva du kan gjøre med denne legitimasjonen __her__
       device_name: Enhetsnavn
-      device_name_hint: Vi bruker dette for å gjøre TRMNL-grensesnittet mer brukervennlig
+      device_name_hint:
+        Vi bruker dette for å gjøre TRMNL-grensesnittet mer brukervennlig
       device_model: Device Model
       device_model_hint: Your hardware Model
-      device_model_switch_warning: This is a dangerous operation, learn more __here__
+      device_model_switch_warning:
+        This is a dangerous operation, learn more __here__
       device_info: Device Info
       current_firmware: Current firmware
       last_ping: Last ping
       unknown: Unknown
       never: Never
       display_calibration: Display Calibration
-      display_calibration_hint: Fine-tune rendering for your display. Leave empty to use model defaults.
+      display_calibration_hint:
+        Fine-tune rendering for your display. Leave empty to use model defaults.
       display_calibration_pixel_ratio: Pixel Ratio
-      display_calibration_pixel_ratio_hint: 'Image zoom level (0.5–3.0). Default:'
+      display_calibration_pixel_ratio_hint:
+        "Image zoom level (0.5–3.0). Default:"
       display_calibration_ui_scale: UI Scale
-      display_calibration_ui_scale_hint: 'Text and element sizes (0.5–2.0). Default:'
+      display_calibration_ui_scale_hint:
+        "Text and element sizes (0.5–2.0). Default:"
       edit_device: Rediger enhet
       firmware: Firmware
       firmware_updates_enabled: Updates enabled
       firmware_updates_disabled: Updates disabled
       guest_mode: Guest Mode
-      guest_mode_hint: Choose what to display (and for how long) whenever guest mode is enabled.
+      guest_mode_hint:
+        Choose what to display (and for how long) whenever guest mode is
+        enabled.
       guest_mode_item_placeholder: Choose an item
       guest_mode_duration_placeholder: Choose a duration
       identify: Identifiser
       identify_device: Identifiser enhet
-      identify_device_hint: Klikk på knappen nedenfor for å generere en skjerm på denne enheten som hjelper med å identifisere den.
+      identify_device_hint:
+        Klikk på knappen nedenfor for å generere en skjerm på denne enheten som
+        hjelper med å identifisere den.
       logs: Logger
       logs_hint: Feilsøk enheten og plugins med en live feed av rå feillogger.
       low_battery_email_notification: Low Battery Email Notification
-      low_battery_email_notification_hint: Get notified via email when your device battery is running low.
+      low_battery_email_notification_hint:
+        Get notified via email when your device battery is running low.
       mirror: Speil
       mirror_device: Speil en annen enhet
-      mirror_device_hint: Oppgi en (delbar) enhets-ID for å speile dens spilleliste. Din spilleliste vil fortsatt vises.
+      mirror_device_hint:
+        Oppgi en (delbar) enhets-ID for å speile dens spilleliste. Din
+        spilleliste vil fortsatt vises.
       mirror_disabled: Mirroring disabled
       mirror_enabled: Mirroring
       mirror_stop: Disconnect Mirroring
       mirror_sync: Sync Screens
       ota_enabled: OTA-oppdateringer aktivert
-      ota_enabled_hint: Installerer automatisk ny fastvare. Deaktiver for å bruke din egen fastvare.
-      ota_byod_not_supported: OTA is not supported for BYOD devices. Flash a compatible version directly from usetrmnl.com/flash
+      ota_enabled_hint:
+        Installerer automatisk ny fastvare. Deaktiver for å bruke din egen
+        fastvare.
+      ota_byod_not_supported:
+        OTA is not supported for BYOD devices. Flash a compatible version
+        directly from usetrmnl.com/flash
       maximum_compatibility: Enable Maximum Compatibility
-      maximum_compatibility_hint: Resolves display issues caused by certain e-ink driver chips. Disables fast refresh. Firmware 1.6.0+ required.
+      maximum_compatibility_hint:
+        Resolves display issues caused by certain e-ink driver chips. Disables
+        fast refresh. Firmware 1.6.0+ required.
       palette: Color Palette
-      palette_hint: Select the set of colors to use when generating screens for this device. A larger palette looks nicer, but a smaller palette draws faster on e-ink. Individual playlist items can override this setting.
+      palette_hint:
+        Select the set of colors to use when generating screens for this device.
+        A larger palette looks nicer, but a smaller palette draws faster on
+        e-ink. Individual playlist items can override this setting.
       sleep_mode: Dvalemodus
-      sleep_mode_hint: Juster oppdateringsfrekvensen for å optimalisere fokus og batterilevetid.
+      sleep_mode_hint:
+        Juster oppdateringsfrekvensen for å optimalisere fokus og
+        batterilevetid.
       sleep_screen: Dvaleskjerm
       sleep_screen_tooltip: Enable Sleep Mode to use this feature
       sleep_screen_hint: Display a sleep screen during sleep mode hours.
       special_function: Spesiell funksjon
-      special_function_hint: Angi en dobbeltklikk-funksjon for knappen på baksiden av enheten.
+      special_function_hint:
+        Angi en dobbeltklikk-funksjon for knappen på baksiden av enheten.
       special_function_learn_more: Les mer om spesialfunksjoner __her__.
       temperature_profile: Temperature Profile
-      temperature_profile_hint: Don't change unless instructed. For displays with washed out images.
+      temperature_profile_hint:
+        Don't change unless instructed. For displays with washed out images.
       tidbyt_credentials: Tidbyt Credentials
-      tidbyt_credentials_hint: Enter your Tidbyt device's API credentials from the Tidbyt app under Settings → Developer → Get API Key.
-      tidbyt_credentials_invalid: Tidbyt API credentials are invalid. Please double-check and try again.
+      tidbyt_credentials_hint:
+        Enter your Tidbyt device's API credentials from the Tidbyt app under
+        Settings → Developer → Get API Key.
+      tidbyt_credentials_invalid:
+        Tidbyt API credentials are invalid. Please double-check and try again.
       tidbyt_device_id: Device ID
       tidbyt_device_api_key: API Key
       unlink: Koble fra
-      unlink_confirm: Are you sure? This will delete all underlying plugin settings and playlist items, so the device can be added to another account.
+      unlink_confirm:
+        Are you sure? This will delete all underlying plugin settings and
+        playlist items, so the device can be added to another account.
       unlink_device: Koble fra enhet
-      unlink_device_hint: Å koble fra en TRMNL-enhet gjør den trygg å selge videre eller gi bort.
+      unlink_device_hint:
+        Å koble fra en TRMNL-enhet gjør den trygg å selge videre eller gi bort.
       unlink_device_learn_more: Follow the full guide __here__.
       visibility: Synlighet
-      visibility_hint: Gjør TRMNL-enheten din speilbar ved å endre innstillingene nedenfor.
+      visibility_hint:
+        Gjør TRMNL-enheten din speilbar ved å endre innstillingene nedenfor.
       your_device: Din TRMNL
       upgrade_og:
         title: Upgrade to 2-bit Display Available
-        sub_title: Your device can be upgraded to support enhanced grayscale display with 4 color levels instead of 2.
-        warning_1: I understand this upgrade is <strong>irreversible</strong> and cannot be undone.
-        warning_2: I understand this is a <strong>dangerous</strong> action and can brick my device.
+        sub_title:
+          Your device can be upgraded to support enhanced grayscale display with
+          4 color levels instead of 2.
+        warning_1:
+          I understand this upgrade is <strong>irreversible</strong> and cannot
+          be undone.
+        warning_2:
+          I understand this is a <strong>dangerous</strong> action and can brick
+          my device.
         cta: Upgrade to TRMNL OG (2-bit)
     index:
       title: Enheter
@@ -267,7 +332,9 @@
       add_first_device: Start med å legge til din første enhet!
     new:
       title: Legg til en ny enhet
-      description: Skriv inn din enhets-ID for å legge til en ny TRMNL-enhet til kontoen din.
+      description:
+        Skriv inn din enhets-ID for å legge til en ny TRMNL-enhet til kontoen
+        din.
       add_device: Legg til ny enhet
     associate:
       error: Feil ved tilkobling av enhet
@@ -313,7 +380,8 @@
       back_to_plugin_settings: Tilbake til plugin-innstillinger
       design_system: Dra nytte av vårt innebygde designsystem
       design_system_docs: Dokumentasjon for designsystem
-      dirty_confirm: Du har uspurte endringer. Er du sikker på at du vil forlate denne siden?
+      dirty_confirm:
+        Du har uspurte endringer. Er du sikker på at du vil forlate denne siden?
       edit_markup: Rediger markup
       edit_markup_for_plugin: Rediger markup for %{plugin_setting_name}
       edit_markup_please_save_first: Vennligst lagre før du redigerer markup
@@ -328,13 +396,16 @@
       quickstart_example_applied: Anvendt!
       quickstart_use_this_example: Bruk dette eksempelet
       revert: Angre
-      revert_confirm: Er du sikker på at du vil angre? Alle uspurte endringer vil gå tapt.
+      revert_confirm:
+        Er du sikker på at du vil angre? Alle uspurte endringer vil gå tapt.
       save_changes: Lagre endringer (⌘﹢S)
       separate_preview: Preview is open in a separate window
     merge_variables:
       your_variables: Dine variabler
     no_merge_variables:
-      force_refresh: Hvis du har oppgitt variabler, men de ikke blir oppdaget, prøv en __tvinget oppdatering__.
+      force_refresh:
+        Hvis du har oppgitt variabler, men de ikke blir oppdaget, prøv en
+        __tvinget oppdatering__.
       no_variables_detected: Ingen variabler oppdaget.
   mfa:
     disable_otp:
@@ -352,7 +423,8 @@
     verify_otp:
       verify: Verifiser
       reset: Reset MFA
-      reset_instructions: Click the button on the back of your TRMNL to generate a reset code
+      reset_instructions:
+        Click the button on the back of your TRMNL to generate a reset code
       success: 2FA vellykket
       error: Ugyldig OTP-kode
   playlist_items:
@@ -363,22 +435,28 @@
       add_a_plugin: Legg til en plugin
       add_first_device_cta: Start med å __legge til__ din første TRMNL-enhet!
       add_to_playlist: Legg til i spilleliste
-      create_first_playlist_cta: Lag spillelisten din etter å ha __koblet til__ din første plugin!
+      create_first_playlist_cta:
+        Lag spillelisten din etter å ha __koblet til__ din første plugin!
       custom: Custom
       device_default: Device default
       display_period_from: Vis fra
       display_period_to: til
-      display_period_validation: Start time must be before end time. Create another group to span overnight hours.
+      display_period_validation:
+        Start time must be before end time. Create another group to span
+        overnight hours.
       every: Every
       never_skip: Never skip screens
       smart_playlist: Smart Playlist
-      smart_playlist_hint: Automatically skip screens whose contents haven't changed in a while.
+      smart_playlist_hint:
+        Automatically skip screens whose contents haven't changed in a while.
       skip_after:
         one: Skip stale screens after 1 day
         other: Skip stale screens after %{count} days
     playlist_item:
       adjust_schedule: Adjust schedule
-      delete: Er du sikker på at du vil fjerne dette elementet? Pluginen vil fortsatt være tilkoblet, men ikke vist på enheten din.
+      delete:
+        Er du sikker på at du vil fjerne dette elementet? Pluginen vil fortsatt
+        være tilkoblet, men ikke vist på enheten din.
       displayed_now: Vises nå
       not_displayed_yet: Venter
       remove_from_playlist: Fjern fra spilleliste
@@ -386,10 +464,13 @@
       show_playlist: Show this item
       refresh_rate_disabled:
         default: This plugin's refresh rate cannot be configured.
-        external: This plugin fetches data on the fly, so refresh rate settings don't apply.
+        external:
+          This plugin fetches data on the fly, so refresh rate settings don't
+          apply.
         global: This plugin gets refreshed platform-wide on a fixed schedule.
         mashup: The mashup will refresh as often as its fastest plugin.
-        readonly: This plugin has a fixed refresh rate that cannot be configured.
+        readonly:
+          This plugin has a fixed refresh rate that cannot be configured.
     create:
       error: Kunne ikke oppdatere spillelisten
       success: Spilleliste oppdatert
@@ -413,7 +494,9 @@
       available: Tilgjengelig
       connected: Tilkoblet
       recipes: Oppskrifter
-      recipes_hint: Private plugins fra fellesskapet som kan installeres med ett klikk. __Les mer__.
+      recipes_hint:
+        Private plugins fra fellesskapet som kan installeres med ett klikk.
+        __Les mer__.
     search:
       placeholder: Søk etter plugins
     my:
@@ -423,7 +506,9 @@
       card:
         connections: tilkoblinger
         install: Installer
-        review_are_you_sure: Er du sikker? TRMNL-teamet vil teste den og sende deg e-post med spørsmål.
+        review_are_you_sure:
+          Er du sikker? TRMNL-teamet vil teste den og sende deg e-post med
+          spørsmål.
         submit_for_review: Send inn for vurdering
     new:
       title: Lag ny plugin
@@ -467,11 +552,14 @@
     active: Aktiv
     copy_are_you_sure: Er du sikker på at du vil kopiere denne innstillingen?
     delete_are_you_sure: Er du sikker på at du vil slette denne innstillingen?
-    delete: Dette vil fullstendig fjerne plugin-innstillingene. For kun å skjule pluginen fra enheten din, fjern den fra spillelisten i stedet.
+    delete:
+      Dette vil fullstendig fjerne plugin-innstillingene. For kun å skjule
+      pluginen fra enheten din, fjern den fra spillelisten i stedet.
     inactive: Inaktiv
     no_plugin_settings_found: Ingen plugin-innstillinger funnet.
     not_supported: Not supported on current device
-    refreshing_now_please_wait: Oppdaterer nå, last siden på nytt om noen sekunder.
+    refreshing_now_please_wait:
+      Oppdaterer nå, last siden på nytt om noen sekunder.
     reset_credentials: "%{plugin_name} konto ble tilbakestilt"
     form:
       active_hint: Vis eller skjul denne plugin-instansen på enheten din
@@ -488,24 +576,32 @@
       disconnect_account: Koble fra konto
       manage_plugin: Konfigurer %{plugin}
       force_refresh: Tving oppdatering
-      force_refresh_hint: Denne funksjonen er kun designet for testing - vennligst ikke misbruk den.
+      force_refresh_hint:
+        Denne funksjonen er kun designet for testing - vennligst ikke misbruk
+        den.
       force_refresh_click_here: Klikk her
       force_refresh_click_here_hint: for å generere en ny skjerm umiddelbart
-      force_refresh_not_possible: This plugin cannot be force-refreshed because the TRMNL server does not perform image processing. Learn how to test your instance __here__.
+      force_refresh_not_possible:
+        This plugin cannot be force-refreshed because the TRMNL server does not
+        perform image processing. Learn how to test your instance __here__.
       learn_more: Les om denne pluginen i vår kunnskapsbase
       learn_more_fork: This plugin was forked from a Recipe.
       learn_more_fork_original: See Original
       learn_more_native_long: This plugin is native and maintained by TRMNL.
       learn_more_native_short: This plugin is maintained by TRMNL.
       learn_more_recipe_author: Need help? Contact %{recipe_author} on Discord.
-      learn_more_recipe_long: This plugin is a community Recipe and is not maintained by TRMNL.
-      learn_more_recipe_short: 'Note: this plugin is a Recipe.'
-      learn_more_third_party_long: This plugin is by a 3rd party and not maintained by TRMNL.
-      learn_more_third_party_short: 'Note: this plugin is by a 3rd party.'
+      learn_more_recipe_long:
+        This plugin is a community Recipe and is not maintained by TRMNL.
+      learn_more_recipe_short: "Note: this plugin is a Recipe."
+      learn_more_third_party_long:
+        This plugin is by a 3rd party and not maintained by TRMNL.
+      learn_more_third_party_short: "Note: this plugin is by a 3rd party."
       linked_account: Koblet konto
       linked_account_success: Koblet til %{plugin_name} med hell
       link_oauth: Koble konto
-      link_oauth_hint: Før du fortsetter, følg den sikre autorisasjonsprosessen gitt av %{plugin}
+      link_oauth_hint:
+        Før du fortsetter, følg den sikre autorisasjonsprosessen gitt av
+        %{plugin}
       mirrored: Mirrored
       multiple_instances_hint: Denne pluginen støtter flere instanser.
       name: Navn
@@ -520,10 +616,16 @@
       recipe_cta_heading_unlisted: This plugin is unlisted
       recipe_cta_heading_in_review: Recipe in review
       recipe_cta_heading_not_published: Publish as a Recipe?
-      recipe_cta_body_published: Changes will be reflected on existing installs and future installs/forks.
-      recipe_cta_body_in_review: This plugin has been submitted to our team. Stand by.
-      recipe_cta_body_not_published: Submit this plugin for others to install. __Learn more__.
-      recipe_cta_confirm: Are you sure? Our team will review and get back to you within a couple days. You may continue making changes.
+      recipe_cta_body_published:
+        Changes will be reflected on existing installs and future
+        installs/forks.
+      recipe_cta_body_in_review:
+        This plugin has been submitted to our team. Stand by.
+      recipe_cta_body_not_published:
+        Submit this plugin for others to install. __Learn more__.
+      recipe_cta_confirm:
+        Are you sure? Our team will review and get back to you within a couple
+        days. You may continue making changes.
       recipe_mirrored: This screen is mirrored from the recipe.
       recipe_visibility_title: How would you like to publish?
       recipe_visibility_edit_title: Edit Submission
@@ -534,18 +636,25 @@
       recipe_visibility_unlisted: Unlisted
       recipe_visibility_unlisted_hint: Anyone with the link can install.
       refresh_rate: Oppdateringsfrekvens
-      refresh_rate_hint: Definer hvor ofte denne plugin-instansen henter nye data
+      refresh_rate_hint:
+        Definer hvor ofte denne plugin-instansen henter nye data
       refresh_rate_not_configurable: Syncs %{refresh_rate} (not configurable)
       refreshed: Oppdatert
       remove_plugin: Fjern plugin
-      remove_plugin_hint: Fjerning av en plugin vil også fjerne den fra spillelisten din
+      remove_plugin_hint:
+        Fjerning av en plugin vil også fjerne den fra spillelisten din
       synced: Synkronisert
       refresh_paused: Refresh Paused
-      refresh_paused_hint: Auto-refresh is paused. Add to playlist to start again.
-      refresh_paused_hidden_hint: Auto-refresh is paused because the plugin is hidden in the playlist. Data sync is active.
+      refresh_paused_hint:
+        Auto-refresh is paused. Add to playlist to start again.
+      refresh_paused_hidden_hint:
+        Auto-refresh is paused because the plugin is hidden in the playlist.
+        Data sync is active.
       refresh_paused_mashup: Refreshing Mashups
-      refresh_paused_mashup_hint: Auto-refresh paused for fullscreen. Mashups are updating.
-      refresh_stopped: Auto-refresh stopped. Please fix the plugin error to continue.
+      refresh_paused_mashup_hint:
+        Auto-refresh paused for fullscreen. Mashups are updating.
+      refresh_stopped:
+        Auto-refresh stopped. Please fix the plugin error to continue.
       view_recipe: View Recipe
       visit_docs: Besøk dokumentasjonen
     import:
@@ -583,9 +692,10 @@
       copy_prompt: Copy schedule from…
   upgrade:
     index:
-      title: 'Oppgraderer enhet:'
+      title: "Oppgraderer enhet:"
       tagline: Lås opp egendefinerte plugins og __mer__.
       pay: Betal
-      error: Enheten %{device_name} er allerede oppgradert, bytt til en annen enhet
+      error:
+        Enheten %{device_name} er allerede oppgradert, bytt til en annen enhet
     confirm:
       success: Utviklerutgave-tillegget er nå aktivert

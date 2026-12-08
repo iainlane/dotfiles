@@ -30,7 +30,8 @@ it:
   days: giorni
   delete: Cancella
   developers: Sviluppatori
-  developer_edition_required: Developer edition è richiesta per abilitare questa funzione
+  developer_edition_required:
+    Developer edition è richiesta per abilitare questa funzione
   device_id: ID Dispositivo
   device: Dispositivi
   edit: Modifica
@@ -83,7 +84,8 @@ it:
   update: Aggiorna
   view: Visualizza
   collaboration_request: Vuoi Collaborare?
-  collaboration_request_hint: Collaborazioni, Vendite di gruppo, progetti speciali.
+  collaboration_request_hint:
+    Collaborazioni, Vendite di gruppo, progetti speciali.
   collaboration_request_cta: Parliamone
   welcome: Benvenuto/a
   time:
@@ -94,44 +96,68 @@ it:
     index:
       title: Profilo
       tagline: Gestisci le impostazioni del profilo
-      api_key_confirm: Sei sicuro di voler ricreare la tua API Key? La vecchia chiave verrà invalidata.
-      api_key_hint: Vai __alla documentazione__ per imparare a configurare il tuo ambiente locale.
+      api_key_confirm:
+        Sei sicuro di voler ricreare la tua API Key? La vecchia chiave verrà
+        invalidata.
+      api_key_hint:
+        Vai __alla documentazione__ per imparare a configurare il tuo ambiente
+        locale.
       api_key_label: Le credenziali per autenticarsi con i tool di sviluppo.
       api_key_not_generated: "(Non ancora)"
       api_key_reset: Ricrea
       api_key: API Key
       beta_features: Funzioni Beta
-      beta_features_hint: Prova le novità qui. Alcune opzioni potrebbero sparire nel tempo.
+      beta_features_hint:
+        Prova le novità qui. Alcune opzioni potrebbero sparire nel tempo.
       discord_community: Discord Community
       discord_username: Qual'è il tuo username Discord?
-      discord_username_hint: Potrebbe essere utilizzato per supporto, attribuzione su Recipe pubbliche, ecc.
+      discord_username_hint:
+        Potrebbe essere utilizzato per supporto, attribuzione su Recipe
+        pubbliche, ecc.
       email_address: Indirizzo Email
       refer_and_earn: Consiglia e Guadagna
-      refer_and_earn_hint: Regala un TRMNL con un codice sconto personalizzato. Guadagna per l'uso, pagato mensilmente.
+      refer_and_earn_hint:
+        Regala un TRMNL con un codice sconto personalizzato. Guadagna per l'uso,
+        pagato mensilmente.
       refer_and_earn_redemptions: Utilizzi
       refer_and_earn_request_code: Richiedi un codice
       device_invoice: Fattura dispositivo
-      device_invoice_label: Scarica il documento commerciale per il tuo commercialista oppure (strana) collezione PDF.
-      device_invoice_hint: Trovi questo nella pagiana di spedizione o nella email di spedizione.
-      email_address_hint: Usato per accedere a TRMNL e ricevere messaggi di sistema.
+      device_invoice_label:
+        Scarica il documento commerciale per il tuo commercialista oppure
+        (strana) collezione PDF.
+      device_invoice_hint:
+        Trovi questo nella pagiana di spedizione o nella email di spedizione.
+      email_address_hint:
+        Usato per accedere a TRMNL e ricevere messaggi di sistema.
       first_name_hint: Usiamo il tuo nome per migliorare l'interfaccia TRMNL.
       last_name_hint: Usiamo il tuo cognome per migliorare l'interfaccia TRMNL.
       password_hint: Usata per proteggere il tuo profilo TRMNL.
       enable_2fa: Abilitare 2FA?
       enable_2fa_hint: __Clicca qui__ per abilitare l'OTP.
       disable_2fa: Disabilitare 2FA
-      disable_2fa_hint: Fornisci un OTP valido e la password per disabilitare questa opzione.
+      disable_2fa_hint:
+        Fornisci un OTP valido e la password per disabilitare questa opzione.
       plus_subscription: Abbonamento TRMNL+
-      plus_subscription_trial_until: Sei nella prova gratuita fino al %{plus_trial_end_at}.
-      plus_subscription_hint: Sblocca frequnze di aggiornamento più veloci e limiti più alti. __Scopri di più__.
-      plus_subscription_modify: Vuoi aggiornare il metodo di pagamento o annullare?
+      plus_subscription_trial_until:
+        Sei nella prova gratuita fino al %{plus_trial_end_at}.
+      plus_subscription_hint:
+        Sblocca frequnze di aggiornamento più veloci e limiti più alti. __Scopri
+        di più__.
+      plus_subscription_modify:
+        Vuoi aggiornare il metodo di pagamento o annullare?
       session: Sessione
       session_hint: Sei connesso/a come %{user}
       show_title_bar: Show title bar
-      show_title_bar_hint: Se disabilitato, i plugin nativi (non globali) e di terze parti saranno più minimali.
-      theme_hint: Personalize TRMNL's interface by setting a theme or syncing to your device.
+      show_title_bar_hint:
+        Se disabilitato, i plugin nativi (non globali) e di terze parti saranno
+        più minimali.
+      theme_hint:
+        Personalize TRMNL's interface by setting a theme or syncing to your
+        device.
       time_zone: Time Zone
-      time_zone_hint: Determina la frequenza di aggiornamento e il periodo di riposo del dispositivo.
+      time_zone_hint:
+        Determina la frequenza di aggiornamento e il periodo di riposo del
+        dispositivo.
       locale: Lingua
       locale_hint: Quale lingua e localizzazione preferisci? __Vai qui__.
     update:
@@ -175,90 +201,143 @@ it:
   devices:
     edit:
       accepts_beta_firmware: Firmware Accesso Anticipato
-      accepts_beta_firmware_hint: Attiva per riceve gli aggiornamenti del firmware più recenti prima degli degli altri utenti.
+      accepts_beta_firmware_hint:
+        Attiva per riceve gli aggiornamenti del firmware più recenti prima degli
+        degli altri utenti.
       back_to_devices: Torna a Dispositivi
       battery_and_sleep: Batteria & Riposo
       battery_consumption: Consumo Batteria
-      battery_consumption_hint: Risparmia energia e aumenta la durata della batteria attivando la Modalità Riposo.
+      battery_consumption_hint:
+        Risparmia energia e aumenta la durata della batteria attivando la
+        Modalità Riposo.
       battery_learn_more: Scopri di più sulla ricarica della batteria __qui__.
       battery_refresh: Ricarica
       developer_perks: Modalità Sviluppatore
       developer_perks_hint: Queste opzioni richiedono la Modalità Sviluppatore.
       device_credentials: Credenziali Dispositivo
-      device_credentials_hint: Scopri cosa puoi fare con queste credenziali __qui__
+      device_credentials_hint:
+        Scopri cosa puoi fare con queste credenziali __qui__
       device_name: Nome Dispositivo
       device_name_hint: Lo usiamo per migliorare l'interfaccia TRMNL
       device_model: Modello dispositivo
       device_model_hint: Il tuo modello di Hardware
-      device_model_switch_warning: Questa è un operazione pericolosa, scopri di più __qui__
+      device_model_switch_warning:
+        Questa è un operazione pericolosa, scopri di più __qui__
       device_info: Informazioni Dispositivo
       current_firmware: Current firmware
       last_ping: Ultimo Ping
       unknown: Unknown
       never: Mai
       display_calibration: Calibrazione Schermo
-      display_calibration_hint: Personalizza il rendering del tuo schermo. Lascia vuoto per usare le impostazioni default del tuo modello.
+      display_calibration_hint:
+        Personalizza il rendering del tuo schermo. Lascia vuoto per usare le
+        impostazioni default del tuo modello.
       display_calibration_pixel_ratio: Pixel Ratio
-      display_calibration_pixel_ratio_hint: 'Livello di zoom (0.5–3.0). Default:'
+      display_calibration_pixel_ratio_hint:
+        "Livello di zoom (0.5–3.0). Default:"
       display_calibration_ui_scale: Scala UI
-      display_calibration_ui_scale_hint: 'Dimensioni testo ed elementi (0.5–2.0). Default:'
+      display_calibration_ui_scale_hint:
+        "Dimensioni testo ed elementi (0.5–2.0). Default:"
       edit_device: Modifica Dispositivo
       firmware: Firmware
       firmware_updates_enabled: Aggiornamenti attivi
       firmware_updates_disabled: Aggiornamenti disattivati
       guest_mode: Modalità Ospite
-      guest_mode_hint: Scegli cosa mostrare (e per quanto tempo) quando la modalità ospite è attiva.
+      guest_mode_hint:
+        Scegli cosa mostrare (e per quanto tempo) quando la modalità ospite è
+        attiva.
       guest_mode_item_placeholder: Scegli un elemento
       guest_mode_duration_placeholder: Scegli la durata
       identify: Identifica
       identify_device: Identifica Dispositivo
-      identify_device_hint: Fai click sul pulsante sottostante per mostrare una schermata di identificazione sul dispositivo.
+      identify_device_hint:
+        Fai click sul pulsante sottostante per mostrare una schermata di
+        identificazione sul dispositivo.
       logs: Logs
-      logs_hint: Effettua il debug del tuo dispositivo o plugin con un log degli errori in tempo reale.
+      logs_hint:
+        Effettua il debug del tuo dispositivo o plugin con un log degli errori
+        in tempo reale.
       low_battery_email_notification: Notifica di batteria scarica per Email
-      low_battery_email_notification_hint: Get notified via email when your device battery is running low.
+      low_battery_email_notification_hint:
+        Get notified via email when your device battery is running low.
       mirror: Duplica
       mirror_device: Duplica un altro Dispositivo
-      mirror_device_hint: Indica un ID Dispositivo (condivisibile) per duplicare la sua playlist. La tua playlist rimarrà visibile.
+      mirror_device_hint:
+        Indica un ID Dispositivo (condivisibile) per duplicare la sua playlist.
+        La tua playlist rimarrà visibile.
       mirror_disabled: Mirroring disabilitato
       mirror_enabled: Mirroring
       mirror_stop: Disconnetti Mirroring
       mirror_sync: Sinctronizza Schermi
       ota_enabled: Abilita aggiornamenti OTA
-      ota_enabled_hint: Installa automaticamente i nuovi firmware. Disabilita per utilizzare il tuo firmware
-      ota_byod_not_supported: OTA is not supported for BYOD devices. Flash a compatible version directly from usetrmnl.com/flash
+      ota_enabled_hint:
+        Installa automaticamente i nuovi firmware. Disabilita per utilizzare il
+        tuo firmware
+      ota_byod_not_supported:
+        OTA is not supported for BYOD devices. Flash a compatible version
+        directly from usetrmnl.com/flash
       maximum_compatibility: Abilita compatibilità massima
-      maximum_compatibility_hint: Risolve problemi dello schermo causati da alcuni chip driver per e-ink. Disattiva il fast refresh. Richiede Firmware 1.6.0 o successivo.
+      maximum_compatibility_hint:
+        Risolve problemi dello schermo causati da alcuni chip driver per e-ink.
+        Disattiva il fast refresh. Richiede Firmware 1.6.0 o successivo.
       palette: Palette Colori
-      palette_hint: Scegli il set di colori da utilizzare durante la generazione delle schermate per questo dispositivo. Un set più grande è più bello da vedere, ma uno più piccolo viene disegnato più rapidamente. GLi elementi della playlist possono sovrascrivere questa opzione.
+      palette_hint:
+        Scegli il set di colori da utilizzare durante la generazione delle
+        schermate per questo dispositivo. Un set più grande è più bello da
+        vedere, ma uno più piccolo viene disegnato più rapidamente. GLi elementi
+        della playlist possono sovrascrivere questa opzione.
       sleep_mode: Modalità Riposo
-      sleep_mode_hint: Regola la frequenza di aggiornamento per ottimizzare la concentrazione e la durata della batteria.
+      sleep_mode_hint:
+        Regola la frequenza di aggiornamento per ottimizzare la concentrazione e
+        la durata della batteria.
       sleep_screen: Schermata di riposo
       sleep_screen_tooltip: Abilita la modalità riposo per usare questa funzione
-      sleep_screen_hint: Mostra una schermata di riposo durante le ore di riposo impostate.
+      sleep_screen_hint:
+        Mostra una schermata di riposo durante le ore di riposo impostate.
       special_function: Funzione Speciale
-      special_function_hint: Imposta la funzione al doppio click del pulsante sul retro del dispositivo.
-      special_function_learn_more: Scopri di più sulle funzioni speciali __qui__.
+      special_function_hint:
+        Imposta la funzione al doppio click del pulsante sul retro del
+        dispositivo.
+      special_function_learn_more:
+        Scopri di più sulle funzioni speciali __qui__.
       temperature_profile: Profilo temperatura
-      temperature_profile_hint: Non cambiare se non specificato. Per schermi con immagini sbiadite.
+      temperature_profile_hint:
+        Non cambiare se non specificato. Per schermi con immagini sbiadite.
       tidbyt_credentials: Credenziali Tidbyt.
-      tidbyt_credentials_hint: Inserisci le tue credenziali API per il dispositivo Tidbyt dall'applicazione Tidbyt nelle impostazioni -> Sviluppo -> Ottieni chiave API.
-      tidbyt_credentials_invalid: Credenziali API Tidbyt API Invalide. Perfavore controlla e riprova.
+      tidbyt_credentials_hint:
+        Inserisci le tue credenziali API per il dispositivo Tidbyt
+        dall'applicazione Tidbyt nelle impostazioni -> Sviluppo -> Ottieni
+        chiave API.
+      tidbyt_credentials_invalid:
+        Credenziali API Tidbyt API Invalide. Perfavore controlla e riprova.
       tidbyt_device_id: ID Dispositivo
       tidbyt_device_api_key: Chiave API
       unlink: Scollega
-      unlink_confirm: Sei sicuro? Verranno eliminate tutte le impostazioni dei plugin e gli oggetti nelle playlist per permettere di aggiungere questo dispositivi ad un altro account.
+      unlink_confirm:
+        Sei sicuro? Verranno eliminate tutte le impostazioni dei plugin e gli
+        oggetti nelle playlist per permettere di aggiungere questo dispositivi
+        ad un altro account.
       unlink_device: Scollega Dispositivo
-      unlink_device_hint: Scollegare un dispositivo TRMNL rende sicuro rivenderlo o darlo a qualcun altro.
+      unlink_device_hint:
+        Scollegare un dispositivo TRMNL rende sicuro rivenderlo o darlo a
+        qualcun altro.
       unlink_device_learn_more: Segui la guida completa __qui__.
       visibility: Visibilità
-      visibility_hint: Permetti la duplicazione di questo dispositivo TRMNL modificando le impostazioni seguenti.
+      visibility_hint:
+        Permetti la duplicazione di questo dispositivo TRMNL modificando le
+        impostazioni seguenti.
       your_device: Il tuo TRMNL
       upgrade_og:
         title: Aggiornamento per display a 2-bit disponibile
-        sub_title: Il tuo dispositivo può essere aggiornato per suportare una migliorata visualizzazione di grigi a quattro liveli al posto di 2.
-        warning_1: Sono consapevole che questo aggiornamento è <strong>irreversibile</strong> e non può esssere annullato.
-        warning_2: Sono consapevole che questa è un azione <strong>pericolosa</strong> e che può bloccare il mio dispositivo.
+        sub_title:
+          Il tuo dispositivo può essere aggiornato per suportare una migliorata
+          visualizzazione di grigi a quattro liveli al posto di 2.
+        warning_1:
+          Sono consapevole che questo aggiornamento è
+          <strong>irreversibile</strong> e non può esssere annullato.
+        warning_2:
+          Sono consapevole che questa è un azione <strong>pericolosa</strong> e
+          che può bloccare il mio dispositivo.
         cta: Aggiorna al TRMNL OG (2-bit)
     index:
       title: Dispositivi
@@ -267,7 +346,9 @@ it:
       add_first_device: Inizia aggiungendo il tuo primo dispositivo!
     new:
       title: Aggiungi un nuovo dispositivo
-      description: Immetti l'ID del dispositivo per aggiungere un nuovo dispositivo TRMNL al tuo profilo.
+      description:
+        Immetti l'ID del dispositivo per aggiungere un nuovo dispositivo TRMNL
+        al tuo profilo.
       add_device: Aggiungi un nuovo dispositivo
     associate:
       error: Errore nel collegamento del dispositivo
@@ -313,10 +394,13 @@ it:
       back_to_plugin_settings: Torna alle impostazioni del plugin
       design_system: Utilizza il nostro sistema di design nativo
       design_system_docs: Documentazione del sistema di design
-      dirty_confirm: Hai dei cambiamenti non salvati. Sei sicuro di voler lasciare questa pagina?
+      dirty_confirm:
+        Hai dei cambiamenti non salvati. Sei sicuro di voler lasciare questa
+        pagina?
       edit_markup: Modifica Markup
       edit_markup_for_plugin: Modifica markup per %{plugin_setting_name}
-      edit_markup_please_save_first: Per favore salva prima di modificare il markup
+      edit_markup_please_save_first:
+        Per favore salva prima di modificare il markup
       edit_markup_without_preview: Modifica Markup (senza anteprima)
       error_rendering_markup: Errore nel rendering del markup
       fix_indentation: Correggi identazione
@@ -328,13 +412,17 @@ it:
       quickstart_example_applied: Applicato!
       quickstart_use_this_example: Usa questo esempio
       revert: Annulla
-      revert_confirm: Sei sicuro di voler annullare? Tutti i cambiamenti non salvati andranno persi.
+      revert_confirm:
+        Sei sicuro di voler annullare? Tutti i cambiamenti non salvati andranno
+        persi.
       save_changes: Salva cambiamenti (⌘﹢S)
       separate_preview: L'anteprima è visualizzata in una finestra separata
     merge_variables:
       your_variables: Le tue variabili
     no_merge_variables:
-      force_refresh: Se hai fornito delle variabili ma non possono esssere trovate, prova con __Forza aggioramento__.
+      force_refresh:
+        Se hai fornito delle variabili ma non possono esssere trovate, prova con
+        __Forza aggioramento__.
       no_variables_detected: Nessuna variabile trovata.
   mfa:
     disable_otp:
@@ -352,7 +440,9 @@ it:
     verify_otp:
       verify: Verifica
       reset: Reset MFA
-      reset_instructions: Clicca il pulsante sul retro del tuo TRMNL per generare un codice di reset
+      reset_instructions:
+        Clicca il pulsante sul retro del tuo TRMNL per generare un codice di
+        reset
       success: 2FA successful
       error: Codice OTP non valido
   playlist_items:
@@ -361,24 +451,32 @@ it:
       tagline: Scegli cosa mostrare
       add_a_group: Aggiungi un gruppo
       add_a_plugin: Aggiungi un Plugin
-      add_first_device_cta: Comincia __aggiungendo__ il tuo primo dispositivo TRMNL!
+      add_first_device_cta:
+        Comincia __aggiungendo__ il tuo primo dispositivo TRMNL!
       add_to_playlist: Aggiungi a Playlist
-      create_first_playlist_cta: Crea la tua playlist, ma prima __connetti__ il tuo primo plugin!
+      create_first_playlist_cta:
+        Crea la tua playlist, ma prima __connetti__ il tuo primo plugin!
       custom: Custom
       device_default: Device default
       display_period_from: Mostra dalle
       display_period_to: alle
-      display_period_validation: L'ora di inizio deve essere inferiore all'ora di fine. Crea un altro gruppo per le ore notturne.
+      display_period_validation:
+        L'ora di inizio deve essere inferiore all'ora di fine. Crea un altro
+        gruppo per le ore notturne.
       every: Ogni
       never_skip: Non saltare schermate.
       smart_playlist: Smart Playlist
-      smart_playlist_hint: Salta automaticamente le schermate nelle quali il contenuto non è campiato per un po' di tempo.
+      smart_playlist_hint:
+        Salta automaticamente le schermate nelle quali il contenuto non è
+        campiato per un po' di tempo.
       skip_after:
         one: Salta schermate stagnanti dopo 1 giorno
         other: Salta schermate stagnanti dopo %{count} giorni
     playlist_item:
       adjust_schedule: Gestisci programmazione
-      delete: Vuoi davvero rimuovere questo elemento? Il plugin resterà connesso, ma non sarà visibile sul tuo dispositivo.
+      delete:
+        Vuoi davvero rimuovere questo elemento? Il plugin resterà connesso, ma
+        non sarà visibile sul tuo dispositivo.
       displayed_now: Mostrato ora
       not_displayed_yet: Non ancora mostrato
       remove_from_playlist: Rimuovi dalla playlist
@@ -386,10 +484,13 @@ it:
       show_playlist: Mostra elemento
       refresh_rate_disabled:
         default: This plugin's refresh rate cannot be configured.
-        external: This plugin fetches data on the fly, so refresh rate settings don't apply.
+        external:
+          This plugin fetches data on the fly, so refresh rate settings don't
+          apply.
         global: This plugin gets refreshed platform-wide on a fixed schedule.
         mashup: The mashup will refresh as often as its fastest plugin.
-        readonly: This plugin has a fixed refresh rate that cannot be configured.
+        readonly:
+          This plugin has a fixed refresh rate that cannot be configured.
     create:
       error: Aggiornamento Playlist fallito
       success: Playlist aggiornata
@@ -413,7 +514,9 @@ it:
       available: Disponibile
       connected: Connesso
       recipes: Recipes
-      recipes_hint: Plugin privati dai membri della comunità possono essere installati in 1 click. __Scopri di più__.
+      recipes_hint:
+        Plugin privati dai membri della comunità possono essere installati in 1
+        click. __Scopri di più__.
     search:
       placeholder: Cerca Plugin
     my:
@@ -423,7 +526,9 @@ it:
       card:
         connections: Connessioni
         install: Installa
-        review_are_you_sure: Sei sicuro? Il team TRMNL proverà e ti manderà una mail con qualsiasi domanda.
+        review_are_you_sure:
+          Sei sicuro? Il team TRMNL proverà e ti manderà una mail con qualsiasi
+          domanda.
         submit_for_review: Invia per revisione
     new:
       title: Crea Nuovo Plugin
@@ -432,21 +537,26 @@ it:
       category: Categoria
       category_hint: Mantieni cmd o ctrl per scegliere fino a 3
       refresh_every: Intervalli di aggiornamento supportati
-      refresh_every_hint: L'intervallo più veloce che questo plugin può supportare.
+      refresh_every_hint:
+        L'intervallo più veloce che questo plugin può supportare.
       description: Descrizione
       description_hint: Massimo 50 Caratteri
       icon: Icona
       icon_hint: 512x512px raccomandata
       installation_url: URL installazione
-      installation_url_hint: Maggiori dettagli sulla procedura di installazione __qui__.
+      installation_url_hint:
+        Maggiori dettagli sulla procedura di installazione __qui__.
       installation_success_webhook_url: Installation Success Webhook URL
       knowledge_base_url: Knowledge Base URL
       management_url: URL gestione Plugin
-      management_url_hint: Maggiori dettagli sulla procedura di gestione __qui__.
+      management_url_hint:
+        Maggiori dettagli sulla procedura di gestione __qui__.
       markup_url: URL Markup Plugin
-      markup_url_hint: Maggiori dettagli sulla generazione delle schermate __qui__.
+      markup_url_hint:
+        Maggiori dettagli sulla generazione delle schermate __qui__.
       no_screen_padding: No Screen Padding
-      no_screen_padding_hint: Rmuove il padding esterno per la modalità fullscreen.
+      no_screen_padding_hint:
+        Rmuove il padding esterno per la modalità fullscreen.
       uninstallation_webhook_url: Webhook URL Disistallazione
     edit:
       title: Modifica Plugin
@@ -467,11 +577,14 @@ it:
     active: Attivo
     copy_are_you_sure: Sei sicuro di voler copiare queste impostazioni?
     delete_are_you_sure: Sei sicuro di voler eliminare queste impostazioni?
-    delete: Questo cancellerà qualunque impostazione del plugin. Per nascondere questo plugin dal dispositivo, rimuoverlo invece dalla Playlist.
+    delete:
+      Questo cancellerà qualunque impostazione del plugin. Per nascondere questo
+      plugin dal dispositivo, rimuoverlo invece dalla Playlist.
     inactive: Inattivo
     no_plugin_settings_found: Impostazioni per plugin non trovate.
     not_supported: Not supported on current device
-    refreshing_now_please_wait: Aggiornamento, ricarica questa pagina tra qualche secondo.
+    refreshing_now_please_wait:
+      Aggiornamento, ricarica questa pagina tra qualche secondo.
     reset_credentials: "%{plugin_name} Account resettato con successo"
     form:
       active_hint: Mostra o nascondi questo plugin sul tuo dispositivo
@@ -482,30 +595,42 @@ it:
       connect_with: Connetti con %{plugin}
       debug_logs: Log di Debug
       debug_logs_click_here: Clicca qui
-      debug_logs_click_here_hint: per abilitare i log di debug per questa istanza di plugin.
+      debug_logs_click_here_hint:
+        per abilitare i log di debug per questa istanza di plugin.
       debug_logs_enabled: Log di Debug ailitati per %{hours} ore.
       debug_logs_enabled_link: Vedi log
       disconnect_account: Disconnetti Account
       manage_plugin: Configura %{plugin}
       force_refresh: Forza Aggiornamento
-      force_refresh_hint: Questa funzionalità è pensata per scopi di collaudo - per favore, non abusarne.
+      force_refresh_hint:
+        Questa funzionalità è pensata per scopi di collaudo - per favore, non
+        abusarne.
       force_refresh_click_here: Clicca qui
       force_refresh_click_here_hint: per generare subito una nuova schermata
-      force_refresh_not_possible: Questo plugin non può essere aggiornato forzatamante perchè il server TRMNL non genera l'immagine. Scopri come provare la tua istanza __qui__.
-      learn_more: Maggiori informazioni su questo plugin sono nella nostra knowledge base
+      force_refresh_not_possible:
+        Questo plugin non può essere aggiornato forzatamante perchè il server
+        TRMNL non genera l'immagine. Scopri come provare la tua istanza __qui__.
+      learn_more:
+        Maggiori informazioni su questo plugin sono nella nostra knowledge base
       learn_more_fork: Questo plugin è un fork di una Recipe.
       learn_more_fork_original: Mostra Originale
       learn_more_native_long: This plugin is native and maintained by TRMNL.
       learn_more_native_short: This plugin is maintained by TRMNL.
-      learn_more_recipe_author: Hai bisogno di aiuto? Contatta %{recipe_author} su Discord.
-      learn_more_recipe_long: Questi plugin è una Recipe della comunità e non viene manutenuta da TRMNL.
-      learn_more_recipe_short: 'Note: questo plugin è una Recipe'
-      learn_more_third_party_long: Questo pliugin è creato da terzi e non viene manutenuto da TRMNL.
-      learn_more_third_party_short: 'Note: Questo plugin è creato da terzi.'
+      learn_more_recipe_author:
+        Hai bisogno di aiuto? Contatta %{recipe_author} su Discord.
+      learn_more_recipe_long:
+        Questi plugin è una Recipe della comunità e non viene manutenuta da
+        TRMNL.
+      learn_more_recipe_short: "Note: questo plugin è una Recipe"
+      learn_more_third_party_long:
+        Questo pliugin è creato da terzi e non viene manutenuto da TRMNL.
+      learn_more_third_party_short: "Note: Questo plugin è creato da terzi."
       linked_account: Account Connesso
       linked_account_success: Connesso correttamente con %{plugin_name}
       link_oauth: Collega Profilo
-      link_oauth_hint: Prima di continuare, segui la procedura di autorizzazione sicura fornita da %{plugin}
+      link_oauth_hint:
+        Prima di continuare, segui la procedura di autorizzazione sicura fornita
+        da %{plugin}
       mirrored: Mirrored
       multiple_instances_hint: Questo plugin supporta istanze multiple.
       name: Nome
@@ -520,10 +645,16 @@ it:
       recipe_cta_heading_unlisted: Questo plugin non è in lista
       recipe_cta_heading_in_review: Recipe in revisione
       recipe_cta_heading_not_published: Pubblica come Recipe?
-      recipe_cta_body_published: I cambiamenti verranno replicati su istallazioni/fork esistenti e future.
-      recipe_cta_body_in_review: Questo plugin è stato inviato al nostro team. Attendi.
-      recipe_cta_body_not_published: Invia questo plugin per essere installabile da altri. __Scopri di più__.
-      recipe_cta_confirm: Sei sicuro? Il nostro team verificherà e ti farà sapere in alcuni giorni. Potrai continuare a fare modifiche.
+      recipe_cta_body_published:
+        I cambiamenti verranno replicati su istallazioni/fork esistenti e
+        future.
+      recipe_cta_body_in_review:
+        Questo plugin è stato inviato al nostro team. Attendi.
+      recipe_cta_body_not_published:
+        Invia questo plugin per essere installabile da altri. __Scopri di più__.
+      recipe_cta_confirm:
+        Sei sicuro? Il nostro team verificherà e ti farà sapere in alcuni
+        giorni. Potrai continuare a fare modifiche.
       recipe_mirrored: This screen is mirrored from the recipe.
       recipe_visibility_title: Come vorresti che venga pubblicata?
       recipe_visibility_edit_title: Modifica Invio
@@ -534,18 +665,27 @@ it:
       recipe_visibility_unlisted: Non in lista
       recipe_visibility_unlisted_hint: Tutti con il link possono installarla.
       refresh_rate: Frequenza di aggiornamento
-      refresh_rate_hint: Definisce con quale frequenza questo plugin recupera dati aggiornati
+      refresh_rate_hint:
+        Definisce con quale frequenza questo plugin recupera dati aggiornati
       refresh_rate_not_configurable: Syncs %{refresh_rate} (not configurable)
       refreshed: Aggiornato
       remove_plugin: Rimuovi plugin
-      remove_plugin_hint: Rimuovendo un plugin verrà rimosso anche dalla tua playlist
+      remove_plugin_hint:
+        Rimuovendo un plugin verrà rimosso anche dalla tua playlist
       synced: Sincronizzato
       refresh_paused: Aggiornamento in pausa
-      refresh_paused_hint: Aggiornamento automatico fermo. Aggiungi una playlist per avviarlo.
-      refresh_paused_hidden_hint: Auto-refresh is paused because the plugin is hidden in the playlist. Data sync is active.
+      refresh_paused_hint:
+        Aggiornamento automatico fermo. Aggiungi una playlist per avviarlo.
+      refresh_paused_hidden_hint:
+        Auto-refresh is paused because the plugin is hidden in the playlist.
+        Data sync is active.
       refresh_paused_mashup: Aggiornamento Mashups
-      refresh_paused_mashup_hint: Aggiornamento automatico in pausa per schemo interno. Mashups si aggiornano.
-      refresh_stopped: Aggiornamento automatico fermo. Correggi l'errore con il plugin per continuare.
+      refresh_paused_mashup_hint:
+        Aggiornamento automatico in pausa per schemo interno. Mashups si
+        aggiornano.
+      refresh_stopped:
+        Aggiornamento automatico fermo. Correggi l'errore con il plugin per
+        continuare.
       view_recipe: View Recipe
       visit_docs: Guarda la Documentazione
     import:
@@ -583,9 +723,11 @@ it:
       copy_prompt: Copia programmazione da…
   upgrade:
     index:
-      title: 'Aggiorna dispositivo:'
+      title: "Aggiorna dispositivo:"
       tagline: Sblocca plugin personalizzati e __altro__.
       pay: Paga
-      error: Dispositivo %{device_name} già aggiornato, seleziona un dispositivo diverso
+      error:
+        Dispositivo %{device_name} già aggiornato, seleziona un dispositivo
+        diverso
     confirm:
       success: Developer edition add-on è ora disponibile

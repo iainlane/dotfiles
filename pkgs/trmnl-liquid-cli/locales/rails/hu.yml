@@ -6,57 +6,57 @@ hu:
         record_invalid: Sikertelen validálás %{errors}
   date:
     abbr_day_names:
-    - v.
-    - h.
-    - k.
-    - sze.
-    - cs.
-    - p.
-    - szo.
+      - v.
+      - h.
+      - k.
+      - sze.
+      - cs.
+      - p.
+      - szo.
     abbr_month_names:
-    -
-    - jan.
-    - febr.
-    - márc.
-    - ápr.
-    - máj.
-    - jún.
-    - júl.
-    - aug.
-    - szept.
-    - okt.
-    - nov.
-    - dec.
+      -
+      - jan.
+      - febr.
+      - márc.
+      - ápr.
+      - máj.
+      - jún.
+      - júl.
+      - aug.
+      - szept.
+      - okt.
+      - nov.
+      - dec.
     day_names:
-    - vasárnap
-    - hétfő
-    - kedd
-    - szerda
-    - csütörtök
-    - péntek
-    - szombat
+      - vasárnap
+      - hétfő
+      - kedd
+      - szerda
+      - csütörtök
+      - péntek
+      - szombat
     formats:
       default: "%Y.%m.%d."
       long: "%Y. %B %e."
       short: "%b %e."
     month_names:
-    -
-    - január
-    - február
-    - március
-    - április
-    - május
-    - június
-    - július
-    - augusztus
-    - szeptember
-    - október
-    - november
-    - december
+      -
+      - január
+      - február
+      - március
+      - április
+      - május
+      - június
+      - július
+      - augusztus
+      - szeptember
+      - október
+      - november
+      - december
     order:
-    - :year
-    - :month
-    - :day
+      - :year
+      - :month
+      - :day
   datetime:
     distance_in_words:
       about_x_hours:
@@ -124,9 +124,9 @@ hu:
       too_short: túl rövid (legalább %{count} karakter kell legyen)
       wrong_length: nem megfelelő hosszúságú (%{count} karakter szükséges)
     template:
-      body: 'Problémás mezők:'
+      body: "Problémás mezők:"
       header:
-        one: '%{count} hiba miatt nem menthető a következő: %{model}'
+        one: "%{count} hiba miatt nem menthető a következő: %{model}"
         other: "%{count} hiba miatt nem menthető a következő: %{model}"
   helpers:
     select:
@@ -138,7 +138,7 @@ hu:
   number:
     currency:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n %u"
         precision: 0
         separator: ","
@@ -160,9 +160,9 @@ hu:
           quadrillion: billiárd
           thousand: ezer
           trillion: billió
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 1
         significant: true
         strip_insignificant_zeros: true
@@ -178,10 +178,10 @@ hu:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " és "

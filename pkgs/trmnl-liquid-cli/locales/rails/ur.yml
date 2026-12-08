@@ -3,65 +3,67 @@ ur:
   activerecord:
     errors:
       messages:
-        record_invalid: 'توثیق میں نا کا می: %{errors}'
+        record_invalid: "توثیق میں نا کا می: %{errors}"
         restrict_dependent_destroy:
-          has_one: ایک منحصر %{record} کی موجودگی کے باعث اس ریکارڈ کو حذف نہیں کیا
-            جا سکتا
-          has_many: چند منحصر %{record}  کی موجودگی کے باعث اس ریکارڈ کو حذف نہیں
-            کیا جا سکتا
+          has_one:
+            ایک منحصر %{record} کی موجودگی کے باعث اس ریکارڈ کو حذف نہیں کیا جا
+            سکتا
+          has_many:
+            چند منحصر %{record}  کی موجودگی کے باعث اس ریکارڈ کو حذف نہیں کیا جا
+            سکتا
   date:
     abbr_day_names:
-    - اتوار
-    - سوموار
-    - منگل
-    - بدھ
-    - جمعرات
-    - جمعہ
-    - ہفتہ
+      - اتوار
+      - سوموار
+      - منگل
+      - بدھ
+      - جمعرات
+      - جمعہ
+      - ہفتہ
     abbr_month_names:
-    -
-    - جنوری
-    - فروری
-    - مارچ
-    - اپریل
-    - مئی
-    - جون
-    - جولائی
-    - اگست
-    - ستمبر
-    - اکتوبر
-    - نومبر
-    - دسمبر
+      -
+      - جنوری
+      - فروری
+      - مارچ
+      - اپریل
+      - مئی
+      - جون
+      - جولائی
+      - اگست
+      - ستمبر
+      - اکتوبر
+      - نومبر
+      - دسمبر
     day_names:
-    - اتوار
-    - سوموار
-    - منگل
-    - بدھ
-    - جمعرات
-    - جمعہ
-    - ہفتہ
+      - اتوار
+      - سوموار
+      - منگل
+      - بدھ
+      - جمعرات
+      - جمعہ
+      - ہفتہ
     formats:
       default: "%d %B %Y"
       long: "%d %B، %Y"
       short: "%d %b"
     month_names:
-    -
-    - جنوری
-    - فروری
-    - مارچ
-    - اپریل
-    - مئی
-    - جون
-    - جولائی
-    - اگست
-    - ستمبر
-    - اکتوبر
-    - نومبر
-    - دسمبر
+      -
+      - جنوری
+      - فروری
+      - مارچ
+      - اپریل
+      - مئی
+      - جون
+      - جولائی
+      - اگست
+      - ستمبر
+      - اکتوبر
+      - نومبر
+      - دسمبر
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -137,7 +139,7 @@ ur:
         one: غلط طوالت (ایک حرف ہونا چاہئے)
         other: غلط طوالت (%{count} حروف ہونے چاہئے)
     template:
-      body: 'مندرجہ ذیل متن کے ساتھ مسائل ہیں:'
+      body: "مندرجہ ذیل متن کے ساتھ مسائل ہیں:"
       header:
         one: ایک خرابی کے باعث یہ %{model} محفوظ نہیں کیا جا سکا
         other: "%{count} خرابیوں کے باعث یہ %{model} محفوظ نہیں کیا جا سکا"
@@ -175,7 +177,7 @@ ur:
           trillion: ٹریلن
           unit: Rs
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 0
         significant: true
         strip_insignificant_zeros: true
@@ -191,11 +193,11 @@ ur:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n فیصد"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: "، اور "

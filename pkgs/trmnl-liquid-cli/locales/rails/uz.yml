@@ -6,57 +6,57 @@ uz:
         record_invalid: "%{errors}ta hato bor."
   date:
     abbr_day_names:
-    - Ya
-    - Du
-    - Sh
-    - Ch
-    - Pa
-    - Ju
-    - Sh
+      - Ya
+      - Du
+      - Sh
+      - Ch
+      - Pa
+      - Ju
+      - Sh
     abbr_month_names:
-    -
-    - yan.
-    - fev.
-    - mart
-    - apr.
-    - may
-    - iyun
-    - iyul
-    - avg.
-    - sen.
-    - okt.
-    - noy.
-    - dek.
+      -
+      - yan.
+      - fev.
+      - mart
+      - apr.
+      - may
+      - iyun
+      - iyul
+      - avg.
+      - sen.
+      - okt.
+      - noy.
+      - dek.
     day_names:
-    - yakshanba
-    - dushanba
-    - seshanba
-    - chorshanba
-    - payshanba
-    - juma
-    - shanba
+      - yakshanba
+      - dushanba
+      - seshanba
+      - chorshanba
+      - payshanba
+      - juma
+      - shanba
     formats:
       default: "%d.%m.%Y"
       long: "%d %B %Y"
       short: "%d %b"
     month_names:
-    -
-    - yanvar
-    - fevral
-    - mart
-    - aprel
-    - may
-    - iyun
-    - iyul
-    - avgust
-    - sentyabr
-    - oktyabr
-    - noyabr
-    - dekabr
+      -
+      - yanvar
+      - fevral
+      - mart
+      - aprel
+      - may
+      - iyun
+      - iyul
+      - avgust
+      - sentyabr
+      - oktyabr
+      - noyabr
+      - dekabr
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -143,10 +143,14 @@ uz:
       odd: toq sonlar mumkin
       taken: band
       too_long:
-        one: uzunligi yetarligidan ortiq (%{count} ta simvoldan yuqori mumkin emas)
-        few: uzunligi yetarligidan ortiq (%{count} ta simvoldan yuqori mumkin emas)
-        many: uzunligi yetarligidan ortiq (%{count} ta simvoldan yuqori mumkin emas)
-        other: uzunligi yetarligidan ortiq (%{count} ta simvoldan yuqori mumkin emas)
+        one:
+          uzunligi yetarligidan ortiq (%{count} ta simvoldan yuqori mumkin emas)
+        few:
+          uzunligi yetarligidan ortiq (%{count} ta simvoldan yuqori mumkin emas)
+        many:
+          uzunligi yetarligidan ortiq (%{count} ta simvoldan yuqori mumkin emas)
+        other:
+          uzunligi yetarligidan ortiq (%{count} ta simvoldan yuqori mumkin emas)
       too_short:
         one: uzunligi yetarli emas (%{count} ta simvoldan kam mumkin emas)
         few: uzunligi yetarli emas (%{count} ta simvoldan kam mumkin emas)
@@ -158,7 +162,7 @@ uz:
         many: uzunligi noto'gri (uzunligi %{count} simvolga teng bulishi kerak)
         other: uzunligi noto'gri (uzunligi %{count} simvolga teng bulishi kerak)
     template:
-      body: 'Quyidagilarda hatolar mavjud:'
+      body: "Quyidagilarda hatolar mavjud:"
       header:
         one: "%{count} ta hato sababli %{model}:ni saqlab bulmadi"
         few: "%{count} ta hatolar sababli %{model}:ni saqlab bulmadi"
@@ -166,7 +170,7 @@ uz:
         other: "%{count} ta hatolar sababli %{model}:ni saqlab bulmadi"
   helpers:
     select:
-      prompt: 'Tanlang: '
+      prompt: "Tanlang: "
     submit:
       create: Yarat %{model}
       submit: Saqla %{model}
@@ -216,9 +220,9 @@ uz:
             few: trillion
             many: trillion
             other: trillion
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 1
         significant: false
         strip_insignificant_zeros: false
@@ -236,10 +240,10 @@ uz:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " va "

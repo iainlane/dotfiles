@@ -3,63 +3,63 @@ ne:
   activerecord:
     errors:
       messages:
-        record_invalid: 'मान्य भएन: %{errors}'
+        record_invalid: "मान्य भएन: %{errors}"
         restrict_dependent_destroy:
           has_one: रेकर्ड मेटाउन सक्दैन किनभने एउटा निर्भर %{record} अवस्थित छ
           has_many: रेकर्ड मेटाउन सक्दैन किनभने धेरै निर्भर %{record} अवस्थित छन
   date:
     abbr_day_names:
-    - आईत
-    - सोम
-    - मंगल
-    - बुध
-    - बिही
-    - शुक्र
-    - शनि
+      - आईत
+      - सोम
+      - मंगल
+      - बुध
+      - बिही
+      - शुक्र
+      - शनि
     abbr_month_names:
-    -
-    - जन.
-    - फेब्रु.
-    - मार्च
-    - अप्रिल
-    - मई
-    - जुन
-    - जुलाई
-    - अगष्ट
-    - सेप्ट.
-    - अक्टो.
-    - नोभ.
-    - डिसे.
+      -
+      - जन.
+      - फेब्रु.
+      - मार्च
+      - अप्रिल
+      - मई
+      - जुन
+      - जुलाई
+      - अगष्ट
+      - सेप्ट.
+      - अक्टो.
+      - नोभ.
+      - डिसे.
     day_names:
-    - आईतबार
-    - सोमबार
-    - मंगलबार
-    - बुधबार
-    - बिहीबार
-    - शुक्रबार
-    - शनिबार
+      - आईतबार
+      - सोमबार
+      - मंगलबार
+      - बुधबार
+      - बिहीबार
+      - शुक्रबार
+      - शनिबार
     formats:
       default: "%Y-%m-%d"
       long: "%d %B %Y"
       short: "%d %b"
     month_names:
-    -
-    - जनवरी
-    - फेब्रुवरी
-    - मार्च
-    - अप्रिल
-    - मई
-    - जुन
-    - जुलाई
-    - अगष्ट
-    - सेप्टेम्बार
-    - अक्टोबर
-    - नोभेम्बर
-    - डिसेम्बर
+      -
+      - जनवरी
+      - फेब्रुवरी
+      - मार्च
+      - अप्रिल
+      - मई
+      - जुन
+      - जुलाई
+      - अगष्ट
+      - सेप्टेम्बार
+      - अक्टोबर
+      - नोभेम्बर
+      - डिसेम्बर
     order:
-    - :year
-    - :month
-    - :day
+      - :year
+      - :month
+      - :day
   datetime:
     distance_in_words:
       about_x_hours:
@@ -133,7 +133,7 @@ ne:
         one: गलत लम्बाई हो (%{count} character हुनुपर्नेछ)
         other: गलत लम्बाई हो (%{count} characters हुनुपर्नेछ)
     template:
-      body: 'त्यहाँ निम्न क्षेत्रहरुमा समस्या देखियो:'
+      body: "त्यहाँ निम्न क्षेत्रहरुमा समस्या देखियो:"
       header:
         one: "%{count} गल्तीले यस %{model} लाई सुरक्षित गर्नबाट रोक्यो"
         other: "%{count} गल्तीले यस %{model} लाई सुरक्षित गर्नबाट रोक्यो"
@@ -169,9 +169,9 @@ ne:
           quadrillion: Quadrillion
           thousand: हजार
           trillion: Trillion
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -187,10 +187,10 @@ ne:
           tb: टि.बी
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", र "

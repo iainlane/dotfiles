@@ -64,11 +64,17 @@ pl:
       add_module_hint: Dodaj opcjonalny moduł %{module}, aby zobaczyć te dane
       range_24h: Zakres 24h
       errors:
-        missing_access_token: Brakuje tokena dostępowego. Ponownie połącz swoje konto Netatmo.
-        no_station_selected: Nie wybrano żadnej stacji pogody. Wybierz stację w ustawieniach.
-        connection_failed: Połączenie ze stacją Netatmo nie powiodło się. Sprawdź swoje połączenie z Internetem.
-        data_retrieval_failed: Nie można pobrać danych o pogodzie. Spróbuj ponownie później.
-        session_expired: Sesja wygasła. Proszę podłączyć swoje konto Netatmo w ustawieniach.
+        missing_access_token:
+          Brakuje tokena dostępowego. Ponownie połącz swoje konto Netatmo.
+        no_station_selected:
+          Nie wybrano żadnej stacji pogody. Wybierz stację w ustawieniach.
+        connection_failed:
+          Połączenie ze stacją Netatmo nie powiodło się. Sprawdź swoje
+          połączenie z Internetem.
+        data_retrieval_failed:
+          Nie można pobrać danych o pogodzie. Spróbuj ponownie później.
+        session_expired:
+          Sesja wygasła. Proszę podłączyć swoje konto Netatmo w ustawieniach.
       feels_like: Odczuwalna
     parcel:
       delivery_by: Dostawa do
@@ -135,147 +141,147 @@ pl:
           very_high: Bardzo wysoki
           extreme: Ekstremalny
         conditions:
-        - code: 1000
-          day: Słonecznie
-          night: Bezchmurnie
-        - code: 1003
-          day: Częściowe zachmurzenie
-          night: Częściowe zachmurzenie
-        - code: 1006
-          day: Pochmurno
-          night: Pochmurno
-        - code: 1009
-          day: Całkowite zachmurzenie
-          night: Całkowite zachmurzenie
-        - code: 1030
-          day: Mgła
-          night: Mgła
-        - code: 1063
-          day: Możliwe opady deszczu
-          night: Możliwe opady deszczu
-        - code: 1066
-          day: Możliwe opady śniegu
-          night: Możliwe opady śniegu
-        - code: 1069
-          day: Możliwe deszcze ze śniegiem
-          night: Możliwe deszcze ze śniegiem
-        - code: 1072
-          day: Przelotna marznąca mżawka
-          night: Przelotna marznąca mżawka
-        - code: 1087
-          day: Możliwe burze
-          night: Możliwe burze
-        - code: 1114
-          day: Zamieć śnieżna
-          night: Zamieć śnieżna
-        - code: 1117
-          day: Śnieżyca
-          night: Śnieżyca
-        - code: 1135
-          day: Mgła
-          night: Mgła
-        - code: 1147
-          day: Marznąca mgła
-          night: Marznąca mgła
-        - code: 1150
-          day: Przelotna mżawka
-          night: Przelotna mżawka
-        - code: 1153
-          day: Mżawka
-          night: Mżawka
-        - code: 1168
-          day: Marznąca mżawka
-          night: Marznąca mżawka
-        - code: 1171
-          day: Intensywne opady marznącej mżawki
-          night: Intensywne opady marznącej mżawki
-        - code: 1180
-          day: Przelotne słabe opady deszczu
-          night: Przelotne słabe opady deszczu
-        - code: 1183
-          day: Słabe opady deszczu
-          night: Słabe opady deszczu
-        - code: 1186
-          day: Przelotne umiarkowane opady deszczu
-          night: Przelotne umiarkowane opady deszczu
-        - code: 1189
-          day: Umiarkowane opady deszczu
-          night: Umiarkowane opady deszczu
-        - code: 1192
-          day: Przelotne intensywne opady deszczu
-          night: Przelotne intensywne opady deszczu
-        - code: 1195
-          day: Intensywne opady deszczu
-          night: Intensywne opady deszczu
-        - code: 1198
-          day: Słabe opady marznącego deszczu
-          night: Słabe opady marznącego deszczu
-        - code: 1201
-          day: Intensywne opady marznącego deszczu
-          night: Intensywne opady marznącego deszczu
-        - code: 1204
-          day: Deszcz ze śniegiem
-          night: Deszcz ze śniegiem
-        - code: 1207
-          day: Silny deszcz ze śniegiem
-          night: Silny deszcz ze śniegiem
-        - code: 1210
-          day: Przelotne słabe opady śniegu
-          night: Przelotne słabe opady śniegu
-        - code: 1213
-          day: Słabe opady śniegu
-          night: Słabe opady śniegu
-        - code: 1216
-          day: Przelotne umiarkowane opady śniegu
-          night: Przelotne umiarkowane opady śniegu
-        - code: 1219
-          day: Umiarkowane opady śniegu
-          night: Umiarkowane opady śniegu
-        - code: 1222
-          day: Przelotne intensywne opady śniegu
-          night: Przelotne intensywne opady śniegu
-        - code: 1225
-          day: Intensywne opady śniegu
-          night: Intensywne opady śniegu
-        - code: 1237
-          day: Deszcz lodowy
-          night: Deszcz lodowy
-        - code: 1240
-          day: Przelotne słabe opady deszczu
-          night: Przelotne słabe opady deszczu
-        - code: 1243
-          day: Przelotne intensywne opady deszczu
-          night: Przelotne intensywne opady deszczu
-        - code: 1246
-          day: Przelotne ulewne deszcze
-          night: Przelotne ulewne deszcze
-        - code: 1249
-          day: Słabe opady deszczu ze śniegiem
-          night: Słabe opady deszczu ze śniegiem
-        - code: 1252
-          day: Silne opady deszczu ze śniegiem
-          night: Silne opady deszczu ze śniegiem
-        - code: 1255
-          day: Przelotne słabe opady śniegu
-          night: Przelotne słabe opady śniegu
-        - code: 1258
-          day: Przelotne intensywne opady śniegu
-          night: Przelotne intensywne opady śniegu
-        - code: 1261
-          day: Przelotny słaby deszcz lodowy
-          night: Przelotny słaby deszcz lodowy
-        - code: 1264
-          day: Przelotny intensywny deszcz lodowy
-          night: Przelotny intensywny deszcz lodowy
-        - code: 1273
-          day: Burza z przelotnymi opadami deszczu
-          night: Burza z przelotnymi opadami deszczu
-        - code: 1276
-          day: Burza z intensywnymi opadami deszczu
-          night: Burza z intensywnymi opadami deszczu
-        - code: 1279
-          day: Burza z przelotnymi opadami śniegu
-          night: Burza z przelotnymi opadami śniegu
-        - code: 1282
-          day: Burza z intensywnymi opadami śniegu
-          night: Burza z intensywnymi opadami śniegu
+          - code: 1000
+            day: Słonecznie
+            night: Bezchmurnie
+          - code: 1003
+            day: Częściowe zachmurzenie
+            night: Częściowe zachmurzenie
+          - code: 1006
+            day: Pochmurno
+            night: Pochmurno
+          - code: 1009
+            day: Całkowite zachmurzenie
+            night: Całkowite zachmurzenie
+          - code: 1030
+            day: Mgła
+            night: Mgła
+          - code: 1063
+            day: Możliwe opady deszczu
+            night: Możliwe opady deszczu
+          - code: 1066
+            day: Możliwe opady śniegu
+            night: Możliwe opady śniegu
+          - code: 1069
+            day: Możliwe deszcze ze śniegiem
+            night: Możliwe deszcze ze śniegiem
+          - code: 1072
+            day: Przelotna marznąca mżawka
+            night: Przelotna marznąca mżawka
+          - code: 1087
+            day: Możliwe burze
+            night: Możliwe burze
+          - code: 1114
+            day: Zamieć śnieżna
+            night: Zamieć śnieżna
+          - code: 1117
+            day: Śnieżyca
+            night: Śnieżyca
+          - code: 1135
+            day: Mgła
+            night: Mgła
+          - code: 1147
+            day: Marznąca mgła
+            night: Marznąca mgła
+          - code: 1150
+            day: Przelotna mżawka
+            night: Przelotna mżawka
+          - code: 1153
+            day: Mżawka
+            night: Mżawka
+          - code: 1168
+            day: Marznąca mżawka
+            night: Marznąca mżawka
+          - code: 1171
+            day: Intensywne opady marznącej mżawki
+            night: Intensywne opady marznącej mżawki
+          - code: 1180
+            day: Przelotne słabe opady deszczu
+            night: Przelotne słabe opady deszczu
+          - code: 1183
+            day: Słabe opady deszczu
+            night: Słabe opady deszczu
+          - code: 1186
+            day: Przelotne umiarkowane opady deszczu
+            night: Przelotne umiarkowane opady deszczu
+          - code: 1189
+            day: Umiarkowane opady deszczu
+            night: Umiarkowane opady deszczu
+          - code: 1192
+            day: Przelotne intensywne opady deszczu
+            night: Przelotne intensywne opady deszczu
+          - code: 1195
+            day: Intensywne opady deszczu
+            night: Intensywne opady deszczu
+          - code: 1198
+            day: Słabe opady marznącego deszczu
+            night: Słabe opady marznącego deszczu
+          - code: 1201
+            day: Intensywne opady marznącego deszczu
+            night: Intensywne opady marznącego deszczu
+          - code: 1204
+            day: Deszcz ze śniegiem
+            night: Deszcz ze śniegiem
+          - code: 1207
+            day: Silny deszcz ze śniegiem
+            night: Silny deszcz ze śniegiem
+          - code: 1210
+            day: Przelotne słabe opady śniegu
+            night: Przelotne słabe opady śniegu
+          - code: 1213
+            day: Słabe opady śniegu
+            night: Słabe opady śniegu
+          - code: 1216
+            day: Przelotne umiarkowane opady śniegu
+            night: Przelotne umiarkowane opady śniegu
+          - code: 1219
+            day: Umiarkowane opady śniegu
+            night: Umiarkowane opady śniegu
+          - code: 1222
+            day: Przelotne intensywne opady śniegu
+            night: Przelotne intensywne opady śniegu
+          - code: 1225
+            day: Intensywne opady śniegu
+            night: Intensywne opady śniegu
+          - code: 1237
+            day: Deszcz lodowy
+            night: Deszcz lodowy
+          - code: 1240
+            day: Przelotne słabe opady deszczu
+            night: Przelotne słabe opady deszczu
+          - code: 1243
+            day: Przelotne intensywne opady deszczu
+            night: Przelotne intensywne opady deszczu
+          - code: 1246
+            day: Przelotne ulewne deszcze
+            night: Przelotne ulewne deszcze
+          - code: 1249
+            day: Słabe opady deszczu ze śniegiem
+            night: Słabe opady deszczu ze śniegiem
+          - code: 1252
+            day: Silne opady deszczu ze śniegiem
+            night: Silne opady deszczu ze śniegiem
+          - code: 1255
+            day: Przelotne słabe opady śniegu
+            night: Przelotne słabe opady śniegu
+          - code: 1258
+            day: Przelotne intensywne opady śniegu
+            night: Przelotne intensywne opady śniegu
+          - code: 1261
+            day: Przelotny słaby deszcz lodowy
+            night: Przelotny słaby deszcz lodowy
+          - code: 1264
+            day: Przelotny intensywny deszcz lodowy
+            night: Przelotny intensywny deszcz lodowy
+          - code: 1273
+            day: Burza z przelotnymi opadami deszczu
+            night: Burza z przelotnymi opadami deszczu
+          - code: 1276
+            day: Burza z intensywnymi opadami deszczu
+            night: Burza z intensywnymi opadami deszczu
+          - code: 1279
+            day: Burza z przelotnymi opadami śniegu
+            night: Burza z przelotnymi opadami śniegu
+          - code: 1282
+            day: Burza z intensywnymi opadami śniegu
+            night: Burza z intensywnymi opadami śniegu

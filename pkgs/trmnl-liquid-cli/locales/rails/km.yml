@@ -9,57 +9,57 @@ km:
           has_many: មិនអាចលុបបានទេពីព្រោះមាន %{record} នៅឡើយ
   date:
     abbr_day_names:
-    - អា
-    - ច
-    - អ
-    - ពុ
-    - ព្រហ
-    - សុ
-    - ស
+      - អា
+      - ច
+      - អ
+      - ពុ
+      - ព្រហ
+      - សុ
+      - ស
     abbr_month_names:
-    -
-    - មករា
-    - កុម្ភៈ
-    - មិនា
-    - មេសា
-    - ឧសភា
-    - មិថុនា
-    - កក្កដា
-    - សីហា
-    - កញ្ញា
-    - តុលា
-    - វិច្ឆិកា
-    - ធ្នូ
+      -
+      - មករា
+      - កុម្ភៈ
+      - មិនា
+      - មេសា
+      - ឧសភា
+      - មិថុនា
+      - កក្កដា
+      - សីហា
+      - កញ្ញា
+      - តុលា
+      - វិច្ឆិកា
+      - ធ្នូ
     day_names:
-    - អាទិត្យ
-    - ចន្ទ
-    - អង្គារ
-    - ពុធ
-    - ព្រហស្បតិ៍
-    - សុក្រ
-    - សៅរ៍
+      - អាទិត្យ
+      - ចន្ទ
+      - អង្គារ
+      - ពុធ
+      - ព្រហស្បតិ៍
+      - សុក្រ
+      - សៅរ៍
     formats:
       default: "%d %B %Y"
       long: ថ្ងៃ%A ទី%e ខែ%B ឆ្នាំ%Y
       short: "%d %b"
     month_names:
-    -
-    - មករា
-    - កុម្ភៈ
-    - មិនា
-    - មេសា
-    - ឧសភា
-    - មិថុនា
-    - កក្កដា
-    - សីហា
-    - កញ្ញា
-    - តុលា
-    - វិច្ឆិកា
-    - ធ្នូ
+      -
+      - មករា
+      - កុម្ភៈ
+      - មិនា
+      - មេសា
+      - ឧសភា
+      - មិថុនា
+      - កក្កដា
+      - សីហា
+      - កញ្ញា
+      - តុលា
+      - វិច្ឆិកា
+      - ធ្នូ
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours: ប្រមាណ %{count} ម៉ោង
@@ -107,7 +107,7 @@ km:
       too_short: ខ្លីពេក (យ៉ាងតិច %{count} តួ)
       wrong_length: ប្រវែងមិនត្រូវ (គួរតែមាន %{count} តួ)
     template:
-      body: 'សូមពិនិត្យមើលកំហុសនៅខាងក្រោម:'
+      body: "សូមពិនិត្យមើលកំហុសនៅខាងក្រោម:"
       header: មានកំហុស %{count} ដែលបានបញ្ឈប់ការរក្សាទុក %{model}នេះ
   helpers:
     select:
@@ -141,18 +141,18 @@ km:
           quadrillion: ក្វាទ្រីលាន
           thousand: ពាន់
           trillion: ទ្រីលាន
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", និង "

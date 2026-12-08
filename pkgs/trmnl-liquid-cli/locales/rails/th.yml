@@ -3,60 +3,60 @@ th:
   activerecord:
     errors:
       messages:
-        record_invalid: 'ไม่ผ่านการตรวจสอบ: %{errors}'
+        record_invalid: "ไม่ผ่านการตรวจสอบ: %{errors}"
   date:
     abbr_day_names:
-    - อา
-    - จ
-    - อ
-    - พ
-    - พฤ
-    - ศ
-    - ส
+      - อา
+      - จ
+      - อ
+      - พ
+      - พฤ
+      - ศ
+      - ส
     abbr_month_names:
-    -
-    - ม.ค.
-    - ก.พ.
-    - มี.ค.
-    - เม.ย.
-    - พ.ค.
-    - มิ.ย.
-    - ก.ค.
-    - ส.ค.
-    - ก.ย.
-    - ต.ค.
-    - พ.ย.
-    - ธ.ค.
+      -
+      - ม.ค.
+      - ก.พ.
+      - มี.ค.
+      - เม.ย.
+      - พ.ค.
+      - มิ.ย.
+      - ก.ค.
+      - ส.ค.
+      - ก.ย.
+      - ต.ค.
+      - พ.ย.
+      - ธ.ค.
     day_names:
-    - อาทิตย์
-    - จันทร์
-    - อังคาร
-    - พุธ
-    - พฤหัสบดี
-    - ศุกร์
-    - เสาร์
+      - อาทิตย์
+      - จันทร์
+      - อังคาร
+      - พุธ
+      - พฤหัสบดี
+      - ศุกร์
+      - เสาร์
     formats:
       default: "%d-%m-%Y"
       long: "%d %B %Y"
       short: "%d %b"
     month_names:
-    -
-    - มกราคม
-    - กุมภาพันธ์
-    - มีนาคม
-    - เมษายน
-    - พฤษภาคม
-    - มิถุนายน
-    - กรกฎาคม
-    - สิงหาคม
-    - กันยายน
-    - ตุลาคม
-    - พฤศจิกายน
-    - ธันวาคม
+      -
+      - มกราคม
+      - กุมภาพันธ์
+      - มีนาคม
+      - เมษายน
+      - พฤษภาคม
+      - มิถุนายน
+      - กรกฎาคม
+      - สิงหาคม
+      - กันยายน
+      - ตุลาคม
+      - พฤศจิกายน
+      - ธันวาคม
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours: ประมาณ %{count} ชั่วโมง
@@ -102,7 +102,7 @@ th:
       too_short: สั้นเกินไป (ต้องยาวกว่า %{count} ตัวอักษร)
       wrong_length: มีความยาวไม่ถูกต้อง (ต้องมีความยาว %{count} ตัวอักษร)
     template:
-      body: 'โปรดตรวจสอบข้อมูลในช่องต่อไปนี้:'
+      body: "โปรดตรวจสอบข้อมูลในช่องต่อไปนี้:"
       header: พบข้อผิดพลาด %{count} ประการ ทำให้ไม่สามารถบันทึก%{model}ได้
   helpers:
     select:
@@ -136,9 +136,9 @@ th:
           quadrillion: พันล้านล้าน
           thousand: พัน
           trillion: ล้านล้าน
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -152,10 +152,10 @@ th:
           tb: เทระไบต์
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", และ "

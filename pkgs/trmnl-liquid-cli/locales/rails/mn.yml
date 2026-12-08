@@ -3,60 +3,60 @@ mn:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Шалгалт амжилтгүй: %{errors}'
+        record_invalid: "Шалгалт амжилтгүй: %{errors}"
   date:
     abbr_day_names:
-    - Ня
-    - Да
-    - Мя
-    - Лх
-    - Пү
-    - Ба
-    - Бя
+      - Ня
+      - Да
+      - Мя
+      - Лх
+      - Пү
+      - Ба
+      - Бя
     abbr_month_names:
-    -
-    - 1 сар
-    - 2 сар
-    - 3 сар
-    - 4 сар
-    - 5 сар
-    - 6 сар
-    - 7 сар
-    - 8 сар
-    - 9 сар
-    - 10 сар
-    - 11 сар
-    - 12 сар
+      -
+      - 1 сар
+      - 2 сар
+      - 3 сар
+      - 4 сар
+      - 5 сар
+      - 6 сар
+      - 7 сар
+      - 8 сар
+      - 9 сар
+      - 10 сар
+      - 11 сар
+      - 12 сар
     day_names:
-    - Ням
-    - Даваа
-    - Мягмар
-    - Лхагва
-    - Пүрэв
-    - Баасан
-    - Бямба
+      - Ням
+      - Даваа
+      - Мягмар
+      - Лхагва
+      - Пүрэв
+      - Баасан
+      - Бямба
     formats:
       default: "%Y-%m-%d"
       long: "%Y %B %d"
       short: "%y-%m-%d"
     month_names:
-    -
-    - 1 сар
-    - 2 сар
-    - 3 сар
-    - 4 сар
-    - 5 сар
-    - 6 сар
-    - 7 сар
-    - 8 сар
-    - 9 сар
-    - 10 сар
-    - 11 сар
-    - 12 сар
+      -
+      - 1 сар
+      - 2 сар
+      - 3 сар
+      - 4 сар
+      - 5 сар
+      - 6 сар
+      - 7 сар
+      - 8 сар
+      - 9 сар
+      - 10 сар
+      - 11 сар
+      - 12 сар
     order:
-    - :year
-    - :month
-    - :day
+      - :year
+      - :month
+      - :day
   datetime:
     distance_in_words:
       about_x_hours:
@@ -130,7 +130,7 @@ mn:
         one: урт нь буруу байна (%{count} тэмдэгт байх ёстой)
         other: урт нь буруу байна (%{count} тэмдэгт байх ёстой)
     template:
-      body: 'Дараах талбарууд дээр алдаа гарлаа:'
+      body: "Дараах талбарууд дээр алдаа гарлаа:"
       header:
         one: "%{count} алдаа гарсан тул %{model} хадгалагдахгүй байна"
         other: "%{count} алдаа гарсан тул %{model} хадгалагдахгүй байна"
@@ -166,9 +166,9 @@ mn:
           quadrillion: Тунамал
           thousand: Мянга
           trillion: Их наяд
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -184,10 +184,10 @@ mn:
           tb: ТБ
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " болон "

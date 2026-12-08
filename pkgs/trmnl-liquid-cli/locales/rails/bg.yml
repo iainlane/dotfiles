@@ -3,60 +3,60 @@ bg:
   activerecord:
     errors:
       messages:
-        record_invalid: 'имаше грешки: %{errors}'
+        record_invalid: "имаше грешки: %{errors}"
   date:
     abbr_day_names:
-    - нед
-    - пон
-    - вт
-    - ср
-    - чет
-    - пет
-    - съб
+      - нед
+      - пон
+      - вт
+      - ср
+      - чет
+      - пет
+      - съб
     abbr_month_names:
-    -
-    - ян.
-    - фев.
-    - март
-    - апр.
-    - май
-    - юни
-    - юли
-    - авг.
-    - сеп.
-    - окт.
-    - ноем.
-    - дек.
+      -
+      - ян.
+      - фев.
+      - март
+      - апр.
+      - май
+      - юни
+      - юли
+      - авг.
+      - сеп.
+      - окт.
+      - ноем.
+      - дек.
     day_names:
-    - неделя
-    - понеделник
-    - вторник
-    - сряда
-    - четвъртък
-    - петък
-    - събота
+      - неделя
+      - понеделник
+      - вторник
+      - сряда
+      - четвъртък
+      - петък
+      - събота
     formats:
       default: "%d.%m.%Y"
       long: "%d %B %Y"
       short: "%d %b"
     month_names:
-    -
-    - януари
-    - февруари
-    - март
-    - април
-    - май
-    - юни
-    - юли
-    - август
-    - септември
-    - октомври
-    - ноември
-    - декември
+      -
+      - януари
+      - февруари
+      - март
+      - април
+      - май
+      - юни
+      - юли
+      - август
+      - септември
+      - октомври
+      - ноември
+      - декември
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -111,20 +111,23 @@ bg:
       even: трябва да е нечетно
       exclusion: съдържа предварително зададена стойност
       greater_than: трябва да има стойност, по-голяма от %{count}
-      greater_than_or_equal_to: трябва да има стойност, по-голяма или равна на %{count}
+      greater_than_or_equal_to:
+        трябва да има стойност, по-голяма или равна на %{count}
       inclusion: съдържа непредвидена стойност
       invalid: съдържа невярна стойност
       less_than: трябва да има стойност, по-малка от %{count}
-      less_than_or_equal_to: трябва да има стойност, по-малка или равна на %{count}
+      less_than_or_equal_to:
+        трябва да има стойност, по-малка или равна на %{count}
       not_a_number: не е число
       not_an_integer: не е цяло число
       odd: трябва да е четно
       taken: вече съществува
       too_long: е прекаленo дълго (не може да е повече от %{count} символа)
       too_short: е прекалено късо (не може да бъде по-малко от %{count} символа)
-      wrong_length: е с грешна дължина (трябва да е с дължина, равна на %{count} символа)
+      wrong_length:
+        е с грешна дължина (трябва да е с дължина, равна на %{count} символа)
     template:
-      body: 'Възникнаха проблеми със следните полета:'
+      body: "Възникнаха проблеми със следните полета:"
       header:
         one: "%{model}: записът е неуспешен заради %{count} грешка"
         other: "%{model}: записът е неуспешен заради %{count} грешки"
@@ -160,9 +163,9 @@ bg:
           quadrillion: квадрилиона
           thousand: хиляди
           trillion: трилиона
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 1
         significant: true
         strip_insignificant_zeros: true
@@ -178,10 +181,10 @@ bg:
           tb: ТБ
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " и "

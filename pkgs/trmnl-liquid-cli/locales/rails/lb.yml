@@ -3,65 +3,67 @@ lb:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Validatioun feelgeschlo: %{errors}'
+        record_invalid: "Validatioun feelgeschlo: %{errors}"
         restrict_dependent_destroy:
-          has_one: Den Enregistrement kann net geläscht gi wëll et en dovun ofhängegt
+          has_one:
+            Den Enregistrement kann net geläscht gi wëll et en dovun ofhängegt
             %{record} gëtt
-          has_many: Den Enregistrement kann net geläscht gi wëll et dovun ofhängegt
+          has_many:
+            Den Enregistrement kann net geläscht gi wëll et dovun ofhängegt
             %{record} gëtt
   date:
     abbr_day_names:
-    - Son
-    - Méi
-    - Dën
-    - Mët
-    - Don
-    - Fre
-    - Sam
+      - Son
+      - Méi
+      - Dën
+      - Mët
+      - Don
+      - Fre
+      - Sam
     abbr_month_names:
-    -
-    - Jan
-    - Feb
-    - Mäe
-    - Abr
-    - Mee
-    - Jun
-    - Jul
-    - Aug
-    - Sep
-    - Okt
-    - Nov
-    - Dez
+      -
+      - Jan
+      - Feb
+      - Mäe
+      - Abr
+      - Mee
+      - Jun
+      - Jul
+      - Aug
+      - Sep
+      - Okt
+      - Nov
+      - Dez
     day_names:
-    - Sonndeg
-    - Méindeg
-    - Dënschdeg
-    - Mëttwoch
-    - Donneschdeg
-    - Freideg
-    - Samschdeg
+      - Sonndeg
+      - Méindeg
+      - Dënschdeg
+      - Mëttwoch
+      - Donneschdeg
+      - Freideg
+      - Samschdeg
     formats:
       default: "%d.%m.%Y"
       long: "%e. %B %Y"
       short: "%e %b"
     month_names:
-    -
-    - Januar
-    - Februar
-    - Mäerz
-    - Abrëll
-    - Mee
-    - Juni
-    - Juli
-    - August
-    - September
-    - Oktober
-    - November
-    - Dezember
+      -
+      - Januar
+      - Februar
+      - Mäerz
+      - Abrëll
+      - Mee
+      - Juni
+      - Juli
+      - August
+      - September
+      - Oktober
+      - November
+      - Dezember
     order:
-    - :Joer
-    - :Mount
-    - :Dag
+      - :Joer
+      - :Mount
+      - :Dag
   datetime:
     distance_in_words:
       about_x_hours:
@@ -137,7 +139,7 @@ lb:
         one: huet déi falsch Längt (muss genee een Zeeche sinn)
         other: huet déi falsch Längt (musse genee %{count} Zeeche sinn)
     template:
-      body: 'Et gouf Problemer mat dëse Felder:'
+      body: "Et gouf Problemer mat dëse Felder:"
       header:
         one: "%{count} Feeler verhënnert d'Späichere vu(n) %{model}"
         other: "%{count} Feeler verhënneren d'Späichere vu(n) %{model}"
@@ -175,9 +177,9 @@ lb:
             other: Billiarden
           thousand: Dausend
           trillion: Billioun
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -193,11 +195,11 @@ lb:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", an "

@@ -3,63 +3,63 @@ lt:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Nepraeitos patikros: %{errors}'
+        record_invalid: "Nepraeitos patikros: %{errors}"
         restrict_dependent_destroy:
           has_one: Negalima ištrinti įrašo nes priklausomas %{record} egzistuoja
           has_many: Negalima ištrinti įrašų nes priklausomi %{record} egzistuoja
   date:
     abbr_day_names:
-    - Sek
-    - Pir
-    - Ant
-    - Tre
-    - Ket
-    - Pen
-    - Šeš
+      - Sek
+      - Pir
+      - Ant
+      - Tre
+      - Ket
+      - Pen
+      - Šeš
     abbr_month_names:
-    -
-    - Sau
-    - Vas
-    - Kov
-    - Bal
-    - Geg
-    - Bir
-    - Lie
-    - Rgp
-    - Rgs
-    - Spa
-    - Lap
-    - Grd
+      -
+      - Sau
+      - Vas
+      - Kov
+      - Bal
+      - Geg
+      - Bir
+      - Lie
+      - Rgp
+      - Rgs
+      - Spa
+      - Lap
+      - Grd
     day_names:
-    - sekmadienis
-    - pirmadienis
-    - antradienis
-    - trečiadienis
-    - ketvirtadienis
-    - penktadienis
-    - šeštadienis
+      - sekmadienis
+      - pirmadienis
+      - antradienis
+      - trečiadienis
+      - ketvirtadienis
+      - penktadienis
+      - šeštadienis
     formats:
       default: "%Y-%m-%d"
       long: "%Y m. %B %d d."
       short: "%b %d"
     month_names:
-    -
-    - sausio
-    - vasario
-    - kovo
-    - balandžio
-    - gegužės
-    - birželio
-    - liepos
-    - rugpjūčio
-    - rugsėjo
-    - spalio
-    - lapkričio
-    - gruodžio
+      -
+      - sausio
+      - vasario
+      - kovo
+      - balandžio
+      - gegužės
+      - birželio
+      - liepos
+      - rugpjūčio
+      - rugsėjo
+      - spalio
+      - lapkričio
+      - gruodžio
     order:
-    - :year
-    - :month
-    - :day
+      - :year
+      - :month
+      - :day
   datetime:
     distance_in_words:
       about_x_hours:
@@ -135,7 +135,7 @@ lt:
       invalid: neteisingas
       less_than: turi būti mažesnis už %{count}
       less_than_or_equal_to: turi būti mažesnis arba lygus %{count}
-      model_invalid: 'Tikrinimo klaida: %{errors}'
+      model_invalid: "Tikrinimo klaida: %{errors}"
       not_a_number: ne skaičius
       not_an_integer: privalo būti sveikas skaičius
       odd: turi būti nelyginis skaičius
@@ -153,7 +153,7 @@ lt:
         other: per trumpas (mažiausiai %{count} simbolių)
       wrong_length: neteisingo ilgio (turi būti %{count} simboliai)
     template:
-      body: 'Šiuose laukuose yra klaidų:'
+      body: "Šiuose laukuose yra klaidų:"
       header:
         one: Išsaugant objektą %{model} rasta %{count} klaida
         few: Išsaugant objektą %{model} rastos %{count} klaidos
@@ -191,9 +191,9 @@ lt:
           quadrillion: Kvadrilijonas
           thousand: Tūkstantis
           trillion: Trilijonas
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 1
         significant: true
         strip_insignificant_zeros: true
@@ -212,11 +212,11 @@ lt:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " ir "

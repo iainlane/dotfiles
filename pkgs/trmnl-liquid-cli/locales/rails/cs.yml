@@ -3,63 +3,63 @@ cs:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Validace je neúspešná: %{errors}'
+        record_invalid: "Validace je neúspešná: %{errors}"
         restrict_dependent_destroy:
           has_one: Nemůžu smazat položku protože existuje závislá/ý/é %{record}
           has_many: Nemůžu smazat položku protože existuje závislé/ý %{record}
   date:
     abbr_day_names:
-    - Ne
-    - Po
-    - Út
-    - St
-    - Čt
-    - Pá
-    - So
+      - Ne
+      - Po
+      - Út
+      - St
+      - Čt
+      - Pá
+      - So
     abbr_month_names:
-    -
-    - Led
-    - Úno
-    - Bře
-    - Dub
-    - Kvě
-    - Čvn
-    - Čvc
-    - Srp
-    - Zář
-    - Říj
-    - Lis
-    - Pro
+      -
+      - Led
+      - Úno
+      - Bře
+      - Dub
+      - Kvě
+      - Čvn
+      - Čvc
+      - Srp
+      - Zář
+      - Říj
+      - Lis
+      - Pro
     day_names:
-    - Neděle
-    - Pondělí
-    - Úterý
-    - Středa
-    - Čtvrtek
-    - Pátek
-    - Sobota
+      - Neděle
+      - Pondělí
+      - Úterý
+      - Středa
+      - Čtvrtek
+      - Pátek
+      - Sobota
     formats:
       default: "%d. %m. %Y"
       long: "%d. %B %Y"
       short: "%d %b"
     month_names:
-    -
-    - Leden
-    - Únor
-    - Březen
-    - Duben
-    - Květen
-    - Červen
-    - Červenec
-    - Srpen
-    - Září
-    - Říjen
-    - Listopad
-    - Prosinec
+      -
+      - Leden
+      - Únor
+      - Březen
+      - Duben
+      - Květen
+      - Červen
+      - Červenec
+      - Srpen
+      - Září
+      - Říjen
+      - Listopad
+      - Prosinec
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -141,12 +141,15 @@ cs:
       too_short: je příliš krátký/á/é (min. %{count} znaků)
       wrong_length: nemá správnou délku (očekáváno %{count} znaků)
     template:
-      body: 'Následující pole obsahují chybně vyplněné údaje: '
+      body: "Následující pole obsahují chybně vyplněné údaje: "
       header:
-        one: Při ukládání objektu %{model} došlo k chybám a nebylo jej možné uložit
-        few: Při ukládání objektu %{model} došlo ke %{count} chybám a nebylo možné
+        one:
+          Při ukládání objektu %{model} došlo k chybám a nebylo jej možné uložit
+        few:
+          Při ukládání objektu %{model} došlo ke %{count} chybám a nebylo možné
           jej uložit
-        other: Při ukládání objektu %{model} došlo ke %{count} chybám a nebylo možné
+        other:
+          Při ukládání objektu %{model} došlo ke %{count} chybám a nebylo možné
           jej uložit
   helpers:
     select:
@@ -180,9 +183,9 @@ cs:
           quadrillion: Biliarda
           thousand: Tisíc
           trillion: Bilion
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 1
         significant: false
         strip_insignificant_zeros: false
@@ -199,11 +202,11 @@ cs:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " a "

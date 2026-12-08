@@ -3,64 +3,67 @@ id:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Validasi gagal: %{errors}'
+        record_invalid: "Validasi gagal: %{errors}"
         restrict_dependent_destroy:
-          has_one: Tidak bisa menghapus record karena terdapat satu %{record} yang
+          has_one:
+            Tidak bisa menghapus record karena terdapat satu %{record} yang
             bergantung
-          has_many: Tidak bisa menghapus record karena terdapat %{record} yang bergantung
+          has_many:
+            Tidak bisa menghapus record karena terdapat %{record} yang
+            bergantung
   date:
     abbr_day_names:
-    - Min
-    - Sen
-    - Sel
-    - Rab
-    - Kam
-    - Jum
-    - Sab
+      - Min
+      - Sen
+      - Sel
+      - Rab
+      - Kam
+      - Jum
+      - Sab
     abbr_month_names:
-    -
-    - Jan
-    - Feb
-    - Mar
-    - Apr
-    - Mei
-    - Jun
-    - Jul
-    - Agu
-    - Sep
-    - Okt
-    - Nov
-    - Des
+      -
+      - Jan
+      - Feb
+      - Mar
+      - Apr
+      - Mei
+      - Jun
+      - Jul
+      - Agu
+      - Sep
+      - Okt
+      - Nov
+      - Des
     day_names:
-    - Minggu
-    - Senin
-    - Selasa
-    - Rabu
-    - Kamis
-    - Jumat
-    - Sabtu
+      - Minggu
+      - Senin
+      - Selasa
+      - Rabu
+      - Kamis
+      - Jumat
+      - Sabtu
     formats:
       default: "%d %B %Y"
       long: "%A, %d %B %Y"
       short: "%d.%m.%Y"
     month_names:
-    -
-    - Januari
-    - Februari
-    - Maret
-    - April
-    - Mei
-    - Juni
-    - Juli
-    - Agustus
-    - September
-    - Oktober
-    - November
-    - Desember
+      -
+      - Januari
+      - Februari
+      - Maret
+      - April
+      - Mei
+      - Juni
+      - Juli
+      - Agustus
+      - September
+      - Oktober
+      - November
+      - Desember
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -122,7 +125,7 @@ id:
       invalid: tidak valid
       less_than: harus lebih kecil dari %{count}
       less_than_or_equal_to: harus sama atau lebih kecil dari %{count}
-      model_invalid: 'Validasi gagal: %{errors}'
+      model_invalid: "Validasi gagal: %{errors}"
       not_a_number: bukan angka
       not_an_integer: harus bilangan bulat
       odd: harus ganjil
@@ -140,10 +143,11 @@ id:
         one: jumlah karakter salah (seharusnya %{count} karakter)
         other: jumlah karakter salah (seharusnya %{count} karakter)
     template:
-      body: 'Ada masalah dengan field berikut:'
+      body: "Ada masalah dengan field berikut:"
       header:
         one: "%{count} kesalahan mengakibatkan %{model} ini tidak bisa disimpan"
-        other: "%{count} kesalahan mengakibatkan %{model} ini tidak bisa disimpan"
+        other:
+          "%{count} kesalahan mengakibatkan %{model} ini tidak bisa disimpan"
   helpers:
     select:
       prompt: Silakan pilih
@@ -176,9 +180,9 @@ id:
           quadrillion: Quadriliun
           thousand: Ribu
           trillion: Triliun
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -194,11 +198,11 @@ id:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", dan "
