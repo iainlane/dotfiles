@@ -10,7 +10,12 @@
     owner = "iainlane";
     repo = "agentsview";
     inherit rev;
-    hash = "sha256-dq1KB/YdKzdifH5az8h4L7YhBpG3JVhJ11PPkJqzzbY=";
+    # NOTE: this hash must match rev exactly. A stale hash does not
+    # fail the fetch: a fixed-output fetch is addressed by its hash,
+    # so Nix silently substitutes the cached source for the old hash
+    # and never fetches rev. That built the 0.47.0-era source labelled
+    # 0.50.0 until the Go build caught the go.mod/vendor mismatch.
+    hash = "sha256-OfqZZYRxY4FYIp6R58ebuJEYAAyGkpFwj8Vw7EzAm3Q=";
   };
 in
   assert lib.assertMsg (upstreamPackage.version == release) ''
@@ -22,11 +27,6 @@ in
   # the fetcher to build both the frontend and backend from the fork.
     (upstreamPackage.override {
       fetchFromGitHub = _: src;
-      # llm-agents pins an npmDepsHash for 0.50.0 that encodes an older
-      # frontend lockfile (vitest 5.0.5, not the 5.1.1 in this source),
-      # so the frontend build rejects it. This is the hash CI reported
-      # for this lockfile.
-      fetchNpmDeps = args: fetchNpmDeps (args // { hash = "sha256-ABXFYMTnQ2ltiPKtVTlAkaaB7yNuQyUeRfp3DVN1eAU="; });
     }).overrideAttrs (finalAttrs: previous: {
       inherit src;
       version = "${release}-unstable-2026-12-06";
