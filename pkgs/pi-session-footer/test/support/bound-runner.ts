@@ -15,6 +15,7 @@ const actions: ExtensionActions = {
   sendMessage: unavailable,
   sendUserMessage: unavailable,
   appendEntry: unavailable,
+  appendUsage: unavailable,
   setSessionName: unavailable,
   getSessionName: unavailable,
   setLabel: unavailable,
