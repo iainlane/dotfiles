@@ -1,5 +1,6 @@
 {
   fetchFromGitHub,
+  fetchNpmDeps,
   lib,
   upstreamPackage,
 }: let
@@ -21,6 +22,11 @@ in
   # the fetcher to build both the frontend and backend from the fork.
     (upstreamPackage.override {
       fetchFromGitHub = _: src;
+      # llm-agents pins an npmDepsHash for 0.50.0 that encodes an older
+      # frontend lockfile (vitest 5.0.5, not the 5.1.1 in this source),
+      # so the frontend build rejects it. This is the hash CI reported
+      # for this lockfile.
+      fetchNpmDeps = args: fetchNpmDeps (args // { hash = "sha256-ABXFYMTnQ2ltiPKtVTlAkaaB7yNuQyUeRfp3DVN1eAU="; });
     }).overrideAttrs (finalAttrs: previous: {
       inherit src;
       version = "${release}-unstable-2026-12-06";
