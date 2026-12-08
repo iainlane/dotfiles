@@ -3,63 +3,63 @@ lv:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Pārbaude neizdevās: %{errors}'
+        record_invalid: "Pārbaude neizdevās: %{errors}"
         restrict_dependent_destroy:
           has_one: Nevar dzēst ierakstu, jo ir atkarīgs %{record}
           has_many: Nevar dzēst ierakstu, jo ir atkarīgi %{record}
   date:
     abbr_day_names:
-    - Sv.
-    - P.
-    - O.
-    - T.
-    - C.
-    - Pk.
-    - S.
+      - Sv.
+      - P.
+      - O.
+      - T.
+      - C.
+      - Pk.
+      - S.
     abbr_month_names:
-    -
-    - Janv
-    - Febr
-    - Marts
-    - Apr
-    - Maijs
-    - Jūn
-    - Jūl
-    - Aug
-    - Sept
-    - Okt
-    - Nov
-    - Dec
+      -
+      - Janv
+      - Febr
+      - Marts
+      - Apr
+      - Maijs
+      - Jūn
+      - Jūl
+      - Aug
+      - Sept
+      - Okt
+      - Nov
+      - Dec
     day_names:
-    - svētdiena
-    - pirmdiena
-    - otrdiena
-    - trešdiena
-    - ceturtdiena
-    - piektdiena
-    - sestdiena
+      - svētdiena
+      - pirmdiena
+      - otrdiena
+      - trešdiena
+      - ceturtdiena
+      - piektdiena
+      - sestdiena
     formats:
       default: "%d.%m.%Y."
       long: "%Y. gada %e. %B"
       short: "%e. %B"
     month_names:
-    -
-    - janvārī
-    - februārī
-    - martā
-    - aprīlī
-    - maijā
-    - jūnijā
-    - jūlijā
-    - augustā
-    - septembrī
-    - oktobrī
-    - novembrī
-    - decembrī
+      -
+      - janvārī
+      - februārī
+      - martā
+      - aprīlī
+      - maijā
+      - jūnijā
+      - jūlijā
+      - augustā
+      - septembrī
+      - oktobrī
+      - novembrī
+      - decembrī
     order:
-    - :year
-    - :month
-    - :day
+      - :year
+      - :month
+      - :day
   datetime:
     distance_in_words:
       about_x_hours:
@@ -130,7 +130,7 @@ lv:
       invalid: nav derīgs
       less_than: ir jābūt mazākam par %{count}
       less_than_or_equal_to: ir jābūt mazākam vai vienādam ar %{count}
-      model_invalid: 'Validācija neizdevās: %{errors}'
+      model_invalid: "Validācija neizdevās: %{errors}"
       not_a_number: nav skaitlis
       not_an_integer: ir jābūt veselam skaitlim
       odd: ir jābūt nepāra skaitlim
@@ -151,7 +151,7 @@ lv:
         one: ir nepareizs garums (jābūt %{count} simbolam)
         other: ir nepareizs garums (jābūt %{count} simboliem)
     template:
-      body: 'Problēmas ir šajos ievades laukos:'
+      body: "Problēmas ir šajos ievades laukos:"
       header:
         zero: Dēļ %{count} kļūdām šis %{model} netika saglabāts
         one: Dēļ %{count} kļūdas šis %{model} netika saglabāts
@@ -203,9 +203,9 @@ lv:
             zero: triljoni
             one: triljons
             other: triljoni
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 1
         significant: false
         strip_insignificant_zeros: false
@@ -224,11 +224,11 @@ lv:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " un "

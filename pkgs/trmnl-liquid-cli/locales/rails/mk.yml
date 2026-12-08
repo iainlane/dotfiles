@@ -3,60 +3,60 @@ mk:
   activerecord:
     errors:
       messages:
-        record_invalid: 'неуспешна валидација: %{errors}'
+        record_invalid: "неуспешна валидација: %{errors}"
   date:
     abbr_day_names:
-    - Нед
-    - Пон
-    - Вто
-    - Сре
-    - Чет
-    - Пет
-    - Саб
+      - Нед
+      - Пон
+      - Вто
+      - Сре
+      - Чет
+      - Пет
+      - Саб
     abbr_month_names:
-    -
-    - Јан
-    - Фев
-    - Мар
-    - Апр
-    - Мај
-    - Јун
-    - Јул
-    - Авг
-    - Сеп
-    - Окт
-    - Ное
-    - Дек
+      -
+      - Јан
+      - Фев
+      - Мар
+      - Апр
+      - Мај
+      - Јун
+      - Јул
+      - Авг
+      - Сеп
+      - Окт
+      - Ное
+      - Дек
     day_names:
-    - Недела
-    - Понеделник
-    - Вторник
-    - Среда
-    - Четврток
-    - Петок
-    - Сабота
+      - Недела
+      - Понеделник
+      - Вторник
+      - Среда
+      - Четврток
+      - Петок
+      - Сабота
     formats:
       default: "%d/%m/%Y"
       long: "%B %e, %Y"
       short: "%e %b"
     month_names:
-    -
-    - Јануари
-    - Февруари
-    - Март
-    - Април
-    - Мај
-    - Јуни
-    - Јули
-    - Август
-    - Септември
-    - Октомври
-    - Ноември
-    - Декември
+      -
+      - Јануари
+      - Февруари
+      - Март
+      - Април
+      - Мај
+      - Јуни
+      - Јули
+      - Август
+      - Септември
+      - Октомври
+      - Ноември
+      - Декември
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -116,7 +116,7 @@ mk:
       invalid: не е исправен
       less_than: мора да биде помало од %{count}
       less_than_or_equal_to: мора да биде помало или еднакво на %{count}
-      not_a_number: 'не е број '
+      not_a_number: "не е број "
       not_an_integer: не е цел број
       odd: мора да биде непарно
       taken: е зафатено
@@ -130,10 +130,10 @@ mk:
         one: несоодветна должина (мора да имате %{count} карактер)
         other: несоодветна должина (мора да имате %{count} карактери)
     template:
-      body: 'Ве молиме проверете ги следните полиња:'
+      body: "Ве молиме проверете ги следните полиња:"
       header:
-        one: 'Не успеав да го зачувам %{model}: %{count} грешка.'
-        other: 'Не успеав да го зачувам %{model}: %{count} грешки.'
+        one: "Не успеав да го зачувам %{model}: %{count} грешка."
+        other: "Не успеав да го зачувам %{model}: %{count} грешки."
   helpers:
     select:
       prompt: Одберете
@@ -166,9 +166,9 @@ mk:
           quadrillion: милјарди
           thousand: трилјони
           trillion: квадрилјони
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -184,10 +184,10 @@ mk:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", и "

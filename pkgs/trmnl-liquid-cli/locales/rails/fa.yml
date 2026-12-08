@@ -5,62 +5,63 @@ fa:
       messages:
         record_invalid: رکورد نامعتبر است %{errors}
         restrict_dependent_destroy:
-          has_one: نمی توان رکورد را حذف کرد بخاطر اینکه یک %{record} وابسته وجود
-            دارد
-          has_many: نمی توان رکورد را حذف کرد بخاطر اینکه %{record} وابسته وجود دارد
+          has_one:
+            نمی توان رکورد را حذف کرد بخاطر اینکه یک %{record} وابسته وجود دارد
+          has_many:
+            نمی توان رکورد را حذف کرد بخاطر اینکه %{record} وابسته وجود دارد
   date:
     abbr_day_names:
-    - ی
-    - د
-    - س
-    - چ
-    - پ
-    - ج
-    - ش
+      - ی
+      - د
+      - س
+      - چ
+      - پ
+      - ج
+      - ش
     abbr_month_names:
-    -
-    - ژانویه
-    - فوریه
-    - مارس
-    - آوریل
-    - مه
-    - ژوئن
-    - ژوئیه
-    - اوت
-    - سپتامبر
-    - اکتبر
-    - نوامبر
-    - دسامبر
+      -
+      - ژانویه
+      - فوریه
+      - مارس
+      - آوریل
+      - مه
+      - ژوئن
+      - ژوئیه
+      - اوت
+      - سپتامبر
+      - اکتبر
+      - نوامبر
+      - دسامبر
     day_names:
-    - یکشنبه
-    - دوشنبه
-    - سه‌شنبه
-    - چهارشنبه
-    - پنج‌شنبه
-    - جمعه
-    - شنبه
+      - یکشنبه
+      - دوشنبه
+      - سه‌شنبه
+      - چهارشنبه
+      - پنج‌شنبه
+      - جمعه
+      - شنبه
     formats:
       default: "%Y/%m/%d"
       long: "%e %B %Y"
       short: "%m/%d"
     month_names:
-    -
-    - ژانویه
-    - فوریه
-    - مارس
-    - آوریل
-    - مه
-    - ژوئن
-    - ژوئیه
-    - اوت
-    - سپتامبر
-    - اکتبر
-    - نوامبر
-    - دسامبر
+      -
+      - ژانویه
+      - فوریه
+      - مارس
+      - آوریل
+      - مه
+      - ژوئن
+      - ژوئیه
+      - اوت
+      - سپتامبر
+      - اکتبر
+      - نوامبر
+      - دسامبر
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -135,7 +136,7 @@ fa:
       too_short: کوتاه است (حداقل %{count} کاراکتر)
       wrong_length: نااندازه است (باید %{count} کاراکتر باشد)
     template:
-      body: 'موارد زیر مشکل داشت:'
+      body: "موارد زیر مشکل داشت:"
       header:
         one: "%{count} خطا جلوی ذخیره این %{model} را گرفت"
         other: "%{count} خطا جلوی ذخیره این %{model} را گرفت"
@@ -171,9 +172,9 @@ fa:
           quadrillion: کادریلیون
           thousand: هزار
           trillion: تریلیون
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 1
         significant: true
         strip_insignificant_zeros: true
@@ -189,10 +190,10 @@ fa:
           tb: ترابایت
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " و "

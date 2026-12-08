@@ -3,63 +3,65 @@ fy:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Falidaasje mislearre: %{errors}'
+        record_invalid: "Falidaasje mislearre: %{errors}"
         restrict_dependent_destroy:
-          has_one: Kin de registraasje net wiskje om't der in %{record} ôfhinklik is
-          has_many: Kin de registraasje net wiskje om't der %{record} ôfhinklik binne
+          has_one:
+            Kin de registraasje net wiskje om't der in %{record} ôfhinklik is
+          has_many:
+            Kin de registraasje net wiskje om't der %{record} ôfhinklik binne
   date:
     abbr_day_names:
-    - si
-    - mo
-    - ti
-    - wo
-    - to
-    - fr
-    - so
+      - si
+      - mo
+      - ti
+      - wo
+      - to
+      - fr
+      - so
     abbr_month_names:
-    -
-    - jan
-    - feb
-    - mrt
-    - apr
-    - mai
-    - jun
-    - jul
-    - aug
-    - sep
-    - okt
-    - nov
-    - des
+      -
+      - jan
+      - feb
+      - mrt
+      - apr
+      - mai
+      - jun
+      - jul
+      - aug
+      - sep
+      - okt
+      - nov
+      - des
     day_names:
-    - snein
-    - moandei
-    - tiisdei
-    - woansdei
-    - tongersdei
-    - freed
-    - sneon
+      - snein
+      - moandei
+      - tiisdei
+      - woansdei
+      - tongersdei
+      - freed
+      - sneon
     formats:
       default: "%d-%m-%Y"
       long: "%e %B %Y"
       short: "%e %b"
     month_names:
-    -
-    - jannewaris
-    - febrewaris
-    - maart
-    - april
-    - maaie
-    - juny
-    - july
-    - augustus
-    - septimber
-    - oktober
-    - novimber
-    - desimber
+      -
+      - jannewaris
+      - febrewaris
+      - maart
+      - april
+      - maaie
+      - juny
+      - july
+      - augustus
+      - septimber
+      - oktober
+      - novimber
+      - desimber
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -122,7 +124,7 @@ fy:
       invalid: is ûnjildich
       less_than: moat lytser wêze as %{count}
       less_than_or_equal_to: moat lytser wêze as, of lyk oan %{count}
-      model_invalid: 'Falidaasje mislearre: %{errors}'
+      model_invalid: "Falidaasje mislearre: %{errors}"
       not_a_number: is gjin getal
       not_an_integer: moat in hiel getal wêze
       odd: moat ûneven wêze
@@ -140,7 +142,7 @@ fy:
         one: hat de ferkearde lingte (moat 1 teken wêze)
         other: hat de ferkearde lingte (moat %{count} tekens wêze)
     template:
-      body: 'Der binne problemen mei de neikommende fjilden:'
+      body: "Der binne problemen mei de neikommende fjilden:"
       header:
         one: 1 flater behinderet it fêstlizzen fan %{model}
         other: "%{count} flaters behinderje it fêstlizzen fan %{model}"
@@ -176,9 +178,9 @@ fy:
           quadrillion: biljard
           thousand: tûzen
           trillion: biljoen
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -196,11 +198,11 @@ fy:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " en "

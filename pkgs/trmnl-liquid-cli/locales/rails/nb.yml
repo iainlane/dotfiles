@@ -3,63 +3,65 @@ nb:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Det oppstod feil: %{errors}'
+        record_invalid: "Det oppstod feil: %{errors}"
         restrict_dependent_destroy:
-          has_one: Kan ikke slette registreringen, fordi %{record} avhenger av denne.
-          has_many: Kan ikke slette registreringen, fordi %{record} avhenger av denne.
+          has_one:
+            Kan ikke slette registreringen, fordi %{record} avhenger av denne.
+          has_many:
+            Kan ikke slette registreringen, fordi %{record} avhenger av denne.
   date:
     abbr_day_names:
-    - søn
-    - man
-    - tir
-    - ons
-    - tor
-    - fre
-    - lør
+      - søn
+      - man
+      - tir
+      - ons
+      - tor
+      - fre
+      - lør
     abbr_month_names:
-    -
-    - jan
-    - feb
-    - mar
-    - apr
-    - mai
-    - jun
-    - jul
-    - aug
-    - sep
-    - okt
-    - nov
-    - des
+      -
+      - jan
+      - feb
+      - mar
+      - apr
+      - mai
+      - jun
+      - jul
+      - aug
+      - sep
+      - okt
+      - nov
+      - des
     day_names:
-    - søndag
-    - mandag
-    - tirsdag
-    - onsdag
-    - torsdag
-    - fredag
-    - lørdag
+      - søndag
+      - mandag
+      - tirsdag
+      - onsdag
+      - torsdag
+      - fredag
+      - lørdag
     formats:
       default: "%d.%m.%Y"
       long: "%e. %B %Y"
       short: "%e. %b"
     month_names:
-    -
-    - januar
-    - februar
-    - mars
-    - april
-    - mai
-    - juni
-    - juli
-    - august
-    - september
-    - oktober
-    - november
-    - desember
+      -
+      - januar
+      - februar
+      - mars
+      - april
+      - mai
+      - juni
+      - juli
+      - august
+      - september
+      - oktober
+      - november
+      - desember
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -122,7 +124,7 @@ nb:
       invalid: er ugyldig
       less_than: må være mindre enn %{count}
       less_than_or_equal_to: må være mindre enn eller lik %{count}
-      model_invalid: 'Det oppstod feil: %{errors}'
+      model_invalid: "Det oppstod feil: %{errors}"
       not_a_number: er ikke et tall
       not_an_integer: er ikke et heltall
       odd: må være oddetall
@@ -140,7 +142,7 @@ nb:
         one: har feil lengde (må være %{count} tegn)
         other: har feil lengde (må være %{count} tegn)
     template:
-      body: 'Det oppstod problemer med følgende felt:'
+      body: "Det oppstod problemer med følgende felt:"
       header:
         one: Kunne ikke lagre %{model} på grunn av én feil.
         other: Kunne ikke lagre %{model} på grunn av %{count} feil.
@@ -184,7 +186,7 @@ nb:
           trillion:
             one: billion
             other: billioner
-          unit: ''
+          unit: ""
       format:
         delimiter: " "
         precision: 1
@@ -202,11 +204,11 @@ nb:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " og "

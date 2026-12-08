@@ -36,7 +36,7 @@
       # the check itself, not the configuration.
       bypassStillNeeded =
         !(builtins.tryEval (inputs.system-manager.lib.makeSystemConfig {
-          modules = [ ];
+          modules = [];
         })).success;
     in {
       homeSpecialArgs = home.mkHomeSpecialArgs {
@@ -48,38 +48,38 @@
       home = {homeDefinition, ...}: home.mkStandaloneHome {inherit channel homeDefinition;};
       mkSystemConfig = _:
         assert lib.assertMsg bypassStillNeeded
-          "system-manager now supports nixpkgs ${lib.trivial.release}: remove `allowUnsupportedNixpkgs = true` from os/generic-linux/default.nix and flake/host-assembly/checks/system-manager-packages.nix.";
-        inputs.system-manager.lib.makeSystemConfig {
-          # system-manager still targets nixpkgs 26.11 and has no
-          # release-27.05 branch, while nix-darwin on master already
-          # requires nixpkgs 27.05. Bypass its release check until
-          # upstream cuts a 27.05 branch.
-          allowUnsupportedNixpkgs = true;
-          modules =
-            [
-              ./nixpkgs.nix
-              sops.systemSopsModule
-              sops.linuxSystemSopsModule
-              ./system.nix
-              inputs.sops-nix.nixosModules.sops
-              config.dotfiles.nix.substitutersModule
-            ]
-            ++ resolveFeatures {
-              class = "systemManager";
-              inherit hostConfig;
-            }
-            ++ [hostConfig.systemModule];
-          # Special arguments take precedence over the `pkgs` that system-manager
-          # imports into `_module.args`, so its own package set is never
-          # evaluated.
-          specialArgs =
-            mkSystemSpecialArgs {
-              inherit hostConfig username channel modelCatalog;
-              hostInventory = hostInventories.${hostConfig.name};
-              inventoryViews = inventoryViewsFor.${hostConfig.name};
-            }
-            // {pkgs = channel.unstable;};
-        };
+        "system-manager now supports nixpkgs ${lib.trivial.release}: remove `allowUnsupportedNixpkgs = true` from os/generic-linux/default.nix and flake/host-assembly/checks/system-manager-packages.nix.";
+          inputs.system-manager.lib.makeSystemConfig {
+            # system-manager still targets nixpkgs 26.11 and has no
+            # release-27.05 branch, while nix-darwin on master already
+            # requires nixpkgs 27.05. Bypass its release check until
+            # upstream cuts a 27.05 branch.
+            allowUnsupportedNixpkgs = true;
+            modules =
+              [
+                ./nixpkgs.nix
+                sops.systemSopsModule
+                sops.linuxSystemSopsModule
+                ./system.nix
+                inputs.sops-nix.nixosModules.sops
+                config.dotfiles.nix.substitutersModule
+              ]
+              ++ resolveFeatures {
+                class = "systemManager";
+                inherit hostConfig;
+              }
+              ++ [hostConfig.systemModule];
+            # Special arguments take precedence over the `pkgs` that system-manager
+            # imports into `_module.args`, so its own package set is never
+            # evaluated.
+            specialArgs =
+              mkSystemSpecialArgs {
+                inherit hostConfig username channel modelCatalog;
+                hostInventory = hostInventories.${hostConfig.name};
+                inventoryViews = inventoryViewsFor.${hostConfig.name};
+              }
+              // {pkgs = channel.unstable;};
+          };
     }
   );
 in rec {

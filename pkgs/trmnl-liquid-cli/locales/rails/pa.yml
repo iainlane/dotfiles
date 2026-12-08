@@ -3,63 +3,63 @@ pa:
   activerecord:
     errors:
       messages:
-        record_invalid: 'ਪਰਮਾਣ ਫ਼ੇਲ ਹੋਇਆ: %{errors}'
+        record_invalid: "ਪਰਮਾਣ ਫ਼ੇਲ ਹੋਇਆ: %{errors}"
         restrict_dependent_destroy:
           has_one: ਮਿਟਾ ਨਹੀਂ ਸਕਦੇ ਕਿਉਂਕਿ ਇੱਕ ਨਿਰਭਰ %{record} ਮੌਜੂਦ ਹੈ
           has_many: ਮਿਟਾ ਨਹੀਂ ਸਕਦੇ ਕਿਉਂਕਿ ਨਿਰਭਰ %{record} ਮੌਜੂਦ ਹਨ
   date:
     abbr_day_names:
-    - ਅੈਤ
-    - ਸੋਮ
-    - ਮੰਗਲ
-    - ਬੱੁਧ
-    - ਵੀਰ
-    - ਸ਼ੁੱਕਰ
-    - ਸ਼ਨਿੱਚਰ
+      - ਅੈਤ
+      - ਸੋਮ
+      - ਮੰਗਲ
+      - ਬੱੁਧ
+      - ਵੀਰ
+      - ਸ਼ੁੱਕਰ
+      - ਸ਼ਨਿੱਚਰ
     abbr_month_names:
-    -
-    - ਜਨ
-    - ਫ਼ਰ
-    - ਮਾਰਚ
-    - ਅਪ੍ਰੈ
-    - ਮਈ
-    - ਜੂਨ
-    - ਜੁਲਾ
-    - ਅਗ
-    - ਸਤੰ
-    - ਅਕਤੂ
-    - ਨਵੰ
-    - ਦਸੰ
+      -
+      - ਜਨ
+      - ਫ਼ਰ
+      - ਮਾਰਚ
+      - ਅਪ੍ਰੈ
+      - ਮਈ
+      - ਜੂਨ
+      - ਜੁਲਾ
+      - ਅਗ
+      - ਸਤੰ
+      - ਅਕਤੂ
+      - ਨਵੰ
+      - ਦਸੰ
     day_names:
-    - ਐਤਵਾਰ
-    - ਸੋਮਵਾਰ
-    - ਮੰਗਲਵਾਰ
-    - ਬੁੱਧਵਾਰ
-    - ਵੀਰਵਾਰ
-    - ਸ਼ੁੱਕਰਵਾਰ
-    - ਸ਼ਨਿੱਚਰਵਾਰ
+      - ਐਤਵਾਰ
+      - ਸੋਮਵਾਰ
+      - ਮੰਗਲਵਾਰ
+      - ਬੁੱਧਵਾਰ
+      - ਵੀਰਵਾਰ
+      - ਸ਼ੁੱਕਰਵਾਰ
+      - ਸ਼ਨਿੱਚਰਵਾਰ
     formats:
       default: "%Y-%m-%d"
       long: "%d %B %Y"
       short: "%d %b"
     month_names:
-    -
-    - ਜਨਵਰੀ
-    - ਫ਼ਰਵਰੀ
-    - ਮਾਰਚ
-    - ਅਪ੍ਰੈਲ
-    - ਮਈ
-    - ਜੂਨ
-    - ਜੁਲਾਈ
-    - ਅਗਸਤ
-    - ਸਤੰਬਰ
-    - ਅਕਤੂਬਰ
-    - ਨਵੰਬਰ
-    - ਦਸੰਬਰ
+      -
+      - ਜਨਵਰੀ
+      - ਫ਼ਰਵਰੀ
+      - ਮਾਰਚ
+      - ਅਪ੍ਰੈਲ
+      - ਮਈ
+      - ਜੂਨ
+      - ਜੁਲਾਈ
+      - ਅਗਸਤ
+      - ਸਤੰਬਰ
+      - ਅਕਤੂਬਰ
+      - ਨਵੰਬਰ
+      - ਦਸੰਬਰ
     order:
-    - :year
-    - :month
-    - :day
+      - :year
+      - :month
+      - :day
   datetime:
     distance_in_words:
       about_x_hours:
@@ -135,7 +135,7 @@ pa:
         one: ਲੰਬਾਈ ਗਲਤ ਹੈ (%{count} ਅੱਖਰ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ)
         other: ਲੰਬਾਈ ਗਲਤ ਹੈ (%{count} ਅੱਖਰ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ)
     template:
-      body: 'ਹੇਠਲੇ ਖੇਤਰਾਂ ਵਿੱਚ ਗਲਤੀਆਂ ਹਨ:'
+      body: "ਹੇਠਲੇ ਖੇਤਰਾਂ ਵਿੱਚ ਗਲਤੀਆਂ ਹਨ:"
       header:
         one: "%{count} ਗਲਤੀ ਕਰਕੇ ਇਹ %{model} ਸੰਭਾਲਿ਼ਆ ਨਹੀਂ ਗਿਆ"
         other: "%{count} ਗਲਤੀਆਂ ਕਰਕੇ ਇਹ %{model} ਸੰਭਾਲਿ਼ਆ ਨਹੀਂ ਗਿਆ"
@@ -171,9 +171,9 @@ pa:
           quadrillion: ਕ੍ਵਾਡਰਿਲੀਅਨ
           thousand: ਹਜ਼ਾਰ
           trillion: ਟ੍ਰਿਲੀਅਨ
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -189,11 +189,11 @@ pa:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", ਅਤੇ "

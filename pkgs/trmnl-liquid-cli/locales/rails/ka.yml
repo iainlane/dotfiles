@@ -3,60 +3,60 @@ ka:
   activerecord:
     errors:
       messages:
-        record_invalid: 'დადასტურება წარუმატებელია: %{errors}'
+        record_invalid: "დადასტურება წარუმატებელია: %{errors}"
   date:
     abbr_day_names:
-    - კვ
-    - ორშ
-    - სამშ
-    - ოთხშ
-    - ხუთშ
-    - პარ
-    - შაბ
+      - კვ
+      - ორშ
+      - სამშ
+      - ოთხშ
+      - ხუთშ
+      - პარ
+      - შაბ
     abbr_month_names:
-    -
-    - იანვ
-    - თებ
-    - მარტი
-    - აპრ
-    - მაისი
-    - ივნ
-    - ივლ
-    - აგვ
-    - სექტ
-    - ოქტ
-    - ნოემბ
-    - დეკ
+      -
+      - იანვ
+      - თებ
+      - მარტი
+      - აპრ
+      - მაისი
+      - ივნ
+      - ივლ
+      - აგვ
+      - სექტ
+      - ოქტ
+      - ნოემბ
+      - დეკ
     day_names:
-    - კვირა
-    - ორშაბათი
-    - სამშაბათი
-    - ოთხშაბათი
-    - ხუთშაბათი
-    - პარასკევი
-    - შაბათი
+      - კვირა
+      - ორშაბათი
+      - სამშაბათი
+      - ოთხშაბათი
+      - ხუთშაბათი
+      - პარასკევი
+      - შაბათი
     formats:
       default: "%d.%m.%Y"
       long: "%d %B %Y"
       short: "%d %b"
     month_names:
-    -
-    - იანვარი
-    - თებერვალი
-    - მარტი
-    - აპრილი
-    - მაისი
-    - ივნისი
-    - ივლისი
-    - აგვისტო
-    - სექტემბერი
-    - ოქტომბერი
-    - ნოემბერი
-    - დეკემბერი
+      -
+      - იანვარი
+      - თებერვალი
+      - მარტი
+      - აპრილი
+      - მაისი
+      - ივნისი
+      - ივლისი
+      - აგვისტო
+      - სექტემბერი
+      - ოქტომბერი
+      - ნოემბერი
+      - დეკემბერი
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -119,7 +119,7 @@ ka:
       invalid: არასწორია
       less_than: უნდა იყოს %{count}-ზე ნაკლები
       less_than_or_equal_to: უნდა იყოს %{count}-ზე ნაკლები ან ტოლი
-      model_invalid: 'დადასტურება წარუმატებელია: %{errors}'
+      model_invalid: "დადასტურება წარუმატებელია: %{errors}"
       not_a_number: არ არის რიცხვი
       not_an_integer: არ არის მთელი რიცხვი
       odd: უნდა იყოს კენტი
@@ -137,7 +137,7 @@ ka:
         one: არის არასწორი სიგრძის (უნდა იყოს ზუსტად %{count} სიბმოლო)
         other: არის არასწორი სიგრძის (უნდა იყოს ზუსტად %{count} სიბმოლო)
     template:
-      body: 'შეიქმნა პრობლემები შემდეგ ველებთან დაკავშირებით:'
+      body: "შეიქმნა პრობლემები შემდეგ ველებთან დაკავშირებით:"
       header:
         one: "%{model}-ს შენახვა ვერ განხორციელდა %{count} შეცდომის გამო"
         other: "%{model}-ს შენახვა ვერ განხორციელდა %{count} შეცდომის გამო"
@@ -173,9 +173,9 @@ ka:
           quadrillion: კვადრილიონი
           thousand: ათასი
           trillion: ტრილიონი
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -191,11 +191,11 @@ ka:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", და "

@@ -3,63 +3,63 @@ et:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Valideerimine ebaõnnestus: %{errors}'
+        record_invalid: "Valideerimine ebaõnnestus: %{errors}"
         restrict_dependent_destroy:
           has_one: Ei saa kirjet kustutada kuna sõltuv %{record} on olemas
           has_many: Ei saa kirjet kustutada kuna sõltuvad %{record} on olemas
   date:
     abbr_day_names:
-    - P
-    - E
-    - T
-    - K
-    - N
-    - R
-    - L
+      - P
+      - E
+      - T
+      - K
+      - N
+      - R
+      - L
     abbr_month_names:
-    -
-    - jaan.
-    - veebr.
-    - märts
-    - apr.
-    - mai
-    - juuni
-    - juuli
-    - aug.
-    - sept.
-    - okt.
-    - nov.
-    - dets.
+      -
+      - jaan.
+      - veebr.
+      - märts
+      - apr.
+      - mai
+      - juuni
+      - juuli
+      - aug.
+      - sept.
+      - okt.
+      - nov.
+      - dets.
     day_names:
-    - pühapäev
-    - esmaspäev
-    - teisipäev
-    - kolmapäev
-    - neljapäev
-    - reede
-    - laupäev
+      - pühapäev
+      - esmaspäev
+      - teisipäev
+      - kolmapäev
+      - neljapäev
+      - reede
+      - laupäev
     formats:
       default: "%d.%m.%Y"
       long: "%d. %B %Y"
       short: "%d.%m.%y"
     month_names:
-    -
-    - jaanuar
-    - veebruar
-    - märts
-    - aprill
-    - mai
-    - juuni
-    - juuli
-    - august
-    - september
-    - oktoober
-    - november
-    - detsember
+      -
+      - jaanuar
+      - veebruar
+      - märts
+      - aprill
+      - mai
+      - juuni
+      - juuli
+      - august
+      - september
+      - oktoober
+      - november
+      - detsember
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -122,7 +122,7 @@ et:
       invalid: ei ole korrektne
       less_than: peab olema vähem kui %{count}
       less_than_or_equal_to: peab olema vähem või võrdne arvuga %{count}
-      model_invalid: 'Valideerimine ebaõnnestus: %{errors}'
+      model_invalid: "Valideerimine ebaõnnestus: %{errors}"
       not_a_number: ei ole number
       not_an_integer: peab olema täisarv
       odd: peab olema paaritu arv
@@ -134,7 +134,7 @@ et:
       too_short: on liiga lühike (miinimum on %{count} tähemärki)
       wrong_length: on vale pikkusega (peab olema %{count} tähemärki)
     template:
-      body: 'Probleeme ilmnes järgmiste väljadega:'
+      body: "Probleeme ilmnes järgmiste väljadega:"
       header:
         one: Üks viga takistas objekti %{model} salvestamist
         other: "%{count} viga takistasid objekti %{model} salvestamist"
@@ -170,9 +170,9 @@ et:
           quadrillion: kvadriljon
           thousand: tuhat
           trillion: triljon
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 1
         significant: true
         strip_insignificant_zeros: true
@@ -188,11 +188,11 @@ et:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " ja "

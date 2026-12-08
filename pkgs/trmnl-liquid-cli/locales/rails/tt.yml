@@ -3,63 +3,64 @@ tt:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Хаталар чыкты: %{errors}'
+        record_invalid: "Хаталар чыкты: %{errors}"
         restrict_dependent_destroy:
-          has_one: 'Язмышны бетереп булмады, чөнки бәйлелек табылды: %{record}'
-          has_many: 'Язмышны бетереп булмады, чөнки бәйлелекләр табылды: %{record}'
+          has_one: "Язмышны бетереп булмады, чөнки бәйлелек табылды: %{record}"
+          has_many:
+            "Язмышны бетереп булмады, чөнки бәйлелекләр табылды: %{record}"
   date:
     abbr_day_names:
-    - Якш
-    - Дүш
-    - Сиш
-    - Чәр
-    - Пән
-    - Җом
-    - Шим
+      - Якш
+      - Дүш
+      - Сиш
+      - Чәр
+      - Пән
+      - Җом
+      - Шим
     abbr_month_names:
-    -
-    - гыйн.
-    - февр.
-    - март
-    - апр.
-    - май
-    - июнь
-    - июль
-    - авг.
-    - сент.
-    - окт.
-    - нояб.
-    - дек.
+      -
+      - гыйн.
+      - февр.
+      - март
+      - апр.
+      - май
+      - июнь
+      - июль
+      - авг.
+      - сент.
+      - окт.
+      - нояб.
+      - дек.
     day_names:
-    - якшәмбе
-    - дүшәмбе
-    - сишәмбе
-    - чәршәмбе
-    - пәнҗешәмбе
-    - җомга
-    - шимбә
+      - якшәмбе
+      - дүшәмбе
+      - сишәмбе
+      - чәршәмбе
+      - пәнҗешәмбе
+      - җомга
+      - шимбә
     formats:
       default: "%d.%m.%Y"
       long: "%-d %B %Y"
       short: "%-d %b"
     month_names:
-    -
-    - гыйнвар
-    - февраль
-    - март
-    - апрель
-    - май
-    - июнь
-    - июль
-    - август
-    - сентябрь
-    - октябрь
-    - ноябрь
-    - декабрь
+      -
+      - гыйнвар
+      - февраль
+      - март
+      - апрель
+      - май
+      - июнь
+      - июль
+      - август
+      - сентябрь
+      - октябрь
+      - ноябрь
+      - декабрь
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -141,7 +142,7 @@ tt:
         other: "%{model}: %{count} хата аркасында саклау чыкмады"
   helpers:
     select:
-      prompt: 'Сайлагыз: '
+      prompt: "Сайлагыз: "
     submit:
       create: "%{model} иҗат итергә"
       submit: "%{model} саклап калырга"
@@ -181,9 +182,9 @@ tt:
           trillion:
             one: триллион
             other: триллион
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 1
         significant: false
         strip_insignificant_zeros: false
@@ -199,11 +200,11 @@ tt:
           tb: ТБ
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " һәм "

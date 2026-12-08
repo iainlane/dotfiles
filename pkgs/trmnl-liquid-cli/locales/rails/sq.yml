@@ -5,61 +5,63 @@ sq:
       messages:
         record_invalid: "Vlerësimi dështoi: %{errors}"
         restrict_dependent_destroy:
-          has_one: "S’fshihet dot zëri, ngaqë ekziston një %{record} që varet prej tij"
-          has_many: "S’fshihet dot zëri, ngaqë ekzistojnë %{record} që varen prej tij"
+          has_one:
+            "S’fshihet dot zëri, ngaqë ekziston një %{record} që varet prej tij"
+          has_many:
+            "S’fshihet dot zëri, ngaqë ekzistojnë %{record} që varen prej tij"
   date:
     abbr_day_names:
-    - Die
-    - Hën
-    - Mar
-    - Mër
-    - Enj
-    - Pre
-    - Sht
+      - Die
+      - Hën
+      - Mar
+      - Mër
+      - Enj
+      - Pre
+      - Sht
     abbr_month_names:
-    -
-    - Jan
-    - Shk
-    - Mar
-    - Pri
-    - Maj
-    - Qer
-    - Kor
-    - Gus
-    - Sht
-    - Tet
-    - Nën
-    - Dhj
+      -
+      - Jan
+      - Shk
+      - Mar
+      - Pri
+      - Maj
+      - Qer
+      - Kor
+      - Gus
+      - Sht
+      - Tet
+      - Nën
+      - Dhj
     day_names:
-    - E dielë
-    - E hënë
-    - E martë
-    - E mërkurë
-    - E enjte
-    - E premte
-    - E shtunë
+      - E dielë
+      - E hënë
+      - E martë
+      - E mërkurë
+      - E enjte
+      - E premte
+      - E shtunë
     formats:
       default: "%d-%m-%Y"
       long: "%d %B, %Y"
       short: "%d %b"
     month_names:
-    -
-    - Janar
-    - Shkurt
-    - Mars
-    - Prill
-    - Maj
-    - Qershor
-    - Korrik
-    - Gusht
-    - Shtator
-    - Tetor
-    - Nëntor
-    - Dhjetor
+      -
+      - Janar
+      - Shkurt
+      - Mars
+      - Prill
+      - Maj
+      - Qershor
+      - Korrik
+      - Gusht
+      - Shtator
+      - Tetor
+      - Nëntor
+      - Dhjetor
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -114,11 +116,13 @@ sq:
       even: duhet të jetë çift
       exclusion: është i rezervuar
       greater_than: duhet të jetë më i madh se %{count}
-      greater_than_or_equal_to: duhet të jetë më i madh ose i barabartë me %{count}
+      greater_than_or_equal_to:
+        duhet të jetë më i madh ose i barabartë me %{count}
       inclusion: s’përfshihet te lista
       invalid: është i pavlefshëm
       less_than: duhet të jetë më i vogël se %{count}
-      less_than_or_equal_to: duhet të jetë më i vogël ose i barabartë me %{count}
+      less_than_or_equal_to:
+        duhet të jetë më i vogël ose i barabartë me %{count}
       model_invalid: "Vlerësimi dështoi: %{errors}"
       not_a_number: s’është numër
       not_an_integer: duhet të jetë numër i plotë
@@ -137,7 +141,7 @@ sq:
         one: ka gjatësi të gabuar (duhet të jetë %{count} shenjë)
         other: ka gjatësi të gabuar (duhet të jetë %{count} shenja)
     template:
-      body: 'Pati probleme me fushat vijuese:'
+      body: "Pati probleme me fushat vijuese:"
       header:
         one: Ruajtja e këtij %{model} u pengua nga %{count} gabim
         other: "Ruajtja e këtij %{model} u pengua nga %{count} gabime"
@@ -173,9 +177,9 @@ sq:
           quadrillion: Kuadrilion
           thousand: Mijë
           trillion: Trilion
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -193,11 +197,11 @@ sq:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", dhe "

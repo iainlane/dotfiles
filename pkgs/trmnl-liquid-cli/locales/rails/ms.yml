@@ -3,60 +3,60 @@ ms:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Pengesahan gagal: %{errors}'
+        record_invalid: "Pengesahan gagal: %{errors}"
   date:
     abbr_day_names:
-    - Ahd
-    - Isn
-    - Sel
-    - Rab
-    - Kha
-    - Jum
-    - Sab
+      - Ahd
+      - Isn
+      - Sel
+      - Rab
+      - Kha
+      - Jum
+      - Sab
     abbr_month_names:
-    -
-    - Jan
-    - Feb
-    - Mac
-    - Apr
-    - Mei
-    - Jun
-    - Jul
-    - Ogo
-    - Sep
-    - Okt
-    - Nov
-    - Dis
+      -
+      - Jan
+      - Feb
+      - Mac
+      - Apr
+      - Mei
+      - Jun
+      - Jul
+      - Ogo
+      - Sep
+      - Okt
+      - Nov
+      - Dis
     day_names:
-    - Ahad
-    - Isnin
-    - Selasa
-    - Rabu
-    - Khamis
-    - Jumaat
-    - Sabtu
+      - Ahad
+      - Isnin
+      - Selasa
+      - Rabu
+      - Khamis
+      - Jumaat
+      - Sabtu
     formats:
       default: "%d-%m-%Y"
       long: "%d %B, %Y"
       short: "%d %b"
     month_names:
-    -
-    - Januari
-    - Febuari
-    - Mac
-    - April
-    - Mei
-    - Jun
-    - Julai
-    - Ogos
-    - September
-    - Oktober
-    - November
-    - Disember
+      -
+      - Januari
+      - Febuari
+      - Mac
+      - April
+      - Mei
+      - Jun
+      - Julai
+      - Ogos
+      - September
+      - Oktober
+      - November
+      - Disember
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -130,7 +130,7 @@ ms:
         one: mempunyai panjang yang salah (sepatutnya %{count} karakter sahaja)
         other: mempunyai panjang yang salah(sepatutnya %{count} karakter sahaja)
     template:
-      body: 'Terdapat masalah dengan medan data tersebut:'
+      body: "Terdapat masalah dengan medan data tersebut:"
       header:
         one: "%{count} ralat menhalang  %{model} ini dari disimpan"
         other: "%{count} ralat menhalang %{model} ini dari disimpan"
@@ -166,9 +166,9 @@ ms:
           quadrillion: Juta-juta
           thousand: Ribu
           trillion: Trilion
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -184,10 +184,10 @@ ms:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", dan "

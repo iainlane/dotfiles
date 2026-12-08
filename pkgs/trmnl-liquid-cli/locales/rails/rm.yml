@@ -2,57 +2,57 @@
 rm:
   date:
     abbr_day_names:
-    - du
-    - gli
-    - ma
-    - me
-    - gie
-    - ve
-    - so
+      - du
+      - gli
+      - ma
+      - me
+      - gie
+      - ve
+      - so
     abbr_month_names:
-    -
-    - schan
-    - favr
-    - mars
-    - avr
-    - matg
-    - zercl
-    - fan
-    - avust
-    - sett
-    - oct
-    - nov
-    - dec
+      -
+      - schan
+      - favr
+      - mars
+      - avr
+      - matg
+      - zercl
+      - fan
+      - avust
+      - sett
+      - oct
+      - nov
+      - dec
     day_names:
-    - dumengia
-    - glindesdi
-    - mardi
-    - mesemna
-    - gievgia
-    - venderdi
-    - sonda
+      - dumengia
+      - glindesdi
+      - mardi
+      - mesemna
+      - gievgia
+      - venderdi
+      - sonda
     formats:
       default: "%d.%m.%Y"
       long: "%e. %B %Y"
       short: "%e. %b"
     month_names:
-    -
-    - schaner
-    - favrer
-    - mars
-    - avrigl
-    - matg
-    - zercladur
-    - fanadur
-    - avust
-    - settember
-    - october
-    - november
-    - december
+      -
+      - schaner
+      - favrer
+      - mars
+      - avrigl
+      - matg
+      - zercladur
+      - fanadur
+      - avust
+      - settember
+      - october
+      - november
+      - december
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -156,14 +156,14 @@ rm:
       too_short: è memia curt (betg pli pauc che %{count} caracters)
       wrong_length: ha la fallida lunghezza (sto avair %{count} caracters)
     template:
-      body: 'Faschai uschè bain e controllai ils suandants champs:'
+      body: "Faschai uschè bain e controllai ils suandants champs:"
       header:
-        zero: 'Betg pussaivel da memorisar quest %{model}: %{count} errurs.'
-        one: 'Betg pussaivel da memorisar quest %{model}: %{count} errur.'
-        two: 'Betg pussaivel da memorisar quest %{model}: %{count} errurs.'
-        few: 'Betg pussaivel da memorisar quest %{model}: %{count} errurs.'
-        many: 'Betg pussaivel da memorisar quest %{model}: %{count} errurs.'
-        other: 'Betg pussaivel da memorisar quest %{model}: %{count} errurs.'
+        zero: "Betg pussaivel da memorisar quest %{model}: %{count} errurs."
+        one: "Betg pussaivel da memorisar quest %{model}: %{count} errur."
+        two: "Betg pussaivel da memorisar quest %{model}: %{count} errurs."
+        few: "Betg pussaivel da memorisar quest %{model}: %{count} errurs."
+        many: "Betg pussaivel da memorisar quest %{model}: %{count} errurs."
+        other: "Betg pussaivel da memorisar quest %{model}: %{count} errurs."
   number:
     currency:
       format:
@@ -184,9 +184,9 @@ rm:
       decimal_units:
         format: "%n %u"
         units:
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 1
         significant: true
         strip_insignificant_zeros: true
@@ -206,10 +206,10 @@ rm:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " e "

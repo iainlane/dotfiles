@@ -64,11 +64,17 @@ nl:
       add_module_hint: Add the optional %{module} module to see this data
       range_24h: 24h Range
       errors:
-        missing_access_token: Missing access token. Please reconnect your Netatmo account.
-        no_station_selected: No weather station selected. Please choose a station in settings.
-        connection_failed: Unable to connect to Netatmo station. Please check your internet connection.
-        data_retrieval_failed: Unable to retrieve weather data. Please try again later.
-        session_expired: Session expired. Please reconnect your Netatmo account in settings.
+        missing_access_token:
+          Missing access token. Please reconnect your Netatmo account.
+        no_station_selected:
+          No weather station selected. Please choose a station in settings.
+        connection_failed:
+          Unable to connect to Netatmo station. Please check your internet
+          connection.
+        data_retrieval_failed:
+          Unable to retrieve weather data. Please try again later.
+        session_expired:
+          Session expired. Please reconnect your Netatmo account in settings.
     parcel:
       delivery_by: Levering door
       empty: Er zijn geen leveringen
@@ -134,147 +140,147 @@ nl:
           very_high: Zeer Sterk
           extreme: Extreem
         conditions:
-        - code: 1000
-          day: Zonnig
-          night: Helder
-        - code: 1003
-          day: Deels Bewolkt
-          night: Deels Bewolkt
-        - code: 1006
-          day: Bewolkt
-          night: Bewolkt
-        - code: 1009
-          day: Zwaar Bewolkt
-          night: Zwaar Bewolkt
-        - code: 1030
-          day: Nevel
-          night: Nevel
-        - code: 1063
-          day: Lichte Regen
-          night: Lichte Regen
-        - code: 1066
-          day: Lichte Sneeuw
-          night: Lichte Sneeuw
-        - code: 1069
-          day: Natte Sneeuw
-          night: Natte Sneeuw
-        - code: 1072
-          day: Ijzel
-          night: Ijzel
-        - code: 1087
-          day: Onweer
-          night: Onweer
-        - code: 1114
-          day: Stuifsneeuw
-          night: Stuifsneeuw
-        - code: 1117
-          day: Sneeuwstorm
-          night: Sneeuwstorm
-        - code: 1135
-          day: Mist
-          night: Mist
-        - code: 1147
-          day: Ijzige mist
-          night: Ijzige mist
-        - code: 1150
-          day: Lichte Motregen
-          night: Licht Motregen
-        - code: 1153
-          day: Motregen
-          night: Motregen
-        - code: 1168
-          day: Ijzel
-          night: Ijzel
-        - code: 1171
-          day: Zware Ijzel
-          night: Zware Ijzel
-        - code: 1180
-          day: Lichte Regen
-          night: Lichte Regen
-        - code: 1183
-          day: Lichte Regen
-          night: Lichte Regen
-        - code: 1186
-          day: Matige Regen
-          night: Matige Regen
-        - code: 1189
-          day: Matige Regen
-          night: Matige Regen
-        - code: 1192
-          day: Zware Regen
-          night: Zware Regen
-        - code: 1195
-          day: Zware Regen
-          night: Zware Regen
-        - code: 1198
-          day: Lichte Ijzel
-          night: Lichte Ijzel
-        - code: 1201
-          day: Zware Ijzel
-          night: Zware Ijzel
-        - code: 1204
-          day: Lichte Natte Sneeuw
-          night: Lichte Natte Sneeuw
-        - code: 1207
-          day: Zware Natte Sneeuw
-          night: Zware Natte Sneeuw
-        - code: 1210
-          day: Lichte Sneeuw
-          night: Lichte Sneeuw
-        - code: 1213
-          day: Lichte Sneeuw
-          night: Lichte Sneeuw
-        - code: 1216
-          day: Matige Sneeuw
-          night: Matige Sneeuw
-        - code: 1219
-          day: Matige Sneeuw
-          night: Matige Sneeuw
-        - code: 1222
-          day: Zware Sneeuw
-          night: Zware Sneeuw
-        - code: 1225
-          day: Zware Sneeuw
-          night: Zware Sneeuw
-        - code: 1237
-          day: Ijsregen
-          night: Ijsregen
-        - code: 1240
-          day: Lichte Regen
-          night: Lichte Regen
-        - code: 1243
-          day: Zware Regen
-          night: Zware Regen
-        - code: 1246
-          day: Stortregen
-          night: Stortregen
-        - code: 1249
-          day: Lichte Natte Sneeuw
-          night: Lichte Natte Sneeuw
-        - code: 1252
-          day: Zware Natte Sneeuw
-          night: Zware Natte Sneeuw
-        - code: 1255
-          day: Lichte Sneeuw
-          night: Lichte Sneeuw
-        - code: 1258
-          day: Zware Sneeuw
-          night: Zware Sneeuw
-        - code: 1261
-          day: Lichte Ijzel
-          night: Lichte Ijzel
-        - code: 1264
-          day: Zware Ijzel
-          night: Zware Ijzel
-        - code: 1273
-          day: Onweer & Regen
-          night: Onweer & Regen
-        - code: 1276
-          day: Onweer & Regen
-          night: Onweer & Regen
-        - code: 1279
-          day: Onweer & Sneeuw
-          night: Onweer & Sneeuw
-        - code: 1282
-          day: Onweer & Sneeuw
-          night: Onweer & Sneeuw
+          - code: 1000
+            day: Zonnig
+            night: Helder
+          - code: 1003
+            day: Deels Bewolkt
+            night: Deels Bewolkt
+          - code: 1006
+            day: Bewolkt
+            night: Bewolkt
+          - code: 1009
+            day: Zwaar Bewolkt
+            night: Zwaar Bewolkt
+          - code: 1030
+            day: Nevel
+            night: Nevel
+          - code: 1063
+            day: Lichte Regen
+            night: Lichte Regen
+          - code: 1066
+            day: Lichte Sneeuw
+            night: Lichte Sneeuw
+          - code: 1069
+            day: Natte Sneeuw
+            night: Natte Sneeuw
+          - code: 1072
+            day: Ijzel
+            night: Ijzel
+          - code: 1087
+            day: Onweer
+            night: Onweer
+          - code: 1114
+            day: Stuifsneeuw
+            night: Stuifsneeuw
+          - code: 1117
+            day: Sneeuwstorm
+            night: Sneeuwstorm
+          - code: 1135
+            day: Mist
+            night: Mist
+          - code: 1147
+            day: Ijzige mist
+            night: Ijzige mist
+          - code: 1150
+            day: Lichte Motregen
+            night: Licht Motregen
+          - code: 1153
+            day: Motregen
+            night: Motregen
+          - code: 1168
+            day: Ijzel
+            night: Ijzel
+          - code: 1171
+            day: Zware Ijzel
+            night: Zware Ijzel
+          - code: 1180
+            day: Lichte Regen
+            night: Lichte Regen
+          - code: 1183
+            day: Lichte Regen
+            night: Lichte Regen
+          - code: 1186
+            day: Matige Regen
+            night: Matige Regen
+          - code: 1189
+            day: Matige Regen
+            night: Matige Regen
+          - code: 1192
+            day: Zware Regen
+            night: Zware Regen
+          - code: 1195
+            day: Zware Regen
+            night: Zware Regen
+          - code: 1198
+            day: Lichte Ijzel
+            night: Lichte Ijzel
+          - code: 1201
+            day: Zware Ijzel
+            night: Zware Ijzel
+          - code: 1204
+            day: Lichte Natte Sneeuw
+            night: Lichte Natte Sneeuw
+          - code: 1207
+            day: Zware Natte Sneeuw
+            night: Zware Natte Sneeuw
+          - code: 1210
+            day: Lichte Sneeuw
+            night: Lichte Sneeuw
+          - code: 1213
+            day: Lichte Sneeuw
+            night: Lichte Sneeuw
+          - code: 1216
+            day: Matige Sneeuw
+            night: Matige Sneeuw
+          - code: 1219
+            day: Matige Sneeuw
+            night: Matige Sneeuw
+          - code: 1222
+            day: Zware Sneeuw
+            night: Zware Sneeuw
+          - code: 1225
+            day: Zware Sneeuw
+            night: Zware Sneeuw
+          - code: 1237
+            day: Ijsregen
+            night: Ijsregen
+          - code: 1240
+            day: Lichte Regen
+            night: Lichte Regen
+          - code: 1243
+            day: Zware Regen
+            night: Zware Regen
+          - code: 1246
+            day: Stortregen
+            night: Stortregen
+          - code: 1249
+            day: Lichte Natte Sneeuw
+            night: Lichte Natte Sneeuw
+          - code: 1252
+            day: Zware Natte Sneeuw
+            night: Zware Natte Sneeuw
+          - code: 1255
+            day: Lichte Sneeuw
+            night: Lichte Sneeuw
+          - code: 1258
+            day: Zware Sneeuw
+            night: Zware Sneeuw
+          - code: 1261
+            day: Lichte Ijzel
+            night: Lichte Ijzel
+          - code: 1264
+            day: Zware Ijzel
+            night: Zware Ijzel
+          - code: 1273
+            day: Onweer & Regen
+            night: Onweer & Regen
+          - code: 1276
+            day: Onweer & Regen
+            night: Onweer & Regen
+          - code: 1279
+            day: Onweer & Sneeuw
+            night: Onweer & Sneeuw
+          - code: 1282
+            day: Onweer & Sneeuw
+            night: Onweer & Sneeuw

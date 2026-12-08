@@ -3,60 +3,60 @@ kn:
   activerecord:
     errors:
       messages:
-        record_invalid: 'ತಪ್ಪು ಆಧಾರ: %{errors}'
+        record_invalid: "ತಪ್ಪು ಆಧಾರ: %{errors}"
   date:
     abbr_day_names:
-    - ರವಿ
-    - ಸೋಮ
-    - ಮಂಗಳ
-    - ಬುಧ
-    - ಗುರು
-    - ಶುಕ್ರ
-    - ಶನಿ
+      - ರವಿ
+      - ಸೋಮ
+      - ಮಂಗಳ
+      - ಬುಧ
+      - ಗುರು
+      - ಶುಕ್ರ
+      - ಶನಿ
     abbr_month_names:
-    -
-    - Jan
-    - Feb
-    - Mar
-    - Apr
-    - May
-    - Jun
-    - Jul
-    - Aug
-    - Sep
-    - Oct
-    - Nov
-    - Dec
+      -
+      - Jan
+      - Feb
+      - Mar
+      - Apr
+      - May
+      - Jun
+      - Jul
+      - Aug
+      - Sep
+      - Oct
+      - Nov
+      - Dec
     day_names:
-    - ರವಿವಾರ
-    - ಸೋಮವಾರ
-    - ಮಂಗಳವಾರ
-    - ಬುಧವಾರ
-    - ಗುರುವಾರ
-    - ಶುಕ್ರವಾರ
-    - ಶನಿವಾರ
+      - ರವಿವಾರ
+      - ಸೋಮವಾರ
+      - ಮಂಗಳವಾರ
+      - ಬುಧವಾರ
+      - ಗುರುವಾರ
+      - ಶುಕ್ರವಾರ
+      - ಶನಿವಾರ
     formats:
       default: "%Y-%m-%d"
       long: "%d %B %Y"
       short: "%d %b"
     month_names:
-    -
-    - ಜನವರಿ
-    - ಫೆಬ್ರವರಿ
-    - ಮಾರ್ಚ್
-    - ಏಪ್ರಿಲ್
-    - ಮೇ
-    - ಜೂನ್
-    - ಜುಲೈ
-    - ಆಗಸ್ಟ್
-    - ಸೆಪ್ಟೆಂಬರ್
-    - ಅಕ್ಟೋಬರ್
-    - ನವಂಬರ್
-    - ಡಿಸೆಂಬರ್
+      -
+      - ಜನವರಿ
+      - ಫೆಬ್ರವರಿ
+      - ಮಾರ್ಚ್
+      - ಏಪ್ರಿಲ್
+      - ಮೇ
+      - ಜೂನ್
+      - ಜುಲೈ
+      - ಆಗಸ್ಟ್
+      - ಸೆಪ್ಟೆಂಬರ್
+      - ಅಕ್ಟೋಬರ್
+      - ನವಂಬರ್
+      - ಡಿಸೆಂಬರ್
     order:
-    - :year
-    - :month
-    - :day
+      - :year
+      - :month
+      - :day
   datetime:
     distance_in_words:
       about_x_hours:
@@ -124,7 +124,7 @@ kn:
       too_short: ಬಹಳ ಚಿಕ್ಕದಾಗಿದೆ (ಕನಿಷ್ಠ %{count} ಅಕ್ಷರಗಳು)
       wrong_length: ತಪ್ಪು ಉದ್ದವಿದೆ (%{count} ಅಕ್ಷರಗಳಿರಬೇಕು)
     template:
-      body: 'ಸಮಸ್ಯೆಗಳಿರುವ ಜಾಗಗಳು:'
+      body: "ಸಮಸ್ಯೆಗಳಿರುವ ಜಾಗಗಳು:"
       header:
         one: "%{count} ಧೋಷದ ಪರಿಣಾಮ %{model} ಅನ್ನು ರಚಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ"
         other: "%{count} ಧೋಷಗಳ ಪರಿಣಾಮ %{model} ಅನ್ನು ರಚಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ"
@@ -160,9 +160,9 @@ kn:
           quadrillion: ಪದ್ಮ
           thousand: ಸಾವಿರ
           trillion: ನೀಲ್
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -178,10 +178,10 @@ kn:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", ಮತ್ತು  "

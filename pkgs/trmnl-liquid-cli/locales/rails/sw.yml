@@ -3,60 +3,60 @@ sw:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Uhalalishaji umeshindikana: %{errors}'
+        record_invalid: "Uhalalishaji umeshindikana: %{errors}"
   date:
     abbr_day_names:
-    - J2
-    - J3
-    - J4
-    - J5
-    - Al
-    - Ij
-    - J1
+      - J2
+      - J3
+      - J4
+      - J5
+      - Al
+      - Ij
+      - J1
     abbr_month_names:
-    -
-    - Jan
-    - Feb
-    - Mac
-    - Apr
-    - Mei
-    - Jun
-    - Jul
-    - Ago
-    - Sep
-    - Okt
-    - Nov
-    - Des
+      -
+      - Jan
+      - Feb
+      - Mac
+      - Apr
+      - Mei
+      - Jun
+      - Jul
+      - Ago
+      - Sep
+      - Okt
+      - Nov
+      - Des
     day_names:
-    - Jumapili
-    - Jumatatu
-    - Jumanne
-    - Jumatano
-    - Alhamisi
-    - Ijumaa
-    - Jumamosi
+      - Jumapili
+      - Jumatatu
+      - Jumanne
+      - Jumatano
+      - Alhamisi
+      - Ijumaa
+      - Jumamosi
     formats:
       default: "%d-%m-%Y"
       long: "%e %B, %Y"
       short: "%e %b"
     month_names:
-    -
-    - Mwezi wa kwanza
-    - Mwezi wa pili
-    - Mwezi wa tatu
-    - Mwezi wa nne
-    - Mwezi wa tano
-    - Mwezi wa sita
-    - Mwezi wa saba
-    - Mwezi wa nane
-    - Mwezi wa tisa
-    - Mwezi wa kumi
-    - Mwezi wa kumi na moja
-    - Mwezi wa kumi na mbili
+      -
+      - Mwezi wa kwanza
+      - Mwezi wa pili
+      - Mwezi wa tatu
+      - Mwezi wa nne
+      - Mwezi wa tano
+      - Mwezi wa sita
+      - Mwezi wa saba
+      - Mwezi wa nane
+      - Mwezi wa tisa
+      - Mwezi wa kumi
+      - Mwezi wa kumi na moja
+      - Mwezi wa kumi na mbili
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -124,7 +124,7 @@ sw:
       too_short: fupi mno (isipungue herufi %{count})
       wrong_length: idadi ya herufi hazilingani (inatakiwa %{count})
     template:
-      body: 'Tafadhali kagua sehemu zifuatazo:'
+      body: "Tafadhali kagua sehemu zifuatazo:"
       header:
         one: "%{model} haikuhifadhiwa kwa sababu moja."
         other: "%{model} haikuhifadhiwa kwa sababu %{count}."
@@ -160,9 +160,9 @@ sw:
           quadrillion: Kuadrilioni
           thousand: Elfu
           trillion: Trilioni
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -176,10 +176,10 @@ sw:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", na "

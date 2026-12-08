@@ -3,63 +3,67 @@ ca:
   activerecord:
     errors:
       messages:
-        record_invalid: 'La validació ha fallat: %{errors}'
+        record_invalid: "La validació ha fallat: %{errors}"
         restrict_dependent_destroy:
-          has_one: No es pot eliminar el registre perquè existeix un %{record} dependent
-          has_many: No es pot eliminar el registre perquè existeixen %{record} dependents
+          has_one:
+            No es pot eliminar el registre perquè existeix un %{record}
+            dependent
+          has_many:
+            No es pot eliminar el registre perquè existeixen %{record}
+            dependents
   date:
     abbr_day_names:
-    - Dg
-    - Dl
-    - Dm
-    - Dc
-    - Dj
-    - Dv
-    - Ds
+      - Dg
+      - Dl
+      - Dm
+      - Dc
+      - Dj
+      - Dv
+      - Ds
     abbr_month_names:
-    -
-    - Gen
-    - Feb
-    - Mar
-    - Abr
-    - Mai
-    - Jun
-    - Jul
-    - Ago
-    - Set
-    - Oct
-    - Nov
-    - Des
+      -
+      - Gen
+      - Feb
+      - Mar
+      - Abr
+      - Mai
+      - Jun
+      - Jul
+      - Ago
+      - Set
+      - Oct
+      - Nov
+      - Des
     day_names:
-    - Diumenge
-    - Dilluns
-    - Dimarts
-    - Dimecres
-    - Dijous
-    - Divendres
-    - Dissabte
+      - Diumenge
+      - Dilluns
+      - Dimarts
+      - Dimecres
+      - Dijous
+      - Divendres
+      - Dissabte
     formats:
       default: "%d-%m-%Y"
       long: "%d de %B de %Y"
       short: "%d de %b"
     month_names:
-    -
-    - Gener
-    - Febrer
-    - Març
-    - Abril
-    - Maig
-    - Juny
-    - Juliol
-    - Agost
-    - Setembre
-    - Octubre
-    - Novembre
-    - Desembre
+      -
+      - Gener
+      - Febrer
+      - Març
+      - Abril
+      - Maig
+      - Juny
+      - Juliol
+      - Agost
+      - Setembre
+      - Octubre
+      - Novembre
+      - Desembre
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -122,7 +126,7 @@ ca:
       invalid: no és vàlid
       less_than: ha de ser menor que %{count}
       less_than_or_equal_to: ha de ser menor o igual a %{count}
-      model_invalid: 'La validació ha fallat: %{errors}'
+      model_invalid: "La validació ha fallat: %{errors}"
       not_a_number: no és un número
       not_an_integer: ha de ser un enter
       odd: ha de ser senar
@@ -140,10 +144,12 @@ ca:
         one: no té la longitud correcta (%{count} caràcter exactament)
         other: no té la longitud correcta (%{count} caràcters exactament)
     template:
-      body: 'Hi ha hagut problemes amb els següents camps:'
+      body: "Hi ha hagut problemes amb els següents camps:"
       header:
         one: No s'ha pogut desar aquest/a %{model} perquè hi ha %{count} error
-        other: No s'ha pogut desar aquest/a %{model} perquè hi ha hagut %{count} errors
+        other:
+          No s'ha pogut desar aquest/a %{model} perquè hi ha hagut %{count}
+          errors
   helpers:
     select:
       prompt: Si us plau tria
@@ -184,9 +190,9 @@ ca:
           trillion:
             one: bilió
             other: bilions
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 1
         significant: true
         strip_insignificant_zeros: true
@@ -204,11 +210,11 @@ ca:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n %"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", i "

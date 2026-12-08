@@ -64,11 +64,17 @@ is:
       add_module_hint: Add the optional %{module} module to see this data
       range_24h: 24h Range
       errors:
-        missing_access_token: Missing access token. Please reconnect your Netatmo account.
-        no_station_selected: No weather station selected. Please choose a station in settings.
-        connection_failed: Unable to connect to Netatmo station. Please check your internet connection.
-        data_retrieval_failed: Unable to retrieve weather data. Please try again later.
-        session_expired: Session expired. Please reconnect your Netatmo account in settings.
+        missing_access_token:
+          Missing access token. Please reconnect your Netatmo account.
+        no_station_selected:
+          No weather station selected. Please choose a station in settings.
+        connection_failed:
+          Unable to connect to Netatmo station. Please check your internet
+          connection.
+        data_retrieval_failed:
+          Unable to retrieve weather data. Please try again later.
+        session_expired:
+          Session expired. Please reconnect your Netatmo account in settings.
     parcel:
       delivery_by: Afhending fyrir
       empty: Engar sendingar
@@ -134,147 +140,147 @@ is:
           very_high: Mjög hátt
           extreme: Mjög sterkt
         conditions:
-        - code: 1000
-          day: Sólskin
-          night: Heiðskírt
-        - code: 1003
-          day: Hálfskýjað
-          night: Hálfskýjað
-        - code: 1006
-          day: Skýjað
-          night: Skýjað
-        - code: 1009
-          day: Alskýjað
-          night: Alskýjað
-        - code: 1030
-          day: Mistur
-          night: Mistur
-        - code: 1063
-          day: Dálítil rigning
-          night: Dálítil rigning
-        - code: 1066
-          day: Dálítil snjókoma
-          night: Dálítil snjókoma
-        - code: 1069
-          day: Slydda
-          night: Slydda
-        - code: 1072
-          day: Frostrigning
-          night: Frostrigning
-        - code: 1087
-          day: Þrumur
-          night: Þrumur
-        - code: 1114
-          day: Skafrenningur
-          night: Skafrenningur
-        - code: 1117
-          day: Snjóbylur
-          night: Snjóbylur
-        - code: 1135
-          day: Þoka
-          night: Þoka
-        - code: 1147
-          day: Frostþoka
-          night: Frostþoka
-        - code: 1150
-          day: Dálítil súld
-          night: Dálítil súld
-        - code: 1153
-          day: Úði
-          night: Úði
-        - code: 1168
-          day: Frosinn úði
-          night: Frosinn úði
-        - code: 1171
-          day: Mikið frost
-          night: Mikið frost
-        - code: 1180
-          day: Dálítil rigning
-          night: Dálítil rigning
-        - code: 1183
-          day: Dálítil rigning
-          night: Dálítil rigning
-        - code: 1186
-          day: Miðlungs rigning
-          night: Miðlungs rigning
-        - code: 1189
-          day: Miðlungs rigning
-          night: Miðlungs rigning
-        - code: 1192
-          day: Mikil rigning
-          night: Mikil rigning
-        - code: 1195
-          day: Mikil rigning
-          night: Mikil rigning
-        - code: 1198
-          day: Dálítil ísing
-          night: Dálítil ísing
-        - code: 1201
-          day: Mikil ísing
-          night: Mikil ísing
-        - code: 1204
-          day: Dálítil slydda
-          night: Dálítil slydda
-        - code: 1207
-          day: Mikil slydda
-          night: Mikil slydda
-        - code: 1210
-          day: Dálítil snjókoma
-          night: Dálítil snjókoma
-        - code: 1213
-          day: Dálítil snjókoma
-          night: Dálítil snjókoma
-        - code: 1216
-          day: Miðlungs snjókoma
-          night: Miðlungs snjókoma
-        - code: 1219
-          day: Miðlungs snjókoma
-          night: Miðlungs snjókoma
-        - code: 1222
-          day: Mikil snjókoma
-          night: Mikil snjókoma
-        - code: 1225
-          day: Mikil snjókoma
-          night: Mikil snjókoma
-        - code: 1237
-          day: Haglél
-          night: Haglél
-        - code: 1240
-          day: Dálítil rigning
-          night: Dálítil rigning
-        - code: 1243
-          day: Mikil rigning
-          night: Mikil rigning
-        - code: 1246
-          day: Úrfelli
-          night: Úrfelli
-        - code: 1249
-          day: Dálítil slydda
-          night: Dálítil slydda
-        - code: 1252
-          day: Mikil slydda
-          night: Mikil slydda
-        - code: 1255
-          day: Dálítil snjókoma
-          night: Dálítil snjókoma
-        - code: 1258
-          day: Mikil snjókoma
-          night: Mikil snjókoma
-        - code: 1261
-          day: Dálítil ísmyndun
-          night: Dálítil ísmyndun
-        - code: 1264
-          day: Mikil ísmyndun
-          night: Mikil ísmyndun
-        - code: 1273
-          day: Þrumur & rigning
-          night: Þrumur & rigning
-        - code: 1276
-          day: Þrumur & rigning
-          night: Þrumur & rigning
-        - code: 1279
-          day: Þrumur & snjókoma
-          night: Þrumur & snjókoma
-        - code: 1282
-          day: Þrumur & snjókoma
-          night: Þrumur & snjókoma
+          - code: 1000
+            day: Sólskin
+            night: Heiðskírt
+          - code: 1003
+            day: Hálfskýjað
+            night: Hálfskýjað
+          - code: 1006
+            day: Skýjað
+            night: Skýjað
+          - code: 1009
+            day: Alskýjað
+            night: Alskýjað
+          - code: 1030
+            day: Mistur
+            night: Mistur
+          - code: 1063
+            day: Dálítil rigning
+            night: Dálítil rigning
+          - code: 1066
+            day: Dálítil snjókoma
+            night: Dálítil snjókoma
+          - code: 1069
+            day: Slydda
+            night: Slydda
+          - code: 1072
+            day: Frostrigning
+            night: Frostrigning
+          - code: 1087
+            day: Þrumur
+            night: Þrumur
+          - code: 1114
+            day: Skafrenningur
+            night: Skafrenningur
+          - code: 1117
+            day: Snjóbylur
+            night: Snjóbylur
+          - code: 1135
+            day: Þoka
+            night: Þoka
+          - code: 1147
+            day: Frostþoka
+            night: Frostþoka
+          - code: 1150
+            day: Dálítil súld
+            night: Dálítil súld
+          - code: 1153
+            day: Úði
+            night: Úði
+          - code: 1168
+            day: Frosinn úði
+            night: Frosinn úði
+          - code: 1171
+            day: Mikið frost
+            night: Mikið frost
+          - code: 1180
+            day: Dálítil rigning
+            night: Dálítil rigning
+          - code: 1183
+            day: Dálítil rigning
+            night: Dálítil rigning
+          - code: 1186
+            day: Miðlungs rigning
+            night: Miðlungs rigning
+          - code: 1189
+            day: Miðlungs rigning
+            night: Miðlungs rigning
+          - code: 1192
+            day: Mikil rigning
+            night: Mikil rigning
+          - code: 1195
+            day: Mikil rigning
+            night: Mikil rigning
+          - code: 1198
+            day: Dálítil ísing
+            night: Dálítil ísing
+          - code: 1201
+            day: Mikil ísing
+            night: Mikil ísing
+          - code: 1204
+            day: Dálítil slydda
+            night: Dálítil slydda
+          - code: 1207
+            day: Mikil slydda
+            night: Mikil slydda
+          - code: 1210
+            day: Dálítil snjókoma
+            night: Dálítil snjókoma
+          - code: 1213
+            day: Dálítil snjókoma
+            night: Dálítil snjókoma
+          - code: 1216
+            day: Miðlungs snjókoma
+            night: Miðlungs snjókoma
+          - code: 1219
+            day: Miðlungs snjókoma
+            night: Miðlungs snjókoma
+          - code: 1222
+            day: Mikil snjókoma
+            night: Mikil snjókoma
+          - code: 1225
+            day: Mikil snjókoma
+            night: Mikil snjókoma
+          - code: 1237
+            day: Haglél
+            night: Haglél
+          - code: 1240
+            day: Dálítil rigning
+            night: Dálítil rigning
+          - code: 1243
+            day: Mikil rigning
+            night: Mikil rigning
+          - code: 1246
+            day: Úrfelli
+            night: Úrfelli
+          - code: 1249
+            day: Dálítil slydda
+            night: Dálítil slydda
+          - code: 1252
+            day: Mikil slydda
+            night: Mikil slydda
+          - code: 1255
+            day: Dálítil snjókoma
+            night: Dálítil snjókoma
+          - code: 1258
+            day: Mikil snjókoma
+            night: Mikil snjókoma
+          - code: 1261
+            day: Dálítil ísmyndun
+            night: Dálítil ísmyndun
+          - code: 1264
+            day: Mikil ísmyndun
+            night: Mikil ísmyndun
+          - code: 1273
+            day: Þrumur & rigning
+            night: Þrumur & rigning
+          - code: 1276
+            day: Þrumur & rigning
+            night: Þrumur & rigning
+          - code: 1279
+            day: Þrumur & snjókoma
+            night: Þrumur & snjókoma
+          - code: 1282
+            day: Þrumur & snjókoma
+            night: Þrumur & snjókoma

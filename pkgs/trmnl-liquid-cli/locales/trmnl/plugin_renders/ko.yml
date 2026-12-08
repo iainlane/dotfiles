@@ -1,7 +1,7 @@
 ---
 ko:
   renders:
-    and_x_more_prefix: ''
+    and_x_more_prefix: ""
     and_x_more_suffix: 개 더
     days_left_year:
       title: 올해 남은 날
@@ -64,11 +64,16 @@ ko:
       add_module_hint: 이 데이터를 보려면 %{module} 모듈을 추가하세요
       range_24h: 24시간 범위
       errors:
-        missing_access_token: 액세스 토큰이 없어요. Netatmo 계정을 다시 연결하세요.
-        no_station_selected: 기상 관측소가 선택되지 않았어요. 설정에서 관측소를 선택하세요.
-        connection_failed: Netatmo 관측소에 연결할 수 없어요. 인터넷 연결을 확인하세요.
-        data_retrieval_failed: 날씨 데이터를 가져올 수 없어요. 나중에 다시 시도하세요.
-        session_expired: 세션이 만료됐어요. 설정에서 Netatmo 계정을 다시 연결하세요.
+        missing_access_token:
+          액세스 토큰이 없어요. Netatmo 계정을 다시 연결하세요.
+        no_station_selected:
+          기상 관측소가 선택되지 않았어요. 설정에서 관측소를 선택하세요.
+        connection_failed:
+          Netatmo 관측소에 연결할 수 없어요. 인터넷 연결을 확인하세요.
+        data_retrieval_failed:
+          날씨 데이터를 가져올 수 없어요. 나중에 다시 시도하세요.
+        session_expired:
+          세션이 만료됐어요. 설정에서 Netatmo 계정을 다시 연결하세요.
     parcel:
       delivery_by: 배송 예정
       empty: 배송 내역이 없어요
@@ -134,147 +139,147 @@ ko:
           very_high: 매우 높음
           extreme: 극심
         conditions:
-        - code: 1000
-          day: 맑음
-          night: 맑음
-        - code: 1003
-          day: 구름 많음
-          night: 구름 많음
-        - code: 1006
-          day: 구름 많음
-          night: 구름 많음
-        - code: 1009
-          day: 흐림
-          night: 흐림
-        - code: 1030
-          day: 박무
-          night: 박무
-        - code: 1063
-          day: 약한 비
-          night: 약한 비
-        - code: 1066
-          day: 약한 눈
-          night: 약한 눈
-        - code: 1069
-          day: 진눈깨비
-          night: 진눈깨비
-        - code: 1072
-          day: 어는 이슬비
-          night: 어는 이슬비
-        - code: 1087
-          day: 천둥
-          night: 천둥
-        - code: 1114
-          day: 눈날림
-          night: 눈날림
-        - code: 1117
-          day: 눈보라
-          night: 눈보라
-        - code: 1135
-          day: 안개
-          night: 안개
-        - code: 1147
-          day: 어는 안개
-          night: 어는 안개
-        - code: 1150
-          day: 약한 이슬비
-          night: 약한 이슬비
-        - code: 1153
-          day: 이슬비
-          night: 이슬비
-        - code: 1168
-          day: 어는 이슬비
-          night: 어는 이슬비
-        - code: 1171
-          day: 강한 어는 이슬비
-          night: 강한 어는 이슬비
-        - code: 1180
-          day: 약한 비
-          night: 약한 비
-        - code: 1183
-          day: 약한 비
-          night: 약한 비
-        - code: 1186
-          day: 비
-          night: 비
-        - code: 1189
-          day: 비
-          night: 비
-        - code: 1192
-          day: 강한 비
-          night: 강한 비
-        - code: 1195
-          day: 강한 비
-          night: 강한 비
-        - code: 1198
-          day: 약한 어는 비
-          night: 약한 어는 비
-        - code: 1201
-          day: 어는 비
-          night: 어는 비
-        - code: 1204
-          day: 약한 진눈깨비
-          night: 약한 진눈깨비
-        - code: 1207
-          day: 진눈깨비
-          night: 진눈깨비
-        - code: 1210
-          day: 약한 눈
-          night: 약한 눈
-        - code: 1213
-          day: 약한 눈
-          night: 약한 눈
-        - code: 1216
-          day: 눈
-          night: 눈
-        - code: 1219
-          day: 눈
-          night: 눈
-        - code: 1222
-          day: 강한 눈
-          night: 강한 눈
-        - code: 1225
-          day: 강한 눈
-          night: 강한 눈
-        - code: 1237
-          day: 얼음싸라기
-          night: 얼음싸라기
-        - code: 1240
-          day: 약한 소나기
-          night: 약한 소나기
-        - code: 1243
-          day: 소나기
-          night: 소나기
-        - code: 1246
-          day: 호우
-          night: 호우
-        - code: 1249
-          day: 약한 진눈깨비
-          night: 약한 진눈깨비
-        - code: 1252
-          day: 진눈깨비
-          night: 진눈깨비
-        - code: 1255
-          day: 약한 소낙눈
-          night: 약한 소낙눈
-        - code: 1258
-          day: 소낙눈
-          night: 소낙눈
-        - code: 1261
-          day: 약한 싸락우박
-          night: 약한 싸락우박
-        - code: 1264
-          day: 싸락우박
-          night: 싸락우박
-        - code: 1273
-          day: 뇌우
-          night: 뇌우
-        - code: 1276
-          day: 뇌우
-          night: 뇌우
-        - code: 1279
-          day: 천둥 동반 눈
-          night: 천둥 동반 눈
-        - code: 1282
-          day: 천둥 동반 강한 눈
-          night: 천둥 동반 강한 눈
+          - code: 1000
+            day: 맑음
+            night: 맑음
+          - code: 1003
+            day: 구름 많음
+            night: 구름 많음
+          - code: 1006
+            day: 구름 많음
+            night: 구름 많음
+          - code: 1009
+            day: 흐림
+            night: 흐림
+          - code: 1030
+            day: 박무
+            night: 박무
+          - code: 1063
+            day: 약한 비
+            night: 약한 비
+          - code: 1066
+            day: 약한 눈
+            night: 약한 눈
+          - code: 1069
+            day: 진눈깨비
+            night: 진눈깨비
+          - code: 1072
+            day: 어는 이슬비
+            night: 어는 이슬비
+          - code: 1087
+            day: 천둥
+            night: 천둥
+          - code: 1114
+            day: 눈날림
+            night: 눈날림
+          - code: 1117
+            day: 눈보라
+            night: 눈보라
+          - code: 1135
+            day: 안개
+            night: 안개
+          - code: 1147
+            day: 어는 안개
+            night: 어는 안개
+          - code: 1150
+            day: 약한 이슬비
+            night: 약한 이슬비
+          - code: 1153
+            day: 이슬비
+            night: 이슬비
+          - code: 1168
+            day: 어는 이슬비
+            night: 어는 이슬비
+          - code: 1171
+            day: 강한 어는 이슬비
+            night: 강한 어는 이슬비
+          - code: 1180
+            day: 약한 비
+            night: 약한 비
+          - code: 1183
+            day: 약한 비
+            night: 약한 비
+          - code: 1186
+            day: 비
+            night: 비
+          - code: 1189
+            day: 비
+            night: 비
+          - code: 1192
+            day: 강한 비
+            night: 강한 비
+          - code: 1195
+            day: 강한 비
+            night: 강한 비
+          - code: 1198
+            day: 약한 어는 비
+            night: 약한 어는 비
+          - code: 1201
+            day: 어는 비
+            night: 어는 비
+          - code: 1204
+            day: 약한 진눈깨비
+            night: 약한 진눈깨비
+          - code: 1207
+            day: 진눈깨비
+            night: 진눈깨비
+          - code: 1210
+            day: 약한 눈
+            night: 약한 눈
+          - code: 1213
+            day: 약한 눈
+            night: 약한 눈
+          - code: 1216
+            day: 눈
+            night: 눈
+          - code: 1219
+            day: 눈
+            night: 눈
+          - code: 1222
+            day: 강한 눈
+            night: 강한 눈
+          - code: 1225
+            day: 강한 눈
+            night: 강한 눈
+          - code: 1237
+            day: 얼음싸라기
+            night: 얼음싸라기
+          - code: 1240
+            day: 약한 소나기
+            night: 약한 소나기
+          - code: 1243
+            day: 소나기
+            night: 소나기
+          - code: 1246
+            day: 호우
+            night: 호우
+          - code: 1249
+            day: 약한 진눈깨비
+            night: 약한 진눈깨비
+          - code: 1252
+            day: 진눈깨비
+            night: 진눈깨비
+          - code: 1255
+            day: 약한 소낙눈
+            night: 약한 소낙눈
+          - code: 1258
+            day: 소낙눈
+            night: 소낙눈
+          - code: 1261
+            day: 약한 싸락우박
+            night: 약한 싸락우박
+          - code: 1264
+            day: 싸락우박
+            night: 싸락우박
+          - code: 1273
+            day: 뇌우
+            night: 뇌우
+          - code: 1276
+            day: 뇌우
+            night: 뇌우
+          - code: 1279
+            day: 천둥 동반 눈
+            night: 천둥 동반 눈
+          - code: 1282
+            day: 천둥 동반 강한 눈
+            night: 천둥 동반 강한 눈

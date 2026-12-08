@@ -3,63 +3,66 @@ el:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Η επικύρωση απέτυχε: %{errors}'
+        record_invalid: "Η επικύρωση απέτυχε: %{errors}"
         restrict_dependent_destroy:
-          has_one: Η εγγραφή δεν μπορεί να διαγραφεί γιατί υπάρχει εξαρτημένο %{record}
-          has_many: Η εγγραφή δεν μπορεί να διαγραφεί γιατί υπάρχουν εξαρτημένα %{record}
+          has_one:
+            Η εγγραφή δεν μπορεί να διαγραφεί γιατί υπάρχει εξαρτημένο %{record}
+          has_many:
+            Η εγγραφή δεν μπορεί να διαγραφεί γιατί υπάρχουν εξαρτημένα
+            %{record}
   date:
     abbr_day_names:
-    - Κυρ
-    - Δευ
-    - Τρί
-    - Τετ
-    - Πέμ
-    - Παρ
-    - Σάβ
+      - Κυρ
+      - Δευ
+      - Τρί
+      - Τετ
+      - Πέμ
+      - Παρ
+      - Σάβ
     abbr_month_names:
-    -
-    - Ιαν
-    - Φεβ
-    - Μαρ
-    - Απρ
-    - Μαϊ
-    - Ιουν
-    - Ιουλ
-    - Αυγ
-    - Σεπ
-    - Οκτ
-    - Νοε
-    - Δεκ
+      -
+      - Ιαν
+      - Φεβ
+      - Μαρ
+      - Απρ
+      - Μαϊ
+      - Ιουν
+      - Ιουλ
+      - Αυγ
+      - Σεπ
+      - Οκτ
+      - Νοε
+      - Δεκ
     day_names:
-    - Κυριακή
-    - Δευτέρα
-    - Τρίτη
-    - Τετάρτη
-    - Πέμπτη
-    - Παρασκευή
-    - Σάββατο
+      - Κυριακή
+      - Δευτέρα
+      - Τρίτη
+      - Τετάρτη
+      - Πέμπτη
+      - Παρασκευή
+      - Σάββατο
     formats:
       default: "%d/%m/%Y"
       long: "%e %B %Y"
       short: "%d %b"
     month_names:
-    -
-    - Ιανουάριος
-    - Φεβρουάριος
-    - Μάρτιος
-    - Απρίλιος
-    - Μάιος
-    - Ιούνιος
-    - Ιούλιος
-    - Αύγουστος
-    - Σεπτέμβριος
-    - Οκτώβριος
-    - Νοέμβριος
-    - Δεκέμβριος
+      -
+      - Ιανουάριος
+      - Φεβρουάριος
+      - Μάρτιος
+      - Απρίλιος
+      - Μάιος
+      - Ιούνιος
+      - Ιούλιος
+      - Αύγουστος
+      - Σεπτέμβριος
+      - Οκτώβριος
+      - Νοέμβριος
+      - Δεκέμβριος
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -122,7 +125,7 @@ el:
       invalid: είναι άκυρο
       less_than: πρέπει να είναι λιγότερο από %{count}
       less_than_or_equal_to: πρέπει να είναι λιγότερο ή ίσο με %{count}
-      model_invalid: 'Η επικύρωση απέτυχε: %{errors}'
+      model_invalid: "Η επικύρωση απέτυχε: %{errors}"
       not_a_number: δεν είναι αριθμός
       not_an_integer: πρέπει να είναι ακέραιος αριθμός
       odd: πρέπει να είναι περιττός
@@ -140,7 +143,7 @@ el:
         one: έχει λανθασμένο μήκος (πρέπει να είναι %{count} χαρακτήρας)
         other: έχει λανθασμένο μήκος (πρέπει να είναι %{count} χαρακτήρες)
     template:
-      body: 'Υπήρξαν προβλήματα με τα ακόλουθα πεδία:'
+      body: "Υπήρξαν προβλήματα με τα ακόλουθα πεδία:"
       header:
         one: "%{count} λάθος εμπόδισε αυτό το %{model} να αποθηκευτεί."
         other: "%{count} λάθη εμπόδισαν αυτό το %{model} να αποθηκευτεί."
@@ -176,9 +179,9 @@ el:
           quadrillion: τετράκις εκατομμύριο
           thousand: χίλια
           trillion: τρισεκατομμύριο
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 1
         significant: true
         strip_insignificant_zeros: true
@@ -196,11 +199,11 @@ el:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " και "

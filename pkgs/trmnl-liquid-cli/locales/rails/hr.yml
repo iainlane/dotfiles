@@ -3,63 +3,63 @@ hr:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Validacija nije uspjela: %{errors}'
+        record_invalid: "Validacija nije uspjela: %{errors}"
         restrict_dependent_destroy:
           has_one: Nije moguće izbrisati zapis jer postoji ovisan %{record}
           has_many: Nije moguće izbrisati zapis jer postoje ovisni %{record}
   date:
     abbr_day_names:
-    - ned.
-    - pon.
-    - uto.
-    - sri.
-    - čet.
-    - pet.
-    - sub.
+      - ned.
+      - pon.
+      - uto.
+      - sri.
+      - čet.
+      - pet.
+      - sub.
     abbr_month_names:
-    -
-    - sij.
-    - velj.
-    - ožu.
-    - tra.
-    - svi.
-    - lip.
-    - srp.
-    - kol.
-    - ruj.
-    - lis.
-    - stu.
-    - pro.
+      -
+      - sij.
+      - velj.
+      - ožu.
+      - tra.
+      - svi.
+      - lip.
+      - srp.
+      - kol.
+      - ruj.
+      - lis.
+      - stu.
+      - pro.
     day_names:
-    - nedjelja
-    - ponedjeljak
-    - utorak
-    - srijeda
-    - četvrtak
-    - petak
-    - subota
+      - nedjelja
+      - ponedjeljak
+      - utorak
+      - srijeda
+      - četvrtak
+      - petak
+      - subota
     formats:
       default: "%d.%m.%Y."
       long: "%e. %B %Y."
       short: "%e.%-m."
     month_names:
-    -
-    - siječnja
-    - veljače
-    - ožujka
-    - travnja
-    - svibnja
-    - lipnja
-    - srpnja
-    - kolovoza
-    - rujna
-    - listopada
-    - studenoga
-    - prosinca
+      -
+      - siječnja
+      - veljače
+      - ožujka
+      - travnja
+      - svibnja
+      - lipnja
+      - srpnja
+      - kolovoza
+      - rujna
+      - listopada
+      - studenoga
+      - prosinca
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -146,7 +146,7 @@ hr:
       invalid: nije ispravan
       less_than: mora biti manji od %{count}
       less_than_or_equal_to: mora biti manji ili jednak %{count}
-      model_invalid: 'Validacija nije uspjela: %{errors}'
+      model_invalid: "Validacija nije uspjela: %{errors}"
       not_a_number: nije broj
       not_an_integer: nije cijeli broj
       odd: mora biti neparan
@@ -170,7 +170,7 @@ hr:
         many: nije odgovarajuće duljine (treba biti %{count} znakova)
         other: nije odgovarajuće duljine (treba biti %{count} znakova)
     template:
-      body: 'Sljedeća polja su neispravno popunjena:'
+      body: "Sljedeća polja su neispravno popunjena:"
       header:
         one: "%{count} greška je spriječila da se spremi %{model}"
         few: "%{count} greške su spriječile da se spremi %{model}"
@@ -228,9 +228,9 @@ hr:
             few: bilijuna
             many: bilijuna
             other: bilijuna
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -250,11 +250,11 @@ hr:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " i "

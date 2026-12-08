@@ -3,63 +3,65 @@ pt:
   activerecord:
     errors:
       messages:
-        record_invalid: 'A validação falhou: %{errors}'
+        record_invalid: "A validação falhou: %{errors}"
         restrict_dependent_destroy:
-          has_one: Não pode ser eliminado por existir uma dependência de %{record}
-          has_many: Não pode ser eliminado por existirem dependências de %{record}
+          has_one:
+            Não pode ser eliminado por existir uma dependência de %{record}
+          has_many:
+            Não pode ser eliminado por existirem dependências de %{record}
   date:
     abbr_day_names:
-    - dom
-    - seg
-    - ter
-    - qua
-    - qui
-    - sex
-    - sáb
+      - dom
+      - seg
+      - ter
+      - qua
+      - qui
+      - sex
+      - sáb
     abbr_month_names:
-    -
-    - jan
-    - fev
-    - mar
-    - abr
-    - mai
-    - jun
-    - jul
-    - ago
-    - set
-    - out
-    - nov
-    - dez
+      -
+      - jan
+      - fev
+      - mar
+      - abr
+      - mai
+      - jun
+      - jul
+      - ago
+      - set
+      - out
+      - nov
+      - dez
     day_names:
-    - domingo
-    - segunda-feira
-    - terça-feira
-    - quarta-feira
-    - quinta-feira
-    - sexta-feira
-    - sábado
+      - domingo
+      - segunda-feira
+      - terça-feira
+      - quarta-feira
+      - quinta-feira
+      - sexta-feira
+      - sábado
     formats:
       default: "%d/%m/%Y"
       long: "%d de %B de %Y"
       short: "%d de %B"
     month_names:
-    -
-    - janeiro
-    - fevereiro
-    - março
-    - abril
-    - maio
-    - junho
-    - julho
-    - agosto
-    - setembro
-    - outubro
-    - novembro
-    - dezembro
+      -
+      - janeiro
+      - fevereiro
+      - março
+      - abril
+      - maio
+      - junho
+      - julho
+      - agosto
+      - setembro
+      - outubro
+      - novembro
+      - dezembro
     order:
-    - day
-    - month
-    - year
+      - day
+      - month
+      - year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -123,7 +125,7 @@ pt:
       invalid: é inválido
       less_than: tem de ser menor que %{count}
       less_than_or_equal_to: tem de ser menor ou igual a %{count}
-      model_invalid: 'A validação falhou: %{errors}'
+      model_invalid: "A validação falhou: %{errors}"
       not_a_number: não é um número
       not_an_integer: tem de ser um inteiro
       odd: tem de ser ímpar
@@ -136,7 +138,7 @@ pt:
       too_short: é demasiado pequeno (o mínimo é de %{count} caracteres)
       wrong_length: comprimento errado (deve ter %{count} caracteres)
     template:
-      body: 'Por favor, verifique os seguintes campos:'
+      body: "Por favor, verifique os seguintes campos:"
       header:
         one: "%{count} erro impediu guardar este %{model}"
         other: "%{count} erros impediram guardar este %{model}"
@@ -182,9 +184,9 @@ pt:
           trillion:
             one: bilião
             other: biliões
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 1
         significant: true
         strip_insignificant_zeros: true
@@ -203,11 +205,11 @@ pt:
           zb: ZB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n %"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " e "

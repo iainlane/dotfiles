@@ -10,22 +10,22 @@
   # The probe only forces the check itself, not the configuration.
   bypassStillNeeded =
     !(builtins.tryEval (inputs.system-manager.lib.makeSystemConfig {
-      modules = [ ];
+      modules = [];
     })).success;
   evaluate = module:
     assert lib.assertMsg bypassStillNeeded
-      "system-manager now supports nixpkgs ${lib.trivial.release}: remove `allowUnsupportedNixpkgs = true` from os/generic-linux/default.nix and flake/host-assembly/checks/system-manager-packages.nix.";
-    inputs.system-manager.lib.makeSystemConfig {
-      # As in os/generic-linux/default.nix: bypass the release check
-      # until system-manager supports nixpkgs 27.05.
-      allowUnsupportedNixpkgs = true;
-      modules = [
-        ../../../os/generic-linux/nixpkgs.nix
-        {nixpkgs.hostPlatform = pkgs.stdenv.hostPlatform.system;}
-        module
-      ];
-      specialArgs.pkgs = pkgs // {fixtureMarker = "provided";};
-    };
+    "system-manager now supports nixpkgs ${lib.trivial.release}: remove `allowUnsupportedNixpkgs = true` from os/generic-linux/default.nix and flake/host-assembly/checks/system-manager-packages.nix.";
+      inputs.system-manager.lib.makeSystemConfig {
+        # As in os/generic-linux/default.nix: bypass the release check
+        # until system-manager supports nixpkgs 27.05.
+        allowUnsupportedNixpkgs = true;
+        modules = [
+          ../../../os/generic-linux/nixpkgs.nix
+          {nixpkgs.hostPlatform = pkgs.stdenv.hostPlatform.system;}
+          module
+        ];
+        specialArgs.pkgs = pkgs // {fixtureMarker = "provided";};
+      };
   shared = evaluate ({pkgs, ...}: {
     environment.etc.fixture.text = pkgs.fixtureMarker or "imported";
   });

@@ -196,7 +196,7 @@ generate_user_secrets() {
 
 	make_secret_temp_file plaintext
 	AUTH_TOKEN="$(openssl rand -base64 32)" \
-	CURSOR_SECRET="$(openssl rand -base64 32)" \
+		CURSOR_SECRET="$(openssl rand -base64 32)" \
 		yq -n '
             .agentsview_auth_token = strenv(AUTH_TOKEN) |
             .agentsview_cursor_secret = strenv(CURSOR_SECRET)

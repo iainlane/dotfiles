@@ -312,10 +312,10 @@ for host in "${hosts[@]}"; do
 	plaintext="$(make_secret_temp_file)"
 
 	RESTIC_PASSWORD="$(openssl rand -hex 32)" \
-	R2_BUCKET="${bucket}" \
-	R2_ENDPOINT="${endpoint}" \
-	R2_ACCESS_KEY_ID="${token_id}" \
-	R2_SECRET_ACCESS_KEY="$(printf '%s' "${token_value}" | sha256sum | cut -d' ' -f1)" \
+		R2_BUCKET="${bucket}" \
+		R2_ENDPOINT="${endpoint}" \
+		R2_ACCESS_KEY_ID="${token_id}" \
+		R2_SECRET_ACCESS_KEY="$(printf '%s' "${token_value}" | sha256sum | cut -d' ' -f1)" \
 		yq -n '
             .restic_password = strenv(RESTIC_PASSWORD) |
             .r2_bucket = strenv(R2_BUCKET) |

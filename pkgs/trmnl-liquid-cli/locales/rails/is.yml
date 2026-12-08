@@ -3,63 +3,64 @@ is:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Villur: %{errors}'
+        record_invalid: "Villur: %{errors}"
         restrict_dependent_destroy:
           has_one: Ekki hægt að eyða færslu því %{record} sem hún er háð er til
-          has_many: Ekki hægt að eyða færslur því %{record} sem hún er háð er til
+          has_many:
+            Ekki hægt að eyða færslur því %{record} sem hún er háð er til
   date:
     abbr_day_names:
-    - sun
-    - mán
-    - þri
-    - mið
-    - fim
-    - fös
-    - lau
+      - sun
+      - mán
+      - þri
+      - mið
+      - fim
+      - fös
+      - lau
     abbr_month_names:
-    -
-    - jan
-    - feb
-    - mar
-    - apr
-    - maí
-    - jún
-    - júl
-    - ágú
-    - sep
-    - okt
-    - nóv
-    - des
+      -
+      - jan
+      - feb
+      - mar
+      - apr
+      - maí
+      - jún
+      - júl
+      - ágú
+      - sep
+      - okt
+      - nóv
+      - des
     day_names:
-    - sunnudaginn
-    - mánudaginn
-    - þriðjudaginn
-    - miðvikudaginn
-    - fimmtudaginn
-    - föstudaginn
-    - laugardaginn
+      - sunnudaginn
+      - mánudaginn
+      - þriðjudaginn
+      - miðvikudaginn
+      - fimmtudaginn
+      - föstudaginn
+      - laugardaginn
     formats:
       default: "%d.%m.%Y"
       long: "%e. %B %Y"
       short: "%e. %b"
     month_names:
-    -
-    - janúar
-    - febrúar
-    - mars
-    - apríl
-    - maí
-    - júní
-    - júlí
-    - ágúst
-    - september
-    - október
-    - nóvember
-    - desember
+      -
+      - janúar
+      - febrúar
+      - mars
+      - apríl
+      - maí
+      - júní
+      - júlí
+      - ágúst
+      - september
+      - október
+      - nóvember
+      - desember
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -135,7 +136,7 @@ is:
         one: er af rangri lengd (má mest vera %{count} stafur)
         other: er af rangri lengd (má mest vera %{count} stafir)
     template:
-      body: 'Villur fundust í eftirfarandi dálkum:'
+      body: "Villur fundust í eftirfarandi dálkum:"
       header:
         one: Ekki var hægt að vista %{model} vegna einnar villu.
         other: Ekki var hægt að vista %{model} vegna %{count} villna.
@@ -179,9 +180,9 @@ is:
           trillion:
             one: billjón
             other: billjónir
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -197,11 +198,11 @@ is:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " og "

@@ -3,63 +3,64 @@ vi:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Có các lỗi sau: %{errors}'
+        record_invalid: "Có các lỗi sau: %{errors}"
         restrict_dependent_destroy:
           has_one: Không thể xóa do tồn tại đối tượng phụ thuộc %{record}
-          has_many: Không thể xóa do tồn tại một số đối tượng phụ thuộc %{record}
+          has_many:
+            Không thể xóa do tồn tại một số đối tượng phụ thuộc %{record}
   date:
     abbr_day_names:
-    - CN
-    - Thứ 2
-    - Thứ 3
-    - Thứ 4
-    - Thứ 5
-    - Thứ 6
-    - Thứ 7
+      - CN
+      - Thứ 2
+      - Thứ 3
+      - Thứ 4
+      - Thứ 5
+      - Thứ 6
+      - Thứ 7
     abbr_month_names:
-    -
-    - Thg 1
-    - Thg 2
-    - Thg 3
-    - Thg 4
-    - Thg 5
-    - Thg 6
-    - Thg 7
-    - Thg 8
-    - Thg 9
-    - Thg 10
-    - Thg 11
-    - Thg 12
+      -
+      - Thg 1
+      - Thg 2
+      - Thg 3
+      - Thg 4
+      - Thg 5
+      - Thg 6
+      - Thg 7
+      - Thg 8
+      - Thg 9
+      - Thg 10
+      - Thg 11
+      - Thg 12
     day_names:
-    - Chủ nhật
-    - Thứ hai
-    - Thứ ba
-    - Thứ tư
-    - Thứ năm
-    - Thứ sáu
-    - Thứ bảy
+      - Chủ nhật
+      - Thứ hai
+      - Thứ ba
+      - Thứ tư
+      - Thứ năm
+      - Thứ sáu
+      - Thứ bảy
     formats:
       default: "%d-%m-%Y"
       long: "%d %B, %Y"
       short: "%d %b"
     month_names:
-    -
-    - Tháng một
-    - Tháng hai
-    - Tháng ba
-    - Tháng tư
-    - Tháng năm
-    - Tháng sáu
-    - Tháng bảy
-    - Tháng tám
-    - Tháng chín
-    - Tháng mười
-    - Tháng mười một
-    - Tháng mười hai
+      -
+      - Tháng một
+      - Tháng hai
+      - Tháng ba
+      - Tháng tư
+      - Tháng năm
+      - Tháng sáu
+      - Tháng bảy
+      - Tháng tám
+      - Tháng chín
+      - Tháng mười
+      - Tháng mười một
+      - Tháng mười hai
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours: khoảng %{count} giờ
@@ -108,7 +109,7 @@ vi:
       wrong_length: độ dài không đúng (phải là %{count} ký tự)
       required: "phải có"
     template:
-      body: 'Có lỗi với các mục sau:'
+      body: "Có lỗi với các mục sau:"
       header: "%{count} lỗi ngăn không cho lưu %{model} này"
   helpers:
     select:
@@ -142,9 +143,9 @@ vi:
           quadrillion: Triệu tỷ
           thousand: Nghìn
           trillion: Nghìn tỷ
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 1
         significant: true
         strip_insignificant_zeros: true
@@ -160,11 +161,11 @@ vi:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", và "

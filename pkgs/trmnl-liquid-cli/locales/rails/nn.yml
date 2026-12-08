@@ -3,63 +3,65 @@ nn:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Valideringa mislukka: %{errors}'
+        record_invalid: "Valideringa mislukka: %{errors}"
         restrict_dependent_destroy:
-          has_one: Kan ikkje sletta registreringa, fordi 1 avhengig %{record} finst.
-          has_many: Kan ikkje sletta registreringa, fordi avhengige %{record} finst.
+          has_one:
+            Kan ikkje sletta registreringa, fordi 1 avhengig %{record} finst.
+          has_many:
+            Kan ikkje sletta registreringa, fordi avhengige %{record} finst.
   date:
     abbr_day_names:
-    - sun
-    - mån
-    - tys
-    - ons
-    - tor
-    - fre
-    - lau
+      - sun
+      - mån
+      - tys
+      - ons
+      - tor
+      - fre
+      - lau
     abbr_month_names:
-    -
-    - jan
-    - feb
-    - mar
-    - apr
-    - mai
-    - jun
-    - jul
-    - aug
-    - sep
-    - okt
-    - nov
-    - des
+      -
+      - jan
+      - feb
+      - mar
+      - apr
+      - mai
+      - jun
+      - jul
+      - aug
+      - sep
+      - okt
+      - nov
+      - des
     day_names:
-    - sundag
-    - måndag
-    - tysdag
-    - onsdag
-    - torsdag
-    - fredag
-    - laurdag
+      - sundag
+      - måndag
+      - tysdag
+      - onsdag
+      - torsdag
+      - fredag
+      - laurdag
     formats:
       default: "%d.%m.%Y"
       long: "%e. %B %Y"
       short: "%e. %b"
     month_names:
-    -
-    - januar
-    - februar
-    - mars
-    - april
-    - mai
-    - juni
-    - juli
-    - august
-    - september
-    - oktober
-    - november
-    - desember
+      -
+      - januar
+      - februar
+      - mars
+      - april
+      - mai
+      - juni
+      - juli
+      - august
+      - september
+      - oktober
+      - november
+      - desember
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -117,7 +119,7 @@ nn:
       invalid: er ugyldig
       less_than: må vera mindre enn %{count}
       less_than_or_equal_to: må vera mindre enn eller lik %{count}
-      model_invalid: 'Valideringa mislukka: %{errors}'
+      model_invalid: "Valideringa mislukka: %{errors}"
       not_a_number: er ikkje eit tal
       not_an_integer: er ikkje eit heiltal
       odd: må vera oddetal
@@ -129,7 +131,7 @@ nn:
       too_short: er for kort (minimum %{count} teikn)
       wrong_length: har feil lengde (maksimum %{count} teikn)
     template:
-      body: 'det oppstod problem i følgjande felt:'
+      body: "det oppstod problem i følgjande felt:"
       header: kunne ikkje lagra %{model} grunna %{count} feil.
   helpers:
     select:
@@ -171,9 +173,9 @@ nn:
           trillion:
             one: billion
             other: billionar
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -189,11 +191,11 @@ nn:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " og "

@@ -3,63 +3,65 @@ az:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Yoxlama uğursuz oldu: %{errors}'
+        record_invalid: "Yoxlama uğursuz oldu: %{errors}"
         restrict_dependent_destroy:
-          has_one: Əlaqəli %{record} yazı olduğundan bu yazını silmək mümkün deyil
-          has_many: Əlaqəli %{record} yazılar olduğundan bu yazını silmək mümkün deyil
+          has_one:
+            Əlaqəli %{record} yazı olduğundan bu yazını silmək mümkün deyil
+          has_many:
+            Əlaqəli %{record} yazılar olduğundan bu yazını silmək mümkün deyil
   date:
     abbr_day_names:
-    - B.
-    - B.E.
-    - Ç.A.
-    - Ç.
-    - C.A.
-    - C.
-    - Ş.
+      - B.
+      - B.E.
+      - Ç.A.
+      - Ç.
+      - C.A.
+      - C.
+      - Ş.
     abbr_month_names:
-    -
-    - Yan
-    - Fev
-    - Mar
-    - Apr
-    - May
-    - İyn
-    - İyl
-    - Avq
-    - Sen
-    - Okt
-    - Noy
-    - Dek
+      -
+      - Yan
+      - Fev
+      - Mar
+      - Apr
+      - May
+      - İyn
+      - İyl
+      - Avq
+      - Sen
+      - Okt
+      - Noy
+      - Dek
     day_names:
-    - Bazar
-    - Bazar ertəsi
-    - Çərşənbə axşamı
-    - Çərşənbə
-    - Cümə axşamı
-    - Cümə
-    - Şənbə
+      - Bazar
+      - Bazar ertəsi
+      - Çərşənbə axşamı
+      - Çərşənbə
+      - Cümə axşamı
+      - Cümə
+      - Şənbə
     formats:
       default: "%d.%m.%Y"
       long: "%d %B %Y"
       short: "%d %b"
     month_names:
-    -
-    - Yanvar
-    - Fevral
-    - Mart
-    - Aprel
-    - May
-    - İyun
-    - İyul
-    - Avqust
-    - Sentyabr
-    - Oktyabr
-    - Noyabr
-    - Dekabr
+      -
+      - Yanvar
+      - Fevral
+      - Mart
+      - Aprel
+      - May
+      - İyun
+      - İyul
+      - Avqust
+      - Sentyabr
+      - Oktyabr
+      - Noyabr
+      - Dekabr
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -119,7 +121,7 @@ az:
       invalid: yanlışdır
       less_than: "%{count}-dən kiçik olmalıdır"
       less_than_or_equal_to: kiçik və ya %{count}-ə bərabər olmalıdır
-      model_invalid: 'Yoxlama uğursuz oldu: %{errors}'
+      model_invalid: "Yoxlama uğursuz oldu: %{errors}"
       not_a_number: rəqəm deyil
       not_an_integer: tam rəqəm olmalıdır
       odd: tək olmalıdır
@@ -131,7 +133,7 @@ az:
       too_short: çox qısadır (%{count} simvoldan az olmalı deyil)
       wrong_length: uzunluqu səhvdir (%{count} simvol olmalıdır)
     template:
-      body: 'Aşağıdaki səhvlər üzə çıxdı:'
+      body: "Aşağıdaki səhvlər üzə çıxdı:"
       header:
         one: "%{model} saxlanmadı: %{count} səhv"
         other: "%{model} saxlanmadı: %{count} səhv"
@@ -167,9 +169,9 @@ az:
           quadrillion: Kvadrilyon
           thousand: Min
           trillion: Trilyon
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 1
         significant: false
         strip_insignificant_zeros: false
@@ -185,10 +187,10 @@ az:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " və "

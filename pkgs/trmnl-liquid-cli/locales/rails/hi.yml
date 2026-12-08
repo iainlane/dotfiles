@@ -3,60 +3,60 @@ hi:
   activerecord:
     errors:
       messages:
-        record_invalid: 'सत्यापन विफल: %{errors}'
+        record_invalid: "सत्यापन विफल: %{errors}"
   date:
     abbr_day_names:
-    - रवि
-    - सोम
-    - मंगल
-    - बुध
-    - गुरु
-    - शुक्र
-    - शनि
+      - रवि
+      - सोम
+      - मंगल
+      - बुध
+      - गुरु
+      - शुक्र
+      - शनि
     abbr_month_names:
-    -
-    - जन
-    - फर
-    - मार्च
-    - अप्रै
-    - मई
-    - जून
-    - जुला
-    - अग
-    - सितं
-    - अक्टू
-    - नवं
-    - दिस
+      -
+      - जन
+      - फर
+      - मार्च
+      - अप्रै
+      - मई
+      - जून
+      - जुला
+      - अग
+      - सितं
+      - अक्टू
+      - नवं
+      - दिस
     day_names:
-    - रविवार
-    - सोमवार
-    - मंगलवार
-    - बुधवार
-    - गुरुवार
-    - शुक्रवार
-    - शनिवार
+      - रविवार
+      - सोमवार
+      - मंगलवार
+      - बुधवार
+      - गुरुवार
+      - शुक्रवार
+      - शनिवार
     formats:
       default: "%d-%m-%Y"
       long: "%d %B %Y"
       short: "%d %b"
     month_names:
-    -
-    - जनवरी
-    - फरवरी
-    - मार्च
-    - अप्रैल
-    - मई
-    - जून
-    - जुलाई
-    - अगस्त
-    - सितंबर
-    - अक्टूबर
-    - नवंबर
-    - दिसंबर
+      -
+      - जनवरी
+      - फरवरी
+      - मार्च
+      - अप्रैल
+      - मई
+      - जून
+      - जुलाई
+      - अगस्त
+      - सितंबर
+      - अक्टूबर
+      - नवंबर
+      - दिसंबर
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -124,7 +124,7 @@ hi:
       too_short: अत्यधिक छोटा है (न्यूनतम %{count} वर्ण हैं)
       wrong_length: गलत लंबाई है (%{count} वर्ण युक्त होना चाहिए)
     template:
-      body: 'निम्नलिखित क्षेत्रों के साथ समस्या थी:'
+      body: "निम्नलिखित क्षेत्रों के साथ समस्या थी:"
       header:
         one: इस %{model} को सहेजे जाना एक त्रुटि के कारण नहीं हुआ
         other: इस %{model} को सहेजे जाना %{count} त्रुटि के कारण नहीं हुआ
@@ -160,9 +160,9 @@ hi:
           quadrillion: करोड़ शंख
           thousand: हज़ार
           trillion: खरब
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -178,10 +178,10 @@ hi:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", और "

@@ -30,7 +30,8 @@ nl:
   days: dagen
   delete: Verwijder
   developers: Developers
-  developer_edition_required: Developer-editie is vereist om deze functie in the schakelen.
+  developer_edition_required:
+    Developer-editie is vereist om deze functie in the schakelen.
   device_id: Apparaat ID
   device: Apparaat
   edit: Bewerken
@@ -83,7 +84,8 @@ nl:
   update: Bijwerken
   view: Bekijk
   collaboration_request: Wanna collaborate?
-  collaboration_request_hint: Partnerships, group sales, special projects, your call.
+  collaboration_request_hint:
+    Partnerships, group sales, special projects, your call.
   collaboration_request_cta: Let's talk
   welcome: Welkom
   time:
@@ -94,46 +96,70 @@ nl:
     index:
       title: Account
       tagline: Accountinstellingen beheren
-      api_key_confirm: Weet je zeker dat je een nieuwe API key wil genereren? De oude is dan niet meer geldig.
-      api_key_hint: Bekijk __de documentatie__ om meer te weten te komen hoe je een lokale ontwikkelomgeving kan instellen.
+      api_key_confirm:
+        Weet je zeker dat je een nieuwe API key wil genereren? De oude is dan
+        niet meer geldig.
+      api_key_hint:
+        Bekijk __de documentatie__ om meer te weten te komen hoe je een lokale
+        ontwikkelomgeving kan instellen.
       api_key_label: Gegevens voor authenticatie van de lokale ontwikkelomgeving
       api_key_not_generated: "(none yet)"
       api_key_reset: Hergenereer
       api_key: API Key
       beta_features: Beta Features
-      beta_features_hint: Try out new stuff here. Options may disappear at any time.
+      beta_features_hint:
+        Try out new stuff here. Options may disappear at any time.
       discord_community: Discord Community
       discord_username: What's your Discord username?
-      discord_username_hint: May be used for support, attribution on published Recipes, etc.
+      discord_username_hint:
+        May be used for support, attribution on published Recipes, etc.
       email_address: Emailadres
       refer_and_earn: Verwijs en verdien
-      refer_and_earn_hint: Deel TRMNL via een gepersonaliseerde coupon. Verdien per gebruik, maandelijks uitbetaald.
+      refer_and_earn_hint:
+        Deel TRMNL via een gepersonaliseerde coupon. Verdien per gebruik,
+        maandelijks uitbetaald.
       refer_and_earn_redemptions: Aantal keer gebruikt
       refer_and_earn_request_code: Vraag een code aan
       device_invoice: Apparaatfactuur
-      device_invoice_label: Download commerciële documenten voor je accountant of jouw PDF-verzameling.
-      device_invoice_hint: Vind dit op je track & trace pagina of als bijlage bij de verzendbevestiging per e-mail.
-      email_address_hint: Gebruikt om in te loggen bij TRMNL en systeemberichten te ontvangen.
-      first_name_hint: We gebruiken jouw naam om de TRMNL interface persoonlijker te maken.
-      last_name_hint: We gebruiken jouw naam om de TRMNL interface persoonlijker te maken.
+      device_invoice_label:
+        Download commerciële documenten voor je accountant of jouw
+        PDF-verzameling.
+      device_invoice_hint:
+        Vind dit op je track & trace pagina of als bijlage bij de
+        verzendbevestiging per e-mail.
+      email_address_hint:
+        Gebruikt om in te loggen bij TRMNL en systeemberichten te ontvangen.
+      first_name_hint:
+        We gebruiken jouw naam om de TRMNL interface persoonlijker te maken.
+      last_name_hint:
+        We gebruiken jouw naam om de TRMNL interface persoonlijker te maken.
       password_hint: Wordt gebruikt om jouw TRMNL account te beveiligen.
       enable_2fa: 2FA inschakelen?
       enable_2fa_hint: __Klik hier__ om OTP in te schakelen.
       disable_2fa: 2FA uitschakelen
-      disable_2fa_hint: Geef een geldig OTP en het huidige wachtwoord hierboven op om deze functie in te schakelen.
+      disable_2fa_hint:
+        Geef een geldig OTP en het huidige wachtwoord hierboven op om deze
+        functie in te schakelen.
       plus_subscription: TRMNL+ Subscription
-      plus_subscription_trial_until: You're on a free trial until %{plus_trial_end_at}.
-      plus_subscription_hint: Unlock faster refresh rates and higher rate limits. __Learn more__.
+      plus_subscription_trial_until:
+        You're on a free trial until %{plus_trial_end_at}.
+      plus_subscription_hint:
+        Unlock faster refresh rates and higher rate limits. __Learn more__.
       plus_subscription_modify: Want to update your payment method or cancel?
       session: Sessie
       session_hint: Je bent ingelogd als %{user}
       show_title_bar: Show title bar
-      show_title_bar_hint: If disabled, native (non global) and third party plugins will be more minimal.
-      theme_hint: Personalize TRMNL's interface by setting a theme or syncing to your device.
+      show_title_bar_hint:
+        If disabled, native (non global) and third party plugins will be more
+        minimal.
+      theme_hint:
+        Personalize TRMNL's interface by setting a theme or syncing to your
+        device.
       time_zone: Tijdzone
       time_zone_hint: Bepaalt de refresh rates en apparaat slaapmodus.
       locale: Landinstelling
-      locale_hint: Welke taal en lokalisatie heeft je voorkeur? __Ga hiernaartoe__.
+      locale_hint:
+        Welke taal en lokalisatie heeft je voorkeur? __Ga hiernaartoe__.
     update:
       success: Profiel succesvol bijgewerkt
     reset_api_key:
@@ -175,33 +201,45 @@ nl:
   devices:
     edit:
       accepts_beta_firmware: Beta firmware-release
-      accepts_beta_firmware_hint: Schakel in om de nieuwste beta firmwareverbeteringen voor je apparaat te ontvangen.
+      accepts_beta_firmware_hint:
+        Schakel in om de nieuwste beta firmwareverbeteringen voor je apparaat te
+        ontvangen.
       back_to_devices: Terug naar apparaten
       battery_and_sleep: Battery & Sleep
       battery_consumption: Batterijgebruik
-      battery_consumption_hint: Bespaar energie en geniet van een langere batterijduur door slaapmodus te activeren.
-      battery_learn_more: Meer over het opladen van je batterij lees je __hier__.
+      battery_consumption_hint:
+        Bespaar energie en geniet van een langere batterijduur door slaapmodus
+        te activeren.
+      battery_learn_more:
+        Meer over het opladen van je batterij lees je __hier__.
       battery_refresh: Refresh
       developer_perks: Ontwikkelaarsvoordelen
-      developer_perks_hint: De onderstaande opties vereisen de __ontwikkelaars-add-on__.
+      developer_perks_hint:
+        De onderstaande opties vereisen de __ontwikkelaars-add-on__.
       device_credentials: Apparaatgegevens
-      device_credentials_hint: Beijk __hier__ wat je met deze gegevens kunt doen.
+      device_credentials_hint:
+        Beijk __hier__ wat je met deze gegevens kunt doen.
       device_name: Apparaatnaam
-      device_name_hint: We gebruiken dit om de TRMNL interface persoonlijker te maken
+      device_name_hint:
+        We gebruiken dit om de TRMNL interface persoonlijker te maken
       device_model: Device Model
       device_model_hint: Jouw hardware Model
-      device_model_switch_warning: Dit is een gevaarlijke actie, lees __hier__ meer
+      device_model_switch_warning:
+        Dit is een gevaarlijke actie, lees __hier__ meer
       device_info: Device Info
       current_firmware: Current firmware
       last_ping: Last ping
       unknown: Unknown
       never: Never
       display_calibration: Display Calibration
-      display_calibration_hint: Fine-tune rendering for your display. Leave empty to use model defaults.
+      display_calibration_hint:
+        Fine-tune rendering for your display. Leave empty to use model defaults.
       display_calibration_pixel_ratio: Pixel Ratio
-      display_calibration_pixel_ratio_hint: 'Image zoom level (0.5–3.0). Default:'
+      display_calibration_pixel_ratio_hint:
+        "Image zoom level (0.5–3.0). Default:"
       display_calibration_ui_scale: UI Scale
-      display_calibration_ui_scale_hint: 'Text and element sizes (0.5–2.0). Default:'
+      display_calibration_ui_scale_hint:
+        "Text and element sizes (0.5–2.0). Default:"
       edit_device: Apparaat bewerken
       firmware: Firmware
       firmware_updates_enabled: Updates enabled
@@ -212,53 +250,87 @@ nl:
       guest_mode_duration_placeholder: Kies een duur
       identify: Identificeren
       identify_device: Identificeer apparaat
-      identify_device_hint: Klik op onderstaande knop om een scherm op dit apparaat te tonen om het makkelijk te identificeren.
+      identify_device_hint:
+        Klik op onderstaande knop om een scherm op dit apparaat te tonen om het
+        makkelijk te identificeren.
       logs: Logboeken
-      logs_hint: Debug je apparaat en plugins met een live-feed van de foutlogboeken.
+      logs_hint:
+        Debug je apparaat en plugins met een live-feed van de foutlogboeken.
       low_battery_email_notification: Lege Batterij Email Notificatie
-      low_battery_email_notification_hint: Get notified via email when your device battery is running low.
+      low_battery_email_notification_hint:
+        Get notified via email when your device battery is running low.
       mirror: Spiegelen
       mirror_device: Spiegel een ander apparaat
-      mirror_device_hint: Geef een (deelbaar) apparaat ID op om zijn afspeellijst te spiegelen. Jouw afspeellijst wordt nog steeds getoond.
+      mirror_device_hint:
+        Geef een (deelbaar) apparaat ID op om zijn afspeellijst te spiegelen.
+        Jouw afspeellijst wordt nog steeds getoond.
       mirror_disabled: Mirroring disabled
       mirror_enabled: Mirroring
       mirror_stop: Disconnect Mirroring
       mirror_sync: Sync Screens
       ota_enabled: OTA-updates ingeschakeld
-      ota_enabled_hint: Installeer automatisch nieuwe firmware. Deactiveer als je je je eigen firmware wil gebruiken.
-      ota_byod_not_supported: OTA is not supported for BYOD devices. Flash a compatible version directly from usetrmnl.com/flash
+      ota_enabled_hint:
+        Installeer automatisch nieuwe firmware. Deactiveer als je je je eigen
+        firmware wil gebruiken.
+      ota_byod_not_supported:
+        OTA is not supported for BYOD devices. Flash a compatible version
+        directly from usetrmnl.com/flash
       maximum_compatibility: Activeer Maximale Compatibiliteit
-      maximum_compatibility_hint: Los scherm issues op met bepaalde e-ink driver chips. Zet snelle verversing uit. Firmware 1.6.0+ benodigd.
+      maximum_compatibility_hint:
+        Los scherm issues op met bepaalde e-ink driver chips. Zet snelle
+        verversing uit. Firmware 1.6.0+ benodigd.
       palette: Color Palette
-      palette_hint: Select the set of colors to use when generating screens for this device. A larger palette looks nicer, but a smaller palette draws faster on e-ink. Individual playlist items can override this setting.
+      palette_hint:
+        Select the set of colors to use when generating screens for this device.
+        A larger palette looks nicer, but a smaller palette draws faster on
+        e-ink. Individual playlist items can override this setting.
       sleep_mode: Slaapmodus
-      sleep_mode_hint: Pas de refresh rate aan om focus en batterijduur te optimaliseren.
+      sleep_mode_hint:
+        Pas de refresh rate aan om focus en batterijduur te optimaliseren.
       sleep_screen: Slaapscherm
       sleep_screen_tooltip: Enable Sleep Mode to use this feature
       sleep_screen_hint: Display a sleep screen during sleep mode hours.
       special_function: Speciale functie
-      special_function_hint: Stel een dubbelklikfunctie in voor de knop aan de achterkant van je apparaat.
+      special_function_hint:
+        Stel een dubbelklikfunctie in voor de knop aan de achterkant van je
+        apparaat.
       special_function_learn_more: Lees __hier__ meer over speciale functies.
       temperature_profile: Temperature Profile
-      temperature_profile_hint: Don't change unless instructed. For displays with washed out images.
+      temperature_profile_hint:
+        Don't change unless instructed. For displays with washed out images.
       tidbyt_credentials: Tidbyt Credentials
-      tidbyt_credentials_hint: Enter your Tidbyt device's API credentials from the Tidbyt app under Settings → Developer → Get API Key.
-      tidbyt_credentials_invalid: Tidbyt API credentials are invalid. Please double-check and try again.
+      tidbyt_credentials_hint:
+        Enter your Tidbyt device's API credentials from the Tidbyt app under
+        Settings → Developer → Get API Key.
+      tidbyt_credentials_invalid:
+        Tidbyt API credentials are invalid. Please double-check and try again.
       tidbyt_device_id: Device ID
       tidbyt_device_api_key: API Key
       unlink: Ontkoppelen
-      unlink_confirm: Weet je het zeker? Dit zal alle plugin instellingen en afspeellijsten verwijderen, zodat je het device aan een nieuw account kan koppelen.
+      unlink_confirm:
+        Weet je het zeker? Dit zal alle plugin instellingen en afspeellijsten
+        verwijderen, zodat je het device aan een nieuw account kan koppelen.
       unlink_device: Apparaat ontkoppelen
-      unlink_device_hint: Door een TRMNL apparaat te ontkoppelen kun je hem veilig verkopen of aan iemand anders geven.
+      unlink_device_hint:
+        Door een TRMNL apparaat te ontkoppelen kun je hem veilig verkopen of aan
+        iemand anders geven.
       unlink_device_learn_more: Volg __hier__ de volledige handleiding.
       visibility: Vindbaarheid
-      visibility_hint: Maak jouw TRMNL apparaat spiegelbaar door onderstaande instelling aan te passen.
+      visibility_hint:
+        Maak jouw TRMNL apparaat spiegelbaar door onderstaande instelling aan te
+        passen.
       your_device: Jouw TRMNL
       upgrade_og:
         title: Upgrade naar 2-bit scherm beschikbaar
-        sub_title: Jouw device kan geupgrade worden om uitgebreide grijswaarden te ondersteunen, met 4 kleurniveau's ipv 2.
-        warning_1: Ik snap dat deze upgrade <strong>onomkeerbaar</strong> is en niet ongedaan gemaakt kan worden.
-        warning_2: Ik snap dat dit een <strong>gevaarlijke</strong> actie is en dat ik mijn device onbruikmaar kan maken (bricken).
+        sub_title:
+          Jouw device kan geupgrade worden om uitgebreide grijswaarden te
+          ondersteunen, met 4 kleurniveau's ipv 2.
+        warning_1:
+          Ik snap dat deze upgrade <strong>onomkeerbaar</strong> is en niet
+          ongedaan gemaakt kan worden.
+        warning_2:
+          Ik snap dat dit een <strong>gevaarlijke</strong> actie is en dat ik
+          mijn device onbruikmaar kan maken (bricken).
         cta: Upgrade naar TRMNL OG (2-bit)
     index:
       title: Apparaten
@@ -267,7 +339,9 @@ nl:
       add_first_device: Begin door jouw eerste apparaat toe te voegen!
     new:
       title: Nieuw apparaat toevoegen
-      description: Voer je Apparaat ID in om een nieuw TRMNL apparaat aan je account toe te voegen.
+      description:
+        Voer je Apparaat ID in om een nieuw TRMNL apparaat aan je account toe te
+        voegen.
       add_device: Nieuw apparaat toevoegen
     associate:
       error: Fout bij koppelen apparaat
@@ -313,7 +387,9 @@ nl:
       back_to_plugin_settings: Terug naar plugin-instellingen
       design_system: Maak gebruik van ons native ontwerp-systeem
       design_system_docs: Documentatie van het ontwerp-systeem
-      dirty_confirm: Je hebt niet-opgeslagen wijzigingen. Weet je zeker dat je deze pagina wilt verlaten?
+      dirty_confirm:
+        Je hebt niet-opgeslagen wijzigingen. Weet je zeker dat je deze pagina
+        wilt verlaten?
       edit_markup: Markup bewerken
       edit_markup_for_plugin: Markup voor %{plugin_setting_name} bewerken
       edit_markup_please_save_first: Sla op voordat je de markup bewerkt
@@ -328,13 +404,17 @@ nl:
       quickstart_example_applied: Toegepast!
       quickstart_use_this_example: Gebruik dit voorbeeld
       revert: Terugzetten
-      revert_confirm: Weet je zeker dat je wilt terugzetten? All niet-opgeslagen wijzigingen gaan verloren.
+      revert_confirm:
+        Weet je zeker dat je wilt terugzetten? All niet-opgeslagen wijzigingen
+        gaan verloren.
       save_changes: Wijzigingen opslaan (⌘﹢S)
       separate_preview: Preview is open in a separate window
     merge_variables:
       your_variables: Jouw variabelen
     no_merge_variables:
-      force_refresh: Als je variabelen hebt opgegeven maar deze niet worden gedetecteerd, probeer dan een __geforceerde verversing__.
+      force_refresh:
+        Als je variabelen hebt opgegeven maar deze niet worden gedetecteerd,
+        probeer dan een __geforceerde verversing__.
       no_variables_detected: Geen variabelen gedetecteerd.
   mfa:
     disable_otp:
@@ -352,7 +432,8 @@ nl:
     verify_otp:
       verify: Verifieer
       reset: Reset 2FA
-      reset_instructions: Klik op de knop achterop je TRMNL om een nieuwe code te genereren
+      reset_instructions:
+        Klik op de knop achterop je TRMNL om een nieuwe code te genereren
       success: 2FA succesvol
       error: Ongeldige OTP code
   playlist_items:
@@ -361,24 +442,31 @@ nl:
       tagline: Kies wat wordt getoond op
       add_a_group: Een groep toevoegen
       add_a_plugin: Een plugin toevoegen
-      add_first_device_cta: Begin door jouw eerste TRMNL apparaat __toe te voegen__!
+      add_first_device_cta:
+        Begin door jouw eerste TRMNL apparaat __toe te voegen__!
       add_to_playlist: Toevoegen aan afspeellijst
-      create_first_playlist_cta: Maak jouw afspeellijst nadat je jouw eerst plugin __verbindt__!
+      create_first_playlist_cta:
+        Maak jouw afspeellijst nadat je jouw eerst plugin __verbindt__!
       custom: Custom
       device_default: Device standaard
       display_period_from: Weergeven van
       display_period_to: tot
-      display_period_validation: Begintijd moet voor de eindtijd zijn. Maak een nieuwe groep om nachtelijke uren in te stellen.
+      display_period_validation:
+        Begintijd moet voor de eindtijd zijn. Maak een nieuwe groep om
+        nachtelijke uren in te stellen.
       every: Elke
       never_skip: Sla nooit scherm over
       smart_playlist: Slimme Afspeellijst
-      smart_playlist_hint: Sla schermen automatisch over als de inhoud niet gewijzigd is.
+      smart_playlist_hint:
+        Sla schermen automatisch over als de inhoud niet gewijzigd is.
       skip_after:
         one: Sla niet bijgewerkte schermen over na 1 dag
         other: Sla niet bijgewerkte schermen over na %{count} dagen
     playlist_item:
       adjust_schedule: Pas het schema aan
-      delete: Weet je zeker dat je dit item wilt verwijderen? De plugin blijft verbonden en wordt niet getoond op jouw apparaat.
+      delete:
+        Weet je zeker dat je dit item wilt verwijderen? De plugin blijft
+        verbonden en wordt niet getoond op jouw apparaat.
       displayed_now: Nu getoond
       not_displayed_yet: Nog niet getoond
       remove_from_playlist: Verwijderen van afspeellijst
@@ -386,10 +474,13 @@ nl:
       show_playlist: Toon dit item
       refresh_rate_disabled:
         default: This plugin's refresh rate cannot be configured.
-        external: This plugin fetches data on the fly, so refresh rate settings don't apply.
+        external:
+          This plugin fetches data on the fly, so refresh rate settings don't
+          apply.
         global: This plugin gets refreshed platform-wide on a fixed schedule.
         mashup: The mashup will refresh as often as its fastest plugin.
-        readonly: This plugin has a fixed refresh rate that cannot be configured.
+        readonly:
+          This plugin has a fixed refresh rate that cannot be configured.
     create:
       error: Bijwerken van afspeellijst is mislukt
       success: Afspeellijst is bijgewerkt
@@ -413,7 +504,9 @@ nl:
       available: Beschikbaar
       connected: Verbonden
       recipes: Recepten
-      recipes_hint: Privé-plugins van communityleden die met één klik kunnen worden geïnstalleerd. __Lees meer__.
+      recipes_hint:
+        Privé-plugins van communityleden die met één klik kunnen worden
+        geïnstalleerd. __Lees meer__.
     search:
       placeholder: Zoeken binnen plugins
     my:
@@ -423,7 +516,9 @@ nl:
       card:
         connections: verbindingen
         install: Installeren
-        review_are_you_sure: Weet je het zeker? Het TRMNL-team gaat je plugin testen en kan eventueel vragen per e-mail sturen.
+        review_are_you_sure:
+          Weet je het zeker? Het TRMNL-team gaat je plugin testen en kan
+          eventueel vragen per e-mail sturen.
         submit_for_review: Indienen ter beoordeling
     new:
       title: Nieuwe plugin maken
@@ -467,11 +562,14 @@ nl:
     active: Actief
     copy_are_you_sure: Weet je zeker dat je deze instelling wilt kopiëren?
     delete_are_you_sure: Weet je zeker dat je deze instelling wilt verwijderen?
-    delete: Hiermee verwijder je de instellingen van de plugin volledig. Om deze plugin simpelweg te verbergen verwijder je deze uit jouw afspeellijst.
+    delete:
+      Hiermee verwijder je de instellingen van de plugin volledig. Om deze
+      plugin simpelweg te verbergen verwijder je deze uit jouw afspeellijst.
     inactive: Inactief
     no_plugin_settings_found: Geen plugininstellingen gevonden.
     not_supported: Not supported on current device
-    refreshing_now_please_wait: Plugin wordt ververst, herlaad de pagina over een paar seconden.
+    refreshing_now_please_wait:
+      Plugin wordt ververst, herlaad de pagina over een paar seconden.
     reset_credentials: "%{plugin_name} account succesvol hersteld"
     form:
       active_hint: Toon of verberg deze plugin op je apparaat
@@ -488,24 +586,34 @@ nl:
       disconnect_account: Account loskoppelen
       manage_plugin: Configureer %{plugin}
       force_refresh: Forceer verversen
-      force_refresh_hint: Deze functie is alleen ontworpen voor testdoeleinden - maak er geen misbruik van.
+      force_refresh_hint:
+        Deze functie is alleen ontworpen voor testdoeleinden - maak er geen
+        misbruik van.
       force_refresh_click_here: Klik hier
       force_refresh_click_here_hint: om direct een nieuw scherm te genereren
-      force_refresh_not_possible: This plugin cannot be force-refreshed because the TRMNL server does not perform image processing. Learn how to test your instance __here__.
+      force_refresh_not_possible:
+        This plugin cannot be force-refreshed because the TRMNL server does not
+        perform image processing. Learn how to test your instance __here__.
       learn_more: Kom meer te weten over deze plugin in onze kennisbank
       learn_more_fork: Deze plugin is een fork van een recept.
       learn_more_fork_original: Bekijk het origineel
       learn_more_native_long: This plugin is native and maintained by TRMNL.
       learn_more_native_short: This plugin is maintained by TRMNL.
-      learn_more_recipe_author: Hulp nodig? Neem contact op met %{recipe_author} via Discord.
-      learn_more_recipe_long: Deze plugin is een recept uit de community, en wordt niet onderhouden door TRMNL.
-      learn_more_recipe_short: 'Noot: deze plugin is een recept'
-      learn_more_third_party_long: This plugin is by a 3rd party and not maintained by TRMNL.
-      learn_more_third_party_short: 'Note: this plugin is by a 3rd party.'
+      learn_more_recipe_author:
+        Hulp nodig? Neem contact op met %{recipe_author} via Discord.
+      learn_more_recipe_long:
+        Deze plugin is een recept uit de community, en wordt niet onderhouden
+        door TRMNL.
+      learn_more_recipe_short: "Noot: deze plugin is een recept"
+      learn_more_third_party_long:
+        This plugin is by a 3rd party and not maintained by TRMNL.
+      learn_more_third_party_short: "Note: this plugin is by a 3rd party."
       linked_account: Gekoppeld account
       linked_account_success: Succesvol gekoppeld met %{plugin_name}
       link_oauth: Account koppelen
-      link_oauth_hint: Voordat je verder gaat, volg het veilige authenticatieproces van %{plugin}
+      link_oauth_hint:
+        Voordat je verder gaat, volg het veilige authenticatieproces van
+        %{plugin}
       mirrored: Mirrored
       multiple_instances_hint: Deze plugin ondersteunt meerdere instanties.
       name: Naam
@@ -520,10 +628,17 @@ nl:
       recipe_cta_heading_unlisted: This plugin is unlisted
       recipe_cta_heading_in_review: Recept onder beoordeling
       recipe_cta_heading_not_published: Publiceer als recept?
-      recipe_cta_body_published: Veranderingen worden doorgevoerd bij bestaande installaties en toekomstige installaties en forks.
-      recipe_cta_body_in_review: De plugin is ingediend bij het team. Nog even geduld.
-      recipe_cta_body_not_published: Verstuur de plugin zodat anderen deze ook kunnen gebruiken. __Lees hier meer over__.
-      recipe_cta_confirm: Weet je het zeker? Ons team zal je plugin reviewen en bij je terugkomen met mogelijke vragen. Je kan ondertussen wijzigingen blijven doorvoeren.
+      recipe_cta_body_published:
+        Veranderingen worden doorgevoerd bij bestaande installaties en
+        toekomstige installaties en forks.
+      recipe_cta_body_in_review:
+        De plugin is ingediend bij het team. Nog even geduld.
+      recipe_cta_body_not_published:
+        Verstuur de plugin zodat anderen deze ook kunnen gebruiken. __Lees hier
+        meer over__.
+      recipe_cta_confirm:
+        Weet je het zeker? Ons team zal je plugin reviewen en bij je terugkomen
+        met mogelijke vragen. Je kan ondertussen wijzigingen blijven doorvoeren.
       recipe_mirrored: This screen is mirrored from the recipe.
       recipe_visibility_title: How would you like to publish?
       recipe_visibility_edit_title: Edit Submission
@@ -534,18 +649,26 @@ nl:
       recipe_visibility_unlisted: Unlisted
       recipe_visibility_unlisted_hint: Anyone with the link can install.
       refresh_rate: Verversingssnelheid
-      refresh_rate_hint: Bepaal hoe vaak deze plugin instantie verse data ophaalt
+      refresh_rate_hint:
+        Bepaal hoe vaak deze plugin instantie verse data ophaalt
       refresh_rate_not_configurable: Syncs %{refresh_rate} (not configurable)
       refreshed: Ververst
       remove_plugin: Plugin verwijderen
-      remove_plugin_hint: Het verwijderen van een plugin zal deze ook uit je afspeellijst verwijderen
+      remove_plugin_hint:
+        Het verwijderen van een plugin zal deze ook uit je afspeellijst
+        verwijderen
       synced: Gesynchroniseerd
       refresh_paused: Verversen gepauzeerd
-      refresh_paused_hint: Auto-verversen is paused. Add to playlist to start again.
-      refresh_paused_hidden_hint: Auto-refresh is paused because the plugin is hidden in the playlist. Data sync is active.
+      refresh_paused_hint:
+        Auto-verversen is paused. Add to playlist to start again.
+      refresh_paused_hidden_hint:
+        Auto-refresh is paused because the plugin is hidden in the playlist.
+        Data sync is active.
       refresh_paused_mashup: Mashups worden ververst
-      refresh_paused_mashup_hint: Auto-verversen gepauzeerd voor fullscreen. Mashups worden geupdate.
-      refresh_stopped: Auto-verversen gestopt. Los de plugin fouten op om door te gaan.
+      refresh_paused_mashup_hint:
+        Auto-verversen gepauzeerd voor fullscreen. Mashups worden geupdate.
+      refresh_stopped:
+        Auto-verversen gestopt. Los de plugin fouten op om door te gaan.
       view_recipe: View Recipe
       visit_docs: Bekijk documentatie
     import:
@@ -583,9 +706,10 @@ nl:
       copy_prompt: Kopieër schema van…
   upgrade:
     index:
-      title: 'Apparaat upgraden:'
+      title: "Apparaat upgraden:"
       tagline: Ontgrendel aangepaste plugins en __meer__.
       pay: Betalen
-      error: Apparaat %{device_name} is al geüpgraded, wissel naar een ander apparaat
+      error:
+        Apparaat %{device_name} is al geüpgraded, wissel naar een ander apparaat
     confirm:
       success: Developer-editie add-on is nu ingeschakeld

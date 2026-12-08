@@ -3,63 +3,67 @@ sc:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Validatzione fallida: %{errors}'
+        record_invalid: "Validatzione fallida: %{errors}"
         restrict_dependent_destroy:
-          has_one: Su registru non si podet iscantzellare ca esitit unu %{record} chi nde dipendet
-          has_many: Su registru non si podet iscantzellare ca esitint %{record} chi nde dipendent
+          has_one:
+            Su registru non si podet iscantzellare ca esitit unu %{record} chi
+            nde dipendet
+          has_many:
+            Su registru non si podet iscantzellare ca esitint %{record} chi nde
+            dipendent
   date:
     abbr_day_names:
-    - dom
-    - lun
-    - mar
-    - mèr
-    - giò
-    - che
-    - sàb
+      - dom
+      - lun
+      - mar
+      - mèr
+      - giò
+      - che
+      - sàb
     abbr_month_names:
-    -
-    - ghe
-    - fre
-    - mar
-    - abr
-    - maj
-    - làm
-    - trì
-    - aus
-    - cab
-    - stG
-    - stA
-    - nad
+      -
+      - ghe
+      - fre
+      - mar
+      - abr
+      - maj
+      - làm
+      - trì
+      - aus
+      - cab
+      - stG
+      - stA
+      - nad
     day_names:
-    - domìniga
-    - lunis
-    - martis
-    - mèrcuris
-    - giòbia
-    - chenàbura
-    - sàbadu
+      - domìniga
+      - lunis
+      - martis
+      - mèrcuris
+      - giòbia
+      - chenàbura
+      - sàbadu
     formats:
       default: "%d/%m/%Y"
       long: "%d %B %Y"
       short: "%d %b"
     month_names:
-    -
-    - ghennàrgiu
-    - freàrgiu
-    - martzu
-    - abrile
-    - maju
-    - làmpadas
-    - trìulas
-    - austu
-    - cabudanni
-    - santugaine
-    - santandria
-    - nadale
+      -
+      - ghennàrgiu
+      - freàrgiu
+      - martzu
+      - abrile
+      - maju
+      - làmpadas
+      - trìulas
+      - austu
+      - cabudanni
+      - santugaine
+      - santandria
+      - nadale
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -122,7 +126,7 @@ sc:
       invalid: no est vàlidu
       less_than: depet èssere prus minore de %{count}
       less_than_or_equal_to: depet èssere prus minore o uguale a %{count}
-      model_invalid: 'Validatzione fallida: %{errors}'
+      model_invalid: "Validatzione fallida: %{errors}"
       not_a_number: no est unu nùmeru
       not_an_integer: no est unu nùmeru intreu
       odd: depet èssere dìspari
@@ -141,10 +145,10 @@ sc:
         one: est de sa longària isballiada (depet tènnere 1 caràtere)
         other: est de sa longària isballiada (depet tènnere %{count} caràteres)
     template:
-      body: 'Bi sunt istados problemas cun sos campos chi sighint:'
+      body: "Bi sunt istados problemas cun sos campos chi sighint:"
       header:
-        one: 'Non potzo sarvare custu %{model}: 1 errore'
-        other: 'Non potzo sarvare custu %{model}: %{count} errores.'
+        one: "Non potzo sarvare custu %{model}: 1 errore"
+        other: "Non potzo sarvare custu %{model}: %{count} errores."
   helpers:
     select:
       prompt: Seletziona...
@@ -184,9 +188,9 @@ sc:
             other: cuadrilliones
           thousand: mìgia
           trillion: mìgia milliardos
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -204,11 +208,11 @@ sc:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " e "

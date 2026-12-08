@@ -3,60 +3,60 @@ tl:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Nabigo ang pagpapatunay: %{errors}'
+        record_invalid: "Nabigo ang pagpapatunay: %{errors}"
   date:
     abbr_day_names:
-    - Lin
-    - Lun
-    - Mar
-    - Miy
-    - Huw
-    - Biy
-    - Sab
+      - Lin
+      - Lun
+      - Mar
+      - Miy
+      - Huw
+      - Biy
+      - Sab
     abbr_month_names:
-    -
-    - Ene
-    - Peb
-    - Mar
-    - Abr
-    - May
-    - Hun
-    - Hul
-    - Ago
-    - Set
-    - Okt
-    - Nob
-    - Dis
+      -
+      - Ene
+      - Peb
+      - Mar
+      - Abr
+      - May
+      - Hun
+      - Hul
+      - Ago
+      - Set
+      - Okt
+      - Nob
+      - Dis
     day_names:
-    - Linggo
-    - Lunes
-    - Martes
-    - Miyerkules
-    - Huwebes
-    - Biyernes
-    - Sabado
+      - Linggo
+      - Lunes
+      - Martes
+      - Miyerkules
+      - Huwebes
+      - Biyernes
+      - Sabado
     formats:
       default: "%d/%m/%Y"
       long: ika-%d ng %B, %Y
       short: ika-%d ng %b
     month_names:
-    -
-    - Enero
-    - Pebrero
-    - Marso
-    - Abril
-    - Mayo
-    - Hunyo
-    - Hulyo
-    - Agosto
-    - Setyembre
-    - Oktubre
-    - Nobyembre
-    - Disyembre
+      -
+      - Enero
+      - Pebrero
+      - Marso
+      - Abril
+      - Mayo
+      - Hunyo
+      - Hulyo
+      - Agosto
+      - Setyembre
+      - Oktubre
+      - Nobyembre
+      - Disyembre
     order:
-    - :year
-    - :month
-    - :day
+      - :year
+      - :month
+      - :day
   datetime:
     distance_in_words:
       about_x_hours:
@@ -130,7 +130,7 @@ tl:
         one: ang maling haba (ito ay dapat eksaktong %{count} character)
         other: ang maling haba (ito ay dapat eksaktong %{count} character)
     template:
-      body: 'May mga problema sa mga sumusunod na patlang:'
+      body: "May mga problema sa mga sumusunod na patlang:"
       header:
         one: hindi maaaring i-save ang %{model} na ito dahil sa isang error
         other: hindi maaaring i-save ang %{model} na ito dahil sa %{count} error
@@ -166,9 +166,9 @@ tl:
           quadrillion: kuwadrilyon
           thousand: libo
           trillion: trilyon
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 1
         significant: true
         strip_insignificant_zeros: true
@@ -184,10 +184,10 @@ tl:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", at"

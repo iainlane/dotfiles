@@ -134,147 +134,147 @@ zh-HK:
           very_high: 甚高
           extreme: 極高
         conditions:
-        - code: 1000
-          day: 天晴
-          night: 天色良好
-        - code: 1003
-          day: 部分時間多雲
-          night: 部分時間多雲
-        - code: 1006
-          day: 多雲
-          night: 多雲
-        - code: 1009
-          day: 密雲
-          night: 密雲
-        - code: 1030
-          day: 薄霧
-          night: 薄霧
-        - code: 1063
-          day: 微雨
-          night: 微雨
-        - code: 1066
-          day: 微雪
-          night: 微雪
-        - code: 1069
-          day: 雨夾雪
-          night: 雨夾雪
-        - code: 1072
-          day: 凍雨
-          night: 凍雨
-        - code: 1087
-          day: 雷暴
-          night: 雷暴
-        - code: 1114
-          day: 吹雪
-          night: 吹雪
-        - code: 1117
-          day: 暴風雪
-          night: 暴風雪
-        - code: 1135
-          day: 霧
-          night: 霧
-        - code: 1147
-          day: 冰霧
-          night: 冰霧
-        - code: 1150
-          day: 毛毛雨
-          night: 毛毛雨
-        - code: 1153
-          day: 細雨
-          night: 細雨
-        - code: 1168
-          day: 凍毛雨
-          night: 凍毛雨
-        - code: 1171
-          day: 嚴重結冰
-          night: 嚴重結冰
-        - code: 1180
-          day: 微雨
-          night: 微雨
-        - code: 1183
-          day: 微雨
-          night: 微雨
-        - code: 1186
-          day: 中雨
-          night: 中雨
-        - code: 1189
-          day: 中雨
-          night: 中雨
-        - code: 1192
-          day: 大雨
-          night: 大雨
-        - code: 1195
-          day: 大雨
-          night: 大雨
-        - code: 1198
-          day: 輕微結冰
-          night: 輕微結冰
-        - code: 1201
-          day: 嚴重結冰
-          night: 嚴重結冰
-        - code: 1204
-          day: 微雨夾雪
-          night: 微雨夾雪
-        - code: 1207
-          day: 大雨夾雪
-          night: 大雨夾雪
-        - code: 1210
-          day: 微雪
-          night: 微雪
-        - code: 1213
-          day: 微雪
-          night: 微雪
-        - code: 1216
-          day: 中雪
-          night: 中雪
-        - code: 1219
-          day: 中雪
-          night: 中雪
-        - code: 1222
-          day: 大雪
-          night: 大雪
-        - code: 1225
-          day: 大雪
-          night: 大雪
-        - code: 1237
-          day: 冰珠
-          night: 冰珠
-        - code: 1240
-          day: 微雨
-          night: 微雨
-        - code: 1243
-          day: 大雨
-          night: 大雨
-        - code: 1246
-          day: 暴雨
-          night: 暴雨
-        - code: 1249
-          day: 微雨夾雪
-          night: 微雨夾雪
-        - code: 1252
-          day: 大雨夾雪
-          night: 大雨夾雪
-        - code: 1255
-          day: 微雪
-          night: 微雪
-        - code: 1258
-          day: 大雪
-          night: 大雪
-        - code: 1261
-          day: 微冰
-          night: 微冰
-        - code: 1264
-          day: 大冰
-          night: 大冰
-        - code: 1273
-          day: 雷雨
-          night: 雷雨
-        - code: 1276
-          day: 雷雨
-          night: 雷雨
-        - code: 1279
-          day: 雷雪
-          night: 雷雪
-        - code: 1282
-          day: 雷雪
-          night: 雷雪
+          - code: 1000
+            day: 天晴
+            night: 天色良好
+          - code: 1003
+            day: 部分時間多雲
+            night: 部分時間多雲
+          - code: 1006
+            day: 多雲
+            night: 多雲
+          - code: 1009
+            day: 密雲
+            night: 密雲
+          - code: 1030
+            day: 薄霧
+            night: 薄霧
+          - code: 1063
+            day: 微雨
+            night: 微雨
+          - code: 1066
+            day: 微雪
+            night: 微雪
+          - code: 1069
+            day: 雨夾雪
+            night: 雨夾雪
+          - code: 1072
+            day: 凍雨
+            night: 凍雨
+          - code: 1087
+            day: 雷暴
+            night: 雷暴
+          - code: 1114
+            day: 吹雪
+            night: 吹雪
+          - code: 1117
+            day: 暴風雪
+            night: 暴風雪
+          - code: 1135
+            day: 霧
+            night: 霧
+          - code: 1147
+            day: 冰霧
+            night: 冰霧
+          - code: 1150
+            day: 毛毛雨
+            night: 毛毛雨
+          - code: 1153
+            day: 細雨
+            night: 細雨
+          - code: 1168
+            day: 凍毛雨
+            night: 凍毛雨
+          - code: 1171
+            day: 嚴重結冰
+            night: 嚴重結冰
+          - code: 1180
+            day: 微雨
+            night: 微雨
+          - code: 1183
+            day: 微雨
+            night: 微雨
+          - code: 1186
+            day: 中雨
+            night: 中雨
+          - code: 1189
+            day: 中雨
+            night: 中雨
+          - code: 1192
+            day: 大雨
+            night: 大雨
+          - code: 1195
+            day: 大雨
+            night: 大雨
+          - code: 1198
+            day: 輕微結冰
+            night: 輕微結冰
+          - code: 1201
+            day: 嚴重結冰
+            night: 嚴重結冰
+          - code: 1204
+            day: 微雨夾雪
+            night: 微雨夾雪
+          - code: 1207
+            day: 大雨夾雪
+            night: 大雨夾雪
+          - code: 1210
+            day: 微雪
+            night: 微雪
+          - code: 1213
+            day: 微雪
+            night: 微雪
+          - code: 1216
+            day: 中雪
+            night: 中雪
+          - code: 1219
+            day: 中雪
+            night: 中雪
+          - code: 1222
+            day: 大雪
+            night: 大雪
+          - code: 1225
+            day: 大雪
+            night: 大雪
+          - code: 1237
+            day: 冰珠
+            night: 冰珠
+          - code: 1240
+            day: 微雨
+            night: 微雨
+          - code: 1243
+            day: 大雨
+            night: 大雨
+          - code: 1246
+            day: 暴雨
+            night: 暴雨
+          - code: 1249
+            day: 微雨夾雪
+            night: 微雨夾雪
+          - code: 1252
+            day: 大雨夾雪
+            night: 大雨夾雪
+          - code: 1255
+            day: 微雪
+            night: 微雪
+          - code: 1258
+            day: 大雪
+            night: 大雪
+          - code: 1261
+            day: 微冰
+            night: 微冰
+          - code: 1264
+            day: 大冰
+            night: 大冰
+          - code: 1273
+            day: 雷雨
+            night: 雷雨
+          - code: 1276
+            day: 雷雨
+            night: 雷雨
+          - code: 1279
+            day: 雷雪
+            night: 雷雪
+          - code: 1282
+            day: 雷雪
+            night: 雷雪

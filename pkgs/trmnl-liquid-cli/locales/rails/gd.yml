@@ -3,63 +3,67 @@ gd:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Dh’fhàillig leis an dearbhadh: %{errors}'
+        record_invalid: "Dh’fhàillig leis an dearbhadh: %{errors}"
         restrict_dependent_destroy:
-          has_one: Cha b’ urrainn dhuinn an reacord a sguabadh às on a tha %{record} ann a tha an eisimeil air
-          has_many: Cha b’ urrainn dhuinn an reacord a sguabadh às on a tha %{record} ann a tha an eisimeil air
+          has_one:
+            Cha b’ urrainn dhuinn an reacord a sguabadh às on a tha %{record}
+            ann a tha an eisimeil air
+          has_many:
+            Cha b’ urrainn dhuinn an reacord a sguabadh às on a tha %{record}
+            ann a tha an eisimeil air
   date:
     abbr_day_names:
-    - DiD
-    - DiL
-    - DiM
-    - DiC
-    - Dia
-    - Dih
-    - DiS
+      - DiD
+      - DiL
+      - DiM
+      - DiC
+      - Dia
+      - Dih
+      - DiS
     abbr_month_names:
-    -
-    - Faoi
-    - Gearr
-    - Màrt
-    - Gibl
-    - Cèit
-    - Ògmh
-    - Iuch
-    - Lùna
-    - Sult
-    - Dàmh
-    - Samh
-    - Dùbh
+      -
+      - Faoi
+      - Gearr
+      - Màrt
+      - Gibl
+      - Cèit
+      - Ògmh
+      - Iuch
+      - Lùna
+      - Sult
+      - Dàmh
+      - Samh
+      - Dùbh
     day_names:
-    - DiDòmhnaich
-    - DiLuain
-    - DiMàirt
-    - DiCiadain
-    - DiarDaoin
-    - DihAoine
-    - DiSathairne
+      - DiDòmhnaich
+      - DiLuain
+      - DiMàirt
+      - DiCiadain
+      - DiarDaoin
+      - DihAoine
+      - DiSathairne
     formats:
       default: "%Y-%m-%d"
       long: "%d %B %Y"
       short: "%d %b"
     month_names:
-    -
-    - Am Faoilleach
-    - An Gearran
-    - Am Màrt
-    - An Giblean
-    - An Cèitean
-    - An t-Ògmhios
-    - An t-Iuchar
-    - An Lùnastal
-    - An t-Sultain
-    - An Dàmhair
-    - An t-Samhain
-    - An Dùbhlachd
+      -
+      - Am Faoilleach
+      - An Gearran
+      - Am Màrt
+      - An Giblean
+      - An Cèitean
+      - An t-Ògmhios
+      - An t-Iuchar
+      - An Lùnastal
+      - An t-Sultain
+      - An Dàmhair
+      - An t-Samhain
+      - An Dùbhlachd
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -142,13 +146,15 @@ gd:
       even: feumaidh seo a bhith ’na àireamh chothrom
       exclusion: tha seo glèidhte
       greater_than: feumaidh seo a bhith nas motha na %{count}
-      greater_than_or_equal_to: feumaidh seo a bhith nas motha na no co-ionann ri %{count}
+      greater_than_or_equal_to:
+        feumaidh seo a bhith nas motha na no co-ionann ri %{count}
       in: feumaidh seo a bhith am broinn %{count}
       inclusion: chan eil seo am broinn na liosta
       invalid: chan eil seo dligheach
       less_than: feumaidh seo a bhith nas lugha na %{count}
-      less_than_or_equal_to: feumaidh seo a bhith nas lugha na no co-ionann ri %{count}
-      model_invalid: 'Dh’fhàillig leis an dearbhadh: %{errors}'
+      less_than_or_equal_to:
+        feumaidh seo a bhith nas lugha na no co-ionann ri %{count}
+      model_invalid: "Dh’fhàillig leis an dearbhadh: %{errors}"
       not_a_number: chan eil seo ’na àireamh
       not_an_integer: feumaidh seo a bhith ’na àireamh shlàn
       odd: feumaidh seo a bhith ’na àireamh chòrr
@@ -157,27 +163,59 @@ gd:
       required: feumaidh seo a bhith ann
       taken: tha seo aig rud eile mu thràth
       too_long:
-        one: tha seo ro fhada (tha %{count} charactar ceadaichte air a char as motha)
-        two: tha seo ro fhada (tha %{count} charactar ceadaichte air a char as motha)
-        few: tha seo ro fhada (tha %{count} caractaran ceadaichte air a char as motha)
-        other: tha seo ro fhada (tha %{count} caractar ceadaichte air a char as motha)
+        one:
+          tha seo ro fhada (tha %{count} charactar ceadaichte air a char as
+          motha)
+        two:
+          tha seo ro fhada (tha %{count} charactar ceadaichte air a char as
+          motha)
+        few:
+          tha seo ro fhada (tha %{count} caractaran ceadaichte air a char as
+          motha)
+        other:
+          tha seo ro fhada (tha %{count} caractar ceadaichte air a char as
+          motha)
       too_short:
-        one: tha seo ro ghoirid (tha %{count} charactar ceadaichte air a char as lugha)
-        two: tha seo ro ghoirid (tha %{count} charactar ceadaichte air a char as lugha)
-        few: tha seo ro ghoirid (tha %{count} caractaran ceadaichte air a char as lugha)
-        other: tha seo ro ghoirid (tha %{count} caractar ceadaichte air a char as lugha)
+        one:
+          tha seo ro ghoirid (tha %{count} charactar ceadaichte air a char as
+          lugha)
+        two:
+          tha seo ro ghoirid (tha %{count} charactar ceadaichte air a char as
+          lugha)
+        few:
+          tha seo ro ghoirid (tha %{count} caractaran ceadaichte air a char as
+          lugha)
+        other:
+          tha seo ro ghoirid (tha %{count} caractar ceadaichte air a char as
+          lugha)
       wrong_length:
-        one: chan eil an fhaide mar bu chòir (bu chòir dha a bhith %{count} charactar)
-        two: chan eil an fhaide mar bu chòir (bu chòir dha a bhith %{count} charactar)
-        few: chan eil an fhaide mar bu chòir (bu chòir dha a bhith %{count} caractaran)
-        other: chan eil an fhaide mar bu chòir (bu chòir dha a bhith %{count} caractar)
+        one:
+          chan eil an fhaide mar bu chòir (bu chòir dha a bhith %{count}
+          charactar)
+        two:
+          chan eil an fhaide mar bu chòir (bu chòir dha a bhith %{count}
+          charactar)
+        few:
+          chan eil an fhaide mar bu chòir (bu chòir dha a bhith %{count}
+          caractaran)
+        other:
+          chan eil an fhaide mar bu chòir (bu chòir dha a bhith %{count}
+          caractar)
     template:
-      body: 'Bha duilgheadasan ann leis na raointean seo:'
+      body: "Bha duilgheadasan ann leis na raointean seo:"
       header:
-        one: "Dh’adhbharaich %{count} mhearachd nach gabh a’ %{model} seo a shàbhaladh"
-        two: "Dh’adhbharaich %{count} mhearachd nach gabh a’ %{model} seo a shàbhaladh"
-        few: "Dh’adhbharaich %{count} mearachdan nach gabh a’ %{model} seo a shàbhaladh"
-        other: "Dh’adhbharaich %{count} mearachd nach gabh a’ %{model} seo a shàbhaladh"
+        one:
+          "Dh’adhbharaich %{count} mhearachd nach gabh a’ %{model} seo a
+          shàbhaladh"
+        two:
+          "Dh’adhbharaich %{count} mhearachd nach gabh a’ %{model} seo a
+          shàbhaladh"
+        few:
+          "Dh’adhbharaich %{count} mearachdan nach gabh a’ %{model} seo a
+          shàbhaladh"
+        other:
+          "Dh’adhbharaich %{count} mearachd nach gabh a’ %{model} seo a
+          shàbhaladh"
   helpers:
     select:
       prompt: Tagh
@@ -211,9 +249,9 @@ gd:
           quadrillion: quadrillean
           thousand: mìle
           trillion: trillean
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -233,11 +271,11 @@ gd:
           tb: TB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " agus "

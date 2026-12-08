@@ -3,60 +3,60 @@ eo:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Validado malsukcesis: %{errors}'
+        record_invalid: "Validado malsukcesis: %{errors}"
   date:
     abbr_day_names:
-    - dim
-    - lun
-    - mar
-    - mer
-    - ĵaŭ
-    - ven
-    - sab
+      - dim
+      - lun
+      - mar
+      - mer
+      - ĵaŭ
+      - ven
+      - sab
     abbr_month_names:
-    -
-    - jan.
-    - feb.
-    - mar.
-    - apr.
-    - majo
-    - jun.
-    - jul.
-    - aŭg.
-    - sep.
-    - okt.
-    - nov.
-    - dec.
+      -
+      - jan.
+      - feb.
+      - mar.
+      - apr.
+      - majo
+      - jun.
+      - jul.
+      - aŭg.
+      - sep.
+      - okt.
+      - nov.
+      - dec.
     day_names:
-    - dimanĉo
-    - lundo
-    - mardo
-    - merkredo
-    - ĵaŭdo
-    - vendredo
-    - sabato
+      - dimanĉo
+      - lundo
+      - mardo
+      - merkredo
+      - ĵaŭdo
+      - vendredo
+      - sabato
     formats:
       default: "%Y/%m/%d"
       long: "%e %B %Y"
       short: "%e %b"
     month_names:
-    -
-    - januaro
-    - februaro
-    - marto
-    - aprilo
-    - majo
-    - junio
-    - julio
-    - aŭgusto
-    - septembro
-    - oktobro
-    - novembro
-    - decembro
+      -
+      - januaro
+      - februaro
+      - marto
+      - aprilo
+      - majo
+      - junio
+      - julio
+      - aŭgusto
+      - septembro
+      - oktobro
+      - novembro
+      - decembro
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -126,10 +126,10 @@ eo:
       too_short: estas tro mallonga (minimume %{count} karakteroj)
       wrong_length: ne estas je ĝusta longo (devas enhavi %{count} karakterojn)
     template:
-      body: 'Kontrolu la jenajn kampojn: '
+      body: "Kontrolu la jenajn kampojn: "
       header:
-        one: 'Ne eblas registri tiun %{model}: %{count} eraro'
-        other: 'Ne eblas registri tiun %{model}: %{count} eraroj'
+        one: "Ne eblas registri tiun %{model}: %{count} eraro"
+        other: "Ne eblas registri tiun %{model}: %{count} eraroj"
   helpers:
     select:
       prompt: Bonvolu elekti
@@ -162,9 +162,9 @@ eo:
           quadrillion: miliono da miliardoj
           thousand: mil
           trillion: mil miliardoj
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -180,10 +180,10 @@ eo:
           tb: Tb
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " kaj "

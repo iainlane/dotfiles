@@ -3,7 +3,7 @@ cy:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Wedi methu dilysu: %{errors}'
+        record_invalid: "Wedi methu dilysu: %{errors}"
         restrict_dependent_destroy:
           has_many: Methu dileu cofnod oherwydd bod %{record} yn bodoli
           has_one: Methu dileu cofnod oherwydd bod %{record} yn bodoli
@@ -171,7 +171,7 @@ cy:
       invalid: heb fod yn nheilwng
       less_than: angen bod yn llai na %{count}
       less_than_or_equal_to: angen bod yr un maint neu lai na %{count}
-      model_invalid: 'Methodd y dilysu: %{errors}'
+      model_invalid: "Methodd y dilysu: %{errors}"
       not_a_number: heb fod yn rhif
       not_an_integer: heb fod yn rhif llawn
       odd: rhaid bod yn odrif
@@ -181,9 +181,10 @@ cy:
       taken: wedi'i gymryd yn barod
       too_long: yn rhy hir (cewch %{count} llythyren ar y fwyaf)
       too_short: yn rhy fyr (rhaid am o leiaf %{count} llythyren)
-      wrong_length: gyda maint anghywir o lythrennau (dylai fod yn %{count} llythyren)
+      wrong_length:
+        gyda maint anghywir o lythrennau (dylai fod yn %{count} llythyren)
     template:
-      body: 'Cafwyd broblemau gyda''r meysydd canlynol:'
+      body: "Cafwyd broblemau gyda'r meysydd canlynol:"
       header:
         zero: Atalwyd y %{model} hwn rhag ei gadw gan 0 nam
         one: Atalwyd y %{model} hwn rhag ei gadw gan 1 nam
@@ -223,9 +224,9 @@ cy:
           quadrillion: Cwadriliwn
           thousand: Mil
           trillion: Triliwn
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -247,10 +248,10 @@ cy:
           pb: PB
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", a "

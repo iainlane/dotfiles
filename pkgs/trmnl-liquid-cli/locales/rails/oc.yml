@@ -5,61 +5,64 @@ oc:
       messages:
         record_invalid: La validacion a fracassat : %{errors}
         restrict_dependent_destroy:
-          has_one: Podètz pas suprimir l’enregistrament perque i a una dependéncia
-          has_many: Podètz pas suprimir l’enregistrament perque i a %{record} dependéncias
+          has_one:
+            Podètz pas suprimir l’enregistrament perque i a una dependéncia
+          has_many:
+            Podètz pas suprimir l’enregistrament perque i a %{record}
+            dependéncias
   date:
     abbr_day_names:
-    - dg
-    - dl
-    - dm
-    - dc
-    - dj
-    - dv
-    - ds
+      - dg
+      - dl
+      - dm
+      - dc
+      - dj
+      - dv
+      - ds
     abbr_month_names:
-    -
-    - gen
-    - feb
-    - març
-    - abr
-    - mai
-    - junh
-    - jul
-    - ago
-    - set
-    - oct
-    - nov
-    - dec
+      -
+      - gen
+      - feb
+      - març
+      - abr
+      - mai
+      - junh
+      - jul
+      - ago
+      - set
+      - oct
+      - nov
+      - dec
     day_names:
-    - dimenge
-    - diluns
-    - dimars
-    - dimècres
-    - dijòus
-    - divendres
-    - dissabte
+      - dimenge
+      - diluns
+      - dimars
+      - dimècres
+      - dijòus
+      - divendres
+      - dissabte
     formats:
       default: "%e/%m/%Y"
       long: Lo %e %B de %Y
       short: "%e %b"
     month_names:
-    -
-    - de genièr
-    - de febrièr
-    - de març
-    - d’abrial
-    - de mai
-    - de junh
-    - de julhet
-    - d’agost
-    - de setembre
-    - d’octòbre
-    - de novembre
-    - de decembre
+      -
+      - de genièr
+      - de febrièr
+      - de març
+      - d’abrial
+      - de mai
+      - de junh
+      - de julhet
+      - d’agost
+      - de setembre
+      - d’octòbre
+      - de novembre
+      - de decembre
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -142,8 +145,10 @@ oc:
     template:
       body: I a agut de problèmas amb los camps seguents : 
       header:
-        one: Impossible d’enregistrar aqueste/a %{model} perque i a %{count} error
-        other: Impossible d’enregistrar aqueste/a %{model} perque i a %{count} errors
+        one:
+          Impossible d’enregistrar aqueste/a %{model} perque i a %{count} error
+        other:
+          Impossible d’enregistrar aqueste/a %{model} perque i a %{count} errors
   helpers:
     select:
       prompt: Mercés de seleccionar
@@ -176,9 +181,9 @@ oc:
           quadrillion: milion de miliards
           thousand: mila
           trillion: bilion
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 3
         significant: true
         strip_insignificant_zeros: true
@@ -197,7 +202,7 @@ oc:
         delimiter: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: ", e "

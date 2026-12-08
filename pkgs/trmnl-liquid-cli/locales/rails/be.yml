@@ -3,63 +3,63 @@ be:
   activerecord:
     errors:
       messages:
-        record_invalid: 'Памылкі валідацыі: %{errors}'
+        record_invalid: "Памылкі валідацыі: %{errors}"
         restrict_dependent_destroy:
           has_one: Нельга выдаліць запіс, таму што існуе залежнасць %{record}
           has_many: Нельга выдаліць запіс, таму што існуюць залежнасці %{record}
   date:
     abbr_day_names:
-    - Пан
-    - Аўт
-    - Сер
-    - Чцв
-    - Пят
-    - Суб
-    - Ндз
+      - Пан
+      - Аўт
+      - Сер
+      - Чцв
+      - Пят
+      - Суб
+      - Ндз
     abbr_month_names:
-    -
-    - Сту
-    - Лют
-    - Сак
-    - Кра
-    - Тра
-    - Чэр
-    - Ліп
-    - Жні
-    - Вер
-    - Кас
-    - Ліс
-    - Сне
+      -
+      - Сту
+      - Лют
+      - Сак
+      - Кра
+      - Тра
+      - Чэр
+      - Ліп
+      - Жні
+      - Вер
+      - Кас
+      - Ліс
+      - Сне
     day_names:
-    - Нядзеля
-    - Панядзелак
-    - Аўторак
-    - Серада
-    - Чацвер
-    - Пятніца
-    - Субота
+      - Нядзеля
+      - Панядзелак
+      - Аўторак
+      - Серада
+      - Чацвер
+      - Пятніца
+      - Субота
     formats:
       default: "%d.%m.%Y"
       long: "%-d %B %Y"
       short: "%-d %b"
     month_names:
-    -
-    - Студзень
-    - Люты
-    - Сакавік
-    - Красавік
-    - Травень
-    - Чэрвень
-    - Ліпень
-    - Жнівень
-    - Верасень
-    - Кастрычнік
-    - Лістапад
-    - Снежань
+      -
+      - Студзень
+      - Люты
+      - Сакавік
+      - Красавік
+      - Травень
+      - Чэрвень
+      - Ліпень
+      - Жнівень
+      - Верасень
+      - Кастрычнік
+      - Лістапад
+      - Снежань
     order:
-    - :day
-    - :month
-    - :year
+      - :day
+      - :month
+      - :year
   datetime:
     distance_in_words:
       about_x_hours:
@@ -146,7 +146,7 @@ be:
       invalid: няправільнае значэнне
       less_than: павінна быць меней за %{count}
       less_than_or_equal_to: павінна быць меней ці роўным %{count}
-      model_invalid: 'Узніклі настпупныя памылкі: %{errors}'
+      model_invalid: "Узніклі настпупныя памылкі: %{errors}"
       not_a_number: гэта не лічба
       not_an_integer: павінна быць цэлай лічбай
       odd: павінна быць няцотным
@@ -170,7 +170,7 @@ be:
         many: няправільная даўжыня (павінны быць %{count} сімвалаў)
         other: няправільная даўжыня (павінны быць %{count} сімвалаў)
     template:
-      body: 'Узніклі праблемы з наступнымі палямі:'
+      body: "Узніклі праблемы з наступнымі палямі:"
       header:
         one: не атрымалася захаваць %{model} з-за %{count} памылкі
         few: не атрымалася захаваць %{model} з-за %{count} памылак
@@ -228,9 +228,9 @@ be:
             few: трыльёна
             many: трыльёнаў
             other: трыльёна
-          unit: ''
+          unit: ""
       format:
-        delimiter: ''
+        delimiter: ""
         precision: 1
         significant: false
         strip_insignificant_zeros: false
@@ -250,11 +250,11 @@ be:
           tb: ТБ
     percentage:
       format:
-        delimiter: ''
+        delimiter: ""
         format: "%n%"
     precision:
       format:
-        delimiter: ''
+        delimiter: ""
   support:
     array:
       last_word_connector: " і "
