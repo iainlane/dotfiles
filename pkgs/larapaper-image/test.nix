@@ -14,6 +14,8 @@ in
       };
       environment.systemPackages = [pkgs.curl pkgs.openssl];
       environment.etc."larapaper-smoke.php".source = ./smoke.php;
+      environment.etc."larapaper-smoke.liquid".source = ./smoke.liquid;
+      environment.etc."larapaper-smoke.json".source = ./smoke.json;
     };
     testScript = ''
       start_all()
@@ -38,7 +40,10 @@ in
           machine.succeed(f"curl --fail --silent http://127.0.0.1:8080{path} > /dev/null")
       machine.succeed("podman cp /etc/larapaper-smoke.php larapaper:/tmp/smoke.php")
       machine.succeed("podman exec larapaper php /tmp/smoke.php")
-      machine.succeed("podman exec larapaper sh -c 'printf \"%s\" \"{{ value | upcase }}\" > /tmp/smoke.liquid && printf \"%s\" \"{\\\"value\\\":\\\"local\\\"}\" > /tmp/smoke.json'")
+      # The larapaper image has no shell, so copy the files in instead of
+      # writing them with `sh -c` inside the container.
+      machine.succeed("podman cp /etc/larapaper-smoke.liquid larapaper:/tmp/smoke.liquid")
+      machine.succeed("podman cp /etc/larapaper-smoke.json larapaper:/tmp/smoke.json")
       machine.succeed("podman exec larapaper trmnl-liquid-cli -i /tmp/smoke.liquid -C /tmp/smoke.json | grep -x LOCAL")
       machine.succeed("podman exec larapaper cp /tmp/larapaper-smoke.png /var/lib/larapaper/storage/app/public/images/generated/package-probe.png")
       machine.succeed("podman stop larapaper && podman start larapaper")
