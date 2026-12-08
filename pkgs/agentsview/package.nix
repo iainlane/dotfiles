@@ -1,6 +1,5 @@
 {
   fetchFromGitHub,
-  fetchNpmDeps,
   lib,
   upstreamPackage,
 }: let
