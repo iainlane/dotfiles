@@ -45,15 +45,15 @@ def pressed_package(
     struct.pack_into("<QQ", record, 0, offset, len(slice_payload))
     struct.pack_into("<I", record, 16, 5)
     record[24 : 24 + len(mount)] = mount.encode()
-    extension = struct.pack(">II", 2, len(manifest)) + manifest if with_manifest else b""
+    extension = (
+        struct.pack(">II", 2, len(manifest)) + manifest if with_manifest else b""
+    )
     header = bytearray(166)
     header[:10] = update.TPKG_MAGIC
     struct.pack_into("<III", header, 10, 1, 0xC, 1)
     struct.pack_into("<Q", header, 22, slot_table_offset)
     struct.pack_into("<I", header, 158, 1)
-    struct.pack_into(
-        "<I", header, 162, zlib.crc32(bytes(header[:162])) & 0xFFFFFFFF
-    )
+    struct.pack_into("<I", header, 162, zlib.crc32(bytes(header[:162])) & 0xFFFFFFFF)
     return bootstrap + slice_payload + bytes(record) + extension + bytes(header)
 
 
@@ -78,9 +78,7 @@ class UpdateTests(unittest.TestCase):
         self.assertEqual(image, payload)
         self.assertEqual(filesystem, "limnifs")
         self.assertEqual(pressed["pressed_by"], "2.8.90")
-        self.assertEqual(
-            pressed["slice_sha256"], hashlib.sha256(payload).hexdigest()
-        )
+        self.assertEqual(pressed["slice_sha256"], hashlib.sha256(payload).hexdigest())
 
     def test_pressed_package_slice_checksum_mismatch_is_rejected(self):
         payload = b"LMFS" + b"image bytes"
@@ -146,9 +144,7 @@ class UpdateTests(unittest.TestCase):
                 return copytree(src, dst, *args, **kwargs)
 
             with (
-                patch.object(
-                    update.shutil, "copytree", side_effect=fail_new_tree
-                ),
+                patch.object(update.shutil, "copytree", side_effect=fail_new_tree),
                 self.assertRaisesRegex(OSError, "injected"),
             ):
                 update.publish_tree(root, "locales", source)

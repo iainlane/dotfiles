@@ -120,8 +120,8 @@ def tpkg_trailer(binary: bytes) -> TpkgPackage | None:
     slots: list[TpkgSlot] = []
     for number in range(slot_count):
         record = binary[
-            slot_table_offset + number * TPKG_SLOT_SIZE :
-            slot_table_offset + (number + 1) * TPKG_SLOT_SIZE
+            slot_table_offset + number * TPKG_SLOT_SIZE : slot_table_offset
+            + (number + 1) * TPKG_SLOT_SIZE
         ]
         offset, size = struct.unpack_from("<QQ", record, 0)
         (format_id,) = struct.unpack_from("<I", record, 16)
@@ -173,9 +173,7 @@ def _manifest_slice_sha256(manifest: str, slot: int) -> str:
                 if match:
                     return match.group(1)
             break
-    raise UpdateError(
-        f"The pressed package manifest has no checksum for slice {slot}."
-    )
+    raise UpdateError(f"The pressed package manifest has no checksum for slice {slot}.")
 
 
 def app_filesystem(binary: bytes) -> tuple[bytes, str, dict[str, str]]:
@@ -202,21 +200,21 @@ def app_filesystem(binary: bytes) -> tuple[bytes, str, dict[str, str]]:
         raise UpdateError("The pressed package application slice is truncated.")
     digest = hashlib.sha256(image).hexdigest()
     if digest != _manifest_slice_sha256(package.manifest, app_index):
-        raise UpdateError(
-            "The application slice does not match the package manifest."
-        )
+        raise UpdateError("The application slice does not match the package manifest.")
     if image[:4] == b"LMFS":
         filesystem = "limnifs"
     elif image[:6] == b"DWARFS":
         filesystem = "dwarfs"
     else:
-        raise UpdateError(
-            "The application slice is not a supported filesystem image."
-        )
-    return image, filesystem, {
-        "pressed_by": _manifest_value(package.manifest, "pressed_by"),
-        "slice_sha256": digest,
-    }
+        raise UpdateError("The application slice is not a supported filesystem image.")
+    return (
+        image,
+        filesystem,
+        {
+            "pressed_by": _manifest_value(package.manifest, "pressed_by"),
+            "slice_sha256": digest,
+        },
+    )
 
 
 def publish(package: Path, files: dict[str, bytes]) -> None:

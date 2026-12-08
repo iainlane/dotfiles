@@ -599,11 +599,12 @@ exit 1
   });
 
   it("keeps failure reasons from the failed section in the pull request body", () => {
-    const report = [
-      "## Updated\n\n- independent",
-      "## Update notices\n\n- teamclaude\n  > Review the newer upstream release.",
-      "## Failed or skipped updates\n\n- pi-planning\n  > Skipped because a required provider failed: pi-pretty.",
-    ].join("\n\n") + "\n";
+    const report =
+      [
+        "## Updated\n\n- independent",
+        "## Update notices\n\n- teamclaude\n  > Review the newer upstream release.",
+        "## Failed or skipped updates\n\n- pi-planning\n  > Skipped because a required provider failed: pi-pretty.",
+      ].join("\n\n") + "\n";
     const run = runUpdateWorkflow(
       dependencyWorkflow,
       manualRun,

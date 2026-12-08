@@ -35,9 +35,9 @@
       # flag gets removed instead of lingering. The probe only forces
       # the check itself, not the configuration.
       bypassStillNeeded =
-        !((builtins.tryEval (inputs.system-manager.lib.makeSystemConfig {
+        !(builtins.tryEval (inputs.system-manager.lib.makeSystemConfig {
           modules = [ ];
-        })).success);
+        })).success;
     in {
       homeSpecialArgs = home.mkHomeSpecialArgs {
         inherit hostConfig modelCatalog pkgs pkgs-stable;

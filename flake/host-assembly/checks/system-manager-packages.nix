@@ -9,9 +9,9 @@
   # `evaluate` fails, so the flag gets removed instead of lingering.
   # The probe only forces the check itself, not the configuration.
   bypassStillNeeded =
-    !((builtins.tryEval (inputs.system-manager.lib.makeSystemConfig {
+    !(builtins.tryEval (inputs.system-manager.lib.makeSystemConfig {
       modules = [ ];
-    })).success);
+    })).success;
   evaluate = module:
     assert lib.assertMsg bypassStillNeeded
       "system-manager now supports nixpkgs ${lib.trivial.release}: remove `allowUnsupportedNixpkgs = true` from os/generic-linux/default.nix and flake/host-assembly/checks/system-manager-packages.nix.";

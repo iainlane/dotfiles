@@ -31,7 +31,7 @@
     or (throw "trmnl-liquid-cli: unsupported system ${system}");
   tfs = fetchurl {
     url = "https://github.com/tamatebako/tebako/releases/download/v${tfsVersion}/${tfsAsset.file}";
-    sha256 = tfsAsset.sha256;
+    inherit (tfsAsset) sha256;
   };
 in
   runCommand "trmnl-liquid-cli-released-source" {
