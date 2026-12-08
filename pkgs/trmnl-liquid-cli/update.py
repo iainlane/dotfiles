@@ -506,8 +506,10 @@ def update(package: Path, force: bool) -> None:
         # them would silently render every locale as English.
         if filesystem == "limnifs" and not has_locales:
             raise UpdateError("The released source has no locales directory.")
-        if has_locales:
-            publish_tree(package, "locales", locales)
+        # Build the replacement files before touching the package: if a
+        # read fails here, nothing has been mutated yet. publish() restores
+        # the five files on failure but cannot restore locales, so the
+        # locales must only be replaced once every input is in hand.
         files = {
             "trmnl-liquid-cli.rb": normalized,
             "Gemfile": (temporary / "Gemfile").read_bytes(),
@@ -515,6 +517,8 @@ def update(package: Path, force: bool) -> None:
             "gemset.nix": (temporary / "gemset.nix").read_bytes(),
             "source.json": (json.dumps(record, indent=2) + "\n").encode(),
         }
+        if has_locales:
+            publish_tree(package, "locales", locales)
         publish(package, files)
     print(f"Updated Liquid CLI to {release.version}.", file=sys.stderr)
 
