@@ -1,21 +1,21 @@
 {
   "platforms": {
     "aarch64-darwin": {
-      "hash": "sha256-DFloc1A7sw6WiGRhdNpYzLYB52SOEk+pt0xrz6vfjVo=",
-      "url": "https://dl.enforce.dev/chainctl/0.2.422/chainctl_darwin_arm64"
+      "hash": "sha256-opdYdwQamKzJ/3as/1r2+Djf5ZTaBveP16ZX0vcM1CA=",
+      "url": "https://dl.enforce.dev/chainctl/0.2.423/chainctl_darwin_arm64"
     },
     "aarch64-linux": {
-      "hash": "sha256-oSrV2acN1mCXnKovEX+Sw2kpNzyGhJxPOkhUDGOmcK0=",
-      "url": "https://dl.enforce.dev/chainctl/0.2.422/chainctl_linux_arm64"
+      "hash": "sha256-rm5LSB3RoU/qMQ5nyrDLMpyEo/xkQuoD84Fd8ETpOHg=",
+      "url": "https://dl.enforce.dev/chainctl/0.2.423/chainctl_linux_arm64"
     },
     "x86_64-darwin": {
-      "hash": "sha256-eqeTIAQiAiEAh8RpK0kYmirfmhn93ALoKWGLCd/CfUg=",
-      "url": "https://dl.enforce.dev/chainctl/0.2.422/chainctl_darwin_x86_64"
+      "hash": "sha256-jXtiB6FtSK7cRsS9xZ6pLILQwKabJm5EzzqfbbktkoA=",
+      "url": "https://dl.enforce.dev/chainctl/0.2.423/chainctl_darwin_x86_64"
     },
     "x86_64-linux": {
-      "hash": "sha256-I1DauC6aUfK84qgslQIzO/qh65guNOpmWB+6dSvWvNE=",
-      "url": "https://dl.enforce.dev/chainctl/0.2.422/chainctl_linux_x86_64"
+      "hash": "sha256-/Q1V+xxvaKQJLlzLmhkZNz7kvflph5+LpX6jz7loA8M=",
+      "url": "https://dl.enforce.dev/chainctl/0.2.423/chainctl_linux_x86_64"
     }
   },
-  "version": "0.2.422"
+  "version": "0.2.423"
 }
