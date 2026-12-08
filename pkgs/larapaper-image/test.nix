@@ -14,9 +14,11 @@ in
       };
       environment = {
         systemPackages = [pkgs.curl pkgs.openssl];
-        etc."larapaper-smoke.php".source = ./smoke.php;
-        etc."larapaper-smoke.liquid".source = ./smoke.liquid;
-        etc."larapaper-smoke.json".source = ./smoke.json;
+        etc = {
+          "larapaper-smoke.php".source = ./smoke.php;
+          "larapaper-smoke.liquid".source = ./smoke.liquid;
+          "larapaper-smoke.json".source = ./smoke.json;
+        };
       };
     };
     testScript = ''
