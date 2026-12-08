@@ -247,12 +247,12 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1796292459,
-        "narHash": "sha256-nh/TX6ELRNyeFzthi8H5xc2KviA46Jz+BHflJOK/DCA=",
-        "rev": "37eded4045ce59ed9ed72cfaacd5109cbe60a5b4",
-        "revCount": 2068,
+        "lastModified": 1796703633,
+        "narHash": "sha256-bq7On1jOo2JFahkC7LSu16WY9gtwMKmFpckLoNcZGbM=",
+        "rev": "aec7a2dcae7f3ebef4366c16020ee1edacc5f681",
+        "revCount": 2107,
         "type": "tarball",
-        "url": "https://api.flakehub.com/f/pinned/underwhelmingperformance/cupboard/0.0.56/01a23bb0-c54b-78b3-8511-17fda4c39dcf/source.tar.gz"
+        "url": "https://api.flakehub.com/f/pinned/underwhelmingperformance/cupboard/0.0.57/01a256df-e582-7f53-93be-ce87388787c1/source.tar.gz"
       },
       "original": {
         "type": "tarball",
