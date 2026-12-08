@@ -12,10 +12,12 @@ in
         memorySize = 4096;
         diskSize = 16384;
       };
-      environment.systemPackages = [pkgs.curl pkgs.openssl];
-      environment.etc."larapaper-smoke.php".source = ./smoke.php;
-      environment.etc."larapaper-smoke.liquid".source = ./smoke.liquid;
-      environment.etc."larapaper-smoke.json".source = ./smoke.json;
+      environment = {
+        systemPackages = [pkgs.curl pkgs.openssl];
+        etc."larapaper-smoke.php".source = ./smoke.php;
+        etc."larapaper-smoke.liquid".source = ./smoke.liquid;
+        etc."larapaper-smoke.json".source = ./smoke.json;
+      };
     };
     testScript = ''
       start_all()
