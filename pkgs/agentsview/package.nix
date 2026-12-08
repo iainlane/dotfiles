@@ -3,8 +3,8 @@
   lib,
   upstreamPackage,
 }: let
-  release = "0.47.0";
-  rev = "c07a6ece11be59ba223df0aa506285dc52e95de4";
+  release = "0.50.0";
+  rev = "406c0dd485fcf5f440eb71b04f084875f3f8dbae";
   src = fetchFromGitHub {
     owner = "iainlane";
     repo = "agentsview";
@@ -14,7 +14,7 @@
 in
   assert lib.assertMsg (upstreamPackage.version == release) ''
     llm-agents now provides AgentsView ${upstreamPackage.version}. Review
-    iainlane/agentsview's consolidated/v0.47.0-fixes branch before updating
+    iainlane/agentsview's consolidated/v0.50.0-fixes branch before updating
     pkgs/agentsview to a different release.
   '';
   # The frontend source is bound inside the upstream package, so override
@@ -23,7 +23,7 @@ in
       fetchFromGitHub = _: src;
     }).overrideAttrs (finalAttrs: previous: {
       inherit src;
-      version = "${release}-unstable-2026-11-15";
+      version = "${release}-unstable-2026-12-06";
       ldflags = [
         "-s"
         "-w"
@@ -37,7 +37,7 @@ in
           updateScript = null;
           maintenance = {
             source = "pin";
-            reason = "The fork includes the consolidated fixes for AgentsView 0.47.0.";
+            reason = "The fork includes the consolidated fixes for AgentsView 0.50.0.";
           };
         };
     })
