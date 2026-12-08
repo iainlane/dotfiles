@@ -123,9 +123,9 @@ it.each(["regular", "fullscreen"])(
 const borders = {
   rich: "╰─ ≡───────────────────────────────────────────────────────────────────────────────────────────── ─╯",
   symbol:
-    "╰─ [P]≡────────────────────────────────────────────────────────────────────────────────────────── ─╯",
+    "╰─ [P]─────────────────────────────────────────────────────────────────────────────────────────── ─╯",
   narrowSymbol:
-    "╰─ [P]≡──────────────────────────────────────────────────────────── ─╯",
+    "╰─ [P]───────────────────────────────────────────────────────────── ─╯",
   compact:
     "╰─ third line                                                                                     ─╯",
   compactLong:
@@ -226,6 +226,8 @@ it.each([
     await terminal.until((screen) =>
       expect(screen.join("\n")).toContain("Footer dock gate · Symbol"),
     );
+    // pi-tui 1.8.0 puts the cursor after Input.setValue's prefilled "≡",
+    // so Ctrl-U clears it and the published symbol is "[P]".
     terminal.input("\u0015[P]");
     expect(await terminal.settled(border)).toBe(borders.symbol);
     terminal.input("\r");
