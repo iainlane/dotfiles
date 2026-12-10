@@ -19,9 +19,9 @@
     "@earendil-works/pi-coding-agent": "^1.8.0",
     "@earendil-works/pi-tui": "1.8.0",
     "@types/node": "^24.19.4",
-    "oxlint": "^1.96.0",
+    "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
-    "syncpack": "^15.3.5",
+    "syncpack": "^15.5.0",
     "typescript": "^7.0.2"
   },
   "dependencies": {
