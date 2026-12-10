@@ -14,10 +14,10 @@
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
-    "oxlint": "^1.96.0",
+    "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
     "recheck": "^4.6.2",
-    "syncpack": "^15.3.5",
+    "syncpack": "^15.5.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
