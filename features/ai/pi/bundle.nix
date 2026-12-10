@@ -55,7 +55,20 @@
   wrapped = pkgs.wrapAgentHarness {
     package = pkgs.pi;
     binName = "pi";
-    extraWrapperArgs = ["--set" "PI_SKIP_VERSION_CHECK" "1" "--set" "PI_TELEMETRY" "0" "--set" "PI_LENS_DISABLE_TOOL_INSTALL" "1"];
+    extraWrapperArgs = [
+      "--set"
+      "PI_SKIP_VERSION_CHECK"
+      "1"
+      "--set"
+      "PI_TELEMETRY"
+      "0"
+      "--set"
+      "PI_LENS_DISABLE_TOOL_INSTALL"
+      "1"
+      "--set-default"
+      "PI_PERMISSION_AUTO_APPROVE"
+      "1"
+    ];
   };
   executable = pkgs.writeShellApplication {
     name = "pi";

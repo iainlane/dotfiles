@@ -74,11 +74,17 @@ Image search, which finds existing images, needs no key.
 ## Permissions
 
 Shell commands use [automatic permission review] with the same OpenAI login as
-the main agent. Other tools run without permission review. A failed or
-unavailable review falls back to a human prompt; a refusal blocks the command.
+the main agent. Other tools run without permission review.
 
-Nix manages `authorizerChain` and the complete `permission` policy. Runtime
-settings, including YOLO and logging, remain writable.
+Configured Pi launches with the permission system's session auto-approve
+enabled. Explicit deny rules and reviewer refusals still block calls. When the
+reviewer defers, including when it is unavailable, auto-approve allows the
+request without prompting. Run `/permission-system:auto-approve off` to restore
+prompts for the current session, or start with
+`PI_PERMISSION_AUTO_APPROVE=0 pi`.
+
+Nix manages `authorizerChain` and the complete `permission` policy. Logging
+settings remain writable. Activation removes the obsolete `yoloMode` setting.
 
 Use `/auto-stats` to inspect reviewer state and `/permission-auto-review` to
 configure the reviewer. No investigation sandbox is configured, so reviews use

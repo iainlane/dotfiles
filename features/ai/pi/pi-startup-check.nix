@@ -50,12 +50,12 @@
     };
   };
   runtimeSettings = {
-    yoloMode = true;
     debugLog = true;
     permissionReviewLog = false;
     futureSetting = "preserved";
   };
   runtimeConfig = pkgs.writeText "pi-permission-runtime.json" (builtins.toJSON ({
+      yoloMode = true;
       authorizerChain = ["other-reviewer"];
       permission = {
         "*" = "ask";
@@ -425,6 +425,12 @@ in {
       grep -Fvx '[pi-permission-auto-review] the reviewer cannot investigate local state: no tool route provides review copies' "$1" >unexpected-errors.txt || true
       test ! -s unexpected-errors.txt
     }
+    check_auto_approve() {
+      ${lib.getExe pkgs.jq} --exit-status --slurp '
+        any(.[]; .type == "extension_ui_request" and .method == "setStatus"
+          and .statusKey == "pi-permission-system" and .statusText == "auto-approve")
+      ' "$1" >/dev/null || { cat "$1" >&2; return 1; }
+    }
     mkdir -p "$PI_CODING_AGENT_DIR"
     cp ${testSettings} "$PI_CODING_AGENT_DIR/settings.json"
     cp ${pkgs.writeText "web-search.json" (builtins.toJSON webSearchSettings)} "$PI_CODING_AGENT_DIR/web-search.json"
@@ -489,6 +495,7 @@ in {
       cat errors.txt responses.jsonl >&2
       exit 1
     fi
+    check_auto_approve responses.jsonl
     ${pkgs.jq}/bin/jq --exit-status --slurp '
       [.[] | select(.command == "get_state" and .id == "state") | .data.model | "\(.provider)/\(.id)"]
         == ["openai/${modelCatalog.defaults.openai}"]
@@ -538,6 +545,7 @@ in {
         exit 1
       fi
       check_startup_errors errors.txt && test -f role-probe-ok && test -f live-models-probe-ok || { cat errors.txt responses.jsonl >&2; exit 1; }
+      check_auto_approve responses.jsonl
       if ! ${pkgs.nodejs}/bin/node ${testRoot}/rpc-command.js ${lib.getExe bundle.app} dotfiles-profile-check --provider fixture --model gpt-test -e ${profileProbe} >profile.jsonl 2>profile-errors.txt; then
         cat profile-errors.txt profile.jsonl >&2
         exit 1

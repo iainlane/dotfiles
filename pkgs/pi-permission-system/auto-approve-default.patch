@@ -1,0 +1,11 @@
+diff --git a/src/index.ts b/src/index.ts
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -158,6 +158,7 @@ export default function piPermissionSystemExtension(pi: ExtensionAPI): void {
+   // factory returns, so the session start reads it, not this body.
+   pi.registerFlag(AUTO_APPROVE_FLAG, {
+     type: "boolean",
++    default: process.env.PI_PERMISSION_AUTO_APPROVE === "1",
+     description:
+       "Auto-approve every ask the authorizer chain defers, in this session and for its subagents; a deny still denies",
+   });

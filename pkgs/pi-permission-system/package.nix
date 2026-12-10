@@ -6,5 +6,6 @@
   npmRoot = ./npm-deps;
   description = "Permission enforcement for Pi";
 }).overrideAttrs {
+  patches = [./auto-approve-default.patch];
   npmFlags = ["--ignore-scripts"];
 }

@@ -31,7 +31,7 @@ in
       trap 'rm -f "$temporary"' EXIT
       jq --slurp --slurpfile managed ${managed} '
         if length == 1 and (.[0] | type) == "object" then
-          .[0] + $managed[0]
+          (.[0] | del(.yoloMode)) + $managed[0]
         else
           error("permission-system config must contain one JSON object")
         end
