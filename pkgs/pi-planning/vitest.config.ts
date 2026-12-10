@@ -68,8 +68,8 @@ export default defineConfig({
         test: {
           name: "integration",
           include: integration,
-          testTimeout: 0,
-          hookTimeout: 0,
+          testTimeout: 600_000,
+          hookTimeout: 600_000,
         },
       },
     ],

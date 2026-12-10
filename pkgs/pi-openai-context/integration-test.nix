@@ -11,7 +11,6 @@
   support = "${pi-integration-tests}/${pi-integration-tests.packageRoot}";
   settings = writeText "pi-openai-context-settings.json" (builtins.toJSON {
     defaultProjectTrust = "never";
-    packages = ["${package}/${package.packageRoot}"];
   });
   auth = writeText "pi-openai-context-test-auth.json" (builtins.toJSON {
     openai = {
@@ -44,7 +43,7 @@ in
       if [[ "$mode" == api-key ]]; then
         printf '%s\n' '{"openai":{"type":"api_key","key":"fixture"}}' > "$PI_CODING_AGENT_DIR/auth.json"
       fi
-      if ! ${lib.getExe nodejs_24} "$probe" ${lib.getExe pi} gpt-6.2-sol "$mode" "$PI_CODING_AGENT_DIR" >responses.jsonl 2>errors.txt || [[ -s errors.txt ]]; then
+      if ! ${lib.getExe nodejs_24} "$probe" ${lib.getExe pi} gpt-6.2-sol "$mode" "$PI_CODING_AGENT_DIR" ${package}/${package.packageRoot} >responses.jsonl 2>errors.txt || [[ -s errors.txt ]]; then
         echo "OpenAI context probe failed in $mode mode" >&2
         cat errors.txt responses.jsonl >&2
         exit 1

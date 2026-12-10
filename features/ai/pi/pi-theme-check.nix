@@ -10,6 +10,8 @@
   };
   contrastThemes = pkgs.writeText "pi-contrast-themes.json" (builtins.toJSON [themes.themes.latte themes.themes.mocha]);
   packageRoot = "${pkgs.pi-pretty}/${pkgs.pi-pretty.packageRoot}";
+  testSupport = pkgs.pi-integration-tests;
+  testRoot = "${testSupport}/${testSupport.packageRoot}/dist";
   probe = pkgs.writeText "pi-pretty-theme-probe.ts" ''
     import assert from "node:assert/strict";
     import { writeFileSync } from "node:fs";
@@ -86,8 +88,9 @@ in {
     export FORCE_COLOR=3
     mkdir -p "$PI_CODING_AGENT_DIR"
     printf '%s\n' '{"defaultProjectTrust":"never","packages":[]}' > "$PI_CODING_AGENT_DIR/settings.json"
-    printf '%s\n' '{"type":"get_state","id":"theme"}' | \
-      ${pkgs.pi}/bin/pi --mode rpc --no-session --no-context-files --no-skills --no-prompt-templates --no-extensions -e ${probe} > rpc-output
+    ${pkgs.nodejs}/bin/node ${testRoot}/rpc-query.js ${pkgs.pi}/bin/pi '[{"type":"get_state"}]' \
+      --no-session --no-skills --no-prompt-templates --no-extensions -e ${probe} >rpc-output \
+      || { cat rpc-output >&2; exit 1; }
     test -f theme-probe-ok || { cat rpc-output >&2; exit 1; }
     touch "$out"
   '';

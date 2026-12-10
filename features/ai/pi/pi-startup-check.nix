@@ -357,13 +357,13 @@
     }
   '';
   testSettings = pkgs.writeText "pi-test-settings.json" (builtins.toJSON {
-    extensions = ["${startupProbe}"];
-    packages = [
-      "${pkgs.pi-anthropic-auth}/${pkgs.pi-anthropic-auth.packageRoot}"
-      "${pkgs.pi-prompt-template-model}/${pkgs.pi-prompt-template-model.packageRoot}"
-    ];
     prompts = settings.prompts or [];
   });
+  startupExtensions = [
+    startupProbe
+    "${pkgs.pi-anthropic-auth}/${pkgs.pi-anthropic-auth.packageRoot}"
+    "${pkgs.pi-prompt-template-model}/${pkgs.pi-prompt-template-model.packageRoot}"
+  ];
   modelIds = [
     "claude-fable-test"
     "claude-opus-test"
@@ -440,8 +440,8 @@ in {
     for models in ${modelsFile ""} ${modelsFile "vendor/"}; do
       rm -f startup-probe-ok
       install -m644 "$models" "$PI_CODING_AGENT_DIR/models.json"
-      if ! printf '%s\n' '{"type":"get_state"}' '{"type":"get_commands"}' | ${lib.getExe pkgs.pi} \
-        --mode rpc --no-session --no-context-files >responses.jsonl 2>errors.txt; then
+      if ! ${pkgs.nodejs}/bin/node ${testRoot}/rpc-query.js ${lib.getExe pkgs.pi} '[{"type":"get_state"},{"type":"get_commands"}]' \
+        --no-session --no-extensions ${lib.concatMapStringsSep " " (extension: "-e ${extension}") startupExtensions} >responses.jsonl 2>errors.txt; then
         cat errors.txt responses.jsonl >&2
         exit 1
       fi

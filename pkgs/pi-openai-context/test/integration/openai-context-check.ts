@@ -19,7 +19,7 @@ import {
   withPiRpc,
 } from "@dotfiles/pi-integration-tests/rpc-session";
 
-const [pi, model, mode, agentDir] = process.argv.slice(2);
+const [pi, model, mode, agentDir, extension] = process.argv.slice(2);
 if (pi === "--list-scenarios") {
   process.stdout.write(scenarioNames.join("\n") + "\n");
   process.exit(0);
@@ -28,8 +28,9 @@ assert.ok(
   pi !== undefined &&
     model !== undefined &&
     mode !== undefined &&
-    agentDir !== undefined,
-  "Pass Pi, the OpenAI model, the probe mode and the agent directory",
+    agentDir !== undefined &&
+    extension !== undefined,
+  "Pass Pi, the OpenAI model, the probe mode, the agent directory and the extension",
 );
 
 const scenario = readScenario(mode);
@@ -93,7 +94,15 @@ if (mode === "cached") {
   const listContextWindow = (...authArgs: string[]) => {
     const result = execFileSync(
       pi,
-      ["--no-mcp", ...authArgs, "--list-models", model],
+      [
+        "--no-mcp",
+        "--no-extensions",
+        "-e",
+        extension,
+        ...authArgs,
+        "--list-models",
+        model,
+      ],
       { encoding: "utf8", timeout: defaultHangTimeoutMs },
     );
     return result
@@ -167,8 +176,11 @@ await withOpenAIContextNetwork(
       pi,
       [
         ...args,
+        "--no-extensions",
         "-e",
         fixture,
+        "-e",
+        extension,
         ...(scenario.offline === true ? ["--offline"] : []),
       ],
       async (session) => {
