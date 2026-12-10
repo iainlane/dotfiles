@@ -38,11 +38,19 @@ async function waitForExit(child: ChildProcess): Promise<unknown> {
   }
 }
 
+/**
+ * How long one Pi process may run, from start to exit, before it counts as
+ * hung. Pi can take minutes to start on a loaded builder, so the limit only
+ * catches a run that has stopped making progress.
+ */
+export const defaultHangTimeoutMs = 600_000;
+
 export async function withPiRpc<T>(
   pi: string,
   args: readonly string[],
   run: (session: RpcSession) => Promise<T>,
   env: NodeJS.ProcessEnv = process.env,
+  hangTimeoutMs: number = defaultHangTimeoutMs,
 ): Promise<T> {
   const child = spawn(pi, ["--mode", "rpc", "--no-context-files", ...args], {
     env,
@@ -112,7 +120,15 @@ export async function withPiRpc<T>(
     });
   }
 
-  try {
+  let hangTimer: NodeJS.Timeout | undefined;
+  const hung = new Promise<never>((_, reject) => {
+    hangTimer = setTimeout(() => {
+      reject(new Error(`Pi did not finish within ${hangTimeoutMs} ms`));
+      child.kill("SIGKILL");
+    }, hangTimeoutMs);
+  });
+
+  async function complete(): Promise<T> {
     const result = await run({
       request: (command, id = `probe-${++sequence}`) =>
         send(command, id, "none"),
@@ -139,7 +155,12 @@ export async function withPiRpc<T>(
     const code = await closed;
     assert.equal(code, 0);
     return result;
+  }
+
+  try {
+    return await Promise.race([complete(), hung]);
   } finally {
+    clearTimeout(hangTimer);
     lines.close();
     await reader.return(undefined);
     child.kill();

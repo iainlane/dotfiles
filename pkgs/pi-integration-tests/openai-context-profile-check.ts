@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFile, rename, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Type } from "typebox";
@@ -25,20 +25,23 @@ await writeFile(
   { mode: 0o600 },
 );
 
+const managedExtension = "managed-extensions/openai-context";
+const settings = parseRecord(
+  await readFile(join(agentDir, "settings.json"), "utf8"),
+);
+const extensions = settings.extensions;
+assert.ok(
+  Check(Type.Array(Type.String()), extensions),
+  "The managed settings should list extensions",
+);
+assert.ok(
+  extensions.includes(managedExtension),
+  `The managed profile should list ${managedExtension}`,
+);
+
 const fixture = fileURLToPath(
   new URL("./openai-context-profile-fixture.js", import.meta.url),
 );
-const settingsPath = join(agentDir, "settings.json");
-const settings = parseRecord(await readFile(settingsPath, "utf8"));
-const extensions = settings.extensions ?? [];
-assert.ok(Check(Type.Array(Type.String()), extensions));
-// Pi loads command-line fixtures before the managed extensions.
-const fixtureSettings = join(agentDir, "profile-probe-settings.json");
-await writeFile(
-  fixtureSettings,
-  JSON.stringify({ ...settings, extensions: [...extensions, fixture] }),
-);
-await rename(fixtureSettings, settingsPath);
 
 await withPiRpc(
   pi,
@@ -46,9 +49,15 @@ await withPiRpc(
     "--no-session",
     "--no-mcp",
     "--no-skills",
+    "--no-prompt-templates",
+    "--no-extensions",
     "--model",
     `openai/${model}`,
     "--offline",
+    "-e",
+    join(agentDir, managedExtension),
+    "-e",
+    fixture,
   ],
   async (session) => {
     const ready = await session.request({ type: "get_state" });

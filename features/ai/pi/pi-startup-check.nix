@@ -401,17 +401,10 @@ in {
     export PI_CODING_AGENT_DIR="$HOME/.pi/agent"
     export PI_OFFLINE=1
     ${installHomeFiles}
-    bash ${permissionConfigActivation}
     install -m600 ${openaiAuth} "$PI_CODING_AGENT_DIR/auth.json"
-    timeout 120s ${pkgs.nodejs_24}/bin/node ${testRoot}/openai-context-profile-check.js ${lib.getExe pi} ${lib.escapeShellArg modelCatalog.openai.sol} "$PI_CODING_AGENT_DIR" >responses.jsonl 2>errors.txt || {
-      status=$?
-      echo "Managed Pi context probe exited with status $status" >&2
+    if ! ${pkgs.nodejs_24}/bin/node ${testRoot}/openai-context-profile-check.js ${lib.getExe pi} ${lib.escapeShellArg modelCatalog.openai.sol} "$PI_CODING_AGENT_DIR" >responses.jsonl 2>errors.txt \
+      || [[ -s errors.txt ]]; then
       cat errors.txt responses.jsonl >&2
-      exit "$status"
-    }
-    grep -Fvx '[pi-permission-auto-review] the reviewer cannot investigate local state: no tool route provides review copies' errors.txt >unexpected-errors.txt || true
-    if [[ -s unexpected-errors.txt ]]; then
-      cat unexpected-errors.txt >&2
       exit 1
     fi
     touch "$out"

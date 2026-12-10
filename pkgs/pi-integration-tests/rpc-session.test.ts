@@ -22,6 +22,7 @@ const write = (record) => console.log(JSON.stringify(record));
 input.on("line", (line) => {
   const { id, type } = JSON.parse(line);
   const disposition = ${JSON.stringify(disposition)};
+  if (disposition === "silent") return;
   if (disposition === "started") write({ type: "agent_settled" });
   const data = type === "prompt" ? { disposition } : "reply";
   write({ type: "response", id, success: true, data });
@@ -71,3 +72,41 @@ await test("fails immediately if a typed prompt is consumed", async () => {
     "handled",
   );
 });
+
+const hangCases = [
+  {
+    name: "a request that Pi never answers",
+    ending: "",
+    disposition: "silent",
+    hangTimeoutMs: 300,
+  },
+  {
+    name: "a Pi process that ignores the end of its input",
+    ending: "setInterval(() => {}, 1000);",
+    disposition: "started",
+    hangTimeoutMs: 3000,
+  },
+];
+
+await Promise.all(
+  hangCases.map(({ name, ending, disposition, hangTimeoutMs }) =>
+    test(`kills Pi and reports a hang for ${name}`, async () => {
+      await withFixture(
+        ending,
+        async (executable) => {
+          await assert.rejects(
+            withPiRpc(
+              executable,
+              [],
+              (session) => session.request({ type: "get_state" }),
+              process.env,
+              hangTimeoutMs,
+            ),
+            { message: `Pi did not finish within ${hangTimeoutMs} ms` },
+          );
+        },
+        disposition,
+      );
+    }),
+  ),
+);

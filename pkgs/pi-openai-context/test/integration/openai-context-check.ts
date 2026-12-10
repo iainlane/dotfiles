@@ -14,7 +14,10 @@ import {
   scenarioNames,
 } from "./openai-context-scenarios.ts";
 import { parseRecord } from "@dotfiles/pi-integration-tests/protocol";
-import { withPiRpc } from "@dotfiles/pi-integration-tests/rpc-session";
+import {
+  defaultHangTimeoutMs,
+  withPiRpc,
+} from "@dotfiles/pi-integration-tests/rpc-session";
 
 const [pi, model, mode, agentDir] = process.argv.slice(2);
 if (pi === "--list-scenarios") {
@@ -91,7 +94,7 @@ if (mode === "cached") {
     const result = execFileSync(
       pi,
       ["--no-mcp", ...authArgs, "--list-models", model],
-      { encoding: "utf8" },
+      { encoding: "utf8", timeout: defaultHangTimeoutMs },
     );
     return result
       .split("\n")

@@ -147,7 +147,7 @@ packages:
     engines: {node: '>=6.9.0'}
 
   '@dotfiles/pi-integration-tests@file:.nix-providers/dotfiles-pi-integration-tests-0.1.0.tgz':
-    resolution: {integrity: sha512-bnf51itelVEvGaAgShbkHWrNmh3As7I2Ej7X4/4zfiTPyqUZ/CfpQshyWebyu8zqPOP9l2D0P+ehvLAlqY2YVg==, tarball: file:.nix-providers/dotfiles-pi-integration-tests-0.1.0.tgz}
+    resolution: {integrity: sha512-UZIvXzrJLUdWdsXQHLYeILsNSm1ibne5ncndlu1TZDyLLmW3eJlol+pCxTL5Rh6ThH1bHFZYB3cWahWWu9KwDQ==, tarball: file:.nix-providers/dotfiles-pi-integration-tests-0.1.0.tgz}
     version: 0.1.0
 
   '@earendil-works/pi-agent-core@1.10.0':
