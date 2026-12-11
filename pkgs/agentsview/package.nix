@@ -3,8 +3,8 @@
   lib,
   upstreamPackage,
 }: let
-  release = "0.50.0";
-  rev = "406c0dd485fcf5f440eb71b04f084875f3f8dbae";
+  release = "0.51.0";
+  rev = "a9e4db0e10693263e4f72647108a78f7bb9d8375";
   src = fetchFromGitHub {
     owner = "iainlane";
     repo = "agentsview";
@@ -14,12 +14,12 @@
     # so Nix silently substitutes the cached source for the old hash
     # and never fetches rev. That built the 0.47.0-era source labelled
     # 0.50.0 until the Go build caught the go.mod/vendor mismatch.
-    hash = "sha256-OfqZZYRxY4FYIp6R58ebuJEYAAyGkpFwj8Vw7EzAm3Q=";
+    hash = "sha256-cIrgCs5aNVDsjZU8vrAxSkLGOllKQ3rjXJcnFujDqoU=";
   };
 in
   assert lib.assertMsg (upstreamPackage.version == release) ''
     llm-agents now provides AgentsView ${upstreamPackage.version}. Review
-    iainlane/agentsview's consolidated/v0.50.0-fixes branch before updating
+    iainlane/agentsview's consolidated/v${release}-fixes branch before updating
     pkgs/agentsview to a different release.
   '';
   # The frontend source is bound inside the upstream package, so override
@@ -28,7 +28,7 @@ in
       fetchFromGitHub = _: src;
     }).overrideAttrs (finalAttrs: previous: {
       inherit src;
-      version = "${release}-unstable-2026-12-06";
+      version = "${release}-unstable-2026-12-11";
       ldflags = [
         "-s"
         "-w"
@@ -42,7 +42,7 @@ in
           updateScript = null;
           maintenance = {
             source = "pin";
-            reason = "The fork includes the consolidated fixes for AgentsView 0.50.0.";
+            reason = "The fork includes the consolidated fixes for AgentsView ${release}.";
           };
         };
     })

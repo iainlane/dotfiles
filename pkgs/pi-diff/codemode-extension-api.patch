@@ -1,0 +1,10 @@
+--- a/src/rendering/codemode-renderer.test.ts
++++ b/src/rendering/codemode-renderer.test.ts
+@@ -156,6 +156,7 @@
+ 		const registered: ToolRenderers[] = [];
+ 		await createCodemodeExtension()({
+ 			registerTool: (tool: ToolRenderers) => registered.push(tool),
++			on: () => undefined,
+ 		} as unknown as ExtensionAPI);
+ 		const base = registered[0];
+ 		const composed = renderer(base);
