@@ -109,15 +109,15 @@
 +    runtime["main"](sys.argv[-1], inspect_core, CoreFailure, observed_profile)
 --- a/src/application/CapabilityInventory.ts
 +++ b/src/application/CapabilityInventory.ts
-@@ -697,7 +697,7 @@
-   javascriptRecovery: {
+@@ -714,7 +714,7 @@
      enabled: (policy) => policy.javascriptRecoveryEnabled,
-     remediation:
+     remediation: toolSetupRemediation(
+       "wakaru",
 -      "On Linux x64, provide an absolute REA_WAKARU_COMMAND for Wakaru ^1.13.0 (verified with 1.14.0) and util-linux prlimit; see docs/guides/javascript/javascript-recovery.md#install-wakaru. No binary target is required.",
 +      "On Linux x64, provide an absolute REA_WAKARU_COMMAND for Wakaru (verified with 1.14.0) and util-linux prlimit; see docs/guides/javascript/javascript-recovery.md#install-wakaru. No binary target is required.",
+     ),
    },
    binaryLayout: {
-     enabled: (policy) => policy.binaryLayoutEnabled,
 --- a/src/browser/history/HarSchema.ts
 +++ b/src/browser/history/HarSchema.ts
 @@ -34,7 +34,7 @@
@@ -139,13 +139,13 @@
 +// Chromium DevTools declares WebInspector with the frozen AppleWebKit version
 +// from its user agent.
  const HAR_PRODUCER_PROFILES: readonly HarProducerProfile[] = [
-   {
-     name: "Playwright",
+-  {
+-    name: "Playwright",
 -    version: "1.58.2",
 -    bracketedIpv6: true,
 -  },
--  {
--    name: "Playwright",
+   {
+     name: "Playwright",
      version: "1.64.1",
      bracketedIpv6: true,
      unavailableFailedRequestTimings: true,
@@ -154,16 +154,16 @@
    {
      name: "WebInspector",
      version: "537.36",
-@@ -63,7 +60,7 @@
+@@ -63,8 +60,8 @@
      bracketedIpv6: true,
      emptyServerAddress: true,
    },
 -  { name: "mitmproxy", version: "12.2.3", nullPostDataText: true },
--  { name: "mitmproxy", version: "12.3.1", nullPostDataText: true },
-+  { name: "mitmproxy", version: "12.3.1", nullPostDataText: true },
+   { name: "mitmproxy", version: "12.3.1", nullPostDataText: true },
 +  { name: "mitmproxy", version: null, nullPostDataText: true },
  ];
  
+ /** Validation changes tied to observed spelling and the declared producer. */
 @@ -157,7 +154,11 @@
  ): HarProducerProfile | undefined => {
    for (let i = 0; i < HAR_PRODUCER_PROFILES.length; i += 1) {
@@ -204,15 +204,19 @@
                OPERATION,
 --- a/src/browser/history/MitmproxyCaptureAdapter.ts
 +++ b/src/browser/history/MitmproxyCaptureAdapter.ts
-@@ -9,7 +9,7 @@
+@@ -10,10 +10,10 @@
  import { snapshotEnvironment } from "../../process/snapshotEnvironment.js";
  const OPERATION = "inspect_web_network_capture";
  const MITMDUMP_REQUIREMENT =
--  "Native capture decoding requires Linux and an absolute REA_MITMDUMP_COMMAND path to caller-supplied mitmdump 12.3.1; HAR needs no external engine.";
-+  "Native capture decoding requires Linux and an absolute REA_MITMDUMP_COMMAND path to caller-supplied mitmdump; HAR needs no external engine.";
+-  "Native capture decoding requires an absolute REA_MITMDUMP_COMMAND path to caller-supplied mitmdump 12.3.1; HAR needs no external engine.";
++  "Native capture decoding requires an absolute REA_MITMDUMP_COMMAND path to caller-supplied mitmdump; HAR needs no external engine.";
+ const MITMDUMP_SETUP_REMEDIATION = toolSetupRemediation(
+   "mitmproxy",
+-  "Set REA_MITMDUMP_COMMAND to the absolute path of mitmdump 12.3.1, or supply a HAR capture, which needs no external engine.",
++  "Set REA_MITMDUMP_COMMAND to the absolute path of mitmdump, or supply a HAR capture, which needs no external engine.",
+ );
  
  /** Native mitmproxy decoding is offline and uses only an explicitly configured Linux tool. */
- export class MitmproxyCaptureAdapter implements HistoricalCaptureFormatAdapter {
 --- a/src/contracts/firmware/firmwareToolRequirements.ts
 +++ b/src/contracts/firmware/firmwareToolRequirements.ts
 @@ -17,7 +17,7 @@
@@ -237,7 +241,7 @@
      examples: [
 --- a/src/contracts/native/binaryDiagnosticsToolContracts.ts
 +++ b/src/contracts/native/binaryDiagnosticsToolContracts.ts
-@@ -550,7 +550,7 @@
+@@ -619,7 +619,7 @@
      ),
      kind: "native-provider",
      description:
@@ -398,7 +402,7 @@
  };
 --- a/src/native/pwntools/PwntoolsDecoder.ts
 +++ b/src/native/pwntools/PwntoolsDecoder.ts
-@@ -83,7 +83,6 @@
+@@ -84,7 +84,6 @@
    type PwntoolsProducerLimits,
  } from "../../domain/native/pwntoolsResourceLimits.js";
  import { analysisInputErrorFromIssues } from "../../domain/inputIssueProjection.js";
@@ -406,7 +410,7 @@
  import { pwntoolsInputBytes } from "../../config/pwntoolsInputLimit.js";
  import { errorMessage } from "../../kernel/errorMessage.js";
  
-@@ -165,7 +164,10 @@
+@@ -166,7 +165,10 @@
    Payload,
    Report extends DecoderReport,
  > {
@@ -418,7 +422,7 @@
    #tail: Promise<void> = Promise.resolve();
    readonly #admissions = new PendingOperations<
      symbol,
-@@ -198,9 +200,7 @@
+@@ -199,9 +201,7 @@
      > = () => PrivateRuntimeRoot.create({ prefix: "rea-artifact-decoder-" }),
      /** The host the decoder runs on; selects the supported-host gate. */
      readonly host: HostPlatform = HOST_PLATFORM,
@@ -429,7 +433,7 @@
  
    /** Snapshot one explicit artifact and return complete static observations without launching the selected object as a host process. */
    inspect(
-@@ -315,7 +315,9 @@
+@@ -316,7 +316,9 @@
      const replySchema = z.discriminatedUnion("ok", [
        z.strictObject({
          ok: z.literal(true),
@@ -440,7 +444,7 @@
          value: this.profile.payloadSchema,
        }),
        z.strictObject({
-@@ -369,7 +371,7 @@
+@@ -370,7 +372,7 @@
        }
        if (!isAbsolute(executablePath))
          throw pwntoolsUnavailable(
@@ -449,7 +453,7 @@
            executablePath,
            undefined,
            undefined,
-@@ -636,6 +638,7 @@
+@@ -637,6 +639,7 @@
            },
          });
        }
@@ -483,16 +487,16 @@
  
 --- a/src/pcap/PcapConfiguration.ts
 +++ b/src/pcap/PcapConfiguration.ts
-@@ -58,7 +58,7 @@
+@@ -59,7 +59,7 @@
  export const CAPINFOS_COMMAND_ENV = "REA_CAPINFOS_COMMAND";
  
  /** Repair for any unusable caller-selected Wireshark tool; shared by readiness and execution. */
--export const PCAP_TOOL_REMEDIATION = `Supply Wireshark 4.x tshark and capinfos on PATH or through absolute ${TSHARK_COMMAND_ENV} and ${CAPINFOS_COMMAND_ENV}; REA does not install them.`;
-+export const PCAP_TOOL_REMEDIATION = `Supply Wireshark tshark and capinfos on PATH or through absolute ${TSHARK_COMMAND_ENV} and ${CAPINFOS_COMMAND_ENV}; REA does not install them.`;
- 
- /**
-  * Host-tool refusals concern the caller's Wireshark installation, not the
-@@ -218,8 +218,8 @@
+-const PCAP_TOOL_STEPS = `Supply Wireshark 4.x tshark and capinfos on PATH or through absolute ${TSHARK_COMMAND_ENV} and ${CAPINFOS_COMMAND_ENV}; REA does not install them.`;
++const PCAP_TOOL_STEPS = `Supply Wireshark tshark and capinfos on PATH or through absolute ${TSHARK_COMMAND_ENV} and ${CAPINFOS_COMMAND_ENV}; REA does not install them.`;
+ export const PCAP_TOOL_REMEDIATION = toolSetupRemediation(
+   "tshark",
+   PCAP_TOOL_STEPS,
+@@ -224,8 +224,8 @@
  }
  
  /**
@@ -503,7 +507,7 @@
   */
  export const parseWiresharkVersion = (
    stdout: string,
-@@ -236,12 +236,6 @@
+@@ -242,12 +242,6 @@
            line,
          );
    if (parsed === null || line === undefined) return null;
