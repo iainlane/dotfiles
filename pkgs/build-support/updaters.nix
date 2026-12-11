@@ -301,9 +301,9 @@ in {
 
         root="$(git rev-parse --show-toplevel)"
         cd "$root/${directory}"
-        bash ${./pnpm-lock-updater.bash} ${packages} ${./pnpm-providers.bash} "$root" ${./pnpm-renovate.py} "''${arguments[@]}"
+        bash ${./pnpm-lock-updater.bash} ${packages} ${./pnpm-providers.bash} "$root" ${./pnpm-renovate.py} "''${arguments[@]}" >&2
         cd "$root"
-        nix-update --flake --override-filename ${lib.escapeShellArg "${directory}/package.nix"} --version=skip ${lib.escapeShellArg pname}
+        nix-update --flake --override-filename ${lib.escapeShellArg "${directory}/package.nix"} --version=skip ${lib.escapeShellArg pname} >&2
       '';
     };
 
