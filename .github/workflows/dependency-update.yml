@@ -79,17 +79,45 @@ jobs:
           set -euo pipefail
           nix build .#update-runner --out-link "${RUNNER_TEMP}/update-runner"
           runner="${RUNNER_TEMP}/update-runner/bin/update-runner"
-          report="${RUNNER_TEMP}/update-report.md"
-          arguments=(combined --stage)
+          arguments=(combined --stage --output "${RUNNER_TEMP}/update-report")
           if [[ "${MAINTAIN_LOCKFILES:-}" == true ]]; then
             arguments+=(--maintain-lockfiles)
           fi
-          if ! "${runner}" "${arguments[@]}" > "${report}"; then
-            echo "::warning::Some updates were skipped; see the update report."
+          if ! "${runner}" "${arguments[@]}"; then
+            echo "::warning::Some updates were skipped; see the job summary."
           fi
-          cat "${report}" >> "${GITHUB_STEP_SUMMARY}"
+
+      # The artefact has the complete output of every updater. The job summary
+      # and the pull request link to it.
+      - name: Upload the update logs
+        id: logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: update-logs
+          path: ${{ runner.temp }}/update-report/logs
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Write the job summary
+        if: ${{ !cancelled() }}
+        env:
+          LOGS_URL: ${{ steps.logs.outputs.artifact-url }}
+        run: |
+          set -euo pipefail
+          summary="${RUNNER_TEMP}/update-report/summary.md"
+          if [[ ! -f "${summary}" ]]; then
+            exit 0
+          fi
+          {
+            if [[ -n "${LOGS_URL}" ]]; then
+              printf 'Complete logs: [update-logs artefact](%s)\n\n' "${LOGS_URL}"
+            fi
+            cat "${summary}"
+          } >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Publish the update pull request
         env:
           GH_TOKEN: ${{ secrets.FLAKE_UPDATE_TOKEN || github.token }}
+          LOGS_URL: ${{ steps.logs.outputs.artifact-url }}
         run: exec bash scripts/publish-update-pr.bash

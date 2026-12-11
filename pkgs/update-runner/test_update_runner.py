@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -18,13 +19,19 @@ from update_runner import (
     Runner,
     Snapshot,
     Step,
+    UpdateReport,
     failures,
+    fence,
     headline,
     input_groups,
     main,
+    redact,
     render,
+    render_pull_request,
+    render_summary,
     require_clean,
     tee,
+    write_output,
 )
 
 
@@ -322,6 +329,8 @@ class TransactionTest(unittest.TestCase):
             {"pi": update},
             maintained=("pi",),
         )
+        output = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, output)
         arguments = [
             "update-runner",
             "--system",
@@ -329,6 +338,8 @@ class TransactionTest(unittest.TestCase):
             "combined",
             "--stage",
             "--maintain-lockfiles",
+            "--output",
+            str(output),
         ]
         with (
             chdir(self.root),
@@ -348,7 +359,23 @@ class TransactionTest(unittest.TestCase):
                 ["flake.lock", "pkgs/pi/source"],
             )
         self.assertEqual(
-            report.getvalue(), "## Updated\n\n- llm-agents\n- nixpkgs\n- pi\n"
+            (
+                report.getvalue(),
+                sorted(
+                    str(path.relative_to(output))
+                    for path in output.rglob("*")
+                    if path.is_file()
+                ),
+            ),
+            (
+                "## Updated\n\n- llm-agents\n- nixpkgs\n- pi\n",
+                [
+                    "logs/001-llm-agents-nixpkgs.log",
+                    "logs/002-pi.log",
+                    "report.json",
+                    "summary.md",
+                ],
+            ),
         )
 
     def test_successful_batch_relocks_refreshes_and_validates_once(self) -> None:
@@ -1086,6 +1113,292 @@ class HeadlineTest(unittest.TestCase):
                 "word " * 39 + "word…",
                 "Exited with status 3.",
             ),
+        )
+
+
+PLAN_ERROR = """error:
+       … while evaluating the attribute 'optionalValue.value'
+
+       error: llm-agents now provides AgentsView 0.51.0.
+"""
+
+
+def sample_attempts() -> list[Attempt]:
+    plan = ("nix", "run", ".#update-plan", "--", "describe")
+    return [
+        Attempt(
+            Outcome("nixpkgs", changed=True),
+            (
+                Step(
+                    ("nix", "flake", "update", "nixpkgs"),
+                    0,
+                    "",
+                    "copying path '/nix/store/x-source' from 'https://cache.example'\n"
+                    "warning: Git tree is dirty\n",
+                ),
+            ),
+        ),
+        Attempt(
+            Outcome("llm-agents", 1, "Could not determine maintenance order."),
+            (
+                Step(("nix", "flake", "update", "llm-agents"), 0, "", ""),
+                Step(plan, 1, "", PLAN_ERROR),
+            ),
+        ),
+        Attempt(Outcome("caddy")),
+    ]
+
+
+class SummaryTest(unittest.TestCase):
+    def test_lists_every_attempt_with_failures_first(self) -> None:
+        attempts = sample_attempts()
+        outcomes = [attempt.outcome for attempt in attempts]
+        self.assertEqual(
+            render_summary(outcomes, attempts),
+            """\
+## Updated
+
+- nixpkgs
+
+## Failed or skipped updates
+
+- llm-agents
+  > Could not determine maintenance order.
+
+## Output
+
+<details>
+<summary>llm-agents: failed (exit status 1)</summary>
+
+Log file: `002-llm-agents.log`
+
+`nix run .#update-plan -- describe` exited with status 1.
+
+stderr:
+
+```text
+error:
+       … while evaluating the attribute 'optionalValue.value'
+
+       error: llm-agents now provides AgentsView 0.51.0.
+```
+
+</details>
+
+<details>
+<summary>nixpkgs: updated</summary>
+
+Log file: `001-nixpkgs.log`
+
+`nix flake update nixpkgs` exited with status 0.
+
+stderr:
+
+```text
+warning: Git tree is dirty
+```
+
+</details>
+
+<details>
+<summary>caddy: unchanged</summary>
+
+Log file: `003-caddy.log`
+
+It ran no commands.
+
+</details>
+""",
+        )
+
+    def test_keeps_the_end_of_long_output_and_says_what_it_dropped(self) -> None:
+        stderr = "".join(
+            f"line {number}\n" + "copying path 'x'\n" for number in range(1, 101)
+        )
+        outcome = Outcome("caddy", 1, "Failed.")
+        attempt = Attempt(outcome, (Step(("caddy",), 1, "", stderr),))
+        expected = "\n".join(f"line {number}" for number in range(41, 101))
+        self.assertIn(
+            f"stderr (the last 60 lines; 40 earlier lines left out):\n\n```text\n{expected}\n```",
+            render_summary([outcome], [attempt]),
+        )
+
+    def test_stops_at_the_budget_and_says_how_many_attempts_it_left_out(self) -> None:
+        attempts = [
+            Attempt(Outcome(name, changed=True), (Step((name,), 0, "", "warning\n"),))
+            for name in ["alpha", "beta", "gamma"]
+        ]
+        outcomes = [attempt.outcome for attempt in attempts]
+        full = render_summary(outcomes, attempts)
+        first = render_summary(outcomes, attempts[:1])
+        self.assertEqual(
+            render_summary(outcomes, attempts, budget=len(first.encode()) + 1),
+            first
+            + "\n2 more outputs were left out to keep the summary within its size limit. The complete logs have them.\n",
+        )
+        self.assertLess(len(first), len(full))
+
+    def test_fences_text_that_contains_backticks(self) -> None:
+        self.assertEqual(fence("a ```` b\n```"), "`````text\na ```` b\n```\n`````")
+
+    def test_redacts_token_shaped_text(self) -> None:
+        secrets = {
+            "a GitHub token": "ghp_" + "a" * 36,
+            "an OAuth token": "gho_" + "b" * 36,
+            "a server token": "ghs_" + "c" * 36,
+            "a fine-grained token": "github_pat_" + "d" * 40,
+            "an API key": "sk-ant-" + "e" * 30,
+        }
+        for name, secret in secrets.items():
+            with self.subTest(name):
+                self.assertEqual(redact(f"token {secret} end"), "token [redacted] end")
+        self.assertEqual(
+            redact(
+                "Authorization: Bearer abcdefghijklmnopqrstuvwxyz0123\n"
+                "fetching https://user:hunter2@example.com/repo\n"
+                "sk-short and ghp_short stay"
+            ),
+            "Authorization: Bearer [redacted]\n"
+            "fetching https://user:[redacted]@example.com/repo\n"
+            "sk-short and ghp_short stay",
+        )
+
+    def test_writes_redacted_logs_and_the_summary(self) -> None:
+        secret = "ghp_" + "a" * 36
+        attempts = [
+            Attempt(
+                Outcome("caddy", 1, f"Failed with {secret}."),
+                (
+                    Step(
+                        ("caddy", "--token", secret),
+                        1,
+                        f"out {secret}\n",
+                        f"err {secret}\n",
+                    ),
+                ),
+            ),
+            Attempt(Outcome("pi", changed=True), (Step(("pi",), 0, "", "done\n"),)),
+        ]
+        outcomes = [attempt.outcome for attempt in attempts]
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            write_output(directory, outcomes, attempts)
+            files = {
+                str(path.relative_to(directory)): path.read_text()
+                for path in sorted(directory.rglob("*"))
+                if path.is_file()
+            }
+        self.assertEqual(
+            files,
+            {
+                "logs/001-caddy.log": "caddy: failed (exit status 1)\n\nFailed with [redacted].\n\n$ caddy --token [redacted]\nexit status: 1\n\n--- stdout ---\nout [redacted]\n--- stderr ---\nerr [redacted]\n",
+                "logs/002-pi.log": "pi: updated\n\n$ pi\nexit status: 0\n\n--- stdout ---\n--- stderr ---\ndone\n",
+                "report.json": UpdateReport.of(outcomes, attempts).to_json(),
+                "summary.md": render_summary(outcomes, attempts),
+            },
+        )
+        self.assertNotIn(secret, files["summary.md"])
+
+
+class PullRequestTest(unittest.TestCase):
+    def test_reports_the_updates_and_failures_of_a_run(self) -> None:
+        attempts = sample_attempts()
+        outcomes = [
+            *(attempt.outcome for attempt in attempts),
+            Outcome("pi", 1, "Skipped because a required provider failed: caddy."),
+        ]
+        report = UpdateReport.of(outcomes, attempts)
+        self.assertEqual(
+            (report, UpdateReport.parse(report.to_json())),
+            (
+                UpdateReport(
+                    ("nixpkgs",),
+                    (
+                        Failure(
+                            "llm-agents", "llm-agents now provides AgentsView 0.51.0."
+                        ),
+                        Failure(
+                            "pi", "Skipped because a required provider failed: caddy."
+                        ),
+                    ),
+                ),
+            )
+            * 2,
+        )
+        self.assertEqual(
+            render_pull_request(
+                report,
+                run_url="https://example.invalid/run",
+                logs_url="https://example.invalid/logs",
+            ),
+            """\
+## Updated
+
+nixpkgs
+
+## Failed or skipped updates
+
+- llm-agents: `llm-agents now provides AgentsView 0.51.0.`
+- pi: `Skipped because a required provider failed: caddy.`
+
+[Full update report](https://example.invalid/run) and [complete logs](https://example.invalid/logs).
+""",
+        )
+
+    def test_leaves_out_updates_first_and_says_how_many(self) -> None:
+        first, second = "first " + "x" * 60, "second " + "y" * 60
+        report = UpdateReport(
+            tuple(f"package-{number:02d}" for number in range(1, 7)),
+            (Failure("F1", first), Failure("F2", second)),
+        )
+
+        def text(updated: str, failures: str) -> str:
+            return (
+                f"## Updated\n\n{updated}\n\n## Failed or skipped updates\n\n"
+                f"{failures}\n\n[Full update report](r).\n"
+            )
+
+        both = f"- F1: `{first}`\n- F2: `{second}`"
+        cases = {
+            "everything": text(
+                "package-01, package-02, package-03, package-04, package-05, package-06",
+                both,
+            ),
+            "some updates": text(
+                "package-01, package-02, package-03 (and 3 more not listed)", both
+            ),
+            "no updates": text("6 items not listed", both),
+            "a failure": text(
+                "6 items not listed", f"- F1: `{first}`\n\n1 more failure not listed."
+            ),
+        }
+        for name, expected in cases.items():
+            with self.subTest(name):
+                self.assertEqual(
+                    render_pull_request(report, run_url="r", limit=len(expected)),
+                    expected,
+                )
+
+    def test_prints_the_pull_request_section_of_a_report_file(self) -> None:
+        report = UpdateReport(("nixpkgs",), ())
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "report.json"
+            path.write_text(report.to_json())
+            arguments = [
+                "update-runner",
+                "--system",
+                SYSTEM,
+                "pull-request",
+                "--report",
+                str(path),
+                "--run-url",
+                "r",
+            ]
+            with patch("sys.argv", arguments), redirect_stdout(StringIO()) as out:
+                status = main()
+        self.assertEqual(
+            (status, out.getvalue()),
+            (0, "## Updated\n\nnixpkgs\n\n[Full update report](r).\n"),
         )
 
 

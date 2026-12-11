@@ -470,6 +470,15 @@ decides whether it succeeded. An updater can write a short explanation of a
 failure to stdout, which the runner reports as the failure's message. The runner
 ignores stdout from a successful run.
 
+The runner records the standard output and standard error of every command that
+it runs for an updater or an input, and still copies the standard error to the
+job log as it arrives. In CI it also writes the complete output of each attempt
+to logs, which the workflow uploads as an artefact, and a job summary with the
+end of that output for every attempt. The pull request body lists the updated
+names and gives each failure a one-line headline, with links to the run and the
+artefact. Actions masks secrets only in the job log, so the runner replaces
+token-shaped strings in everything that it writes.
+
 Dependency updates exercise package tests and explicitly included shared feature
 checks, even without a selecting host.
 
