@@ -546,14 +546,12 @@ describe("Scheduled maintenance workflows", () => {
   it("publishes both updates together and keeps the full report in the job summary", () => {
     const reportSections = [
       "## Updated\n\n- independent",
-      "## Update notices\n\n- teamclaude",
       "## Failed or skipped updates\n\n- nixpkgs",
     ];
     const report =
       [
         reportSections[0],
-        `${reportSections[1]}\n  > Review the newer upstream release.`,
-        `${reportSections[2]}\n  > ${"Caddy could not refresh. ".repeat(3000)}\n- ${"a".repeat(9000)}`,
+        `${reportSections[1]}\n  > ${"Caddy could not refresh. ".repeat(3000)}\n- ${"a".repeat(9000)}`,
       ].join("\n\n") + "\n";
     const run = runUpdateWorkflow(
       dependencyWorkflow,
@@ -602,7 +600,6 @@ exit 1
     const report =
       [
         "## Updated\n\n- independent",
-        "## Update notices\n\n- teamclaude\n  > Review the newer upstream release.",
         "## Failed or skipped updates\n\n- pi-planning\n  > Skipped because a required provider failed: pi-pretty.",
       ].join("\n\n") + "\n";
     const run = runUpdateWorkflow(
@@ -628,7 +625,6 @@ exit 1
         "",
         [
           "## Updated\n\n- independent",
-          "## Update notices\n\n- teamclaude",
           "## Failed or skipped updates\n\n- pi-planning\n  > Skipped because a required provider failed: pi-pretty.",
         ].join("\n\n"),
         "",
@@ -685,12 +681,12 @@ printf '%s' ${quote(report)}
     });
   });
 
-  it("does not create a PR for a message-only run", () => {
+  it("does not create a PR for a run that changes nothing", () => {
     const run = runUpdateWorkflow(
       dependencyWorkflow,
       manualRun,
       `
-printf '%s\\n' 'Review the newer upstream release.'
+printf '%s\\n' 'No updates were needed.'
 `,
       { "flake.lock": "before\n" },
     );
@@ -698,7 +694,7 @@ printf '%s\\n' 'Review the newer upstream release.'
       status: 0,
       stderr: "",
       body: null,
-      summary: "Review the newer upstream release.\n",
+      summary: "No updates were needed.\n",
       pushed: {},
     });
   });
