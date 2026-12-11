@@ -1,12 +1,17 @@
 import argparse
 import json
 import os
+import re
 import stat
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Protocol, TypedDict
+from typing import IO, Protocol, TypedDict
+
+HEADLINE_LENGTH = 200
+EVALUATION_GATE = ["bash", "scripts/check-evaluation.bash"]
 
 
 class Operation(TypedDict):
@@ -30,6 +35,27 @@ class Outcome:
     status: int = 0
     message: str = ""
     changed: bool = False
+
+    @property
+    def explanation(self) -> str:
+        return self.message or f"Exited with status {self.status}."
+
+
+@dataclass(frozen=True)
+class Step:
+    args: tuple[str, ...]
+    status: int
+    stdout: str
+    stderr: str
+
+
+@dataclass(frozen=True)
+class Attempt:
+    outcome: Outcome
+    steps: tuple[Step, ...] = ()
+
+    def failed_step(self) -> Step | None:
+        return next((step for step in reversed(self.steps) if step.status), None)
 
 
 @dataclass(frozen=True)
@@ -262,6 +288,122 @@ def input_groups(lock: dict, requested: list[str]) -> list[list[str]]:
     return groups
 
 
+NIX_ERROR = re.compile(r"^(\s*)error:(?:\s|$)")
+STORE_PREFIX = re.compile(r"/nix/store/[a-z0-9]{32}-")
+BUILD_FAILURE = re.compile(
+    r"Cannot build '[^']*'\. Reason: builder failed with exit code \d+\."
+)
+FOLLOW_ON_FAILURE = re.compile(
+    r"Reason: \d+ dependenc(?:y|ies) failed"
+    r"|^Build failed due to failed dependency"
+    r"|^build of '[^']*'(?:, '[^']*')* failed$"
+)
+PROBLEM = re.compile(r"fail|error", re.IGNORECASE)
+
+
+def nix_errors(stderr: str) -> list[list[str]]:
+    """Returns the lines of each `error:` block in Nix's standard error.
+
+    A block starts at a line that begins with `error:` and continues over the
+    indented lines after it, up to a blank line or the next `error:`. The lines
+    have no indentation, and the first has no `error:` prefix.
+    """
+    lines = stderr.splitlines()
+    blocks: list[list[str]] = []
+    index = 0
+    while index < len(lines):
+        match = NIX_ERROR.match(lines[index])
+        index += 1
+        if not match:
+            continue
+
+        indent = len(match.group(1))
+        block = [lines[index - 1].strip().removeprefix("error:").strip()]
+        while index < len(lines) and lines[index].strip():
+            continuation = len(lines[index]) - len(lines[index].lstrip())
+            if NIX_ERROR.match(lines[index]) or continuation < max(indent, 1):
+                break
+            block.append(lines[index].strip())
+            index += 1
+        blocks.append(block)
+    return blocks
+
+
+def nix_error(stderr: str) -> str:
+    """Returns the message of the last `error:` block in Nix's standard error.
+
+    Nix follows a failed build with a block for each dependant that it could
+    not build and, with `--keep-going`, a list of the failed builds. Those
+    blocks give way to the last block before them. A failed build keeps only
+    the derivation and the
+    reason: the end of a build log is often a builder's advice or a remote
+    builder's status line, so no single log line reliably states the cause.
+    """
+    blocks = nix_errors(stderr)
+    block = next(
+        (
+            block
+            for block in reversed(blocks)
+            if not FOLLOW_ON_FAILURE.search(" ".join(block))
+        ),
+        blocks[-1] if blocks else [],
+    )
+    text = " ".join(block)
+    build = BUILD_FAILURE.search(text)
+    return build.group() if build else text
+
+
+def headline(outcome: Outcome, attempt: Attempt | None) -> str:
+    """Summarises a failure in one line.
+
+    The text comes from the first of these that has any: the standard output of
+    the command that failed, the last `error:` block of its standard error, the
+    runner's own message, and the last line of its standard error that mentions
+    an error or a failure, or else its last line.
+    """
+    step = attempt.failed_step() if attempt else None
+    stdout, stderr = (step.stdout, step.stderr) if step else ("", "")
+    lines = [line for line in stderr.splitlines() if line.strip()]
+    problems = [line for line in lines if PROBLEM.search(line)]
+    candidates = [
+        stdout,
+        nix_error(stderr),
+        outcome.message,
+        (problems or lines or [""])[-1],
+    ]
+    text = next(
+        (collapsed for text in candidates if (collapsed := " ".join(text.split()))),
+        f"Exited with status {outcome.status}.",
+    )
+    text = STORE_PREFIX.sub("", text)
+    if len(text) <= HEADLINE_LENGTH:
+        return text
+    return text[: HEADLINE_LENGTH - 1].rstrip() + "…"
+
+
+@dataclass(frozen=True)
+class Failure:
+    name: str
+    headline: str
+
+
+def failures(outcomes: list[Outcome], attempts: list[Attempt]) -> list[Failure]:
+    return [
+        Failure(
+            outcome.name,
+            headline(
+                outcome,
+                next(
+                    (a for a in reversed(attempts) if a.outcome == outcome),
+                    None,
+                ),
+            ),
+        )
+        for outcome in outcomes
+        if outcome.status
+    ]
+
+
 def render(outcomes: list[Outcome]) -> str:
     sections = [
         (
@@ -282,8 +424,10 @@ def render(outcomes: list[Outcome]) -> str:
         lines += [f"## {title}", ""]
         for result in results:
             lines.append(f"- {result.name}")
-            if result.message:
-                lines += [f"  > {line}" for line in result.message.strip().splitlines()]
+            if result.status:
+                lines += [
+                    f"  > {line}" for line in result.explanation.strip().splitlines()
+                ]
     return "\n".join(lines) + "\n" if lines else "No updates were needed.\n"
 
 
@@ -291,15 +435,44 @@ class Executor(Protocol):
     def run(self, args: list[str]) -> subprocess.CompletedProcess[str]: ...
 
 
+def tee(source: IO[str], sink: IO[str]) -> str:
+    lines: list[str] = []
+    for line in source:
+        lines.append(line)
+        sink.write(line)
+        sink.flush()
+    return "".join(lines)
+
+
 class Processes:
+    """Runs commands, capturing both streams.
+
+    The standard error also goes to the job log as the command writes it.
+    """
+
     def __init__(self, root: Path) -> None:
         self.root = root
 
     def run(self, args: list[str]) -> subprocess.CompletedProcess[str]:
         print("+ " + " ".join(args), file=sys.stderr)
-        return subprocess.run(
-            args, cwd=self.root, stdout=subprocess.PIPE, text=True, check=False
-        )
+        with subprocess.Popen(
+            args,
+            cwd=self.root,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            errors="replace",
+        ) as process:
+            if process.stdout is None or process.stderr is None:
+                raise ValueError(f"Could not capture the output of {args[0]}.")
+
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                stderr = pool.submit(tee, process.stderr, sys.stderr)
+                stdout = process.stdout.read()
+                status = process.wait()
+                return subprocess.CompletedProcess(
+                    args, status, stdout, stderr.result()
+                )
 
 
 class Runner:
@@ -311,14 +484,42 @@ class Runner:
         self.executor = executor
         self.stage = stage
         self.outcomes: list[Outcome] = []
+        self.attempts: list[Attempt] = []
+        self.steps: list[Step] = []
         self._metadata: dict[str, Operation] | None = None
         self._plan: MaintenancePlan | None = None
+
+    def run(
+        self, args: list[str], *, data: bool = False
+    ) -> subprocess.CompletedProcess[str]:
+        """Runs a command and records what it wrote.
+
+        The standard output of a command with `data` is a result for the
+        runner, such as JSON, and is not recorded unless the command fails.
+        """
+        result = self.executor.run(args)
+        stdout = "" if data and not result.returncode else result.stdout or ""
+        self.steps.append(
+            Step(tuple(args), result.returncode, stdout, result.stderr or "")
+        )
+        return result
+
+    def record(self, outcome: Outcome, start: int) -> Outcome:
+        """Keeps an outcome with the commands that were run since `start`."""
+        self.attempts.append(Attempt(outcome, tuple(self.steps[start:])))
+        return outcome
 
     def metadata(self) -> dict[str, Operation]:
         if self._metadata is not None:
             return self._metadata
-        result = self.executor.run(
-            ["nix", "eval", "--json", f".#legacyPackages.{self.system}.updaterMetadata"]
+        result = self.run(
+            [
+                "nix",
+                "eval",
+                "--json",
+                f".#legacyPackages.{self.system}.updaterMetadata",
+            ],
+            data=True,
         )
         if result.returncode:
             raise ValueError("Could not evaluate updater metadata.")
@@ -329,7 +530,7 @@ class Runner:
     def plan(self) -> MaintenancePlan:
         if self._plan is not None:
             return self._plan
-        result = self.executor.run(["nix", "run", ".#update-plan", "--", "describe"])
+        result = self.run(["nix", "run", ".#update-plan", "--", "describe"], data=True)
         if result.returncode:
             raise ValueError("Could not determine maintenance order.")
         plan: MaintenancePlan = json.loads(result.stdout)
@@ -352,23 +553,22 @@ class Runner:
         return changed
 
     def evaluate(self) -> bool:
-        return (
-            self.executor.run(["bash", "scripts/check-evaluation.bash"]).returncode == 0
-        )
+        return self.run(EVALUATION_GATE).returncode == 0
 
     def execute(self, name: str, args: list[str]) -> Outcome:
         metadata = self.metadata()
         operation = metadata[name]
         if "--refresh" in args and not operation["refresh"]:
             return Outcome(name, 1, "This updater does not support --refresh.")
-        result = self.executor.run(
+        result = self.run(
             [
                 "nix",
                 "build",
                 "--no-link",
                 "--print-out-paths",
                 f".#legacyPackages.{self.system}.updaterScripts.{name}",
-            ]
+            ],
+            data=True,
         )
         if result.returncode:
             return Outcome(
@@ -377,17 +577,10 @@ class Runner:
         paths = result.stdout.strip().splitlines()
         if len(paths) != 1:
             return Outcome(name, 1, "Expected one updater executable output.")
-        result = self.executor.run(
-            [str(Path(paths[0]) / "bin" / operation["program"]), *args]
-        )
+        result = self.run([str(Path(paths[0]) / "bin" / operation["program"]), *args])
         if not result.returncode:
             return Outcome(name)
-        message = result.stdout.strip()
-        return Outcome(
-            name,
-            result.returncode,
-            message or f"Updater exited with status {result.returncode}.",
-        )
+        return Outcome(name, result.returncode, result.stdout.strip())
 
     def accept(self, snapshot: Snapshot, changed: list[str]) -> None:
         snapshot.include_new_files()
@@ -476,6 +669,19 @@ class Runner:
         *,
         finalize: bool = True,
     ) -> InputAttempt:
+        start = len(self.steps)
+        attempt = self._relock(inputs, updater, args, finalize=finalize)
+        self.record(attempt.outcome, start)
+        return attempt
+
+    def _relock(
+        self,
+        inputs: list[str],
+        updater: str | None = None,
+        args: list[str] | None = None,
+        *,
+        finalize: bool = True,
+    ) -> InputAttempt:
         metadata = self.metadata()
         scopes = ["flake.lock", "flake.nix"] + [
             path
@@ -491,7 +697,7 @@ class Runner:
             result = (
                 self.execute(updater, args or [])
                 if updater
-                else self.executor.run(["nix", "flake", "update", *inputs])
+                else self.run(["nix", "flake", "update", *inputs])
             )
             status = result.status if isinstance(result, Outcome) else result.returncode
             message = (
@@ -512,7 +718,7 @@ class Runner:
             refreshed = self.refresh(names)
             failed = next((result for result in refreshed if result.status), None)
             if failed:
-                raise ValueError(f"{failed.name}: {failed.message}")
+                raise ValueError(f"{failed.name}: {failed.explanation}")
             if finalize and not self.evaluate():
                 raise ValueError(
                     "The candidate input update failed the no-build evaluation gate."
@@ -535,6 +741,13 @@ class Runner:
             lock = json.loads((self.root / "flake.lock").read_text())
             group = input_groups(lock, [operation["input"]])[0]
             return self.input_transaction(group, name, args, finalize=finalize)
+        start = len(self.steps)
+        outcome = self._update_package(name, args, finalize=finalize)
+        return self.record(outcome, start)
+
+    def _update_package(self, name: str, args: list[str], *, finalize: bool) -> Outcome:
+        metadata = self.metadata()
+        operation = metadata[name]
         dependents = self.dependent_refreshes(name)
         scopes = operation["paths"] + [
             path for dependent in dependents for path in metadata[dependent]["paths"]
@@ -552,7 +765,7 @@ class Runner:
                     (refresh for refresh in refreshed if refresh.status), None
                 )
                 if failed:
-                    raise ValueError(f"{failed.name}: {failed.message}")
+                    raise ValueError(f"{failed.name}: {failed.explanation}")
                 if finalize and not self.evaluate():
                     raise ValueError(
                         "The candidate package update failed the no-build evaluation gate."
@@ -601,8 +814,11 @@ class Runner:
         )
         snapshot = Snapshot(self.root, sorted(scopes))
         outcome_start = len(self.outcomes)
+        attempt_start = len(self.attempts)
+        step_start = len(self.steps)
         batch_failed = failed.copy()
         accepted = False
+        discarded: Attempt | None = None
         try:
             self._run_packages(updates, batch_failed, finalize=False)
             changed = snapshot.changed_files()
@@ -613,11 +829,21 @@ class Runner:
             self.accept(snapshot, changed)
             accepted = True
         except (ValueError, OSError, KeyError, subprocess.CalledProcessError) as error:
+            gate = tuple(
+                step
+                for step in self.steps[step_start:]
+                if list(step.args) == EVALUATION_GATE
+            )
+            names = ", ".join(update.name for update in updates)
+            discarded = Attempt(Outcome(names, 1, str(error)), gate)
             return str(error)
         finally:
             if not accepted:
                 self.restore(snapshot)
                 del self.outcomes[outcome_start:]
+                del self.attempts[attempt_start:]
+                if discarded:
+                    self.attempts.append(discarded)
         failed.update(batch_failed)
         return None
 

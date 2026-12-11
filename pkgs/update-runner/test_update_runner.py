@@ -10,15 +10,21 @@ from pathlib import Path
 from unittest.mock import patch
 
 from update_runner import (
+    Attempt,
     DirtyPathsError,
+    Failure,
     LockGraph,
     Outcome,
     Runner,
     Snapshot,
+    Step,
+    failures,
+    headline,
     input_groups,
     main,
     render,
     require_clean,
+    tee,
 )
 
 
@@ -123,9 +129,9 @@ class SnapshotTest(unittest.TestCase):
 SYSTEM = "fixture"
 STORE = Path("/nix/store")
 
-# A fake updater takes its command-line arguments and returns its exit status
-# and standard output.
-Updater = Callable[[list[str]], tuple[int, str]]
+# A fake updater takes its command-line arguments and returns its exit status,
+# its standard output and optionally its standard error.
+Updater = Callable[[list[str]], tuple[int, str] | tuple[int, str, str]]
 
 
 class FakeNix:
@@ -135,7 +141,9 @@ class FakeNix:
     returns a store path for each updater. Running the program in that path
     calls the updater. `nix flake update` sets each named input in flake.lock to
     its entry in `releases`, or to "new". The evaluation gate fails when
-    flake.lock or a package's `source` file contains "invalid".
+    flake.lock or a package's `source` file contains "invalid". `plan_error`
+    returns the standard error of a failing `update-plan`, or None when the plan
+    succeeds.
     """
 
     def __init__(
@@ -146,11 +154,13 @@ class FakeNix:
         *,
         maintained: tuple[str, ...] = (),
         releases: dict[str, str] | None = None,
+        plan_error: Callable[[], str | None] = lambda: None,
     ) -> None:
         self.root = root
         self.plan = plan
         self.updaters = updaters
         self.releases = releases or {}
+        self.plan_error = plan_error
         self.commands: list[list[str]] = []
         self.metadata = {
             name: {
@@ -172,6 +182,8 @@ class FakeNix:
             ):
                 return subprocess.CompletedProcess(args, 0, json.dumps(self.metadata))
             case ["nix", "run", ".#update-plan", "--", "describe"]:
+                if error := self.plan_error():
+                    return subprocess.CompletedProcess(args, 1, "", error)
                 return subprocess.CompletedProcess(args, 0, json.dumps(self.plan))
             case ["nix", "build", "--no-link", "--print-out-paths", installable] if (
                 installable.removeprefix(scripts) in self.updaters
@@ -191,8 +203,8 @@ class FakeNix:
             case ["bash", "scripts/check-evaluation.bash"]:
                 return subprocess.CompletedProcess(args, int(self.invalid()), "")
             case [program, *arguments] if updater := self.updater(program):
-                status, output = updater(arguments)
-                return subprocess.CompletedProcess(args, status, output)
+                status, output, *error = updater(arguments)
+                return subprocess.CompletedProcess(args, status, output, *error)
         return subprocess.CompletedProcess(args, 127, "")
 
     def updater(self, program: str) -> Updater | None:
@@ -496,6 +508,30 @@ class TransactionTest(unittest.TestCase):
                 "partial": False,
                 "unrelated": "unrelated",
             },
+        )
+
+    def test_a_failure_reports_the_attempt_that_isolated_the_input(self) -> None:
+        plans: list[None] = []
+
+        def plan_error() -> str | None:
+            plans.append(None)
+            if self.lock()["llm-agents"] != "new":
+                return None
+            return f"error: cannot plan on call {len(plans)}\n"
+
+        runner = self.runner(
+            FakeNix(self.root, {"refreshOrder": []}, {}, plan_error=plan_error)
+        )
+        runner.update_inputs([["nixpkgs"], ["llm-agents"]])
+        self.assertEqual(
+            (runner.outcomes, failures(runner.outcomes, runner.attempts)),
+            (
+                [
+                    Outcome("nixpkgs", changed=True),
+                    Outcome("llm-agents", 1, "Could not determine maintenance order."),
+                ],
+                [Failure("llm-agents", "cannot plan on call 3")],
+            ),
         )
 
     def test_refreshes_only_affected_packages_in_provider_order(self) -> None:
@@ -929,6 +965,137 @@ class TransactionTest(unittest.TestCase):
             ),
         )
         self.assertNotIn(["bash", "scripts/check-evaluation.bash"], nix.commands)
+
+
+class HeadlineTest(unittest.TestCase):
+    def test_summarises_a_failure_in_one_line(self) -> None:
+        store = "/nix/store/" + "a" * 32
+        cases = {
+            "an evaluation error": (
+                Outcome("llm-agents", 1, "Could not determine maintenance order."),
+                Step(
+                    ("nix", "run", ".#update-plan"),
+                    1,
+                    "",
+                    "evaluating derivation 'path:/x#update-plan'\n"
+                    "error:\n"
+                    "       … while evaluating the attribute 'optionalValue.value'\n"
+                    "       (stack trace truncated; use '--show-trace' to show the full, detailed trace)\n"
+                    "\n"
+                    "       error: llm-agents now provides AgentsView 0.51.0. Review\n"
+                    "       iainlane/agentsview's consolidated/v0.50.0-fixes branch before updating\n"
+                    "       pkgs/agentsview to a different release.\n",
+                ),
+                "llm-agents now provides AgentsView 0.51.0. Review iainlane/agentsview's consolidated/v0.50.0-fixes branch before updating pkgs/agentsview to a different release.",
+            ),
+            "a fixed-output hash mismatch": (
+                Outcome("pi", 1, "The updater executable could not be built."),
+                Step(
+                    ("nix", "build"),
+                    1,
+                    "",
+                    f"error: hash mismatch in fixed-output derivation '{store}-source.drv':\n"
+                    "         specified: sha256-AAAA=\n"
+                    "            got:    sha256-BBBB=\n",
+                ),
+                "hash mismatch in fixed-output derivation 'source.drv': specified: sha256-AAAA= got: sha256-BBBB=",
+            ),
+            "a failed build with log lines": (
+                Outcome("agentsview", 1, "failed"),
+                Step(
+                    ("nix", "build"),
+                    1,
+                    "",
+                    f"error: Cannot build '{store}-agentsview.drv'.\n"
+                    "       Reason: builder failed with exit code 1.\n"
+                    f"       Output paths:\n         {store}-agentsview\n"
+                    "       Last 4 log lines:\n"
+                    "       > npm error code ENOTCACHED\n"
+                    "       > ERROR: npm failed to install dependencies\n"
+                    "       > 2. If the error being thrown is something similar to ...\n"
+                    "       > [nixbuild.net] Build 1 finished with status 'build_failed'.\n"
+                    "       For full logs, run:\n"
+                    f"         nix log {store}-agentsview.drv\n",
+                ),
+                "Cannot build 'agentsview.drv'. Reason: builder failed with exit code 1.",
+            ),
+            "a hash mismatch followed by failed dependants": (
+                Outcome("trmnl-liquid-cli", 1),
+                Step(
+                    ("nix", "build"),
+                    1,
+                    "",
+                    f"error: hash mismatch in fixed-output derivation '{store}-nokogiri.gem.drv':\n"
+                    "         specified: sha256-AAAA=\n"
+                    "            got:    sha256-BBBB=\n"
+                    f"error: Cannot build '{store}-ruby-nokogiri.drv'.\n"
+                    "       Reason: 1 dependency failed.\n"
+                    "error: Build failed due to failed dependency\n"
+                    f"error: Cannot build '{store}-ruby-loofah.drv'.\n"
+                    "       Reason: 2 dependencies failed.\n"
+                    "error: Build failed due to failed dependency\n"
+                    f"error: build of '{store}-check.drv^out', '{store}-system.drv^out' failed\n",
+                ),
+                "hash mismatch in fixed-output derivation 'nokogiri.gem.drv': specified: sha256-AAAA= got: sha256-BBBB=",
+            ),
+            "a rejected patch hunk followed by applied ones": (
+                Outcome("pi-pretty", 1),
+                Step(
+                    ("update-pi-pretty",),
+                    1,
+                    "",
+                    "patching file src/tools/read.ts\n"
+                    "Hunk #1 FAILED at 85.\n"
+                    "1 out of 2 hunks FAILED -- saving rejects to file src/tools/read.ts.rej\n"
+                    "patching file src/types.ts\n"
+                    "Hunk #1 succeeded at 66 (offset 2 lines).\n",
+                ),
+                "1 out of 2 hunks FAILED -- saving rejects to file src/tools/read.ts.rej",
+            ),
+            "a script that explains its failure": (
+                Outcome("caddy", 1, "Caddy update failed: no release."),
+                Step(
+                    ("caddy",),
+                    1,
+                    "Caddy update failed: no release.\n",
+                    "error: unrelated\n",
+                ),
+                "Caddy update failed: no release.",
+            ),
+            "only plain standard error": (
+                Outcome("caddy", 1),
+                Step(("caddy",), 1, "", "fetching\nconnection reset by peer\n\n"),
+                "connection reset by peer",
+            ),
+        }
+        for name, (outcome, step, expected) in cases.items():
+            with self.subTest(name):
+                self.assertEqual(headline(outcome, Attempt(outcome, (step,))), expected)
+
+    def test_uses_the_runner_message_and_shortens_a_long_headline(self) -> None:
+        skipped = Outcome("pi", 1, "Skipped because a required provider failed: caddy.")
+        long = Outcome("pi", 1, "word " * 100)
+        self.assertEqual(
+            (
+                headline(skipped, None),
+                headline(long, None),
+                headline(Outcome("x", 3), None),
+            ),
+            (
+                "Skipped because a required provider failed: caddy.",
+                "word " * 39 + "word…",
+                "Exited with status 3.",
+            ),
+        )
+
+
+class TeeTest(unittest.TestCase):
+    def test_copies_a_stream_to_a_sink_and_returns_it(self) -> None:
+        sink = StringIO()
+        self.assertEqual(
+            (tee(StringIO("one\ntwo"), sink), sink.getvalue()),
+            ("one\ntwo", "one\ntwo"),
+        )
 
 
 class LockGraphTest(unittest.TestCase):
