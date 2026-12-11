@@ -1,8 +1,8 @@
 diff --git a/Cargo.toml b/Cargo.toml
-index 4864265..06b946a 100644
+index ab6310b..3917d7f 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -42,3 +42,6 @@ path = "src/lib.rs"
+@@ -63,3 +63,6 @@ path = "src/lib.rs"
  lto = true
  opt-level = "s"
  codegen-units = 1
@@ -10,10 +10,10 @@ index 4864265..06b946a 100644
 +[dev-dependencies]
 +tokio = { version = "1.44.0", features = ["test-util"] }
 diff --git a/src/bin/activate.rs b/src/bin/activate.rs
-index ee94520..7b05be8 100644
+index b3e122d..5d1b08f 100644
 --- a/src/bin/activate.rs
 +++ b/src/bin/activate.rs
-@@ -409,7 +409,7 @@ mod tests {
+@@ -452,7 +452,7 @@ mod tests {
          fs::create_dir_all(&temp_path)
              .await
              .expect("create test directory");
@@ -22,7 +22,7 @@ index ee94520..7b05be8 100644
              confirmation_watcher(&temp_path, &lock_path).expect("create confirmation watcher");
  
          fs::File::create(&lock_path)
-@@ -419,12 +419,80 @@ mod tests {
+@@ -462,7 +462,10 @@ mod tests {
              .await
              .expect("remove canary file");
  
@@ -34,6 +34,8 @@ index ee94520..7b05be8 100644
          fs::remove_dir(&temp_path)
              .await
              .expect("remove test directory");
+@@ -553,6 +556,71 @@ mod tests {
+         .expect("canary file was not created before deadline");
      }
  
 +    #[tokio::test(start_paused = true)]
