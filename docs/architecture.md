@@ -465,12 +465,10 @@ validates its own changes before acceptance. Commands report all failures and
 exit nonzero if any update failed. The evaluation gate only evaluates derivation
 paths. CI builds packages separately.
 
-Updater stdout is optional plain text for the PR description. Progress and
-diagnostics go to stderr, and exit status determines success or failure. The
-runner includes stdout from successful no-change checks and failed updates.
-TeamClaude uses this channel to report newer upstream releases without changing
-its fork pin. A message-only run appears in the local report and Actions summary
-but does not create a PR without repository changes.
+Progress and diagnostics from an updater go to stderr, and its exit status
+decides whether it succeeded. An updater can write a short explanation of a
+failure to stdout, which the runner reports as the failure's message. The runner
+ignores stdout from a successful run.
 
 Dependency updates exercise package tests and explicitly included shared feature
 checks, even without a selecting host.

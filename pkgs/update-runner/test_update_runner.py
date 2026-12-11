@@ -302,7 +302,7 @@ class TransactionTest(unittest.TestCase):
                     "refreshed",
                 )
                 self.write("pi", "maintained")
-            return 0, ""
+            return 0, "Done in 1s"
 
         nix = FakeNix(
             self.root,
@@ -343,7 +343,7 @@ class TransactionTest(unittest.TestCase):
         def refresh(args: list[str]) -> tuple[int, str]:
             revisions = self.lock()
             self.write("caddy", f"{revisions['nixpkgs']}/{revisions['llm-agents']}")
-            return 0, ""
+            return 0, "Done in 1s"
 
         nix = FakeNix(self.root, {"refreshOrder": ["caddy"]}, {"caddy": refresh})
         runner = self.runner(nix)
@@ -622,12 +622,12 @@ class TransactionTest(unittest.TestCase):
             {
                 "result": result,
                 "sources": [self.source(name) for name in ["caddy", "pi"]],
-                "notices": runner.outcomes,
+                "outcomes": runner.outcomes,
             },
             {
                 "result": Outcome("caddy", 1, "pi: Consumer refresh failed."),
                 "sources": ["old", "old"],
-                "notices": [],
+                "outcomes": [],
             },
         )
 
@@ -836,7 +836,7 @@ class TransactionTest(unittest.TestCase):
         def pi(args: list[str]) -> tuple[int, str]:
             observed.append(("pi", self.source("caddy")))
             self.write("pi", "updated")
-            return 0, "Tentative notice."
+            return 0, "Done in 1s"
 
         def independent(args: list[str]) -> tuple[int, str]:
             observed.append(("independent", self.source("caddy")))
@@ -979,18 +979,19 @@ class LockGraphTest(unittest.TestCase):
 
 
 class ReportTest(unittest.TestCase):
-    def test_messages_do_not_need_changes_and_preserve_failure_details(self) -> None:
+    def test_lists_updates_and_failure_messages(self) -> None:
         self.assertEqual(
             render(
                 [
-                    Outcome("teamclaude", message="Review a release.\nKeep the fork."),
+                    Outcome("independent", changed=True),
+                    Outcome("unchanged"),
                     Outcome("nixpkgs", status=1, message="Caddy could not refresh."),
                     Outcome(
                         "dependent", status=1, message="Skipped after provider failed."
                     ),
                 ]
             ),
-            "## Update notices\n\n- teamclaude\n  > Review a release.\n  > Keep the fork.\n\n## Failed or skipped updates\n\n- nixpkgs\n  > Caddy could not refresh.\n- dependent\n  > Skipped after provider failed.\n",
+            "## Updated\n\n- independent\n\n## Failed or skipped updates\n\n- nixpkgs\n  > Caddy could not refresh.\n- dependent\n  > Skipped after provider failed.\n",
         )
 
     def test_expands_coupled_inputs_and_follows_aliases(self) -> None:

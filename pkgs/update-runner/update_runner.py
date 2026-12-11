@@ -269,10 +269,6 @@ def render(outcomes: list[Outcome]) -> str:
             [result for result in outcomes if result.status == 0 and result.changed],
         ),
         (
-            "Update notices",
-            [result for result in outcomes if result.status == 0 and result.message],
-        ),
-        (
             "Failed or skipped updates",
             [result for result in outcomes if result.status != 0],
         ),
@@ -384,10 +380,14 @@ class Runner:
         result = self.executor.run(
             [str(Path(paths[0]) / "bin" / operation["program"]), *args]
         )
+        if not result.returncode:
+            return Outcome(name)
         message = result.stdout.strip()
-        if result.returncode and not message:
-            message = f"Updater exited with status {result.returncode}; see the diagnostic logs."
-        return Outcome(name, result.returncode, message)
+        return Outcome(
+            name,
+            result.returncode,
+            message or f"Updater exited with status {result.returncode}.",
+        )
 
     def accept(self, snapshot: Snapshot, changed: list[str]) -> None:
         snapshot.include_new_files()
@@ -456,12 +456,7 @@ class Runner:
             for group in groups
             if attempt.updated_inputs.intersection(group)
         ]
-        if not updated:
-            self.outcomes.append(result)
-            return
-        self.outcomes.extend(updated)
-        if result.message:
-            self.outcomes.append(Outcome(result.name, message=result.message))
+        self.outcomes.extend(updated or [result])
 
     def input_transaction(
         self,
@@ -503,12 +498,10 @@ class Runner:
                 result.message if isinstance(result, Outcome) else result.stdout.strip()
             )
             if status:
-                raise ValueError(
-                    message or "The input could not be relocked; see diagnostic logs."
-                )
+                raise ValueError(message or "The input could not be relocked.")
             changed_files = self.include_changes(snapshot)
             if not changed_files:
-                return InputAttempt(Outcome(name, message=message))
+                return InputAttempt(Outcome(name))
             after = LockGraph.read(lock)
             changed_inputs = before.changes(after)
             names = (
@@ -528,10 +521,7 @@ class Runner:
             changed = snapshot.changed_files()
             if finalize:
                 self.accept(snapshot, changed)
-            self.outcomes.extend(result for result in refreshed if result.message)
-            return InputAttempt(
-                Outcome(name, message=message, changed=bool(changed)), updated_inputs
-            )
+            return InputAttempt(Outcome(name, changed=bool(changed)), updated_inputs)
         except (ValueError, OSError, KeyError, subprocess.CalledProcessError) as error:
             self.restore(snapshot)
             return InputAttempt(Outcome(name, 1, str(error)))
@@ -570,8 +560,7 @@ class Runner:
             changed = snapshot.changed_files()
             if finalize:
                 self.accept(snapshot, changed)
-            self.outcomes.extend(refresh for refresh in refreshed if refresh.message)
-            return Outcome(name, message=result.message, changed=bool(changed))
+            return Outcome(name, changed=bool(changed))
         except (ValueError, OSError, subprocess.CalledProcessError) as error:
             self.restore(snapshot)
             return Outcome(name, 1, str(error))
@@ -712,9 +701,6 @@ def main() -> int:
             result = runner.package_transaction(arguments.name, arguments.arguments)
             if result.message:
                 print(result.message)
-            for notice in runner.outcomes:
-                if notice.message:
-                    print(f"{notice.name}: {notice.message}")
             return 1 if result.status else 0
         if arguments.command in {"inputs", "combined"}:
             lock = json.loads((root / "flake.lock").read_text())
