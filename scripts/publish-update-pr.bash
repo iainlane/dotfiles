@@ -24,10 +24,7 @@ fi
 		if [[ -n "${summary}" ]]; then
 			printf 'Updated inputs:\n\n%s\n\n' "${summary}"
 		fi
-		awk '
-			/^## / { in_failed = ($0 == "## Failed or skipped updates") }
-			in_failed || !/^  > / { print }
-		' "${report}"
+		cat "${report}"
 	} | LC_ALL=C awk '
     omitted || bytes + length($0) + 1 > 8192 { omitted = 1; next }
     { print; bytes += length($0) + 1 }
