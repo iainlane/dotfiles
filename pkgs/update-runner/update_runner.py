@@ -1,17 +1,27 @@
 import argparse
+import html
 import json
 import os
 import re
+import shlex
+import shutil
 import stat
 import subprocess
 import sys
 from collections.abc import Callable, Iterable
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import IO, Protocol, TypedDict
 
 HEADLINE_LENGTH = 200
+SUCCESS_EXCERPT_LINES = 20
+FAILURE_EXCERPT_LINES = 60
+ERROR_CONTEXT_LINES = 5
+LONGEST_EXCERPT_LINES = 200
+LONGEST_LINE = 2000
+SUMMARY_BUDGET = 512 * 1024
+PULL_REQUEST_LIMIT = 40_000
 EVALUATION_GATE = ["bash", "scripts/check-evaluation.bash"]
 
 
@@ -423,7 +433,9 @@ def headline(outcome: Outcome, attempt: Attempt | None) -> str:
         (collapsed for text in candidates if (collapsed := " ".join(text.split()))),
         f"Exited with status {outcome.status}.",
     )
-    text = STORE_PREFIX.sub("", text)
+    # Redact before shortening: a cut can split a credential so that no
+    # pattern in `redact` matches what is left of it.
+    text = redact(STORE_PREFIX.sub("", text))
     if len(text) <= HEADLINE_LENGTH:
         return text
     return text[: HEADLINE_LENGTH - 1].rstrip() + "…"
@@ -450,6 +462,298 @@ def failures(outcomes: list[Outcome], attempts: list[Attempt]) -> list[Failure]:
         for outcome in outcomes
         if outcome.status
     ]
+
+
+REDACTIONS = (
+    (re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}"), "[redacted]"),
+    (re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}"), "[redacted]"),
+    (re.compile(r"\bsk-[A-Za-z0-9_-]{20,}"), "[redacted]"),
+    (
+        re.compile(r"(\bbearer\s+)[A-Za-z0-9._~+/=-]{16,}", re.IGNORECASE),
+        r"\1[redacted]",
+    ),
+    (re.compile(r"(://[^/\s:@]+:)[^/\s@]+@"), r"\1[redacted]@"),
+)
+NOISE = re.compile(r"^copying path '")
+
+
+def redact(text: str) -> str:
+    """Replaces the credentials in a text.
+
+    Actions masks secrets in the job log only, not in a job summary, a pull
+    request or an artefact, so every text for those goes through this.
+    """
+    for pattern, replacement in REDACTIONS:
+        text = pattern.sub(replacement, text)
+    return text
+
+
+def fence(text: str) -> str:
+    """Wraps text in a code fence that no backtick run inside can close."""
+    longest = max((len(run) for run in re.findall(r"`+", text)), default=0)
+    ticks = "`" * max(3, longest + 1)
+    return f"{ticks}text\n{text}\n{ticks}"
+
+
+def code_span(text: str) -> str:
+    longest = max((len(run) for run in re.findall(r"`+", text)), default=0)
+    ticks = "`" * (longest + 1)
+    padding = " " if text.startswith("`") or text.endswith("`") else ""
+    return f"{ticks}{padding}{text}{padding}{ticks}"
+
+
+def label(attempt: Attempt) -> str:
+    outcome = attempt.outcome
+    if outcome.status:
+        return f"failed (exit status {outcome.status})"
+    if attempt.evaluation:
+        return "passed"
+    return "updated" if outcome.changed else "unchanged"
+
+
+def excerpt(text: str, *, lines: int, error: bool) -> tuple[str, int]:
+    """Returns the end of a stream and the number of lines that it left out.
+
+    Lines about copying store paths are dropped. With `error`, the end of the
+    stream includes the last `error:` block of Nix, up to a longer limit.
+    """
+    kept = [
+        line if len(line) <= LONGEST_LINE else line[: LONGEST_LINE - 1] + "…"
+        for line in redact(text).splitlines()
+        if not NOISE.match(line)
+    ]
+    count = lines
+    starts = [index for index, line in enumerate(kept) if line.startswith("error:")]
+    if error and starts:
+        block = len(kept) - starts[-1] + ERROR_CONTEXT_LINES
+        count = min(max(lines, block), LONGEST_EXCERPT_LINES)
+    omitted = max(0, len(kept) - count)
+    return "\n".join(kept[omitted:]), omitted
+
+
+def render_step(step: Step) -> list[str]:
+    command = code_span(" ".join(step.args))
+    lines = [f"{command} exited with status {step.status}.", ""]
+    for name, text in (("stdout", step.stdout), ("stderr", step.stderr)):
+        shown, omitted = excerpt(
+            text,
+            lines=FAILURE_EXCERPT_LINES if step.status else SUCCESS_EXCERPT_LINES,
+            error=bool(step.status),
+        )
+        if not shown:
+            continue
+        count = len(shown.splitlines())
+        heading = (
+            f"{name} (the last {count} lines; {omitted} earlier lines left out)"
+            if omitted
+            else name
+        )
+        lines += [f"{heading}:", "", fence(shown), ""]
+    return lines
+
+
+def log_name(index: int, attempt: Attempt) -> str:
+    slug = re.sub(r"[^A-Za-z0-9._-]+", "-", attempt.outcome.name).strip("-")
+    return f"{index:03d}-{slug[:60]}.log"
+
+
+def render_attempt(index: int, attempt: Attempt, *, output: bool = True) -> str:
+    """Renders an attempt for the job summary. Without `output`, it lists each
+    command and its exit status, and refers to the log file for the output."""
+    outcome = attempt.outcome
+    lines = [
+        "<details>",
+        f"<summary>{html.escape(outcome.name)}: {label(attempt)}</summary>",
+        "",
+        f"Log file: {code_span(log_name(index, attempt))}",
+        "",
+    ]
+    shown = [
+        step for step in attempt.steps if step.status or step.stdout or step.stderr
+    ]
+    for step in shown:
+        if output:
+            lines += render_step(step)
+            continue
+        command = code_span(" ".join(step.args))
+        lines += [f"{command} exited with status {step.status}.", ""]
+    if shown and not output:
+        lines += ["The output is too long for the summary. The log file has it.", ""]
+    if not attempt.steps:
+        lines += ["It ran no commands.", ""]
+    elif not shown:
+        lines += ["It wrote no output.", ""]
+    lines.append("</details>")
+    return "\n".join(lines) + "\n"
+
+
+REPORT_CUT = "\nThe report was cut to fit the summary. The complete logs have it.\n"
+
+
+def fit(text: str, limit: int) -> str:
+    """Cuts `text` to `limit` bytes of UTF-8, ending with a note that says so."""
+    encoded = text.encode()
+    if len(encoded) <= limit:
+        return text
+    room = max(0, limit - len(REPORT_CUT.encode()))
+    return encoded[:room].decode(errors="ignore") + REPORT_CUT
+
+
+def omission(count: int) -> str:
+    return (
+        f"\n{count} more outputs were left out to keep the summary within its "
+        "size limit. The complete logs have them.\n"
+    )
+
+
+def render_summary(
+    outcomes: list[Outcome], attempts: list[Attempt], *, budget: int = SUMMARY_BUDGET
+) -> str:
+    """Renders the job summary: the report, then the output of each attempt.
+
+    The summary stays within `budget` bytes. A report that would not fit is cut.
+    Failed attempts come first. An attempt whose output would not fit is shown
+    without its output, and the summary stops before the first attempt that
+    does not fit even then, saying how many it left out. Every part is redacted
+    before it is measured, because redaction can change its length.
+    """
+    header = "\n## Output\n" if attempts else ""
+    # Room for the longest omission note, which can follow any attempt.
+    limit = budget - (len(omission(len(attempts)).encode()) if attempts else 0)
+    text = fit(redact(render(outcomes)), limit - len(header.encode())) + header
+    used = len(text.encode())
+    ordered = sorted(
+        enumerate(attempts, 1), key=lambda pair: not pair[1].outcome.status
+    )
+    shown = 0
+    for index, attempt in ordered:
+        block = "\n" + redact(render_attempt(index, attempt))
+        if used + len(block.encode()) > limit:
+            block = "\n" + redact(render_attempt(index, attempt, output=False))
+        if used + len(block.encode()) > limit:
+            break
+        text += block
+        used += len(block.encode())
+        shown += 1
+    omitted = len(ordered) - shown
+    if omitted:
+        text += omission(omitted)
+    return text
+
+
+@dataclass(frozen=True)
+class UpdateReport:
+    updated: tuple[str, ...]
+    failures: tuple[Failure, ...]
+
+    @classmethod
+    def of(cls, outcomes: list[Outcome], attempts: list[Attempt]) -> "UpdateReport":
+        updated = dict.fromkeys(
+            outcome.name
+            for outcome in outcomes
+            if outcome.changed and not outcome.status
+        )
+        return cls(tuple(updated), tuple(failures(outcomes, attempts)))
+
+    @classmethod
+    def parse(cls, text: str) -> "UpdateReport":
+        data = json.loads(text)
+        return cls(
+            tuple(data["updated"]),
+            tuple(Failure(**failure) for failure in data["failures"]),
+        )
+
+    def to_json(self) -> str:
+        return json.dumps(asdict(self), indent=2) + "\n"
+
+
+def render_pull_request(
+    report: UpdateReport,
+    *,
+    run_url: str,
+    logs_url: str | None = None,
+    limit: int = PULL_REQUEST_LIMIT,
+) -> str:
+    """Renders the updates and failures of a run for the pull request body.
+
+    When the text would pass `limit` characters, it lists fewer updated names
+    first and then fewer failures, and says how many it left out.
+    """
+    links = f"[Full update report]({run_url})"
+    if logs_url:
+        links += f" and [complete logs]({logs_url})"
+    lines = [
+        f"- {failure.name}: {code_span(failure.headline)}"
+        for failure in report.failures
+    ]
+
+    def compose(updated: int, failed: int) -> str:
+        sections: list[str] = []
+        hidden = len(report.updated) - updated
+        if report.updated:
+            names = ", ".join(report.updated[:updated])
+            if not updated:
+                names = f"{hidden} items not listed"
+            elif hidden:
+                names += f" (and {hidden} more not listed)"
+            sections.append(f"## Updated\n\n{names}")
+        if report.failures:
+            body = "\n".join(lines[:failed])
+            hidden = len(lines) - failed
+            if hidden:
+                noun = "failure" if hidden == 1 else "failures"
+                body += f"\n\n{hidden} more {noun} not listed."
+            sections.append(f"## Failed or skipped updates\n\n{body.strip()}")
+        if not sections:
+            sections.append("No updates were needed.")
+        return "\n\n".join([*sections, f"{links}."]) + "\n"
+
+    # Leaving names out does not always shorten the text: "1 items not listed"
+    # is longer than a short name. Try every composition, keep the first that
+    # fits, and fall back to the shortest.
+    shortest: str | None = None
+    for failed in range(len(lines), -1, -1):
+        for updated in range(len(report.updated), -1, -1):
+            text = redact(compose(updated, failed))
+            if len(text) <= limit:
+                return text
+            if shortest is None or len(text) < len(shortest):
+                shortest = text
+    return shortest or redact(compose(0, 0))
+
+
+def render_log(attempt: Attempt) -> str:
+    outcome = attempt.outcome
+    lines = [f"{outcome.name}: {label(attempt)}", ""]
+    if outcome.message:
+        lines += [outcome.message, ""]
+    for step in attempt.steps:
+        lines += [
+            f"$ {shlex.join(step.args)}",
+            f"exit status: {step.status}",
+            "",
+            "--- stdout ---",
+            *step.stdout.splitlines(),
+            "--- stderr ---",
+            *step.stderr.splitlines(),
+        ]
+    return redact("\n".join(lines)) + "\n"
+
+
+def write_output(
+    directory: Path, outcomes: list[Outcome], attempts: list[Attempt]
+) -> None:
+    logs = directory / "logs"
+    # The logs directory belongs to the runner. Replace it so that logs of an
+    # earlier run do not mix with this run's.
+    if logs.exists():
+        shutil.rmtree(logs)
+    logs.mkdir(parents=True)
+    for index, attempt in enumerate(attempts, 1):
+        (logs / log_name(index, attempt)).write_text(render_log(attempt))
+    (directory / "summary.md").write_text(render_summary(outcomes, attempts))
+    report = UpdateReport.of(outcomes, attempts)
+    (directory / "report.json").write_text(report.to_json())
 
 
 def render(outcomes: list[Outcome]) -> str:
@@ -598,6 +902,14 @@ class Runner:
     ) -> subprocess.CompletedProcess[str]:
         """Runs a command and records what it wrote."""
         return run_recorded(self.executor, self.steps, args, data=data)
+
+    def unattached_failures(self) -> tuple[Step, ...]:
+        """Returns the failed commands that belong to no attempt, such as the
+        evaluation of the updater metadata before any update."""
+        attached = {id(step) for attempt in self.attempts for step in attempt.steps}
+        return tuple(
+            step for step in self.steps if step.status and id(step) not in attached
+        )
 
     def record(self, outcome: Outcome, start: int) -> Outcome:
         """Keeps an outcome with the commands that were run since `start`."""
@@ -1287,9 +1599,14 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--system", required=True)
     commands = parser.add_subparsers(dest="command", required=True)
+    pull_request = commands.add_parser("pull-request")
+    pull_request.add_argument("--report", type=Path, required=True)
+    pull_request.add_argument("--run-url", required=True)
+    pull_request.add_argument("--logs-url")
     for command in ["package", "packages", "inputs", "combined"]:
         subparser = commands.add_parser(command)
         subparser.add_argument("--stage", action="store_true")
+        subparser.add_argument("--output", type=Path)
         if command == "package":
             subparser.add_argument("name")
             subparser.add_argument("arguments", nargs=argparse.REMAINDER)
@@ -1307,6 +1624,16 @@ def main() -> int:
         if command in {"inputs", "packages"}:
             subparser.add_argument("names", nargs="*")
     arguments = parser.parse_args()
+    if arguments.command == "pull-request":
+        report = UpdateReport.parse(arguments.report.read_text())
+        sys.stdout.write(
+            render_pull_request(
+                report, run_url=arguments.run_url, logs_url=arguments.logs_url
+            )
+        )
+        return 0
+
+    runner: Runner | None = None
     try:
         root = Path(
             subprocess.check_output(
@@ -1355,22 +1682,29 @@ def main() -> int:
             result = runner.package_transaction(arguments.name, arguments.arguments)
             if result.message:
                 print(result.message)
-            return 1 if result.status else 0
-        if arguments.command in {"inputs", "combined"}:
-            lock = json.loads((root / "flake.lock").read_text())
-            names = arguments.names if arguments.command == "inputs" else []
-            runner.update_inputs(input_groups(lock, names))
-        if arguments.command in {"packages", "combined"}:
-            runner.packages(
-                arguments.command == "packages" and arguments.refresh,
-                arguments.maintain_lockfiles,
-                arguments.names if arguments.command == "packages" else None,
-            )
-        sys.stdout.write(render(runner.outcomes))
-        return int(any(result.status for result in runner.outcomes))
+            outcomes = [result]
+        else:
+            if arguments.command in {"inputs", "combined"}:
+                lock = json.loads((root / "flake.lock").read_text())
+                names = arguments.names if arguments.command == "inputs" else []
+                runner.update_inputs(input_groups(lock, names))
+            if arguments.command in {"packages", "combined"}:
+                runner.packages(
+                    arguments.command == "packages" and arguments.refresh,
+                    arguments.maintain_lockfiles,
+                    arguments.names if arguments.command == "packages" else None,
+                )
+            outcomes = runner.outcomes
+            sys.stdout.write(render(outcomes))
     except (ValueError, OSError, KeyError, subprocess.CalledProcessError) as error:
         print(f"Update failed: {error}")
-        return 1
+        failure = Outcome("update-runner", 1, str(error))
+        outcomes = [*(runner.outcomes if runner else []), failure]
+        if runner:
+            runner.attempts.append(Attempt(failure, runner.unattached_failures()))
+    if arguments.output and runner:
+        write_output(arguments.output, outcomes, runner.attempts)
+    return int(any(result.status for result in outcomes))
 
 
 if __name__ == "__main__":

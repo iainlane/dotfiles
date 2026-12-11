@@ -10,7 +10,7 @@ if git diff --cached --quiet; then
 	exit 0
 fi
 
-report="${RUNNER_TEMP}/update-report.md"
+report="${RUNNER_TEMP}/update-report/report.json"
 body="${RUNNER_TEMP}/body.md"
 run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}"
 summary=''
@@ -18,19 +18,18 @@ if ! git diff --cached --quiet -- flake.lock; then
 	summary="$("${RUNNER_TEMP}/flake-lock-summary/bin/flake-lock-summary" <(git show HEAD:flake.lock) <(git show :flake.lock))"
 fi
 
+section=("${RUNNER_TEMP}/update-runner/bin/update-runner" pull-request --report "${report}" --run-url "${run_url}")
+if [[ -n "${LOGS_URL:-}" ]]; then
+	section+=(--logs-url "${LOGS_URL}")
+fi
+
 {
 	printf '%s\n\n' "${intro}"
-	{
-		if [[ -n "${summary}" ]]; then
-			printf 'Updated inputs:\n\n%s\n\n' "${summary}"
-		fi
-		cat "${report}"
-	} | LC_ALL=C awk '
-    omitted || bytes + length($0) + 1 > 8192 { omitted = 1; next }
-    { print; bytes += length($0) + 1 }
-    END { if (omitted) print "\nThe summary was shortened." }
-  '
-	printf '\n[Full update report](%s).\n\n' "${run_url}"
+	if [[ -n "${summary}" ]]; then
+		printf 'Updated inputs:\n\n%s\n\n' "${summary}"
+	fi
+	"${section[@]}"
+	echo
 	echo "After merging, the \`cupboard\` workflow attempts to build the requested deploy-profile outputs on main and publishes selected outputs and intermediates built during that run to the default cache."
 } >"${body}"
 
