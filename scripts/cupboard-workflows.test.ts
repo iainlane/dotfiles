@@ -36,6 +36,12 @@ function workflow(filename: string): Record<string, unknown> {
   return record(parsed);
 }
 
+function workflowSteps(filename: string): Record<string, unknown>[] {
+  const update = record(record(workflow(filename).jobs).update);
+  assert.ok(Array.isArray(update.steps));
+  return update.steps.map(record);
+}
+
 function string(value: unknown): string {
   assert.equal(typeof value, "string");
   return String(value);
@@ -348,9 +354,10 @@ function quote(value: string): string {
 }
 
 // Runs the `update` job's steps after the secrets setup, each in its own shell
-// with its `env` evaluated for the trigger, as on a runner. `nix`, `gh` and
-// `date` are stubs, and `runner` is the body of the update runner that `nix
-// build` provides. The job runs in a Git repository whose first commit
+// with its `env` evaluated for the trigger, as on a runner. A step that uses an
+// action is skipped, and the artefact URL of the `logs` step is `logsUrl`.
+// `nix`, `gh` and `date` are stubs, and `runner` is the body of the update
+// runner that `nix build` provides. The job runs in a Git repository whose first commit
 // contains the given files. Its `origin` is a bare repository with a branch
 // for each of `remoteBranches`, and the result includes the commit at the tip
 // of each branch that `origin` has after the job.
@@ -359,7 +366,11 @@ function runUpdateWorkflow(
   trigger: Trigger,
   runner: string,
   repository: Readonly<Record<string, string>>,
-  options: { branches?: readonly string[]; createStatus?: number } = {},
+  options: {
+    branches?: readonly string[];
+    createStatus?: number;
+    logsUrl?: string;
+  } = {},
 ): UpdateRun {
   const directory = mkdtempSync(join(tmpdir(), "update-workflow-"));
   const bin = join(directory, "bin");
@@ -470,7 +481,12 @@ fi
 
   try {
     const definition = workflow(filename);
-    const contexts = triggerContexts(definition, trigger);
+    const contexts = {
+      ...triggerContexts(definition, trigger),
+      steps: {
+        logs: { outputs: { "artifact-url": options.logsUrl ?? logsUrl } },
+      },
+    };
     const update = record(record(definition.jobs).update);
     assert.ok(Array.isArray(update.steps));
     const updateSteps = update.steps.map(record);
@@ -480,6 +496,7 @@ fi
     assert.notEqual(setup, -1);
     const script = updateSteps
       .slice(setup + 1)
+      .filter((step) => step.run !== undefined)
       .map((step) => {
         const exports = Object.entries(
           step.env === undefined ? {} : record(step.env),
@@ -528,8 +545,13 @@ const relockSummary = [
   "",
   "before=before; after=after",
 ];
-const reportLink =
-  "[Full update report](https://github.example.invalid/fixture/dotfiles/actions/runs/123/attempts/2).";
+const runUrl =
+  "https://github.example.invalid/fixture/dotfiles/actions/runs/123/attempts/2";
+const logsUrl =
+  "https://github.example.invalid/fixture/dotfiles/actions/runs/123/artifacts/456";
+const logsLink = `Complete logs: [update-logs artefact](${logsUrl})\n\n`;
+const section = (logs: string | null): string =>
+  `section: pull-request --report <temp>/update-report/report.json --run-url ${runUrl}${logs === null ? "" : ` --logs-url ${logs}`}`;
 const cupboardFooter = [
   "",
   "After merging, the `cupboard` workflow attempts to build the requested deploy-profile outputs on main and publishes selected outputs and intermediates built during that run to the default cache.",
@@ -542,135 +564,150 @@ const candidateRef = "refs/heads/dependency-update/2026-11-04-123-2";
 const candidateSubject = "chore(deps): update flake inputs and packages\n";
 const previousCandidate = "dependency-update/2026-11-03-122-1";
 
+// The body of the update runner for the dependency update workflow. For
+// `combined`, it writes `summary` and a log file to the directory that
+// `--output` names, then runs `update`, which can use `$stage` and
+// `$maintain`. `pull-request` prints the arguments that it received, with the
+// temporary directory replaced.
+function updateRunner(update: string, summary = "## Updated\n\n- fixture\n") {
+  return `
+case "$1" in
+combined)
+  shift
+  stage=false
+  maintain=false
+  output=
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --stage)
+        stage=true
+        ;;
+      --maintain-lockfiles)
+        maintain=true
+        ;;
+      --output)
+        output="$2"
+        shift
+        ;;
+      *)
+        exit 2
+        ;;
+    esac
+    shift
+  done
+
+  mkdir -p "$output/logs"
+  printf '%s' ${quote(summary)} > "$output/summary.md"
+  printf '{}\\n' > "$output/report.json"
+  printf 'log\\n' > "$output/logs/001-fixture.log"
+  ${update}
+  ;;
+pull-request)
+  [ -f "$3" ] || exit 3
+  printf 'section: %s\\n' "\${*//\${RUNNER_TEMP}/<temp>}"
+  ;;
+*)
+  exit 2
+  ;;
+esac
+`;
+}
+
 describe("Scheduled maintenance workflows", () => {
-  it("publishes both updates together and keeps the full report in the job summary", () => {
-    const reportSections = [
-      "## Updated\n\n- independent",
-      "## Failed or skipped updates\n\n- nixpkgs",
-    ];
-    const report =
-      [
-        reportSections[0],
-        `${reportSections[1]}\n  > ${"Caddy could not refresh. ".repeat(3000)}\n- ${"a".repeat(9000)}`,
-      ].join("\n\n") + "\n";
-    const run = runUpdateWorkflow(
-      dependencyWorkflow,
-      manualRun,
-      `
-if [ "$*" != 'combined --stage' ]; then exit 2; fi
+  const stageChanges = `
 printf 'after\\n' > flake.lock
 printf 'locked\\n' > pkgs/fixture/new-lock.json
 git add -- flake.lock pkgs/fixture/new-lock.json
 printf 'unstaged\\n' > flake.lock
-printf '%s' ${quote(report)}
-exit 1
-`,
+`;
+  const pushed = {
+    [candidateRef]: {
+      author: bot,
+      subject: candidateSubject,
+      files: {
+        "flake.lock": "after\n",
+        "pkgs/fixture/version": "unchanged\n",
+        "pkgs/fixture/new-lock.json": "locked\n",
+      },
+    },
+  };
+
+  it("publishes both updates together, with the runner's section and the job summary", () => {
+    const summary = "## Failed or skipped updates\n\n- nixpkgs\n";
+    const run = runUpdateWorkflow(
+      dependencyWorkflow,
+      manualRun,
+      updateRunner(`${stageChanges}\nexit 1`, summary),
       { "flake.lock": "before\n", "pkgs/fixture/version": "unchanged\n" },
       { branches: [previousCandidate] },
     );
     assert.deepEqual(run, {
       status: 0,
       stderr: "",
-      body: [
-        ...relockSummary,
-        "",
-        reportSections.join("\n\n"),
-        "",
-        "The summary was shortened.",
-        "",
-        reportLink,
-        ...cupboardFooter,
-      ].join("\n"),
-      summary: report,
-      pushed: {
-        [candidateRef]: {
-          author: bot,
-          subject: candidateSubject,
-          files: {
-            "flake.lock": "after\n",
-            "pkgs/fixture/version": "unchanged\n",
-            "pkgs/fixture/new-lock.json": "locked\n",
-          },
-        },
-      },
+      body: [...relockSummary, "", section(logsUrl), ...cupboardFooter].join(
+        "\n",
+      ),
+      summary: logsLink + summary,
+      pushed,
     });
   });
 
-  it("keeps failure reasons from the failed section in the pull request body", () => {
-    const report =
-      [
-        "## Updated\n\n- independent",
-        "## Failed or skipped updates\n\n- pi-planning\n  > Skipped because a required provider failed: pi-pretty.",
-      ].join("\n\n") + "\n";
+  it("leaves out the logs link when the artefact has no URL", () => {
     const run = runUpdateWorkflow(
       dependencyWorkflow,
       manualRun,
-      `
-if [ "$*" != 'combined --stage' ]; then exit 2; fi
-printf 'after\\n' > flake.lock
-printf 'locked\\n' > pkgs/fixture/new-lock.json
-git add -- flake.lock pkgs/fixture/new-lock.json
-printf 'unstaged\\n' > flake.lock
-printf '%s' ${quote(report)}
-exit 1
-`,
+      updateRunner(stageChanges),
       { "flake.lock": "before\n", "pkgs/fixture/version": "unchanged\n" },
-      { branches: [previousCandidate] },
+      { branches: [previousCandidate], logsUrl: "" },
     );
     assert.deepEqual(run, {
       status: 0,
       stderr: "",
-      body: [
-        ...relockSummary,
-        "",
-        [
-          "## Updated\n\n- independent",
-          "## Failed or skipped updates\n\n- pi-planning\n  > Skipped because a required provider failed: pi-pretty.",
-        ].join("\n\n"),
-        "",
-        reportLink,
-        ...cupboardFooter,
-      ].join("\n"),
-      summary: report,
-      pushed: {
-        [candidateRef]: {
-          author: bot,
-          subject: candidateSubject,
-          files: {
-            "flake.lock": "after\n",
-            "pkgs/fixture/version": "unchanged\n",
-            "pkgs/fixture/new-lock.json": "locked\n",
-          },
+      body: [...relockSummary, "", section(null), ...cupboardFooter].join("\n"),
+      summary: "## Updated\n\n- fixture\n",
+      pushed,
+    });
+  });
+
+  it("uploads the logs that the runner writes", () => {
+    const steps = workflowSteps(dependencyWorkflow);
+    const upload = steps.find((step) => step.id === "logs");
+    assert.ok(upload);
+    assert.deepEqual(
+      {
+        uses: string(upload.uses).replace(/@[0-9a-f]{40}$/, "@commit"),
+        with: upload.with,
+      },
+      {
+        uses: "actions/upload-artifact@commit",
+        with: {
+          name: "update-logs",
+          path: "${{ runner.temp }}/update-report/logs",
+          "if-no-files-found": "ignore",
+          "retention-days": 30,
         },
       },
-    });
+    );
   });
 
   it("removes a failed publication branch and preserves the previous candidate", () => {
-    const report = "## Updated\n\n- fixture\n";
     const run = runUpdateWorkflow(
       dependencyWorkflow,
       manualRun,
-      `
+      updateRunner(`
 printf 'after\\n' > flake.lock
-if [ "$2" = --stage ]; then git add -- flake.lock; fi
-printf '%s' ${quote(report)}
-`,
+if [ "$stage" = true ]; then git add -- flake.lock; fi
+`),
       { "flake.lock": "before\n" },
       { branches: [previousCandidate], createStatus: 42 },
     );
     assert.deepEqual(run, {
       status: 42,
       stderr: "",
-      body: [
-        ...relockSummary,
-        "",
-        report.trimEnd(),
-        "",
-        reportLink,
-        ...cupboardFooter,
-      ].join("\n"),
-      summary: report,
+      body: [...relockSummary, "", section(logsUrl), ...cupboardFooter].join(
+        "\n",
+      ),
+      summary: logsLink + "## Updated\n\n- fixture\n",
       pushed: {
         [`refs/heads/${previousCandidate}`]: {
           author: "fixture <fixture@example.invalid>\n",
@@ -685,16 +722,14 @@ printf '%s' ${quote(report)}
     const run = runUpdateWorkflow(
       dependencyWorkflow,
       manualRun,
-      `
-printf '%s\\n' 'No updates were needed.'
-`,
+      updateRunner("", "No updates were needed.\n"),
       { "flake.lock": "before\n" },
     );
     assert.deepEqual(run, {
       status: 0,
       stderr: "",
       body: null,
-      summary: "No updates were needed.\n",
+      summary: logsLink + "No updates were needed.\n",
       pushed: {},
     });
   });
@@ -723,27 +758,7 @@ printf '%s\\n' 'No updates were needed.'
       const run = runUpdateWorkflow(
         dependencyWorkflow,
         trigger,
-        `
-if [ "$1" != combined ]; then
-  exit 2
-fi
-shift
-stage=false
-maintain=false
-for argument in "$@"; do
-  case "$argument" in
-    --stage)
-      stage=true
-      ;;
-    --maintain-lockfiles)
-      maintain=true
-      ;;
-    *)
-      exit 2
-      ;;
-  esac
-done
-
+        updateRunner(`
 printf 'updated\\n' > pkgs/fixture/version
 if [ "$maintain" = true ]; then
   printf 'maintained\\n' > pkgs/fixture/pnpm-lock.yaml
@@ -751,8 +766,7 @@ fi
 if [ "$stage" = true ]; then
   git add -- pkgs
 fi
-printf '## Updated\\n\\n- fixture\\n'
-`,
+`),
         {
           "flake.lock": "before\n",
           "pkgs/fixture/version": "old\n",
@@ -762,15 +776,10 @@ printf '## Updated\\n\\n- fixture\\n'
       assert.deepEqual(run, {
         status: 0,
         stderr: "",
-        body: [
-          dependencySummary,
-          "",
-          "## Updated\n\n- fixture",
-          "",
-          reportLink,
-          ...cupboardFooter,
-        ].join("\n"),
-        summary: "## Updated\n\n- fixture\n",
+        body: [dependencySummary, "", section(logsUrl), ...cupboardFooter].join(
+          "\n",
+        ),
+        summary: logsLink + "## Updated\n\n- fixture\n",
         pushed: {
           [candidateRef]: {
             author: bot,
