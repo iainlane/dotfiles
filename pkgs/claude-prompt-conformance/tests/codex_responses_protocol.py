@@ -44,7 +44,7 @@ RESPONSES_PATH = f"{API_PREFIX}/responses"
 MODELS_PATH = f"{API_PREFIX}/models"
 CATALOGUE_DECLINED_STATUS = 404
 CODE_MODE_TOOL = "exec"
-CODE_MODE_TOOLS = ("exec", "wait", "request_user_input")
+CODE_MODE_TOOLS = ("exec", "wait")
 CODE_MODE_COMPLETED_STATUS = "Script completed"
 CODE_MODE_UNAVAILABLE_WARNING = "Code Mode is unavailable"
 
