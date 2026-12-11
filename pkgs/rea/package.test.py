@@ -76,6 +76,7 @@ CALLER_SETTING = "retained"
             expected["mcp_servers"]["rea"].update(
                 command=str(Path(interpreter).resolve()),
                 args=[str(entrypoint), "mcp"],
+                startup_timeout_sec=30,
             )
             configured = config.read_text()
             self.assertEqual(tomllib.loads(configured), expected)
