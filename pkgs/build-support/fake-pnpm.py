@@ -459,6 +459,7 @@ def main() -> int:
         save(importers, resolver.overrides)
     if "--lockfile-only" not in command.options:
         install(importers)
+    print("Done in 0.1s")
     return 0
 
 
