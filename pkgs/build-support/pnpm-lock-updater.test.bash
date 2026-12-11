@@ -88,8 +88,23 @@ project() {
 	local_packages "$default_packages"
 }
 
+# The updater's stdout is for a failure explanation, so the output of pnpm and
+# nix-update has to go to stderr.
 update() {
-	(cd "$root/scenario" && "$updater" "$@")
+	local status=0
+	(cd "$root/scenario" && "$updater" "$@" >"$root/stdout.log") || status=$?
+	if [[ -s "$root/stdout.log" ]]; then
+		echo 'The updater wrote tool output to stdout:' >&2
+		cat "$root/stdout.log" >&2
+		exit 1
+	fi
+	return "$status"
+}
+
+# Prints the lines of a log that the updater wrote itself, without the output
+# of the fake pnpm and nix-update.
+own_messages() {
+	grep -Fv -e 'Done in ' -e 'Updated dependencyHash' "$1" || true
 }
 
 # Prints the project as one object: its manifests keyed by path, its workspace,
@@ -1146,7 +1161,7 @@ if update 2>"$root/unstable.log"; then
 	echo 'A relock that keeps finding local packages must stop the update.' >&2
 	exit 1
 fi
-printf '%s\n' 'Relocking still added local npm packages after 10 rounds.' | diff -u - "$root/unstable.log"
+printf '%s\n' 'Relocking still added local npm packages after 10 rounds.' | diff -u - <(own_messages "$root/unstable.log")
 
 # A local package installs @scope/tui 1.1.0, and the project's range resolves
 # another version. The direct dependency moves to the exact version, so pnpm
@@ -1559,7 +1574,7 @@ for case in conflict syncpack persistent; do
 		printf 'The %s case must stop the update.\n' "$case" >&2
 		exit 1
 	fi
-	printf '%s\n' "$expected" | diff -u - "$root/$case.log"
+	printf '%s\n' "$expected" | diff -u - <(own_messages "$root/$case.log")
 done
 
 # A Renovate relock uses the branch's exact versions even when the proposed

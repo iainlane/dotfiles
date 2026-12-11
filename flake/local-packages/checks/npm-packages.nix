@@ -69,7 +69,7 @@ in
           '';
         };
         # Writes the SHA-256 of the package's pnpm-lock.yaml as its
-        # `dependencyHash`.
+        # `dependencyHash`, and reports it on stdout as nix-update does.
         nix-update = pkgs.writeShellApplication {
           name = "nix-update";
           runtimeInputs = [pkgs.coreutils pkgs.gnused];
@@ -83,6 +83,7 @@ in
             done
             hash="$(sha256sum "$(dirname "$file")/pnpm-lock.yaml" | cut -d ' ' -f 1)"
             sed -i -E "s|dependencyHash = \"[^\"]*\";|dependencyHash = \"sha256-$hash\";|" "$file"
+            echo "Updated dependencyHash in $file"
           '';
         };
         updaters = pkgs.callPackage ../../../pkgs/build-support/updaters.nix {
