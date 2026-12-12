@@ -3,10 +3,9 @@ import {
   appendFileSync,
   existsSync,
   readFileSync,
-  watch,
   writeFileSync,
 } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { fauxAssistantMessage, type Model } from "@earendil-works/pi-ai";
 import {
   getAgentDir,
@@ -38,14 +37,16 @@ function waitForMarker(path: string, signal: AbortSignal): Promise<void> {
     return Promise.resolve();
   }
   return new Promise((resolve, reject) => {
-    const watcher = watch(dirname(path), () => {
+    // Poll for the marker: fs.watch uses FSEvents on macOS, which can deliver
+    // a change late or not at all.
+    const poll = setInterval(() => {
       if (existsSync(path)) {
         finish();
       }
-    });
+    }, 10);
     const cancel = () => finish(new Error("Fixture was cancelled."));
     const finish = (error?: Error) => {
-      watcher.close();
+      clearInterval(poll);
       signal.removeEventListener("abort", cancel);
       if (error) {
         reject(error);
@@ -54,9 +55,6 @@ function waitForMarker(path: string, signal: AbortSignal): Promise<void> {
       resolve();
     };
     signal.addEventListener("abort", cancel, { once: true });
-    if (existsSync(path)) {
-      finish();
-    }
   });
 }
 
