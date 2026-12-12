@@ -47,6 +47,7 @@ in {
           then ["flake.nix" "flake.lock"]
           else ["pkgs/${name}"];
         program = script.meta.mainProgram or script.name;
+        available = !isInput && (packages.${system} or {}) ? ${name};
         input =
           if isInput
           then name
