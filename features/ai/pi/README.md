@@ -61,6 +61,16 @@ expandable file changes.
 [Plan mode]: ../../../pkgs/pi-planning/README.md
 [session footer]: ../../../pkgs/pi-session-footer/README.md
 
+## Image generation
+
+[Image generation] creates and edits images through the OpenAI API on hosts that
+set `dotfiles.ai.pi.openaiApiKeyFile`. Only Pi reads the key: the launcher
+passes it to image generation alone, so chat keeps using the ChatGPT login.
+Image search, which finds existing images, needs no key.
+
+[Image generation]:
+  https://github.com/abhishek944/astack/tree/main/packages/pi-image-gen
+
 ## Permissions
 
 Shell commands use [automatic permission review] with the same OpenAI login as

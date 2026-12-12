@@ -21,12 +21,15 @@
         accent = "blue";
         flavor = "mocha";
       };
-      dotfiles.ai.proseLint.enable = true;
+      dotfiles.ai = {
+        proseLint.enable = true;
+        pi.openaiApiKeyFile = null;
+      };
     };
     defaultModels = modelCatalog.defaults;
     instructions.concatenated = "Pi profile fixture instructions.";
   };
-  piConfig = import ./home-manager.nix piArgs;
+  piConfig = (import ./home-manager.nix piArgs).config;
   permissionConfigPath = ".pi/agent/extensions/pi-permission-system/config.json";
   permissionActivation = piConfig.home.activation.piPermissionConfig;
   permissionConfigActivation = pkgs.writeText "pi-permission-config-activation.bash" ''

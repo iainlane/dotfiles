@@ -4,6 +4,8 @@
   mcpServers,
   proseLintEnabled,
   temporary ? false,
+  # Whether the launcher provides an OpenAI API key for image generation.
+  imageGenerationKey ? false,
   defaultModels,
   inputs,
   instructions,
@@ -16,6 +18,7 @@
       "pi-anthropic-auth"
       "pi-ask-user"
       "pi-diff"
+      "pi-image-gen"
       "pi-prs"
       "pi-lens"
       "pi-live-models"
@@ -40,81 +43,92 @@
     inherit accent;
   };
 
-  piSettings = {
-    defaultProvider = "openai";
-    defaultModel = defaultModels.openai;
-    defaultThinkingLevel = "high";
-    thinkingBudgets = {
-      minimal = 1024;
-      low = 4096;
-      medium = 10240;
-      high = 32768;
-      xhigh = 64000;
-    };
-    hideThinkingBlock = true;
-
-    theme = "catppuccin-latte/catppuccin-mocha";
-
-    quietStartup = "header";
-    collapseChangelog = true;
-    enableInstallTelemetry = false;
-    doubleEscapeAction = "tree";
-    treeFilterMode = "default";
-    autocompleteMaxVisible = 8;
-    defaultTools = ["+codemode" "+grep" "+find" "+ls"];
-    codemode.mode = "on";
-
-    compaction = {
-      enabled = true;
-      reserveTokens = 16384;
-      keepRecentTokens = 20000;
-    };
-    retry = {
-      enabled = true;
-      maxRetries = 5;
-      baseDelayMs = 3000;
-      provider = {
-        maxRetries = 0;
-        maxRetryDelayMs = 120000;
+  piSettings =
+    {
+      defaultProvider = "openai";
+      defaultModel = defaultModels.openai;
+      defaultThinkingLevel = "high";
+      thinkingBudgets = {
+        minimal = 1024;
+        low = 4096;
+        medium = 10240;
+        high = 32768;
+        xhigh = 64000;
       };
-    };
-    markdown.codeBlockIndent = " ";
-    warnings.anthropicExtraUsage = false;
+      hideThinkingBlock = true;
 
-    # Pi includes package source paths in prompts, so keep them relative.
-    packages = lib.mapAttrsToList (name: _: {source = "packages/${name}";} // lib.optionalAttrs (name == "pi-ask-user") {skills = [];}) piExtensions;
+      theme = "catppuccin-latte/catppuccin-mocha";
 
-    extensions =
-      [
-        "managed-extensions/openai-context"
-        "managed-extensions/session-footer"
-        "managed-extensions/planning"
-      ]
-      ++ lib.optional proseLintEnabled "managed-extensions/prose-lint";
-    themes = ["themes/*.json"];
-    enableSkillCommands = true;
+      quietStartup = "header";
+      collapseChangelog = true;
+      enableInstallTelemetry = false;
+      doubleEscapeAction = "tree";
+      treeFilterMode = "default";
+      autocompleteMaxVisible = 8;
+      defaultTools = ["+codemode" "+grep" "+find" "+ls"];
+      codemode.mode = "on";
 
-    subagents = {
-      disableBuiltins = false;
-      agentOverrides = {
-        reviewer = {
-          thinking = "high";
-          tools = ["read" "grep" "find" "ls" "watchdog_diff" "contact_supervisor"];
-        };
-        researcher = {
-          thinking = "medium";
-          tools =
-            ["read" "write" "web_search" "fetch_content" "get_search_content" "source_check" "codemode"]
-            ++ map (name: "mcp:${name}") (builtins.filter (name: builtins.hasAttr name mcpServers) ["nixos" "context7" "cloudflare-docs" "exa"]);
-          subagentOnlyExtensions = ["${pkgs.pi-web-access}/${pkgs.pi-web-access.packageRoot}"];
+      compaction = {
+        enabled = true;
+        reserveTokens = 16384;
+        keepRecentTokens = 20000;
+      };
+      retry = {
+        enabled = true;
+        maxRetries = 5;
+        baseDelayMs = 3000;
+        provider = {
+          maxRetries = 0;
+          maxRetryDelayMs = 120000;
         };
       };
-      agentOverridesByProvider.openai = {
-        reviewer.model = "openai/${modelCatalog.openai.sol}";
-        researcher.model = "openai/${modelCatalog.openai.sol}";
+      markdown.codeBlockIndent = " ";
+      warnings.anthropicExtraUsage = false;
+
+      # Pi includes package source paths in prompts, so keep them relative.
+      packages = lib.mapAttrsToList (name: _: {source = "packages/${name}";} // lib.optionalAttrs (name == "pi-ask-user") {skills = [];}) piExtensions;
+
+      extensions =
+        [
+          "managed-extensions/openai-context"
+          "managed-extensions/session-footer"
+          "managed-extensions/planning"
+        ]
+        ++ lib.optional proseLintEnabled "managed-extensions/prose-lint";
+      themes = ["themes/*.json"];
+      enableSkillCommands = true;
+
+      subagents = {
+        disableBuiltins = false;
+        agentOverrides = {
+          reviewer = {
+            thinking = "high";
+            tools = ["read" "grep" "find" "ls" "watchdog_diff" "contact_supervisor"];
+          };
+          researcher = {
+            thinking = "medium";
+            tools =
+              ["read" "write" "web_search" "fetch_content" "get_search_content" "source_check" "codemode"]
+              ++ map (name: "mcp:${name}") (builtins.filter (name: builtins.hasAttr name mcpServers) ["nixos" "context7" "cloudflare-docs" "exa"]);
+            subagentOnlyExtensions = ["${pkgs.pi-web-access}/${pkgs.pi-web-access.packageRoot}"];
+          };
+        };
+        agentOverridesByProvider.openai = {
+          reviewer.model = "openai/${modelCatalog.openai.sol}";
+          researcher.model = "openai/${modelCatalog.openai.sol}";
+        };
+      };
+    }
+    // lib.optionalAttrs imageGenerationKey {
+      "pi-image-gen" = {
+        version = 2;
+        default = {
+          provider = "openai-api";
+          model = "gpt-image-2";
+        };
+        providers.openai.apiKey = "\${PI_IMAGE_GEN_OPENAI_API_KEY}";
       };
     };
-  };
 
   piLiveModelsConfig.providers.openrouter = {
     baseUrl = "https://openrouter.ai/api/v1";

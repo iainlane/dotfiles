@@ -42,10 +42,16 @@ in {
           sopsFile = secrets.path "melton/user-librechat.yaml";
           key = "openrouter_api_key";
         };
+
+        pi-openai-api-key = {
+          sopsFile = secrets.path "melton/user-pi.yaml";
+          key = "openai_api_key";
+        };
       };
 
       dotfiles = {
         ai.openrouterApiKeyFile = config.sops.secrets.openrouter-api-key.path;
+        ai.pi.openaiApiKeyFile = config.sops.secrets.pi-openai-api-key.path;
         agentsview.disabledAgents = ["warp"];
         claudeCode.teamclaude = {
           apiKeyAccounts.anthropic.apiKeyFile = config.sops.secrets.teamclaude-anthropic-api-key.path;

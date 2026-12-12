@@ -30,6 +30,7 @@
           localDirectory = "/home/fixture/.config/crush/skills";
         };
         proseLint.enable = false;
+        pi.openaiApiKeyFile = null;
       };
       codex.hooks = {};
       opencode.cliConfig = {};
@@ -61,7 +62,7 @@
           inherit lib pkgs;
           servers = mcpServersFor "claude-desktop";
         }).text)).mcpServers.rea;
-    pi = (builtins.fromJSON (builtins.unsafeDiscardStringContext (apply ../pi/home-manager.nix).home.file.".pi/agent/mcp.json".text)).mcpServers.rea;
+    pi = (builtins.fromJSON (builtins.unsafeDiscardStringContext (apply ../pi/home-manager.nix).config.home.file.".pi/agent/mcp.json".text)).mcpServers.rea;
     cli = map toString home.home.packages;
     skill = (import ./agent-skills.nix {pkgs-unstable = pkgs;}).skills.reverse-engineer-anything;
     activation = home.home.activation or {};
