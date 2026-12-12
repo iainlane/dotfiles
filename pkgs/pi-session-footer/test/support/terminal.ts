@@ -1,6 +1,4 @@
 import { spawn, type IPty } from "@homebridge/node-pty-prebuilt-multiarch";
-import { watch } from "node:fs";
-import { dirname } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { onTestFinished } from "vitest";
 import xterm from "@xterm/headless";
@@ -129,24 +127,26 @@ export class PiTerminal {
   }
 
   /**
-   * Resolves once `check` passes. `check` runs against the screen now, after
-   * each write of Pi's output to the terminal, and after each change in the
-   * directories of the `watched` files. When the PTY process exits or the
-   * terminal closes first, the wait rejects with PtyExitedError or
-   * TerminalClosedError, and the error's cause is the last failure of `check`.
+   * Resolves once `check` passes. `check` runs against the screen now and
+   * after each write of Pi's output to the terminal. With `poll`, it also runs
+   * every 10 ms, for a check that reads files written by Pi. Pi can write a
+   * file without writing to the terminal, and fs.watch uses FSEvents on
+   * macOS, which can deliver a change late or not at all.
+   *
+   * When the PTY process exits or the terminal closes first, the wait rejects
+   * with PtyExitedError or TerminalClosedError, and the error's cause is the
+   * last failure of `check`.
    */
   until(
     check: (screen: string[]) => void | Promise<void>,
-    watched: string[] = [],
+    { poll = false }: { poll?: boolean } = {},
   ): Promise<void> {
     return new Promise((resolve, reject) => {
       let done = false;
       let running = false;
       let again = false;
       let lastFailure: unknown;
-      const watchers = [...new Set(watched.map((path) => dirname(path)))].map(
-        (directory) => watch(directory, () => schedule()),
-      );
+      const timer = poll ? setInterval(() => schedule(), 10) : undefined;
       const finish = (error: Error | undefined) => {
         if (done) {
           return;
@@ -155,9 +155,7 @@ export class PiTerminal {
         done = true;
         this.changes.delete(schedule);
         this.waits.delete(cancel);
-        for (const watcher of watchers) {
-          watcher.close();
-        }
+        clearInterval(timer);
         if (error === undefined) {
           resolve();
         } else {

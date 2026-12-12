@@ -1,5 +1,4 @@
-import { readFileSync, watch } from "node:fs";
-import { dirname } from "node:path";
+import { readFileSync } from "node:fs";
 import type { Clock } from "#footer/application/runtime.ts";
 
 interface Timer {
@@ -34,9 +33,11 @@ export class FileClock implements Clock {
   private readonly timers = new Set<Timer>();
 
   constructor() {
-    watch(dirname(clockPath()), () => {
+    // fs.watch uses FSEvents on macOS, which can deliver a change late or
+    // not at all.
+    setInterval(() => {
       this.advance();
-    }).unref();
+    }, 10).unref();
   }
 
   now(): number {

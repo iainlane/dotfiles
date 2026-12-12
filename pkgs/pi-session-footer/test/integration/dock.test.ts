@@ -62,7 +62,7 @@ it.each(["regular", "fullscreen"])(
           paused,
         ]);
       },
-      [stateLog],
+      { poll: true },
     );
     terminal.input("\r");
     await terminal.until(
@@ -74,7 +74,7 @@ it.each(["regular", "fullscreen"])(
           paused,
         ]);
       },
-      [stateLog],
+      { poll: true },
     );
     terminal.resize(100, 30);
     expect(
@@ -94,24 +94,27 @@ it.each(["regular", "fullscreen"])(
           previewing,
         ]);
       },
-      [stateLog],
+      { poll: true },
     );
     terminal.input("\u001B");
     const resultLog = join(workspace.cwd, "dock-result.json");
-    await terminal.until(async () => {
-      const result: unknown = JSON.parse(await readFile(resultLog, "utf8"));
-      if (!record(result)) {
-        throw new Error("Expected a completed dock");
-      }
-      expect(result).toStrictEqual({
-        factory: true,
-        instance: true,
-        draft: "draft 界é\nsecond line\nthird line",
-        cursor: result.expectedCursor,
-        expectedCursor: result.expectedCursor,
-        focus: true,
-      });
-    }, [resultLog]);
+    await terminal.until(
+      async () => {
+        const result: unknown = JSON.parse(await readFile(resultLog, "utf8"));
+        if (!record(result)) {
+          throw new Error("Expected a completed dock");
+        }
+        expect(result).toStrictEqual({
+          factory: true,
+          instance: true,
+          draft: "draft 界é\nsecond line\nthird line",
+          cursor: result.expectedCursor,
+          expectedCursor: result.expectedCursor,
+          focus: true,
+        });
+      },
+      { poll: true },
+    );
   },
 );
 
@@ -276,7 +279,7 @@ it.each([
         });
         expect(screen.join("\n")).not.toContain("Footer dock gate");
       },
-      [log],
+      { poll: true },
     );
     expect(await terminal.settled(border)).toBe(borders.rich);
   },
