@@ -14,7 +14,7 @@ in
     pname = "librechat-guest";
     directory = ./.;
     pnpm = pnpm_10;
-    dependencyHash = "sha256-h8xCz8KFkF6NTPtvKtNe3knuMaIxAurz88lt+MV2px8=";
+    dependencyHash = "sha256-HlEiM2m/g2QuNRa1LLsrBG5VItOE/YyvoStcMh9MBGQ=";
     npmTarball = false;
     src = lib.fileset.toSource {
       root = ../..;
