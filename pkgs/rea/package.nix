@@ -17,14 +17,14 @@
 }:
 buildNpmPackage (finalAttrs: {
   pname = "rea";
-  version = "7.0.0";
+  version = "7.1.0";
   __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "morluto";
     repo = "rea";
-    rev = "rea-agents-7.0.0";
-    hash = "sha256-+DA+CxBJEP01art536xBq9KLHjry7EulyO2Y1nPtB1k=";
+    rev = "rea-agents-7.1.0";
+    hash = "sha256-z2vRwBQ5mYwGiCGNWqPXWOKd2KtoQuRBqfk5CVEopaU=";
   };
 
   patches = [./external-tools.patch];
@@ -43,7 +43,7 @@ buildNpmPackage (finalAttrs: {
         'command: "${lib.getExe' procps "ps"}", source: "system"'
     '';
 
-  npmDepsHash = "sha256-byW3BYgr6QA34y3ohF+fACw9cmPDImS1JrebCbfT2oA=";
+  npmDepsHash = "sha256-j/9FPLiyrpq2ztrVIsyx3rjGds2c/hygSYfLvmSiyoY=";
   npmDeps = fetchNpmDeps {
     name = "${finalAttrs.pname}-${finalAttrs.version}-npm-deps";
     inherit (finalAttrs) src;

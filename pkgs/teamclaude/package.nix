@@ -9,13 +9,13 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "teamclaude";
-  version = "1.1.33";
+  version = "1.1.34";
 
   src = fetchFromGitHub {
     owner = "KarpelesLab";
     repo = "teamclaude";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Fh3GENkJ9dYJHZ9u2gGboGguIUGC1d7GqPho8X6TkIU=";
+    hash = "sha256-JByF8Jog1RjBoTksEj4uFTEaqj9cUwBjACbF3YFnU5g=";
   };
 
   nativeBuildInputs = [makeWrapper];

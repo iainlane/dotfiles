@@ -16,20 +16,20 @@
 in
   stdenv.mkDerivation (finalAttrs: {
     pname = "mcp-remote";
-    version = "0.18.0";
+    version = "0.18.3";
 
     src = fetchFromGitHub {
       owner = "punkpeye";
       repo = "mcp-remote";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-AWRpMluQ6QSwEL3GI1vOqUFRPG15hmFH/uY+q31Zyf8=";
+      hash = "sha256-pSz3jXMpZ6IvS/O53MqM1ktJ6QK9/Nm58p9+0C4fGOU=";
     };
 
     pnpmDeps = fetchPnpmDeps {
       inherit (finalAttrs) pname version src;
       inherit pnpm;
       fetcherVersion = 3;
-      hash = "sha256-b/q4RsxsrqLBjcwMCs1Iccu79JpkO3mDN7HZTE96hcw=";
+      hash = "sha256-1HCBs9RG5X5fe0SGkFzIZyC/C/+iWVrSlyVgmkbcRuo=";
     };
 
     nativeBuildInputs = [
