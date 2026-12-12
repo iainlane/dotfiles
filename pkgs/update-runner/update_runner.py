@@ -4,7 +4,9 @@ import os
 import stat
 import subprocess
 import sys
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Protocol, TypedDict
 
@@ -15,6 +17,7 @@ class Operation(TypedDict):
     program: str
     input: str | None
     lockfileMaintenance: bool
+    available: bool
 
 
 class MaintenancePlan(TypedDict):
@@ -43,6 +46,35 @@ class PackageUpdate:
     name: str
     args: list[str]
     providers: list[str]
+
+
+@dataclass(frozen=True)
+class Task:
+    update: PackageUpdate
+    # The tasks in the same stage that must finish before this one starts.
+    after: frozenset[str]
+    alone: bool = False
+
+
+def skipped(update: PackageUpdate, failed: set[str]) -> Outcome | None:
+    providers = failed.intersection(update.providers)
+    if not providers:
+        return None
+    return Outcome(
+        update.name,
+        1,
+        "Skipped because a required provider failed: "
+        + ", ".join(sorted(providers))
+        + ".",
+    )
+
+
+def overlaps(left: list[str], right: Iterable[str]) -> bool:
+    return any(
+        a.parts[: len(b.parts)] == b.parts or b.parts[: len(a.parts)] == a.parts
+        for a in map(Path, left)
+        for b in map(Path, right)
+    )
 
 
 class DirtyPathsError(ValueError):
@@ -295,6 +327,43 @@ class Executor(Protocol):
     def run(self, args: list[str]) -> subprocess.CompletedProcess[str]: ...
 
 
+class Evaluator(Protocol):
+    def tree(self) -> bool:
+        """Whether every host and CI target evaluates."""
+        ...
+
+    def packages(self, names: list[str]) -> bool:
+        """Whether the named packages evaluate on the runner's system."""
+        ...
+
+
+class NixEvaluator:
+    """Evaluates through `scripts/check-evaluation.bash`, which applies the
+    repository's evaluation policy."""
+
+    def __init__(self, executor: Executor, system: str) -> None:
+        self.executor = executor
+        self.system = system
+
+    def tree(self) -> bool:
+        result = self.executor.run(["bash", "scripts/check-evaluation.bash"])
+        return result.returncode == 0
+
+    def packages(self, names: list[str]) -> bool:
+        attributes = " ".join(json.dumps(name) for name in names)
+        result = self.executor.run(
+            [
+                "bash",
+                "scripts/check-evaluation.bash",
+                "--json",
+                f".#packages.{self.system}",
+                "--apply",
+                f"packages: map (name: packages.${{name}}.drvPath) [ {attributes} ]",
+            ]
+        )
+        return result.returncode == 0
+
+
 class Processes:
     def __init__(self, root: Path) -> None:
         self.root = root
@@ -308,12 +377,23 @@ class Processes:
 
 class Runner:
     def __init__(
-        self, root: Path, system: str, executor: Executor, *, stage: bool
+        self,
+        root: Path,
+        system: str,
+        executor: Executor,
+        *,
+        stage: bool,
+        jobs: int = 1,
+        evaluator: Evaluator | None = None,
     ) -> None:
+        if jobs < 1:
+            raise ValueError("The number of jobs must be at least 1.")
         self.root = root
         self.system = system
         self.executor = executor
+        self.evaluator = evaluator or NixEvaluator(executor, system)
         self.stage = stage
+        self.jobs = jobs
         self.outcomes: list[Outcome] = []
         self._metadata: dict[str, Operation] | None = None
         self._plan: MaintenancePlan | None = None
@@ -356,15 +436,34 @@ class Runner:
         return changed
 
     def evaluate(self) -> bool:
-        return (
-            self.executor.run(["bash", "scripts/check-evaluation.bash"]).returncode == 0
-        )
+        return self.evaluator.tree()
+
+    def evaluate_packages(self, names: Iterable[str]) -> bool:
+        metadata = self.metadata()
+        selected = set(names)
+        missing = sorted(selected - metadata.keys())
+        if missing:
+            raise ValueError(
+                "The updater metadata no longer lists: " + ", ".join(missing)
+            )
+        available = sorted(name for name in selected if metadata[name]["available"])
+        return not available or self.evaluator.packages(available)
 
     def execute(self, name: str, args: list[str]) -> Outcome:
-        metadata = self.metadata()
-        operation = metadata[name]
+        return self.updater(name, args, self.metadata()[name])()
+
+    def updater(
+        self, name: str, args: list[str], operation: Operation
+    ) -> Callable[[], Outcome]:
+        """Returns a function that runs the updater. The function uses no runner
+        state, so a worker thread can call it while the main thread replaces the
+        metadata cache and writes the index."""
         if "--refresh" in args and not operation["refresh"]:
-            return Outcome(name, 1, "This updater does not support --refresh.")
+            return lambda: Outcome(name, 1, "This updater does not support --refresh.")
+        program = operation["program"]
+        return lambda: self._run_updater(name, program, args)
+
+    def _run_updater(self, name: str, program: str, args: list[str]) -> Outcome:
         result = self.executor.run(
             [
                 "nix",
@@ -381,9 +480,7 @@ class Runner:
         paths = result.stdout.strip().splitlines()
         if len(paths) != 1:
             return Outcome(name, 1, "Expected one updater executable output.")
-        result = self.executor.run(
-            [str(Path(paths[0]) / "bin" / operation["program"]), *args]
-        )
+        result = self.executor.run([str(Path(paths[0]) / "bin" / program), *args])
         message = result.stdout.strip()
         if result.returncode and not message:
             message = f"Updater exited with status {result.returncode}; see the diagnostic logs."
@@ -396,11 +493,15 @@ class Runner:
             git(self.root, "add", "--", *changed)
 
     def dependent_refreshes(self, name: str) -> list[str]:
+        return self.refreshes_for([name])
+
+    def refreshes_for(self, changed: Iterable[str]) -> list[str]:
         plan = self.plan()
+        names = set(changed)
         return [
             other
             for other in plan["refreshOrder"]
-            if name in plan["dependencies"][other]
+            if names.intersection(plan["dependencies"][other])
         ]
 
     def input_refreshes(self, changed: set[str]) -> list[str]:
@@ -557,6 +658,8 @@ class Runner:
                 self.restore(snapshot)
                 return result
             if self.include_changes(snapshot):
+                if not self.evaluate_packages([name, *dependents]):
+                    raise ValueError("The candidate package update failed to evaluate.")
                 refreshed = self.refresh(dependents)
                 failed = next(
                     (refresh for refresh in refreshed if refresh.status), None
@@ -576,23 +679,11 @@ class Runner:
             self.restore(snapshot)
             return Outcome(name, 1, str(error))
 
-    def _run_packages(
-        self, updates: list[PackageUpdate], failed: set[str], *, finalize: bool
-    ) -> None:
+    def _run_packages(self, updates: list[PackageUpdate], failed: set[str]) -> None:
         for update in updates:
-            skipped = failed.intersection(update.providers)
-            if skipped:
-                result = Outcome(
-                    update.name,
-                    1,
-                    "Skipped because a required provider failed: "
-                    + ", ".join(sorted(skipped))
-                    + ".",
-                )
-            else:
-                result = self.package_transaction(
-                    update.name, update.args, finalize=finalize
-                )
+            result = skipped(update, failed) or self.package_transaction(
+                update.name, update.args
+            )
             if result.status:
                 failed.add(update.name)
             self.outcomes.append(result)
@@ -600,6 +691,10 @@ class Runner:
     def _attempt_packages(
         self, updates: list[PackageUpdate], failed: set[str]
     ) -> str | None:
+        """Runs the updates as one batch, up to `jobs` at a time. Each package
+        that depends on a changed package is refreshed once, after all the
+        updates. The changed packages are evaluated before the refreshes and
+        the whole tree after them."""
         metadata = self.metadata()
         selected = {update.name for update in updates}
         has_input = any(metadata[name]["input"] is not None for name in selected)
@@ -615,13 +710,69 @@ class Runner:
         batch_failed = failed.copy()
         accepted = False
         try:
-            self._run_packages(updates, batch_failed, finalize=False)
+            results = Stage(self, updates, batch_failed, refresh=False).run()
+            # An input update has already refreshed the packages that use the
+            # input.
+            changed_names = [
+                update.name
+                for update in updates
+                if results[update.name].changed
+                and metadata[update.name]["input"] is None
+            ]
+            # A package that the batch refreshed has already seen its
+            # providers' updates, because it waited for them. A failed refresh
+            # has been restored, so it must run again.
+            refreshed_in_batch = {
+                update.name
+                for update in updates
+                if update.args == ["--refresh"] and not results[update.name].status
+            }
+            refreshes = [
+                name
+                for name in self.refreshes_for(changed_names)
+                if name not in refreshed_in_batch
+            ]
+            if changed_names and not self.evaluate_packages(
+                [*changed_names, *refreshes]
+            ):
+                raise ValueError("The package batch failed to evaluate.")
+            dependencies = self.plan()["dependencies"]
+            refreshed = Stage(
+                self,
+                [
+                    PackageUpdate(name, ["--refresh"], dependencies[name])
+                    for name in refreshes
+                ],
+                set(),
+                refresh=True,
+            ).run()
             changed = snapshot.changed_files()
             if changed and not self.evaluate():
                 raise ValueError(
                     "The package batch failed the no-build evaluation gate."
                 )
             self.accept(snapshot, changed)
+            # A refresh that failed or was skipped in the update stage has now
+            # succeeded, so its refresh outcome replaces the earlier one.
+            retried = {
+                update.name
+                for update in updates
+                if update.args == ["--refresh"]
+                and results[update.name].status
+                and update.name in refreshes
+            }
+            batch_failed.difference_update(retried)
+            self.outcomes.extend(
+                refreshed[update.name]
+                if update.name in retried
+                else results[update.name]
+                for update in updates
+            )
+            self.outcomes.extend(
+                refreshed[name]
+                for name in refreshes
+                if name not in retried and refreshed[name].message
+            )
             accepted = True
         except (ValueError, OSError, KeyError, subprocess.CalledProcessError) as error:
             return str(error)
@@ -634,7 +785,7 @@ class Runner:
 
     def _update_packages(self, updates: list[PackageUpdate], failed: set[str]) -> None:
         if len(updates) <= 1:
-            self._run_packages(updates, failed, finalize=True)
+            self._run_packages(updates, failed)
             return
 
         error = self._attempt_packages(updates, failed)
@@ -648,11 +799,32 @@ class Runner:
         self._update_packages(updates[:middle], failed)
         self._update_packages(updates[middle:], failed)
 
-    def packages(self, refresh: bool, maintain_lockfiles: bool = False) -> None:
+    def packages(
+        self,
+        refresh: bool,
+        maintain_lockfiles: bool = False,
+        names: list[str] | None = None,
+    ) -> None:
+        """Runs every updater in maintenance order, or only the updaters in
+        `names`."""
         plan = self.plan()
         metadata = self.metadata()
+        order = plan["refreshOrder" if refresh else "order"]
+        if names:
+            unknown = sorted(set(names) - metadata.keys())
+            if unknown:
+                raise ValueError("Unknown updaters: " + ", ".join(unknown))
+            missing = sorted(set(names) - set(order))
+            if missing:
+                reason = (
+                    "These updaters do not support --refresh: "
+                    if refresh
+                    else "The maintenance plan does not list these updaters: "
+                )
+                raise ValueError(reason + ", ".join(missing))
+            order = [name for name in order if name in names]
         updates = []
-        for name in plan["refreshOrder" if refresh else "order"]:
+        for name in order:
             if refresh:
                 args = ["--refresh"]
             elif maintain_lockfiles and metadata[name]["lockfileMaintenance"]:
@@ -661,6 +833,169 @@ class Runner:
                 args = []
             updates.append(PackageUpdate(name, args, plan["dependencies"][name]))
         self._update_packages(updates, set())
+
+
+@dataclass(frozen=True)
+class Running:
+    task: Task
+    paths: list[str]
+    snapshot: Snapshot
+
+
+class Stage:
+    """Runs a list of updates in parallel, up to the runner's `jobs` at a time.
+
+    An update starts after its providers in the list have finished, and never
+    while an update with overlapping paths runs. An input update changes
+    flake.lock and refreshes the packages that use the input, so it runs alone,
+    after every update before it in the list.
+
+    Only the main thread reads the metadata and writes the index. The worker
+    threads only run updater processes. When an update fails, the stage
+    restores the files that the update owns. In a refresh stage, the first
+    failure also stops the stage, and `run` raises `ValueError` when the
+    running refreshes have finished.
+
+    Updaters evaluate the working tree while other updaters rewrite their own
+    files in it, so an evaluation can read a partly written file. An update
+    that fails after running alongside another one therefore runs again alone,
+    and only the failure of that run counts. For the same reason, the stage
+    reloads the metadata only while no update runs."""
+
+    def __init__(
+        self,
+        runner: Runner,
+        updates: list[PackageUpdate],
+        failed: set[str],
+        *,
+        refresh: bool,
+    ) -> None:
+        names = {update.name for update in updates}
+        self.runner = runner
+        self.failed = failed
+        self.refresh = refresh
+        self.pending = [
+            Task(update, frozenset(names.intersection(update.providers)))
+            for update in updates
+        ]
+        self.results: dict[str, Outcome] = {}
+        self.running: dict[Future[Outcome], Running] = {}
+        # The running updates that have run alongside another update.
+        self.concurrent: set[str] = set()
+        self.stopped: Outcome | None = None
+        self.metadata = runner.metadata()
+
+    def _operation(self, name: str) -> Operation:
+        if not self.running:
+            self.metadata = self.runner.metadata()
+        return self.metadata[name]
+
+    def run(self) -> dict[str, Outcome]:
+        with ThreadPoolExecutor(max_workers=self.runner.jobs) as pool:
+            while self.running or (self.pending and self.stopped is None):
+                started = self.stopped is None and self._start(pool)
+                if not self.running:
+                    if not started and self.pending and self.stopped is None:
+                        raise ValueError(
+                            "Could not order the updates: "
+                            + ", ".join(task.update.name for task in self.pending)
+                        )
+                    continue
+
+                done, _ = wait(self.running, return_when=FIRST_COMPLETED)
+                for future in done:
+                    self._finish(self.running.pop(future), future.result())
+
+        if self.stopped is not None:
+            raise ValueError(f"{self.stopped.name}: {self.stopped.message}")
+        return self.results
+
+    def _start(self, pool: ThreadPoolExecutor) -> bool:
+        started = False
+        if any(running.task.alone for running in self.running.values()):
+            return started
+        for task in list(self.pending):
+            if len(self.running) >= self.runner.jobs:
+                break
+            if task.alone and self.running:
+                break
+            if not task.after <= self.results.keys():
+                continue
+
+            update = task.update
+            skip = None if self.refresh else skipped(update, self.failed)
+            if skip:
+                self.pending.remove(task)
+                self._record(update.name, skip)
+                started = True
+                continue
+
+            operation = self._operation(update.name)
+            if operation["input"] is not None:
+                if self.running:
+                    break
+                self.pending.remove(task)
+                # The outcome is named after the relocked input group, which
+                # can differ from the updater's name.
+                self._record(
+                    update.name,
+                    self.runner.package_transaction(
+                        update.name, update.args, finalize=False
+                    ),
+                )
+                started = True
+                continue
+
+            paths = operation["paths"]
+            busy = [path for running in self.running.values() for path in running.paths]
+            if overlaps(paths, busy):
+                continue
+
+            if self.running:
+                self.concurrent.add(update.name)
+                self.concurrent.update(
+                    running.task.update.name for running in self.running.values()
+                )
+            snapshot = Snapshot(self.runner.root, paths)
+            future = pool.submit(
+                self.runner.updater(update.name, update.args, operation)
+            )
+            self.running[future] = Running(task, paths, snapshot)
+            self.pending.remove(task)
+            started = True
+            if task.alone:
+                break
+        return started
+
+    def _finish(self, running: Running, result: Outcome) -> None:
+        name = running.task.update.name
+        concurrent = name in self.concurrent
+        self.concurrent.discard(name)
+        if result.status and concurrent:
+            print(
+                f"Retrying {name} alone because it failed alongside other updaters.",
+                file=sys.stderr,
+            )
+            self.runner.restore(running.snapshot)
+            self.pending.insert(0, replace(running.task, alone=True))
+            return
+
+        if result.status:
+            self.runner.restore(running.snapshot)
+            self._record(name, result)
+            return
+
+        changed = self.runner.include_changes(running.snapshot)
+        self._record(name, Outcome(name, message=result.message, changed=bool(changed)))
+
+    def _record(self, name: str, result: Outcome) -> None:
+        self.results[name] = result
+        if not result.status:
+            return
+
+        self.failed.add(name)
+        if self.refresh and self.stopped is None:
+            self.stopped = result
 
 
 def main() -> int:
@@ -678,7 +1013,13 @@ def main() -> int:
             if command == "packages":
                 modes.add_argument("--refresh", action="store_true")
             modes.add_argument("--maintain-lockfiles", action="store_true")
-        if command == "inputs":
+            subparser.add_argument(
+                "--jobs",
+                type=int,
+                default=1,
+                help="how many package updaters to run at the same time",
+            )
+        if command in {"inputs", "packages"}:
             subparser.add_argument("names", nargs="*")
     arguments = parser.parse_args()
     try:
@@ -687,7 +1028,13 @@ def main() -> int:
                 ["git", "rev-parse", "--show-toplevel"], text=True
             ).strip()
         )
-        runner = Runner(root, arguments.system, Processes(root), stage=arguments.stage)
+        runner = Runner(
+            root,
+            arguments.system,
+            Processes(root),
+            stage=arguments.stage,
+            jobs=getattr(arguments, "jobs", 1),
+        )
         metadata = runner.metadata()
         refresh_names = [
             name for name, operation in metadata.items() if operation["refresh"]
@@ -704,9 +1051,20 @@ def main() -> int:
             selected = [arguments.name, *runner.dependent_refreshes(arguments.name)]
             scopes = []
         else:
-            selected = refresh_names if arguments.refresh else list(metadata)
+            selected = [
+                *(
+                    arguments.names
+                    or (refresh_names if arguments.refresh else list(metadata))
+                ),
+                *refresh_names,
+            ]
             scopes = []
-        scopes += [path for name in selected for path in metadata[name]["paths"]]
+        scopes += [
+            path
+            for name in selected
+            if name in metadata
+            for path in metadata[name]["paths"]
+        ]
         require_clean(root, sorted(set(scopes)))
         if arguments.command == "package":
             result = runner.package_transaction(arguments.name, arguments.arguments)
@@ -724,6 +1082,7 @@ def main() -> int:
             runner.packages(
                 arguments.command == "packages" and arguments.refresh,
                 arguments.maintain_lockfiles,
+                arguments.names if arguments.command == "packages" else None,
             )
         sys.stdout.write(render(runner.outcomes))
         return int(any(result.status for result in runner.outcomes))
