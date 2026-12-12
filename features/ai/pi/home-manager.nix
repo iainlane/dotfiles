@@ -21,6 +21,7 @@
     accent = config.catppuccin.accent;
     mcpServers = mcpServersFor "pi";
     proseLintEnabled = config.dotfiles.ai.proseLint.enable;
+    inherit (config.dotfiles.ai.pi) openaiApiKeyFile;
     proseLintOwners = config.dotfiles.ai.proseLint.owners or ["iainlane" "underwhelmingperformance"];
     skills = config.dotfiles.ai.skills or defaults.skills;
   };
@@ -37,20 +38,28 @@
     })
   (removeAttrs bundle.collections ["skills"]);
 in {
-  dotfiles.ai.harnesses.pi.skills.localDirectory = "${config.home.homeDirectory}/.pi/agent/skills";
+  options.dotfiles.ai.pi.openaiApiKeyFile = lib.mkOption {
+    type = lib.types.nullOr lib.types.str;
+    default = null;
+    description = "A file with an OpenAI API key for Pi's image generation. Only Pi reads it. Null leaves image generation unconfigured.";
+  };
 
-  inherit (bundle.normalFiles) xdg;
-  home = {
-    packages = [bundle.package];
-    activation.piPermissionConfig = lib.hm.dag.entryAfter ["linkGeneration"] ''
-      previousConfig=
-      if [[ -n "''${oldGenPath:-}" ]]; then
-        previousConfig="$oldGenPath/home-files/.pi/agent/extensions/pi-permission-system/config.json"
-      fi
-      run ${lib.getExe permissionConfig} \
-        "$HOME/.pi/agent/extensions/pi-permission-system/config.json" "$previousConfig"
-    '';
+  config = {
+    dotfiles.ai.harnesses.pi.skills.localDirectory = "${config.home.homeDirectory}/.pi/agent/skills";
 
-    file = rootFiles // collectionFiles;
+    inherit (bundle.normalFiles) xdg;
+    home = {
+      packages = [bundle.package];
+      activation.piPermissionConfig = lib.hm.dag.entryAfter ["linkGeneration"] ''
+        previousConfig=
+        if [[ -n "''${oldGenPath:-}" ]]; then
+          previousConfig="$oldGenPath/home-files/.pi/agent/extensions/pi-permission-system/config.json"
+        fi
+        run ${lib.getExe permissionConfig} \
+          "$HOME/.pi/agent/extensions/pi-permission-system/config.json" "$previousConfig"
+      '';
+
+      file = rootFiles // collectionFiles;
+    };
   };
 }

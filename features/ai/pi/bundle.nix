@@ -14,6 +14,8 @@
   skillRuntimePackages ? null,
   proseLintEnabled ? true,
   proseLintOwners ? ["iainlane" "underwhelmingperformance"],
+  # A file with an OpenAI API key for image generation, read at launch.
+  openaiApiKeyFile ? null,
 }: let
   inherit (pkgs) lib;
   skillTree = import ../../../lib/ai/skill-tree.nix {inherit pkgs lib;};
@@ -26,6 +28,7 @@
   filesFor = temporary: let
     files = import ./configuration.nix {
       inherit pkgs inputs modelCatalog defaultModels accent instructions mcpServers proseLintEnabled temporary;
+      imageGenerationKey = openaiApiKeyFile != null;
       inherit lib;
     };
   in
@@ -57,7 +60,17 @@
   executable = pkgs.writeShellApplication {
     name = "pi";
     runtimeInputs = [pkgs.nodejs pkgs.gh] ++ skillPackages ++ lib.optionals proseLintEnabled [pkgs.prose-lint pkgs.vale pkgs.vale-ls];
-    text = ''exec ${lib.getExe wrapped} "$@"'';
+    # pi-image-gen reads the key through its settings. Pi's OpenAI provider
+    # falls back to OPENAI_API_KEY when there is no ChatGPT login, so the key
+    # goes in a variable of its own, which only image generation reads.
+    text =
+      lib.optionalString (openaiApiKeyFile != null) ''
+        if [[ -r ${lib.escapeShellArg openaiApiKeyFile} ]]; then
+          PI_IMAGE_GEN_OPENAI_API_KEY="$(< ${lib.escapeShellArg openaiApiKeyFile})"
+          export PI_IMAGE_GEN_OPENAI_API_KEY
+        fi
+      ''
+      + ''exec ${lib.getExe wrapped} "$@"'';
   };
   package = pkgs.symlinkJoin {
     name = "pi-configured";
