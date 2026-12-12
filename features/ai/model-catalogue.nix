@@ -6,7 +6,7 @@
   anthropic.opus = "claude-opus-5-5";
   google.geminiPro = "Gemini 3.1 Pro (High)";
   openai = {
-    astra = "gpt-6.2-astra";
+    astra = "gpt-6.3-astra";
     sol = "gpt-6.2-sol";
     terra = "gpt-6.1-terra";
   };
