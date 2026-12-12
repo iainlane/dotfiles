@@ -2,6 +2,8 @@ import json
 import os
 import subprocess
 import tempfile
+import threading
+import time
 import unittest
 from collections.abc import Callable
 from contextlib import chdir, redirect_stdout
@@ -128,14 +130,45 @@ STORE = Path("/nix/store")
 Updater = Callable[[list[str]], tuple[int, str]]
 
 
+class FakeEvaluator:
+    """Evaluates the fixture repository and records each evaluation.
+
+    The tree fails to evaluate when flake.lock or any package's `source` file
+    contains "invalid". A list of packages fails when one of their `source`
+    files contains "invalid".
+    """
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self.trees = 0
+        self.package_lists: list[list[str]] = []
+
+    def tree(self) -> bool:
+        self.trees += 1
+        lock = json.loads((self.root / "flake.lock").read_text())
+        sources = [path.read_text() for path in self.root.glob("pkgs/*/source")]
+        revisions = [
+            node.get("locked", {}).get("rev") for node in lock["nodes"].values()
+        ]
+        return "invalid" not in [*revisions, *sources]
+
+    def packages(self, names: list[str]) -> bool:
+        self.package_lists.append(names)
+        sources = [self.root / f"pkgs/{name}/source" for name in names]
+        return not any(
+            path.exists() and path.read_text() == "invalid" for path in sources
+        )
+
+
 class FakeNix:
     """Runs the commands that `Runner` issues against a fixture repository.
 
     The metadata lists each updater with its package directory, and `nix build`
     returns a store path for each updater. Running the program in that path
     calls the updater. `nix flake update` sets each named input in flake.lock to
-    its entry in `releases`, or to "new". The evaluation gate fails when
-    flake.lock or a package's `source` file contains "invalid".
+    its entry in `releases`, or to "new". Every package is available on the
+    fixture system except those in `unavailable`. `evaluator` is the evaluator
+    for a runner that uses these commands.
     """
 
     def __init__(
@@ -145,12 +178,14 @@ class FakeNix:
         updaters: dict[str, Updater],
         *,
         maintained: tuple[str, ...] = (),
+        unavailable: tuple[str, ...] = (),
         releases: dict[str, str] | None = None,
     ) -> None:
         self.root = root
         self.plan = plan
         self.updaters = updaters
         self.releases = releases or {}
+        self.evaluator = FakeEvaluator(root)
         self.commands: list[list[str]] = []
         self.metadata = {
             name: {
@@ -159,6 +194,7 @@ class FakeNix:
                 "program": name,
                 "input": None,
                 "lockfileMaintenance": name in maintained,
+                "available": name not in unavailable,
             }
             for name in updaters
         }
@@ -188,8 +224,6 @@ class FakeNix:
                     }
                 (self.root / "flake.lock").write_text(json.dumps(lock))
                 return subprocess.CompletedProcess(args, 0, "")
-            case ["bash", "scripts/check-evaluation.bash"]:
-                return subprocess.CompletedProcess(args, int(self.invalid()), "")
             case [program, *arguments] if updater := self.updater(program):
                 status, output = updater(arguments)
                 return subprocess.CompletedProcess(args, status, output)
@@ -204,16 +238,10 @@ class FakeNix:
             return None
         return self.updaters[name]
 
-    def invalid(self) -> bool:
-        lock = json.loads((self.root / "flake.lock").read_text())
-        sources = [path.read_text() for path in self.root.glob("pkgs/*/source")]
-        revisions = [
-            node.get("locked", {}).get("rev") for node in lock["nodes"].values()
-        ]
-        return "invalid" in [*revisions, *sources]
-
 
 class TransactionTest(unittest.TestCase):
+    maxDiff = None
+
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
@@ -263,8 +291,10 @@ class TransactionTest(unittest.TestCase):
         )
         (self.root / "librechat-password").write_text("unrelated")
 
-    def runner(self, nix: FakeNix, *, stage: bool = False) -> Runner:
-        return Runner(self.root, SYSTEM, nix, stage=stage)
+    def runner(self, nix: FakeNix, *, stage: bool = False, jobs: int = 1) -> Runner:
+        return Runner(
+            self.root, SYSTEM, nix, stage=stage, jobs=jobs, evaluator=nix.evaluator
+        )
 
     def lock(self) -> dict[str, str]:
         lock = json.loads((self.root / "flake.lock").read_text())
@@ -322,6 +352,7 @@ class TransactionTest(unittest.TestCase):
             chdir(self.root),
             patch("sys.argv", arguments),
             patch("update_runner.Processes", return_value=nix),
+            patch("update_runner.NixEvaluator", return_value=nix.evaluator),
             redirect_stdout(StringIO()) as report,
         ):
             self.assertEqual(main(), 0)
@@ -356,7 +387,7 @@ class TransactionTest(unittest.TestCase):
                     if args[:3] == ["nix", "flake", "update"]
                 ],
                 [args for args in nix.commands if args[-1] == "--refresh"],
-                nix.commands.count(["bash", "scripts/check-evaluation.bash"]),
+                nix.evaluator.trees,
                 runner.outcomes,
                 self.source("caddy"),
             ),
@@ -387,7 +418,7 @@ class TransactionTest(unittest.TestCase):
             {"caddy": refresh},
             releases={"nixpkgs-measured-boot": "invalid"},
         )
-        runner = Runner(self.root, SYSTEM, nix, stage=True)
+        runner = self.runner(nix, stage=True)
         coupled = ["lanzaboote", "nixpkgs-measured-boot"]
         runner.update_inputs([["llm-agents"], coupled, ["nixpkgs"]])
         staged = subprocess.check_output(
@@ -632,28 +663,62 @@ class TransactionTest(unittest.TestCase):
         )
 
     def test_failed_candidate_evaluation_rolls_back_a_package_update(self) -> None:
+        # The package check rejects an available package before its dependents
+        # refresh. The full gate checks a package that is unavailable on the
+        # runner's system.
+        cases = [
+            ((), "The candidate package update failed to evaluate.", [], 0),
+            (
+                ("caddy",),
+                "The candidate package update failed the no-build evaluation gate.",
+                [["--refresh"]],
+                1,
+            ),
+        ]
+        for unavailable, message, refreshes, gates in cases:
+            with self.subTest(unavailable=unavailable):
+                self.check_failed_evaluation(unavailable, message, refreshes, gates)
+
+    def check_failed_evaluation(
+        self,
+        unavailable: tuple[str, ...],
+        message: str,
+        refreshes: list[list[str]],
+        gates: int,
+    ) -> None:
+        refreshed: list[list[str]] = []
+
         def caddy(args: list[str]) -> tuple[int, str]:
             self.write("caddy", "invalid")
             return 0, ""
 
-        runner = self.runner(
-            FakeNix(
-                self.root,
-                {"refreshOrder": ["caddy"], "dependencies": {"caddy": []}},
-                {"caddy": caddy},
-            )
+        def pi(args: list[str]) -> tuple[int, str]:
+            refreshed.append(args)
+            return 0, ""
+
+        nix = FakeNix(
+            self.root,
+            {
+                "refreshOrder": ["caddy", "pi"],
+                "dependencies": {"caddy": [], "pi": ["caddy"]},
+            },
+            {"caddy": caddy, "pi": pi},
+            unavailable=unavailable,
         )
-        result = runner.package_transaction("caddy", [])
+        result = self.runner(nix).package_transaction("caddy", [])
         self.assertEqual(
-            (result, self.source("caddy")),
-            (
-                Outcome(
-                    "caddy",
-                    1,
-                    "The candidate package update failed the no-build evaluation gate.",
-                ),
-                "old",
-            ),
+            {
+                "result": result,
+                "source": self.source("caddy"),
+                "refreshes": refreshed,
+                "gates": nix.evaluator.trees,
+            },
+            {
+                "result": Outcome("caddy", 1, message),
+                "source": "old",
+                "refreshes": refreshes,
+                "gates": gates,
+            },
         )
 
     def test_failed_provider_skips_dependents_but_not_independent_updates(self) -> None:
@@ -729,9 +794,7 @@ class TransactionTest(unittest.TestCase):
             {
                 "outcomes": runner.outcomes,
                 "sources": {name: self.source(name) for name in ["caddy", "pi"]},
-                "evaluations": nix.commands.count(
-                    ["bash", "scripts/check-evaluation.bash"]
-                ),
+                "evaluations": nix.evaluator.trees,
             },
             {
                 "outcomes": [
@@ -763,16 +826,16 @@ class TransactionTest(unittest.TestCase):
             nix.metadata["caddy"]["program"] = "refresh-caddy"
             return result.returncode, ""
 
-        class InspectingNix(FakeNix):
-            def invalid(self) -> bool:
+        class InspectingEvaluator(FakeEvaluator):
+            def tree(self) -> bool:
                 git_tracked = subprocess.check_output(
                     ["git", "-C", str(self.root), "ls-files", "pkgs/caddy/generated"],
                     text=True,
                 ).splitlines()
                 gate_index.append((staged(), git_tracked))
-                return super().invalid()
+                return super().tree()
 
-        nix = InspectingNix(
+        nix = FakeNix(
             self.root,
             {
                 "order": ["caddy", "nixpkgs"],
@@ -782,6 +845,7 @@ class TransactionTest(unittest.TestCase):
             },
             {"caddy": update_caddy, "nixpkgs": update_input},
         )
+        nix.evaluator = InspectingEvaluator(self.root)
         nix.metadata["nixpkgs"].update(
             input="nixpkgs", paths=["flake.nix", "flake.lock"], refresh=False
         )
@@ -867,9 +931,7 @@ class TransactionTest(unittest.TestCase):
                 "outcomes": [
                     Outcome("independent", changed=True),
                     Outcome(
-                        "caddy",
-                        1,
-                        "The candidate package update failed the no-build evaluation gate.",
+                        "caddy", 1, "The candidate package update failed to evaluate."
                     ),
                     Outcome(
                         "pi", 1, "Skipped because a required provider failed: caddy."
@@ -882,13 +944,10 @@ class TransactionTest(unittest.TestCase):
                     ("independent", "old"),
                     ("caddy", True),
                     ("pi", "invalid"),
-                    ("pi", "invalid"),
                     ("independent", "old"),
                     ("caddy", True),
                     ("pi", "invalid"),
-                    ("pi", "invalid"),
                     ("caddy", True),
-                    ("pi", "invalid"),
                 ],
             },
         )
@@ -914,6 +973,7 @@ class TransactionTest(unittest.TestCase):
                     for command in nix.commands
                     if command[:2] in (["nix", "run"], ["nix", "eval"])
                 ],
+                (nix.evaluator.trees, nix.evaluator.package_lists),
             ),
             (
                 [Outcome("caddy"), Outcome("pi")],
@@ -926,9 +986,521 @@ class TransactionTest(unittest.TestCase):
                         f".#legacyPackages.{SYSTEM}.updaterMetadata",
                     ],
                 ],
+                (0, []),
             ),
         )
-        self.assertNotIn(["bash", "scripts/check-evaluation.bash"], nix.commands)
+
+    def test_parallel_updates_wait_only_for_overlapping_paths(self) -> None:
+        for overlapping, peak in [(False, 2), (True, 1)]:
+            with self.subTest(overlapping=overlapping):
+                for name in ["caddy", "independent"]:
+                    self.write(name, "old")
+                self.check_parallel_updates(overlapping, peak)
+
+    def check_parallel_updates(self, overlapping: bool, peak: int) -> None:
+        lock = threading.Lock()
+        active = 0
+        observed_peak = 0
+        started = {name: threading.Event() for name in ["caddy", "independent"]}
+        # Each updater waits for the other to start. Overlapping updaters never
+        # run together, so the first one waits out the short timeout. The long
+        # timeout is reached only if the runner fails to run them together.
+        timeout = 0.2 if overlapping else 30
+
+        def update(name: str, other: str) -> Updater:
+            def run(args: list[str]) -> tuple[int, str]:
+                nonlocal active, observed_peak
+                with lock:
+                    active += 1
+                    observed_peak = max(observed_peak, active)
+                started[name].set()
+                started[other].wait(timeout=timeout)
+                self.write(name, "updated")
+                with lock:
+                    active -= 1
+                return 0, ""
+
+            return run
+
+        names = ["caddy", "independent"]
+        nix = FakeNix(
+            self.root,
+            {
+                "order": names,
+                "refreshOrder": names,
+                "dependencies": {name: [] for name in names},
+            },
+            {
+                "caddy": update("caddy", "independent"),
+                "independent": update("independent", "caddy"),
+            },
+        )
+        if overlapping:
+            nix.metadata["independent"]["paths"] = ["pkgs/independent", "pkgs/caddy"]
+        runner = self.runner(nix, jobs=2)
+        runner.packages(False)
+        self.assertEqual(
+            {"outcomes": runner.outcomes, "peak": observed_peak},
+            {
+                "outcomes": [
+                    Outcome("caddy", changed=True),
+                    Outcome("independent", changed=True),
+                ],
+                "peak": peak,
+            },
+        )
+
+    def test_batch_refreshes_each_dependent_once_after_its_providers(self) -> None:
+        calls = []
+
+        def provider(name: str) -> Updater:
+            def run(args: list[str]) -> tuple[int, str]:
+                time.sleep(0.2)
+                self.write(name, "updated")
+                return 0, ""
+
+            return run
+
+        def pi(args: list[str]) -> tuple[int, str]:
+            calls.append((args, self.source("caddy"), self.source("independent")))
+            if args == ["--refresh"]:
+                self.write("pi", "refreshed")
+            return 0, ""
+
+        names = ["caddy", "independent", "pi"]
+        nix = FakeNix(
+            self.root,
+            {
+                "order": names,
+                "refreshOrder": names,
+                "dependencies": {
+                    "caddy": [],
+                    "independent": [],
+                    "pi": ["caddy", "independent"],
+                },
+            },
+            {
+                "caddy": provider("caddy"),
+                "independent": provider("independent"),
+                "pi": pi,
+            },
+        )
+        runner = self.runner(nix, jobs=3)
+        runner.packages(False)
+        self.assertEqual(
+            {
+                "outcomes": runner.outcomes,
+                "calls": calls,
+                "source": self.source("pi"),
+                "packageEvaluations": nix.evaluator.package_lists,
+                "treeEvaluations": nix.evaluator.trees,
+            },
+            {
+                "outcomes": [
+                    Outcome("caddy", changed=True),
+                    Outcome("independent", changed=True),
+                    Outcome("pi"),
+                ],
+                "calls": [
+                    ([], "updated", "updated"),
+                    (["--refresh"], "updated", "updated"),
+                ],
+                "source": "refreshed",
+                "packageEvaluations": [["caddy", "independent", "pi"]],
+                "treeEvaluations": 1,
+            },
+        )
+
+    def test_named_packages_limit_the_run_to_those_updaters(self) -> None:
+        def update(name: str) -> Updater:
+            def run(args: list[str]) -> tuple[int, str]:
+                self.write(name, "updated")
+                return 0, ""
+
+            return run
+
+        names = ["caddy", "pi", "independent"]
+        nix = FakeNix(
+            self.root,
+            {
+                "order": names,
+                "refreshOrder": names,
+                "dependencies": {name: [] for name in names},
+            },
+            {name: update(name) for name in names},
+        )
+        arguments = [
+            "update-runner",
+            "--system",
+            SYSTEM,
+            "packages",
+            "--jobs",
+            "2",
+            "independent",
+            "caddy",
+        ]
+        with (
+            chdir(self.root),
+            patch("sys.argv", arguments),
+            patch("update_runner.Processes", return_value=nix),
+            patch("update_runner.NixEvaluator", return_value=nix.evaluator),
+            redirect_stdout(StringIO()) as report,
+        ):
+            status = main()
+        self.assertEqual(
+            {
+                "status": status,
+                "report": report.getvalue(),
+                "sources": {name: self.source(name) for name in names},
+            },
+            {
+                "status": 0,
+                "report": "## Updated\n\n- caddy\n- independent\n",
+                "sources": {"caddy": "updated", "pi": "old", "independent": "updated"},
+            },
+        )
+
+    def test_an_unknown_package_name_fails_before_any_update(self) -> None:
+        nix = FakeNix(
+            self.root,
+            {"order": ["caddy"], "refreshOrder": ["caddy"], "dependencies": {}},
+            {"caddy": lambda args: (0, "")},
+        )
+        arguments = ["update-runner", "--system", SYSTEM, "packages", "missing"]
+        with (
+            chdir(self.root),
+            patch("sys.argv", arguments),
+            patch("update_runner.Processes", return_value=nix),
+            patch("update_runner.NixEvaluator", return_value=nix.evaluator),
+            redirect_stdout(StringIO()) as report,
+        ):
+            status = main()
+        self.assertEqual(
+            {
+                "status": status,
+                "report": report.getvalue(),
+                "updaterRuns": [
+                    command
+                    for command in nix.commands
+                    if command[0].startswith(f"{STORE}/")
+                ],
+            },
+            {
+                "status": 1,
+                "report": "Update failed: Unknown updaters: missing\n",
+                "updaterRuns": [],
+            },
+        )
+
+    def test_an_update_that_fails_alongside_others_runs_again_alone(self) -> None:
+        cases = [
+            (False, Outcome("caddy", changed=True)),
+            (True, Outcome("caddy", 1, "Failed.")),
+        ]
+        for persistent, outcome in cases:
+            with self.subTest(persistent=persistent):
+                for name in ["caddy", "independent"]:
+                    self.write(name, "old")
+                self.check_solo_retry(persistent, outcome)
+
+    def check_solo_retry(self, persistent: bool, outcome: Outcome) -> None:
+        independent_started = threading.Event()
+        independent_running = threading.Event()
+        caddy_checked = threading.Event()
+        attempts = []
+
+        def caddy(args: list[str]) -> tuple[int, str]:
+            independent_started.wait(timeout=30)
+            alongside = independent_running.is_set()
+            attempts.append(alongside)
+            caddy_checked.set()
+            if alongside or persistent:
+                return 1, "Failed."
+            self.write("caddy", "updated")
+            return 0, ""
+
+        def independent(args: list[str]) -> tuple[int, str]:
+            independent_running.set()
+            independent_started.set()
+            caddy_checked.wait(timeout=30)
+            self.write("independent", "updated")
+            independent_running.clear()
+            return 0, ""
+
+        names = ["caddy", "independent"]
+        nix = FakeNix(
+            self.root,
+            {
+                "order": names,
+                "refreshOrder": names,
+                "dependencies": {name: [] for name in names},
+            },
+            {"caddy": caddy, "independent": independent},
+        )
+        runner = self.runner(nix, jobs=2)
+        runner.packages(False)
+        self.assertEqual(
+            {"outcomes": runner.outcomes, "attempts": attempts},
+            {
+                "outcomes": [outcome, Outcome("independent", changed=True)],
+                "attempts": [True, False],
+            },
+        )
+
+    def test_a_failed_dependent_refresh_rolls_back_its_provider(self) -> None:
+        def caddy(args: list[str]) -> tuple[int, str]:
+            self.write("caddy", "refreshed")
+            return 0, ""
+
+        names = ["caddy", "pi"]
+        nix = FakeNix(
+            self.root,
+            {
+                "order": names,
+                "refreshOrder": names,
+                "dependencies": {"caddy": [], "pi": ["caddy"]},
+            },
+            {"caddy": caddy, "pi": lambda args: (1, "Failed.")},
+        )
+        runner = self.runner(nix)
+        runner.packages(True)
+        self.assertEqual(
+            {
+                "outcomes": runner.outcomes,
+                "sources": {name: self.source(name) for name in names},
+            },
+            {
+                "outcomes": [
+                    Outcome("caddy", 1, "pi: Failed."),
+                    Outcome(
+                        "pi", 1, "Skipped because a required provider failed: caddy."
+                    ),
+                ],
+                "sources": {"caddy": "old", "pi": "old"},
+            },
+        )
+
+    def test_the_stage_reloads_metadata_only_while_no_update_runs(self) -> None:
+        independent_running = threading.Event()
+        pi_started = threading.Event()
+        reloads_while_running = []
+
+        class WatchingNix(FakeNix):
+            def run(self, args: list[str]) -> subprocess.CompletedProcess[str]:
+                if args[:2] == ["nix", "eval"]:
+                    reloads_while_running.append(independent_running.is_set())
+                return super().run(args)
+
+        def caddy(args: list[str]) -> tuple[int, str]:
+            self.write("caddy", "updated")
+            return 0, ""
+
+        # independent keeps running until pi starts, so the stage schedules pi
+        # after caddy's change while an update runs.
+        def independent(args: list[str]) -> tuple[int, str]:
+            independent_running.set()
+            pi_started.wait(timeout=30)
+            self.write("independent", "updated")
+            independent_running.clear()
+            return 0, ""
+
+        def pi(args: list[str]) -> tuple[int, str]:
+            pi_started.set()
+            self.write("pi", "updated")
+            return 0, ""
+
+        names = ["caddy", "independent", "pi"]
+        nix = WatchingNix(
+            self.root,
+            {
+                "order": names,
+                "refreshOrder": names,
+                "dependencies": {name: [] for name in names},
+            },
+            {"caddy": caddy, "independent": independent, "pi": pi},
+        )
+        runner = self.runner(nix, jobs=2)
+        runner.packages(False)
+        self.assertEqual(
+            {
+                "outcomes": runner.outcomes,
+                "reloadedWhileRunning": any(reloads_while_running),
+            },
+            {
+                "outcomes": [Outcome(name, changed=True) for name in names],
+                "reloadedWhileRunning": False,
+            },
+        )
+
+    def test_a_refresh_that_succeeds_on_retry_reports_success(self) -> None:
+        pi_attempts = []
+
+        def refresh(name: str) -> Updater:
+            def run(args: list[str]) -> tuple[int, str]:
+                self.write(name, "refreshed")
+                return 0, ""
+
+            return run
+
+        def pi(args: list[str]) -> tuple[int, str]:
+            pi_attempts.append(args)
+            if len(pi_attempts) == 1:
+                return 1, "Failed once."
+            self.write("pi", "refreshed")
+            return 0, ""
+
+        names = ["caddy", "pi", "independent"]
+        nix = FakeNix(
+            self.root,
+            {
+                "order": names,
+                "refreshOrder": names,
+                "dependencies": {
+                    "caddy": [],
+                    "pi": ["caddy"],
+                    "independent": ["caddy", "pi"],
+                },
+            },
+            {
+                "caddy": refresh("caddy"),
+                "pi": pi,
+                "independent": refresh("independent"),
+            },
+        )
+        runner = self.runner(nix)
+        runner.packages(True)
+        self.assertEqual(
+            {
+                "outcomes": runner.outcomes,
+                "sources": {name: self.source(name) for name in names},
+            },
+            {
+                "outcomes": [Outcome(name, changed=True) for name in names],
+                "sources": {name: "refreshed" for name in names},
+            },
+        )
+
+    def test_a_coupled_input_update_in_a_batch_reports_its_group(self) -> None:
+        coupled = ["lanzaboote", "nixpkgs-measured-boot"]
+        lock = json.loads((self.root / "flake.lock").read_text())
+        for name in coupled:
+            lock["nodes"]["root"]["inputs"][name] = name
+            lock["nodes"][name] = {"locked": {"rev": "old"}}
+        (self.root / "flake.lock").write_text(json.dumps(lock))
+
+        def lanzaboote(args: list[str]) -> tuple[int, str]:
+            return nix.run(["nix", "flake", "update", *coupled]).returncode, ""
+
+        def independent(args: list[str]) -> tuple[int, str]:
+            self.write("independent", "updated")
+            return 0, ""
+
+        nix = FakeNix(
+            self.root,
+            {
+                "order": ["lanzaboote", "independent"],
+                "refreshOrder": [],
+                "dependencies": {"lanzaboote": [], "independent": []},
+                "inputDependencies": {},
+            },
+            {"lanzaboote": lanzaboote, "independent": independent},
+        )
+        nix.metadata["lanzaboote"].update(
+            input="lanzaboote", paths=["flake.nix", "flake.lock"], refresh=False
+        )
+        runner = self.runner(nix, jobs=2)
+        runner.packages(False)
+        # A batch that had to split would evaluate the tree once for each half.
+        self.assertEqual(
+            {
+                "outcomes": runner.outcomes,
+                "treeEvaluations": nix.evaluator.trees,
+                "lock": self.lock(),
+            },
+            {
+                "outcomes": [
+                    Outcome("lanzaboote, nixpkgs-measured-boot", changed=True),
+                    Outcome("independent", changed=True),
+                ],
+                "treeEvaluations": 1,
+                "lock": {
+                    "nixpkgs": "old",
+                    "llm-agents": "old",
+                    "lanzaboote": "new",
+                    "nixpkgs-measured-boot": "new",
+                },
+            },
+        )
+
+    def test_an_update_that_removes_its_updater_is_restored(self) -> None:
+        def caddy(args: list[str]) -> tuple[int, str]:
+            self.write("caddy", "updated")
+            del nix.metadata["caddy"]
+            return 0, ""
+
+        nix = FakeNix(
+            self.root,
+            {"refreshOrder": ["caddy"], "dependencies": {"caddy": []}},
+            {"caddy": caddy},
+        )
+        result = self.runner(nix).package_transaction("caddy", [])
+        self.assertEqual(
+            (result, self.source("caddy")),
+            (
+                Outcome("caddy", 1, "The updater metadata no longer lists: caddy"),
+                "old",
+            ),
+        )
+
+    def test_an_input_update_refreshes_its_dependents_only_once(self) -> None:
+        refreshes = []
+
+        def caddy(args: list[str]) -> tuple[int, str]:
+            refreshes.append(args)
+            self.write("caddy", self.lock()["nixpkgs"])
+            return 0, ""
+
+        def nixpkgs(args: list[str]) -> tuple[int, str]:
+            return nix.run(["nix", "flake", "update", "nixpkgs"]).returncode, ""
+
+        def independent(args: list[str]) -> tuple[int, str]:
+            self.write("independent", "updated")
+            return 0, ""
+
+        nix = FakeNix(
+            self.root,
+            {
+                "order": ["nixpkgs", "independent"],
+                "refreshOrder": ["caddy"],
+                "dependencies": {
+                    "caddy": ["nixpkgs"],
+                    "nixpkgs": [],
+                    "independent": [],
+                },
+                "inputDependencies": {"caddy": ["nixpkgs"]},
+            },
+            {"caddy": caddy, "nixpkgs": nixpkgs, "independent": independent},
+        )
+        nix.metadata["nixpkgs"].update(
+            input="nixpkgs", paths=["flake.nix", "flake.lock"], refresh=False
+        )
+        runner = self.runner(nix, jobs=2)
+        runner.packages(False)
+        self.assertEqual(
+            {
+                "outcomes": runner.outcomes,
+                "refreshes": refreshes,
+                "source": self.source("caddy"),
+            },
+            {
+                "outcomes": [
+                    Outcome("nixpkgs", changed=True),
+                    Outcome("independent", changed=True),
+                ],
+                "refreshes": [["--refresh"]],
+                "source": "new",
+            },
+        )
 
 
 class LockGraphTest(unittest.TestCase):

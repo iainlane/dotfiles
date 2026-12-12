@@ -457,13 +457,24 @@ fails. `lanzaboote` and `nixpkgs-measured-boot` are never split because their
 integration requires matching revisions.
 
 A package update refreshes dependent local packages before acceptance. A failed
-updater or required refresh restores that candidate immediately. When running
-several updaters, the runner skips dependents of failed providers and evaluates
-the combined candidate once if any files changed. If evaluation fails, the
-runner restores the batch and retries each half in order. A single updater
-validates its own changes before acceptance. Commands report all failures and
-exit nonzero if any update failed. The evaluation gate only evaluates derivation
-paths. CI builds packages separately.
+updater or required refresh restores that candidate immediately. A single
+updater evaluates its package and its dependents before refreshing them, and
+runs the full evaluation gate before acceptance.
+
+When running several updaters, the runner treats them as one batch. `update-all`
+runs every updater, or only the updaters named on its command line, and `--jobs`
+sets how many updaters run at the same time. An updater waits for its providers
+in the batch, updaters with overlapping paths never run together, and an input
+updater runs alone. Updaters evaluate the working tree while others write to it,
+so an updater that fails alongside another one runs again alone, and only that
+failure counts. The runner skips dependents of failed providers. After the
+updates, it evaluates the changed packages and their dependents, then refreshes
+each dependent once. It runs the full evaluation gate once if any files changed.
+The package evaluation covers only packages that the host's system provides; the
+full gate covers the rest. If an evaluation or a refresh fails, the runner
+restores the batch and retries each half in order. Commands report all failures
+and exit nonzero if any update failed. The evaluation gate only evaluates
+derivation paths. CI builds packages separately.
 
 Updater stdout is optional plain text for the PR description. Progress and
 diagnostics go to stderr, and exit status determines success or failure. The
