@@ -21,7 +21,7 @@
     "src"
   ],
   "dependencies": {
-    "unbash": "^6.0.5"
+    "unbash": "^6.0.6"
   },
   "devDependencies": {
     "@earendil-works/pi-agent-core": "1.8.0",
