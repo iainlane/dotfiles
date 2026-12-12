@@ -398,9 +398,12 @@ it.each([
       },
     });
 
-    await terminal.until(async () => {
-      expect(await readFile(updateLog, "utf8")).toBe("startup");
-    }, [updateLog]);
+    await terminal.until(
+      async () => {
+        expect(await readFile(updateLog, "utf8")).toBe("startup");
+      },
+      { poll: true },
+    );
 
     const rows = (step: keyof typeof footerRows) =>
       quiet ? footerRows[step].quiet : footerRows[step].rich;
@@ -415,9 +418,12 @@ it.each([
 
     terminal.input("/fixture-publish first\r");
     terminal.input("/fixture-publish second\r");
-    await terminal.until(async () => {
-      expect(await readFile(updateLog, "utf8")).toBe("second");
-    }, [updateLog]);
+    await terminal.until(
+      async () => {
+        expect(await readFile(updateLog, "utf8")).toBe("second");
+      },
+      { poll: true },
+    );
 
     await restored(terminal, wide);
 
@@ -647,15 +653,21 @@ it.each([
       expect(screen[top + 1]).toContain("/reload");
     });
     terminal.input("\r");
-    await terminal.until(async () => {
-      expect(await latestSessionStart(startLog)).toBe("reload");
-    }, [startLog]);
+    await terminal.until(
+      async () => {
+        expect(await latestSessionStart(startLog)).toBe("reload");
+      },
+      { poll: true },
+    );
     await footer(terminal, wide);
 
     terminal.input("/new\r");
-    await terminal.until(async () => {
-      expect(await latestSessionStart(startLog)).toBe("new");
-    }, [startLog]);
+    await terminal.until(
+      async () => {
+        expect(await latestSessionStart(startLog)).toBe("new");
+      },
+      { poll: true },
+    );
     expect(
       await terminal.settled(
         (screen) => composerStatusRows(screen, false),
@@ -663,6 +675,12 @@ it.each([
       ),
     ).toStrictEqual(rows("newSession"));
     terminal.input("/fixture-resume\r");
+    await terminal.until(
+      async () => {
+        expect(await latestSessionStart(startLog)).toBe("resume");
+      },
+      { poll: true },
+    );
     await footer(terminal, wide);
 
     terminal.input("/footer config\r");
@@ -696,6 +714,7 @@ it.each([
         (screen) => {
           gitShown(screen);
           expect(composerStatusRows(screen, false)[1]).not.toContain("stale");
+          expect(composerStatusRows(screen, false)[1]).toMatch(/ 1m ─╯$/);
         },
       ),
     ).toStrictEqual(rows("later"));

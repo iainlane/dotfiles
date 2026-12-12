@@ -106,9 +106,12 @@ it.each([true, false])(
     };
     const replace = async (command: string, reason: string, border: string) => {
       terminal.input(command + "\r");
-      await terminal.until(async () => {
-        expect(await latestSessionStart(starts)).toBe(reason);
-      }, [starts]);
+      await terminal.until(
+        async () => {
+          expect(await latestSessionStart(starts)).toBe(reason);
+        },
+        { poll: true },
+      );
       await active(border);
     };
     await active(planningBorder);
