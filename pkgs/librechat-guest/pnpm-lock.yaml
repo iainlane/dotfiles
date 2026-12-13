@@ -10,8 +10,8 @@ importers:
   .:
     dependencies:
       '@bomb.sh/router':
-        specifier: 0.8.0
-        version: 0.8.0
+        specifier: 0.8.1
+        version: 0.8.1
       '@logtape/logtape':
         specifier: 2.4.3
         version: 2.4.3
@@ -27,8 +27,8 @@ importers:
 
 packages:
 
-  '@bomb.sh/router@0.8.0':
-    resolution: {integrity: sha512-9Y0fA76+dlFL8aRf8PVfgXrI0qHr4GQrLLv09E75tGRqCtCI5+E/ZzLnyTGJMo/j4CzYt44c4jdXDLv+m9/g9g==}
+  '@bomb.sh/router@0.8.1':
+    resolution: {integrity: sha512-VCa8aT4DD0lex871dY3z48nS27VnTjlXPPSBBl8nIexvQAo8AYHajaIXEQSmHTeOG+zHWqtQiRU1k+uR03QZtQ==}
     engines: {node: '>= 20'}
 
   '@logtape/logtape@2.4.3':
@@ -50,7 +50,7 @@ packages:
 
 snapshots:
 
-  '@bomb.sh/router@0.8.0':
+  '@bomb.sh/router@0.8.1':
     dependencies:
       '@standard-schema/spec': 1.1.0
 
