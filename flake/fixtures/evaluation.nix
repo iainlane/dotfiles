@@ -22,9 +22,10 @@ in {
   inherit package;
   targets =
     [
-      (target "aarch64-darwin" "aarch64-darwin-deploy" "darwin-host")
+      (target "aarch64-darwin" "aarch64-darwin-deploy-darwin" "darwin-host")
       (target "aarch64-linux" "aarch64-linux" "checks-example")
-      (target "x86_64-linux" "x86_64-linux-deploy" "checks-deploy-activate")
+      (target "x86_64-linux" "x86_64-linux-deploy-generic-linux" "checks-deploy-activate-host")
+      (target "x86_64-linux" "x86_64-linux-deploy-nixos" "nixos-host")
       (x86 "packages")
       (x86 "slow-checks-podman-oci-containers-example")
       (x86 "slow-checks-podman-podman-example")

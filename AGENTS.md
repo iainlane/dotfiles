@@ -36,13 +36,15 @@ Checks remain available locally on every supported system. A check declares its
 CI policy in `passthru.ci`, and `lib/ci.nix` applies the defaults:
 
 - `runOnce = true` runs one instance, on the validation system.
-- `cohort = "deployment"` publishes the check with its system's host outputs.
+- `cohort = "deployment"` with `host = "<name>"` publishes the check with that
+  host's outputs.
 
 Wrap a check that reads a host's configuration in `lib.lazyDerivation`, so that
 planning can read its policy without evaluating the host.
 
-The deployment schema runs once, and the activation checks remain on each host's
-system, in the deployment cohort.
+Host outputs are published in one cohort for each system and operating system.
+The deployment schema runs once, and each deploy-rs node's activation check is
+published with that node's outputs.
 
 CI builds Linux checks on nixbuild.net, and `lib/nixbuild.nix` lists the system
 features that it supports on each system. Cupboard leaves out a check that

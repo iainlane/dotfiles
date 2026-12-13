@@ -20,7 +20,6 @@ in
   {system, ...}: let
     inherit (deployLibFor system) deployChecks;
     nativeHosts = lib.filterAttrs (_: host: host.system == system) hosts;
-    nativeNodes = lib.intersectAttrs nativeHosts nodes;
   in
     lib.optionalAttrs (hosts != {}) {
       deploy-schema = lib.lazyDerivation {
@@ -31,12 +30,17 @@ in
         };
       };
     }
-    // lib.optionalAttrs (nativeHosts != {}) {
-      deploy-activate = lib.lazyDerivation {
-        derivation = (deployChecks {nodes = nativeNodes;}).deploy-activate;
+    # The activation check realises every profile of its nodes. One check per
+    # node lets CI publish each check with its own host's profiles.
+    // lib.mapAttrs' (name: _:
+      lib.nameValuePair "deploy-activate-${name}" (lib.lazyDerivation {
+        derivation = (deployChecks {nodes = {${name} = nodes.${name};};}).deploy-activate;
         passthru = {
-          ci.cohort = "deployment";
+          ci = {
+            cohort = "deployment";
+            host = name;
+          };
           requiredSystemFeatures = [];
         };
-      };
-    }
+      }))
+    nativeHosts

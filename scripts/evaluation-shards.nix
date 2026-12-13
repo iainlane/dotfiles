@@ -6,7 +6,7 @@
   shardFor = target:
     if target.system != "x86_64-linux"
     then "system-${target.system}"
-    else if target.cohort == "x86_64-linux-deploy"
+    else if hasPrefix "x86_64-linux-deploy-" target.cohort
     then "x86_64-linux-deploy"
     else if target.rootSuffix == "x86_64-linux/packages"
     then "x86_64-linux-packages"
