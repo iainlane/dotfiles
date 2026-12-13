@@ -6,16 +6,21 @@ in
   == {
     runOnce = false;
     cohort = "default";
+    host = null;
   };
   assert policyOf {
     ci = {
       runOnce = true;
       cohort = "deployment";
+      host = "fixture";
     };
   }
   == {
     runOnce = true;
     cohort = "deployment";
+    host = "fixture";
   };
   assert rejected {ci.public = false;};
-  assert rejected {ci.cohort = "deploy";}; true
+  assert rejected {ci.cohort = "deploy";};
+  assert rejected {ci.cohort = "deployment";};
+  assert rejected {ci.host = "fixture";}; true

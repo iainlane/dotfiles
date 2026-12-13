@@ -57,7 +57,8 @@ expected="$(
 	done
 	printf '%s\t%s\n' \
 		x86_64-linux-checks-48 x86_64-linux/checks-48 \
-		x86_64-linux-deploy x86_64-linux/checks-deploy-activate \
+		x86_64-linux-deploy x86_64-linux/checks-deploy-activate-host \
+		x86_64-linux-deploy x86_64-linux/nixos-host \
 		x86_64-linux-other-slow x86_64-linux/slow-checks-another \
 		x86_64-linux-packages x86_64-linux/packages \
 		x86_64-linux-podman x86_64-linux/slow-checks-podman-podman-example \

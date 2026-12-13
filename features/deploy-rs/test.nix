@@ -8,6 +8,10 @@
       hostname = "linux.example";
       system = "x86_64-linux";
     };
+    server = {
+      hostname = "server.example";
+      system = "x86_64-linux";
+    };
     darwin = {
       hostname = "darwin.example";
       system = "aarch64-darwin";
@@ -15,6 +19,7 @@
   };
   homesWith = standalone: {
     linux = {inherit standalone;};
+    server = {};
     darwin = {};
   };
   hostResultsWith = homes:
@@ -60,55 +65,74 @@
     hostResults = {};
     username = "fixture";
   };
+  systems = ["aarch64-darwin" "x86_64-linux"];
   schema = builtins.fromJSON (checks "aarch64-darwin").deploy-schema.name;
-  native = system: builtins.fromJSON (checks system).deploy-activate.name;
+  activation = system:
+    lib.mapAttrs (_: check: builtins.fromJSON check.name)
+    (lib.filterAttrs (name: _: name != "deploy-schema") (checks system));
   paths = {
     linux = {
       fixture = toString pkgs.hello;
       system = toString pkgs.hello;
     };
+    server.system = toString pkgs.hello;
     darwin.system = toString pkgs.hello;
   };
-  contexts = {
-    linux = {
-      fixture = builtins.getContext "${pkgs.hello}";
-      system = builtins.getContext "${pkgs.hello}";
-    };
-    darwin.system = builtins.getContext "${pkgs.hello}";
+  contexts = lib.mapAttrs (_: lib.mapAttrs (_: _: builtins.getContext "${pkgs.hello}")) paths;
+  activationOf = name: {
+    names = [name];
+    paths = {${name} = paths.${name};};
+    contexts = {${name} = contexts.${name};};
   };
   inherit (import ../../lib/ci.nix) policyOf;
-  checkPolicy = system: {
-    schema = {
-      ci = policyOf (checks system).deploy-schema;
-      inherit ((checks system).deploy-schema) requiredSystemFeatures;
-    };
-    activate = {
-      ci = policyOf (checks system).deploy-activate;
-      inherit ((checks system).deploy-activate) requiredSystemFeatures;
-    };
-  };
+  checkPolicy = system:
+    lib.mapAttrs (_: check: {
+      ci = policyOf check;
+      inherit (check) requiredSystemFeatures;
+    })
+    (checks system);
   actual = {
     nodes = subject.deploy.nodes;
     profileNames = lib.mapAttrs (_: node: lib.attrNames node.profiles) lazySubject.deploy.nodes;
     inherit schema;
-    nativeLinux = native "x86_64-linux";
-    nativeDarwin = native "aarch64-darwin";
-    policy = lib.genAttrs ["aarch64-darwin" "x86_64-linux"] checkPolicy;
+    activation = lib.genAttrs systems activation;
+    policy = lib.genAttrs systems checkPolicy;
     checkNames = {
       withoutHosts = lib.attrNames (checks "aarch64-linux");
       withoutNodes = lib.attrNames (undeployed.checks {system = "x86_64-linux";});
     };
   };
+  node = name: profiles:
+    {
+      inherit (hosts.${name}) hostname;
+      sshUser = "fixture";
+      sshOpts = ["-p" "2222"];
+    }
+    // profiles;
+  schemaPolicy = {
+    ci = {
+      runOnce = true;
+      cohort = "default";
+      host = null;
+    };
+    requiredSystemFeatures = [];
+  };
+  activatePolicy = host: {
+    ci = {
+      runOnce = false;
+      cohort = "deployment";
+      inherit host;
+    };
+    requiredSystemFeatures = [];
+  };
   expected = {
     profileNames = {
       linux = ["fixture" "system"];
+      server = ["system"];
       darwin = ["system"];
     };
     nodes = {
-      linux = {
-        inherit (hosts.linux) hostname;
-        sshUser = "fixture";
-        sshOpts = ["-p" "2222"];
+      linux = node "linux" {
         profilesOrder = ["system" "fixture"];
         profiles = {
           system.path = pkgs.hello;
@@ -118,45 +142,38 @@
           };
         };
       };
-      darwin = {
-        inherit (hosts.darwin) hostname;
-        sshUser = "fixture";
-        sshOpts = ["-p" "2222"];
+      server = node "server" {
+        profilesOrder = ["system"];
+        profiles.system.path = pkgs.hello;
+      };
+      darwin = node "darwin" {
         profilesOrder = ["system"];
         profiles.system.path = pkgs.hello;
       };
     };
     schema = {
-      names = ["darwin" "linux"];
+      names = ["darwin" "linux" "server"];
       inherit paths;
       contexts = lib.mapAttrs (_: lib.mapAttrs (_: _: {})) paths;
     };
-    nativeLinux = {
-      names = ["linux"];
-      paths = {inherit (paths) linux;};
-      contexts = {inherit (contexts) linux;};
-    };
-    nativeDarwin = {
-      names = ["darwin"];
-      paths = {inherit (paths) darwin;};
-      contexts = {inherit (contexts) darwin;};
-    };
-    policy = lib.genAttrs ["aarch64-darwin" "x86_64-linux"] (_: {
-      schema = {
-        ci = {
-          runOnce = true;
-          cohort = "default";
-        };
-        requiredSystemFeatures = [];
+    activation = {
+      aarch64-darwin.deploy-activate-darwin = activationOf "darwin";
+      x86_64-linux = {
+        deploy-activate-linux = activationOf "linux";
+        deploy-activate-server = activationOf "server";
       };
-      activate = {
-        ci = {
-          runOnce = false;
-          cohort = "deployment";
-        };
-        requiredSystemFeatures = [];
+    };
+    policy = {
+      aarch64-darwin = {
+        deploy-schema = schemaPolicy;
+        deploy-activate-darwin = activatePolicy "darwin";
       };
-    });
+      x86_64-linux = {
+        deploy-schema = schemaPolicy;
+        deploy-activate-linux = activatePolicy "linux";
+        deploy-activate-server = activatePolicy "server";
+      };
+    };
     checkNames = {
       withoutHosts = ["deploy-schema"];
       withoutNodes = [];

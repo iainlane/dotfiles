@@ -18,8 +18,21 @@
         system = "aarch64-darwin";
         os = "darwin";
       };
+      server = {
+        system = "x86_64-linux";
+        os = "generic-linux";
+      };
     };
   };
+  deployedHosts = lib.getAttrs ["test" "mac"] fixtureConfig.dotfiles.hosts;
+  activationCheck = host:
+    fakePackage "activate"
+    // {
+      ci = {
+        cohort = "deployment";
+        inherit host;
+      };
+    };
   fixtureConfig.flake = {
     deploy.nodes = {
       test.profiles = {
@@ -29,6 +42,7 @@
       mac.profiles.system.path = fakePackage "system-mac";
     };
     homeConfigurations."tester@test".activationPackage = fakePackage "home-test";
+    systemConfigs.server.config.build.toplevel = fakePackage "system-server";
     packages = {
       aarch64-darwin.deploy-rs = fakePackage "deploy-rs-darwin";
       x86_64-linux = {
@@ -40,8 +54,9 @@
       slowChecks.example-slow = fakePackage "slow-${system}";
     });
     checks = lib.genAttrs systems (system:
-      {
-        deploy-activate = fakePackage "activate" // {ci.cohort = "deployment";};
+      lib.mapAttrs' (name: _: lib.nameValuePair "deploy-activate-${name}" (activationCheck name))
+      (lib.filterAttrs (_: host: host.system == system) deployedHosts)
+      // {
         deploy-schema = fakePackage "deploy" // {ci.runOnce = true;};
         example = fakePackage "example";
         global = fakePackage "global" // {ci.runOnce = true;};
@@ -133,7 +148,7 @@
       deployLibFor = _: {
         deployChecks = {nodes}: builtins.deepSeq nodes {};
       };
-      hosts = config.dotfiles.hosts;
+      hosts = deployedHosts;
       nodes = throw "The deploy nodes were forced.";
     }) {inherit system;};
     managedChecks =

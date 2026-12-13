@@ -1156,9 +1156,21 @@ assert.ok(Array.isArray(fixture.checkSystems));
 const checkSystems = fixture.checkSystems.map(string);
 const validationSystem = string(fixture.validationSystem);
 
+const deployedHosts: Readonly<Record<string, string>> = {
+  "aarch64-darwin": "mac",
+  "x86_64-linux": "test",
+};
+
+const deploymentCohorts: Readonly<Record<string, string>> = {
+  "aarch64-darwin": "aarch64-darwin-deploy-darwin",
+  "x86_64-linux": "x86_64-linux-deploy-nixos",
+};
+
 function expectedChecks(system: string): readonly FixtureTarget[] {
+  const host = deployedHosts[system];
+  const activation = host === undefined ? [] : [`deploy-activate-${host}`];
   const checks: readonly (readonly [string, string])[] = [
-    ["deploy-activate", "activate"],
+    ...activation.map((name) => [name, "activate"] as const),
     ["deploy-schema", "deploy"],
     ["example", "example"],
     ["falcon-kernel-test", "falcon"],
@@ -1185,7 +1197,7 @@ function expectedChecks(system: string): readonly FixtureTarget[] {
         `checks-${name}`,
         derivation,
         system,
-        name === "deploy-activate" ? `${system}-deploy` : system,
+        activation.includes(name) ? string(deploymentCohorts[system]) : system,
       ),
     );
 }
@@ -1197,35 +1209,42 @@ function expectedTargets(): readonly FixtureTarget[] {
       "darwin-mac",
       "system-mac",
       "aarch64-darwin",
-      "aarch64-darwin-deploy",
+      "aarch64-darwin-deploy-darwin",
+    ),
+    expectedTarget(
+      ".#systemConfigs.server.config.build.toplevel",
+      "generic-linux-server",
+      "system-server",
+      "x86_64-linux",
+      "x86_64-linux-deploy-generic-linux",
     ),
     expectedTarget(
       ".#deploy.nodes.test.profiles.system.path",
       "nixos-test",
       "system-test",
       "x86_64-linux",
-      "x86_64-linux-deploy",
+      "x86_64-linux-deploy-nixos",
     ),
     expectedTarget(
       ".#deploy.nodes.test.profiles.tester.path",
       "home-test",
       "home-test",
       "x86_64-linux",
-      "x86_64-linux-deploy",
+      "x86_64-linux-deploy-nixos",
     ),
     expectedTarget(
       ".#packages.aarch64-darwin.deploy-rs",
       "deploy-rs",
       "deploy-rs-darwin",
       "aarch64-darwin",
-      "aarch64-darwin-deploy",
+      "aarch64-darwin-deploy-darwin",
     ),
     expectedTarget(
       ".#packages.x86_64-linux.deploy-rs",
       "deploy-rs",
       "deploy-rs-linux",
       "x86_64-linux",
-      "x86_64-linux-deploy",
+      "x86_64-linux-deploy-nixos",
     ),
     expectedTarget(
       ".#packages.x86_64-linux.local-packages",
@@ -1253,7 +1272,9 @@ describe("Cupboard strict build ownership", () => {
         "assertion-fail",
         "assertion-pass",
         "assertion-unavailable",
-        "deploy-activate",
+        ...(deployedHosts[system] === undefined
+          ? []
+          : [`deploy-activate-${deployedHosts[system]}`]),
         "deploy-schema",
         "host-evaluation-hermes-managed-config-fixture",
         "host-evaluation-home-fixture",
@@ -1264,6 +1285,7 @@ describe("Cupboard strict build ownership", () => {
       ].sort();
     const selected = [
       ".#deploy.nodes.mac.profiles.system.path",
+      ".#systemConfigs.server.config.build.toplevel",
       ".#deploy.nodes.test.profiles.system.path",
       ".#deploy.nodes.test.profiles.tester.path",
       ".#packages.aarch64-darwin.deploy-rs",

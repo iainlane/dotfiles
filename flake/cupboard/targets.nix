@@ -1,8 +1,11 @@
-# Host outputs, deployment tools and checks whose CI policy has the
-# `deployment` cohort share a cohort for each system. Other packages and
-# checks use a separate cohort. A host with the `deploy-rs` feature is
-# published as its deploy-rs profiles, and any other host as its system and
-# home outputs. `lib/ci.nix` defines the policy.
+# Host outputs are published in a cohort for each system and operating system.
+# Hosts with the same operating system share most of their closures, and one
+# cohort for every host of a system does not fit on a hosted runner. A check
+# whose CI policy has the `deployment` cohort joins the cohort of its host, and
+# deploy-rs joins the cohort of a deploy-rs node, whose profiles contain it.
+# Other packages and checks use a separate cohort for each system. A host with
+# the `deploy-rs` feature is published as its deploy-rs profiles, and any other
+# host as its system and home outputs. `lib/ci.nix` defines the policy.
 #
 # Fork pull requests and merge groups build every target without publishing.
 # A run without the deploy key for the private secrets input builds them
@@ -39,9 +42,27 @@
     remote = true;
   };
 
-  deploymentFor = system:
+  deploymentFor = system: os:
     baseFor system
-    // {cohort = "${system}-deploy";};
+    // {cohort = "${system}-deploy-${os}";};
+
+  # A system without deploy-rs nodes publishes deploy-rs with one of its hosts.
+  toolOperatingSystem = system: let
+    native = lib.filterAttrs (_: host: host.system == system) hosts;
+    deployed = lib.filterAttrs (name: _: deploy.nodes ? ${name}) native;
+    candidates =
+      if deployed != {}
+      then deployed
+      else native;
+  in
+    lib.head (lib.sort builtins.lessThan (map (host: host.os) (lib.attrValues candidates)));
+
+  hostDeployment = system: name: let
+    host = hosts.${name} or (throw "A deployment check on ${system} sets host to ${name}, which is not a configured host.");
+  in
+    if host.system == system
+    then deploymentFor system host.os
+    else throw "A deployment check on ${system} sets host to ${name}, which is a ${host.system} host.";
 
   homeName = name: "${username}@${name}";
 
@@ -70,12 +91,12 @@
     };
 
   systemEntry = name: host:
-    deploymentFor host.system
+    deploymentFor host.system host.os
     // systemTarget name host
     // {rootSuffix = "${host.system}/${host.os}-${name}";};
 
   homeEntry = name: host:
-    deploymentFor host.system
+    deploymentFor host.system host.os
     // homeTarget name
     // {rootSuffix = "${host.system}/home-${name}";};
 
@@ -86,7 +107,7 @@
   deployToolEntries =
     map
     (system:
-      deploymentFor system
+      deploymentFor system (toolOperatingSystem system)
       // {
         attr = ".#packages.${system}.deploy-rs";
         rootDrvPath = config.flake.packages.${system}.deploy-rs.drvPath;
@@ -115,10 +136,12 @@
 
   checkEntriesFor = system: systemChecks:
     lib.mapAttrsToList
-    (name: check:
+    (name: check: let
+      policy = policyOf check;
+    in
       outputEntry system ".#checks.${system}.${name}" "checks-${name}" check
-      // lib.optionalAttrs ((policyOf check).cohort == "deployment") {
-        inherit (deploymentFor system) cohort;
+      // lib.optionalAttrs (policy.cohort == "deployment") {
+        inherit (hostDeployment system policy.host) cohort;
       })
     (lib.filterAttrs (_: check: buildable system check && (!(policyOf check).runOnce || system == validationSystem)) systemChecks);
 

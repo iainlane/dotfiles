@@ -17,12 +17,15 @@
   buildable = system: check:
     featureResolver.isDarwin (featureResolver.contextForSystem system) || nixbuild.canBuild system check;
 
-  entry = attr: system: rootSuffix:
-    lib.nameValuePair attr {inherit system rootSuffix;};
+  entry = attr: system: rootSuffix: cohort:
+    lib.nameValuePair attr {inherit system rootSuffix cohort;};
+
+  deploymentCohort = system: os: "${system}-deploy-${os}";
 
   profiles = lib.concatLists (lib.mapAttrsToList (hostname: host: let
     os = operatingSystems.${host.os};
     deployed = nodes ? ${hostname};
+    cohort = deploymentCohort host.system host.os;
     systemAttr =
       if deployed
       then ".#deploy.nodes.${hostname}.profiles.system.path"
@@ -32,42 +35,49 @@
       then ".#deploy.nodes.${hostname}.profiles.${username}.path"
       else ".#homeConfigurations.\"${username}@${hostname}\".activationPackage";
   in
-    [(entry systemAttr host.system "${host.system}/${host.os}-${hostname}")]
+    [(entry systemAttr host.system "${host.system}/${host.os}-${hostname}" cohort)]
     ++ lib.optional (homeConfigurations ? "${username}@${hostname}")
-    (entry homeAttr host.system "${host.system}/home-${hostname}"))
+    (entry homeAttr host.system "${host.system}/home-${hostname}" cohort))
   hosts);
+
+  toolCohort = system: let
+    native = lib.filterAttrs (_: host: host.system == system) hosts;
+    deployed = lib.filterAttrs (hostname: _: nodes ? ${hostname}) native;
+    candidates =
+      if deployed != {}
+      then deployed
+      else native;
+  in
+    deploymentCohort system (lib.head (lib.sort builtins.lessThan (map (host: host.os) (lib.attrValues candidates))));
 
   deployTools =
     map
-    (system: entry ".#packages.${system}.deploy-rs" system "${system}/deploy-rs")
+    (system: entry ".#packages.${system}.deploy-rs" system "${system}/deploy-rs" (toolCohort system))
     (lib.unique (map (host: host.system) (lib.attrValues hosts)));
 
   validationEntry = attr: suffix:
-    entry attr validationSystem "${validationSystem}/${suffix}";
+    entry attr validationSystem "${validationSystem}/${suffix}" validationSystem;
 
   selectedChecks = lib.mapAttrs (system: lib.filterAttrs (_: check: buildable system check && (!(policyOf check).runOnce || system == validationSystem))) checks;
 
+  checkCohort = system: check: let
+    policy = policyOf check;
+  in
+    if policy.cohort == "deployment"
+    then deploymentCohort system hosts.${policy.host}.os
+    else system;
+
   checkEntries = lib.concatLists (lib.mapAttrsToList
     (system: systemChecks:
-      map
-      (name: entry ".#checks.${system}.${name}" system "${system}/checks-${name}")
-      (lib.attrNames systemChecks))
-    selectedChecks);
-
-  deploymentChecks = lib.concatLists (lib.mapAttrsToList
-    (system: systemChecks:
-      map (name: ".#checks.${system}.${name}")
-      (lib.attrNames (lib.filterAttrs (_: check: (policyOf check).cohort == "deployment") systemChecks)))
+      lib.mapAttrsToList
+      (name: check: entry ".#checks.${system}.${name}" system "${system}/checks-${name}" (checkCohort system check))
+      systemChecks)
     selectedChecks);
 
   slowCheckEntries =
     map
     (name: validationEntry ".#legacyPackages.${validationSystem}.slowChecks.${name}" "slow-checks-${name}")
     (lib.attrNames (lib.filterAttrs (_: buildable validationSystem) slowChecks));
-
-  deploymentTargets =
-    lib.listToAttrs (profiles ++ deployTools)
-    // lib.genAttrs deploymentChecks (_: true);
 
   required = lib.listToAttrs (
     profiles
@@ -80,12 +90,8 @@
   expected = {
     coverage = lib.attrNames required;
     policy =
-      lib.mapAttrs (attr: target: {
-        inherit (target) system rootSuffix;
-        cohort =
-          if deploymentTargets ? ${attr}
-          then "${target.system}-deploy"
-          else target.system;
+      lib.mapAttrs (_: target: {
+        inherit (target) system rootSuffix cohort;
         os =
           if featureResolver.isDarwin (featureResolver.contextForSystem target.system)
           then "macos-latest"
