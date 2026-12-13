@@ -10,6 +10,7 @@
     devDependencies = {
       development = "1.0.0";
       typebox = "*";
+      "@earendil-works/pi-tui" = "*";
     };
     peerDependenciesMeta.other.optional = false;
     peerDependencies = {
@@ -43,6 +44,14 @@
       resolved = "https://example.invalid/host.tgz";
       peer = true;
     };
+    "node_modules/@earendil-works/pi-tui" = optionalHost // {devOptional = true;};
+    "node_modules/@earendil-works/pi-tui/node_modules/typebox" = optionalHost // {optional = true;};
+    "node_modules/optional-runtime" = runtime // {optional = true;};
+  };
+  optionalHost = {
+    version = "1.0.0";
+    resolved = "https://example.invalid/host.tgz";
+    integrity = "sha512-fixture";
   };
   projected = project {
     package = root;
@@ -80,6 +89,7 @@ in
       "node_modules/git-runtime" = {
         resolved = "git+https://example.invalid/runtime.git#0123456789012345678901234567890123456789";
       };
+      "node_modules/optional-runtime" = runtime // {optional = true;};
     };
   };
   assert lib.all (integrity: rejects "node_modules/runtime" ((removeAttrs runtime ["integrity"]) // integrity)) [{} {integrity = null;} {integrity = "";}];
