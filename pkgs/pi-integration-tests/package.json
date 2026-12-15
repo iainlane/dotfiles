@@ -18,7 +18,7 @@
     "@earendil-works/pi-ai": "1.10.0",
     "@earendil-works/pi-coding-agent": "^1.10.0",
     "@earendil-works/pi-tui": "1.10.0",
-    "@types/node": "^24.19.4",
+    "@types/node": "^24.19.5",
     "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
     "syncpack": "^15.5.0",
