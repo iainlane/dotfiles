@@ -13,7 +13,7 @@
     "check": "pnpm build && pnpm typecheck && pnpm lint && pnpm test"
   },
   "devDependencies": {
-    "@types/node": "^24.19.4",
+    "@types/node": "^24.19.5",
     "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
     "recheck": "^4.6.2",
