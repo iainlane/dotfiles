@@ -50,7 +50,18 @@ in {
     defaultEditor = true;
     viAlias = true;
     vimAlias = true;
-    package = pkgs-unstable.neovim-unwrapped;
+    # nixpkgs-unstable's neovim renamed its desktop file to
+    # org.neovim.nvim.desktop, but the stable wrapNeovimUnstable that
+    # home-manager wraps this with still removes and substitutes
+    # nvim.desktop. Restore the old name alongside the new one until
+    # stable catches up.
+    package = pkgs-unstable.neovim-unwrapped.overrideAttrs (old: {
+      postInstall =
+        (old.postInstall or "")
+        + ''
+          ln -s org.neovim.nvim.desktop $out/share/applications/nvim.desktop
+        '';
+    });
 
     extraPackages = lib.unique (
       (with pkgs; [
