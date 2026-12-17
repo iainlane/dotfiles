@@ -6,13 +6,13 @@
 }:
 vimUtils.buildVimPlugin {
   pname = "rustel-neovim";
-  version = "0-unstable-2026-11-18";
+  version = "0-unstable-2026-12-13";
 
   src = fetchFromGitHub {
     owner = "tzfm";
     repo = "rustel-neovim";
-    rev = "99e5910d9bb8583cd1f226237504677a8d195683";
-    hash = "sha256-xegnXk4a+c9ZlIV8aKPNCsmMbZNp2Ydc9o6AhhPAcp0=";
+    rev = "08416d5674d6048c9d330135abc0800a15102f75";
+    hash = "sha256-9Rwu7xHPwmNZvPVpcvCUcDN9qpUQZtrezw6KrPs7GAo=";
   };
 
   nvimRequireCheck = "rustel";
