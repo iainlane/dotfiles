@@ -129,7 +129,7 @@
    readonly label?: string;
    readonly bracketedIpv6?: true;
    readonly emptyServerAddress?: true;
-@@ -42,20 +42,17 @@
+@@ -42,20 +42,16 @@
    readonly nullPostDataText?: true;
  }
  
@@ -139,32 +139,32 @@
 +// Chromium DevTools declares WebInspector with the frozen AppleWebKit version
 +// from its user agent.
  const HAR_PRODUCER_PROFILES: readonly HarProducerProfile[] = [
--  {
--    name: "Playwright",
+   {
+     name: "Playwright",
 -    version: "1.58.2",
 -    bracketedIpv6: true,
 -  },
-   {
-     name: "Playwright",
+-  {
+-    name: "Playwright",
      version: "1.64.1",
      bracketedIpv6: true,
      unavailableFailedRequestTimings: true,
    },
-+  { name: "Playwright", version: null, bracketedIpv6: true },
    {
-     name: "WebInspector",
-     version: "537.36",
-@@ -63,8 +60,8 @@
+     name: "Playwright",
+     version: "1.65.1",
+@@ -69,8 +65,9 @@
      bracketedIpv6: true,
      emptyServerAddress: true,
    },
++  { name: "Playwright", version: null, bracketedIpv6: true },
 -  { name: "mitmproxy", version: "12.2.3", nullPostDataText: true },
    { name: "mitmproxy", version: "12.3.1", nullPostDataText: true },
 +  { name: "mitmproxy", version: null, nullPostDataText: true },
  ];
  
  /** Validation changes tied to observed spelling and the declared producer. */
-@@ -157,7 +154,11 @@
+@@ -163,7 +160,11 @@
  ): HarProducerProfile | undefined => {
    for (let i = 0; i < HAR_PRODUCER_PROFILES.length; i += 1) {
      const profile = HAR_PRODUCER_PROFILES[i]!;
@@ -177,7 +177,7 @@
    }
    return undefined;
  };
-@@ -252,7 +253,11 @@
+@@ -258,7 +259,11 @@
      const body = request.postData;
      if (captureObject(body) && body.text === null) delete body.text;
    }
@@ -216,7 +216,7 @@
 +  "Set REA_MITMDUMP_COMMAND to the absolute path of mitmdump, or supply a HAR capture, which needs no external engine.",
  );
  
- /** Native mitmproxy decoding is offline and uses only an explicitly configured Linux tool. */
+ export class MitmproxyCaptureAdapter implements HistoricalCaptureFormatAdapter {
 --- a/src/contracts/firmware/firmwareToolRequirements.ts
 +++ b/src/contracts/firmware/firmwareToolRequirements.ts
 @@ -17,7 +17,7 @@
@@ -467,18 +467,22 @@
  });
  
  describe("parseWiresharkVersion", () => {
--  it("admits Wireshark 4.x banners for either tool and rejects other majors", () => {
+-  it("admits Wireshark 4.x and 5.x banners for either tool and rejects other majors", () => {
 +  it("admits Wireshark banners for either tool across release numbers", () => {
      expect(
        parseWiresharkVersion(
          "\nTShark (Wireshark) 4.6.9 (Git v4.6.9 packaged as 4.6.9-1)\n",
-@@ -172,9 +172,9 @@
-       parseWiresharkVersion("Capinfos (Wireshark) 4.0.17\n", "capinfos"),
-     ).toBe("Capinfos (Wireshark) 4.0.17");
-     expect(parseWiresharkVersion("tcpdump 4.99.4\n", "tshark")).toBeNull();
--    expect(() =>
--      parseWiresharkVersion("TShark (Wireshark) 3.6.2\n", "tshark"),
--    ).toThrow(/requires Wireshark 4\.x/u);
+@@ -184,13 +184,9 @@
+         "capinfos",
+       ),
+     ).toBe("Capinfos (Wireshark) 5.0.0 (Git commit ee5c496dbbd8).");
+-    for (const banner of [
+-      "TShark (Wireshark) 3.6.2\n",
+-      "TShark (Wireshark) 6.0.0\n",
+-    ])
+-      expect(() => parseWiresharkVersion(banner, "tshark")).toThrow(
+-        /requires Wireshark 4\.x or 5\.x/u,
+-      );
 +    expect(parseWiresharkVersion("TShark (Wireshark) 3.6.2\n", "tshark")).toBe(
 +      "TShark (Wireshark) 3.6.2",
 +    );
@@ -491,7 +495,7 @@
  export const CAPINFOS_COMMAND_ENV = "REA_CAPINFOS_COMMAND";
  
  /** Repair for any unusable caller-selected Wireshark tool; shared by readiness and execution. */
--const PCAP_TOOL_STEPS = `Supply Wireshark 4.x tshark and capinfos on PATH or through absolute ${TSHARK_COMMAND_ENV} and ${CAPINFOS_COMMAND_ENV}; REA does not install them.`;
+-const PCAP_TOOL_STEPS = `Supply Wireshark 4.x or 5.x tshark and capinfos on PATH or through absolute ${TSHARK_COMMAND_ENV} and ${CAPINFOS_COMMAND_ENV}; REA does not install them.`;
 +const PCAP_TOOL_STEPS = `Supply Wireshark tshark and capinfos on PATH or through absolute ${TSHARK_COMMAND_ENV} and ${CAPINFOS_COMMAND_ENV}; REA does not install them.`;
  export const PCAP_TOOL_REMEDIATION = toolSetupRemediation(
    "tshark",
@@ -501,7 +505,7 @@
  
  /**
 - * Recognize the selected Wireshark tool's version banner: null when the first
-- * line is not a Wireshark banner, a failure when its major version is not 4.
+- * line is not a Wireshark banner, a failure when its major version is not 4 or 5.
 + * Recognize the selected Wireshark tool's version banner, or return null when
 + * its first non-empty line is not a Wireshark banner.
   */
@@ -511,10 +515,10 @@
            line,
          );
    if (parsed === null || line === undefined) return null;
--  if (parsed[1] !== "4")
+-  if (parsed[1] !== "4" && parsed[1] !== "5")
 -    throw new PcapConfigurationFailure(
 -      `${tool}_version_unsupported`,
--      "Packet capture inspection currently requires Wireshark 4.x tools; select an installation with the admitted output profile.",
+-      "Packet capture inspection currently requires Wireshark 4.x or 5.x tools; select an installation with the admitted output profile.",
 -      { version: line },
 -    );
    return line;
