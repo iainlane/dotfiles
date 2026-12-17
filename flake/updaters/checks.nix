@@ -40,11 +40,12 @@ in
             touch $out
           '';
 
-        package-updater-coverage = assert import ../../lib/package-maintenance.test.nix {inherit lib;};
-        assert lib.assertMsg (errors == []) "Invalid package maintenance policies:\n${lib.concatStringsSep "\n" errors}";
-          pkgs.runCommandLocal "package-updater-coverage" {} ''
-            touch $out
-          '';
+        package-updater-coverage =
+          assert import ../../lib/package-maintenance.test.nix {inherit lib;};
+          assert lib.assertMsg (errors == []) "Invalid package maintenance policies:\n${lib.concatStringsSep "\n" errors}";
+            pkgs.runCommandLocal "package-updater-coverage" {} ''
+              touch $out
+            '';
 
         package-updater-apps = assert lib.assertMsg (invalidApps == []) "Updater apps must use update-<package> keys: ${lib.concatStringsSep ", " invalidApps}";
           pkgs.runCommandLocal "package-updater-apps" {} ''touch "$out"'';

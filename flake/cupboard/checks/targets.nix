@@ -23,22 +23,22 @@
   deploymentCohort = system: os: "${system}-deploy-${os}";
 
   profiles = lib.concatLists (lib.mapAttrsToList (hostname: host: let
-    os = operatingSystems.${host.os};
-    deployed = nodes ? ${hostname};
-    cohort = deploymentCohort host.system host.os;
-    systemAttr =
-      if deployed
-      then ".#deploy.nodes.${hostname}.profiles.system.path"
-      else ".#${os.outputName}.${hostname}.${lib.concatStringsSep "." os.toplevelPath}";
-    homeAttr =
-      if deployed
-      then ".#deploy.nodes.${hostname}.profiles.${username}.path"
-      else ".#homeConfigurations.\"${username}@${hostname}\".activationPackage";
-  in
-    [(entry systemAttr host.system "${host.system}/${host.os}-${hostname}" cohort)]
-    ++ lib.optional (homeConfigurations ? "${username}@${hostname}")
-    (entry homeAttr host.system "${host.system}/home-${hostname}" cohort))
-  hosts);
+      os = operatingSystems.${host.os};
+      deployed = nodes ? ${hostname};
+      cohort = deploymentCohort host.system host.os;
+      systemAttr =
+        if deployed
+        then ".#deploy.nodes.${hostname}.profiles.system.path"
+        else ".#${os.outputName}.${hostname}.${lib.concatStringsSep "." os.toplevelPath}";
+      homeAttr =
+        if deployed
+        then ".#deploy.nodes.${hostname}.profiles.${username}.path"
+        else ".#homeConfigurations.\"${username}@${hostname}\".activationPackage";
+    in
+      [(entry systemAttr host.system "${host.system}/${host.os}-${hostname}" cohort)]
+      ++ lib.optional (homeConfigurations ? "${username}@${hostname}")
+      (entry homeAttr host.system "${host.system}/home-${hostname}" cohort))
+    hosts);
 
   toolCohort = system: let
     native = lib.filterAttrs (_: host: host.system == system) hosts;

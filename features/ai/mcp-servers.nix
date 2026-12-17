@@ -8,10 +8,11 @@
 }: let
   remoteServers = import ../../lib/ai/mcp-remote-servers.nix;
 in {
-  servers = lib.mapAttrs (name: server:
-    {stdio = server;}
-    // lib.optionalAttrs (remoteServers ? ${name}) {
-      remote.url = remoteServers.${name}.url;
-    })
-  pkgs-unstable.mcpServerRegistry.servers;
+  servers =
+    lib.mapAttrs (name: server:
+      {stdio = server;}
+      // lib.optionalAttrs (remoteServers ? ${name}) {
+        remote.url = remoteServers.${name}.url;
+      })
+    pkgs-unstable.mcpServerRegistry.servers;
 }

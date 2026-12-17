@@ -45,14 +45,15 @@
         })
         keys;
 
-      sops.secrets = lib.mapAttrs' (id: key:
-        lib.nameValuePair (secretName id) {
-          inherit key;
-          sopsFile = secrets.path cfg.secretsFile;
-          mode = "0400";
-          restartUnits = ["agent-vault.service"];
-        })
-      keys;
+      sops.secrets =
+        lib.mapAttrs' (id: key:
+          lib.nameValuePair (secretName id) {
+            inherit key;
+            sopsFile = secrets.path cfg.secretsFile;
+            mode = "0400";
+            restartUnits = ["agent-vault.service"];
+          })
+        keys;
 
       environment.systemPackages = [pkgs.agent-vault];
 

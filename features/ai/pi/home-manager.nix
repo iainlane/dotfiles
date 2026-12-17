@@ -30,13 +30,14 @@
 
   # The shared skills module links Pi's skills, so that a skill in the shared
   # directory is not linked here as well.
-  collectionFiles = pkgs.lib.mapAttrs' (name: source:
-    pkgs.lib.nameValuePair ".pi/agent/${name}" {
-      inherit source;
-      recursive = true;
-      ignorelinks = true;
-    })
-  (removeAttrs bundle.collections ["skills"]);
+  collectionFiles =
+    pkgs.lib.mapAttrs' (name: source:
+      pkgs.lib.nameValuePair ".pi/agent/${name}" {
+        inherit source;
+        recursive = true;
+        ignorelinks = true;
+      })
+    (removeAttrs bundle.collections ["skills"]);
 in {
   options.dotfiles.ai.pi.openaiApiKeyFile = lib.mkOption {
     type = lib.types.nullOr lib.types.str;

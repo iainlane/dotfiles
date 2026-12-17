@@ -1,12 +1,13 @@
 {lib, ...}: {pkgs, ...}: let
   inventory = binaryCaches: {
-    nix.binaryCaches = lib.mapAttrs (_: cache:
-      {
-        substituter = null;
-        requiresCredentials = false;
-      }
-      // cache)
-    binaryCaches;
+    nix.binaryCaches =
+      lib.mapAttrs (_: cache:
+        {
+          substituter = null;
+          requiresCredentials = false;
+        }
+        // cache)
+      binaryCaches;
   };
 
   hostInventories = {

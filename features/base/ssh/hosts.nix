@@ -7,11 +7,11 @@
   destinations = lib.filterAttrs (_: inventory: inventory.ssh.destination.enable) hostInventories;
 
   entries = lib.concatLists (lib.mapAttrsToList (name: inventory:
-    map (alias: {
-      name = alias;
-      inherit (inventory.ssh.destination) hostName;
-    }) ([name] ++ inventory.ssh.destination.aliases))
-  destinations);
+      map (alias: {
+        name = alias;
+        inherit (inventory.ssh.destination) hostName;
+      }) ([name] ++ inventory.ssh.destination.aliases))
+    destinations);
 
   names = map (entry: entry.name) entries;
   duplicates = lib.unique (lib.filter (name: lib.count (other: other == name) names > 1) names);
@@ -25,9 +25,9 @@ in
     ];
 
     programs.ssh.settings = lib.listToAttrs (map (entry:
-      lib.nameValuePair entry.name {
-        HostName = entry.hostName;
-        User = config.home.username;
-      })
-    entries);
+        lib.nameValuePair entry.name {
+          HostName = entry.hostName;
+          User = config.home.username;
+        })
+      entries);
   }

@@ -35,7 +35,9 @@
       (name: type: type == "regular" && lib.hasSuffix ".md" name)
       (builtins.readDir d));
 
-  makeInstructionSet = {harnessDirectory ? null}: let
+  makeInstructionSet = {
+    harnessDirectory ? null,
+  }: let
     defaultStyle = {${outputStyles.default.stem} = outputStyles.default.body;};
 
     harnessFiles =

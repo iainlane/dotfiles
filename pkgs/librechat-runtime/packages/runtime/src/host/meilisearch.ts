@@ -157,9 +157,11 @@ export class MeilisearchDatabase {
     try {
       saved = await readFile(join(backup, "VERSION"), "utf8");
     } catch (error) {
-      if (
-        !(error instanceof Error && "code" in error && error.code === "ENOENT")
-      ) {
+      if (!(
+        error instanceof Error &&
+        "code" in error &&
+        error.code === "ENOENT"
+      )) {
         throw new MeilisearchBackupError(backup, error);
       }
     }

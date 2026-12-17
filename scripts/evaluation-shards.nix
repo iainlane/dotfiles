@@ -42,17 +42,17 @@
 
   rows = includePaths: name:
     concatStringsSep "" (map (target: let
-      suffix = field "[^\t\n\r]+" target.rootSuffix;
-      path = field "[^\t\n\r]+\\.drv" target.rootDrvPath;
-    in
-      "${name}\t${suffix}"
-      + (
-        if includePaths
-        then "\t${path}"
-        else ""
-      )
-      + "\n")
-    shards.${name});
+        suffix = field "[^\t\n\r]+" target.rootSuffix;
+        path = field "[^\t\n\r]+\\.drv" target.rootDrvPath;
+      in
+        "${name}\t${suffix}"
+        + (
+          if includePaths
+          then "\t${path}"
+          else ""
+        )
+        + "\n")
+      shards.${name});
 in
   if shard == null
   then concatStringsSep "" (map (rows false) (attrNames shards))

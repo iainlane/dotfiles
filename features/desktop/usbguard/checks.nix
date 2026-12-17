@@ -77,18 +77,19 @@
   in
     !(builtins.tryEval (builtins.deepSeq fixture.config.dotfiles.usbguard.staticRules true)).success;
 in {
-  usbguard-rules = assert lib.assertMsg (actual == expected) "USBGuard rendered policy differs: ${builtins.toJSON actual}";
-  assert lib.assertMsg (lib.all rejected invalidRules) "USBGuard accepted an invalid typed rule";
-    pkgs.runCommandCC "usbguard-rules" {
-      nativeBuildInputs = [pkgs.pkg-config];
-      buildInputs = [pkgs.usbguard pkgs.libqb];
-    } ''
-      flags=$(pkg-config --cflags --libs libusbguard)
-      $CXX -std=c++17 -Wall -Wextra -Werror ${./rules-test.cpp} \
-        $flags -o rules-test
-      ./rules-test \
-        ${pkgs.writeText "usbguard-test.rules" (lib.concatStrings (lib.attrValues actual))} \
-        ${lib.escapeShellArgs [serial label hash]}
-      touch "$out"
-    '';
+  usbguard-rules =
+    assert lib.assertMsg (actual == expected) "USBGuard rendered policy differs: ${builtins.toJSON actual}";
+    assert lib.assertMsg (lib.all rejected invalidRules) "USBGuard accepted an invalid typed rule";
+      pkgs.runCommandCC "usbguard-rules" {
+        nativeBuildInputs = [pkgs.pkg-config];
+        buildInputs = [pkgs.usbguard pkgs.libqb];
+      } ''
+        flags=$(pkg-config --cflags --libs libusbguard)
+        $CXX -std=c++17 -Wall -Wextra -Werror ${./rules-test.cpp} \
+          $flags -o rules-test
+        ./rules-test \
+          ${pkgs.writeText "usbguard-test.rules" (lib.concatStrings (lib.attrValues actual))} \
+          ${lib.escapeShellArgs [serial label hash]}
+        touch "$out"
+      '';
 }

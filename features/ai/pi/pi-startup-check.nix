@@ -138,16 +138,16 @@
   ];
   allHomeFiles = piConfig.home.file // lib.mapAttrs' (path: file: lib.nameValuePair ".config/${path}" file) piConfig.xdg.configFile;
   installHomeFiles = lib.concatStringsSep "\n" (lib.mapAttrsToList (path: file:
-    if file.recursive or false
-    then ''
-      mkdir -p "$HOME/"${lib.escapeShellArg path}
-      ${pkgs.lndir}/bin/lndir -silent -ignorelinks ${file.source} "$HOME/"${lib.escapeShellArg path}
-    ''
-    else ''
-      mkdir -p "$HOME/"${lib.escapeShellArg (dirOf path)}
-      ln -s ${file.source or (pkgs.writeText (baseNameOf path) file.text)} "$HOME/"${lib.escapeShellArg path}
-    '')
-  allHomeFiles);
+      if file.recursive or false
+      then ''
+        mkdir -p "$HOME/"${lib.escapeShellArg path}
+        ${pkgs.lndir}/bin/lndir -silent -ignorelinks ${file.source} "$HOME/"${lib.escapeShellArg path}
+      ''
+      else ''
+        mkdir -p "$HOME/"${lib.escapeShellArg (dirOf path)}
+        ln -s ${file.source or (pkgs.writeText (baseNameOf path) file.text)} "$HOME/"${lib.escapeShellArg path}
+      '')
+    allHomeFiles);
   webAccessRoot = "${pkgs.pi-web-access}/${pkgs.pi-web-access.packageRoot}";
   subagentsRoot = "${pkgs.pi-subagents}/${pkgs.pi-subagents.packageRoot}";
   roleProbe = pkgs.writeText "pi-role-probe.ts" ''
