@@ -10,7 +10,7 @@
   pname = "pi-planning";
   directory = ./.;
   pnpm = pnpm_10;
-  dependencyHash = "sha256-iDewLytIjUs8wmxoixtXjzjQ4w5xPbugmqL9Qh1BN5w=";
+  dependencyHash = "sha256-f/pCdnKTHof/vJZL0TCboWNj9E0SIcXRi6syY7ElSsM=";
   environment = {
     PI_TEST_HOST = "${pi}/bin/pi";
     PI_TEST_PRETTY = "${pi-pretty}/${pi-pretty.packageRoot}";

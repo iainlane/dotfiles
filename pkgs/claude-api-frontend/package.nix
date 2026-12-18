@@ -10,7 +10,7 @@
   pname = "claude-api-frontend";
   directory = ./.;
   pnpm = pnpm_10;
-  dependencyHash = "sha256-ZQ3rLN+R8PVrFGLS9A9r/NhTaqwfEqqDMI5pj0UI6vI=";
+  dependencyHash = "sha256-WrtZjRHWV23cbTT8hYvM2L+t3c3cyHDIn1E8b7XojbI=";
   packageRoot = "lib/claude-api-frontend";
   npmTarball = false;
   shellPackages = [openssl];

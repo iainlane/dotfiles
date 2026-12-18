@@ -17,7 +17,7 @@ in
     pname = "librechat-runtime";
     directory = ./.;
     inherit pnpm environment;
-    dependencyHash = "sha256-wB1nsjhZkwQGlON/iazk+f28WQDkZQU2NoZxQd0pWlg=";
+    dependencyHash = "sha256-ZiJgstMIazFyWavYxcTDIOaeZ7OsYQKWaJiLt7aqexg=";
     packageRoot = "lib/librechat-runtime";
     # The workspace root is not an npm package.
     npmTarball = false;
