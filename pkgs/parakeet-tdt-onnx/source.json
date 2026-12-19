@@ -1,12 +1,12 @@
 {
   "repository": "istupakov/parakeet-tdt-0.6b-v3-onnx",
   "version": "0.6b-v3",
-  "revision": "8f23f0c03c8761650bdb5b40aaf3e40d2c15f1ce",
+  "revision": "12905fe4f1766394867ef901b8ef4673a1f4fe2b",
   "files": {
-    "encoder-model.onnx": "sha256-mKdLIbTMABfB5wMDGaSpb0qVBuUPBwjzpRbQKnfJa7E=",
-    "encoder-model.onnx.data": "sha256-miLTcsUUVcNPE0BdolILrvtxJb0WmBOXVhQj7TLSTzY=",
-    "decoder_joint-model.onnx": "sha256-6Xjd9miFJxgsEP3i60uDBoQhZImF7yP3qGvnMr6HBsE=",
+    "encoder-model.onnx": "sha256-gRB6aF/lMbWCGTB8xZ0QAo2SU8Zereeq+sT1wYJ8huk=",
+    "encoder-model.onnx.data": "sha256-gbYvpbP1nB76OA9/jPetWLUkt3saekiFsPIVIS0PyUk=",
+    "decoder_joint-model.onnx": "sha256-cZCL72hqBum+HHVHnMkTe9V3cJrROEvRl+QywdwdpYM=",
     "vocab.txt": "sha256-1YVEZ56kvGrFY9H1Ret9R0vWz6Rn8KbiwdwcfTfjw10=",
-    "config.json": "sha256-ZmkDx2uXmMrywhCv1PbNYLCKjb+YAOyNejvA0hSKxGY="
+    "config.json": "sha256-6qtSAAm5cvsnii7NrbgGYQMarH0UzaiyO2qJ7v4d3Rw="
   }
 }
