@@ -1,23 +1,13 @@
 {
   inputs,
   pkgs,
-  pkgs-stable,
   ...
 }: {
   imports = [
     ./fzf.nix
   ];
 
-  home.packages = [
-    (
-      if
-        pkgs.stdenv.hostPlatform.system
-        == "x86_64-linux"
-        && pkgs.lib.versionOlder pkgs.chromium.version pkgs-stable.chromium.version
-      then pkgs.vhs.override {inherit (pkgs-stable) chromium;}
-      else pkgs.vhs
-    )
-  ];
+  home.packages = [pkgs.vhs];
 
   catppuccin = {
     bottom.enable = true;
