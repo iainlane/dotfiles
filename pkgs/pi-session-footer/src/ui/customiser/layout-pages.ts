@@ -11,6 +11,7 @@ import {
   REGIONS,
   REGION_LABELS,
   SEGMENT_IDS,
+  STATUS_WIDGETS,
   parsePresentationDocument,
   resolveSettings,
   sourceSymbol,
@@ -410,7 +411,7 @@ export class LayoutPages {
         const symbols = resolveSettings(document).symbols;
         const ids = [
           ...new Set([
-            "planning",
+            ...STATUS_WIDGETS,
             "default",
             ...Object.keys(document.symbols ?? {}),
             ...this.env.sourceIds(),

@@ -1,4 +1,5 @@
 import {
+  SYMBOL_ALIASES,
   parseAppearance,
   parseInline,
   parseSymbol,
@@ -20,8 +21,9 @@ import {
 } from "./settings-errors.ts";
 
 export const LSP_STATUS_SOURCE = "pi-lens-lsp";
+export const STATUS_WIDGETS = ["planning", "artefacts"] as const;
 export const DEFAULT_SYMBOLS: ReadonlyMap<string, string> = new Map([
-  ["planning", "≡"],
+  ...STATUS_WIDGETS.map((id) => [id, SYMBOL_ALIASES[id]] as const),
   [LSP_STATUS_SOURCE, "󰅩"],
   ["default", "◇"],
 ]);
@@ -52,7 +54,7 @@ export const SEGMENT_IDS = [
   "agent-context",
   "agent-spent",
   "pending",
-  "planning",
+  ...STATUS_WIDGETS,
   "ci",
   "reviews",
   "statuses",
@@ -110,7 +112,7 @@ const workflow: readonly SegmentId[] = [
   "blocked",
   "agents",
   "pending",
-  "planning",
+  ...STATUS_WIDGETS,
   "ci",
   "reviews",
   "statuses",

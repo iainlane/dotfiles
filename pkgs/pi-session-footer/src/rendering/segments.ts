@@ -14,6 +14,7 @@ import type { FooterSnapshot } from "#footer/domain/state.ts";
 import {
   DEFAULT_SYMBOLS,
   LSP_STATUS_SOURCE,
+  STATUS_WIDGETS,
   sourceSymbol,
   type SegmentId,
 } from "#footer/configuration/settings.ts";
@@ -172,6 +173,11 @@ export const SEGMENTS = {
     "workflow",
     "≡ published planning message",
     80,
+  ),
+  artefacts: definition(
+    "Artefacts",
+    "workflow",
+    `${SYMBOL_ALIASES.artefacts} published selections on this branch`,
   ),
   ci: definition(
     "CI failures",
@@ -891,7 +897,7 @@ function* nativeStatuses(
   for (const [key, raw] of state.statuses) {
     if (
       state.cooperativeStatuses.has(key) ||
-      ["planning", "pi-footer", "session-footer"].includes(key)
+      ["pi-footer", "session-footer", ...STATUS_WIDGETS].includes(key)
     ) {
       continue;
     }
@@ -912,7 +918,7 @@ function statuses(
   const selected: string[] = [];
   let lspIdle = false;
   for (const [source, status] of state.cooperativeStatuses) {
-    if (source === "planning" || !status.active) {
+    if (!status.active || STATUS_WIDGETS.some((id) => source === id)) {
       continue;
     }
     const message = status.text ?? "";
@@ -949,35 +955,48 @@ function statuses(
     symbols: selected.join("; "),
   };
 }
-function planning(
+function statusWidget(
+  id: (typeof STATUS_WIDGETS)[number],
   state: FooterSnapshot,
   p: SegmentPainter,
   symbols: ReadonlyMap<string, SymbolSetting>,
 ): Reading {
-  const status = state.cooperativeStatuses.get("planning");
-  const symbol = sourceSymbol(symbols, "planning");
-  const detail = status
-    ? (status.text ?? "")
-    : text(state.statuses.get("planning"));
+  const status = state.cooperativeStatuses.get(id);
+  const symbol = sourceSymbol(symbols, id);
   if (status?.active === false) {
     return {
-      ...hidden("planning", "Planning is inactive", "idle"),
-      symbols: symbol,
-    };
-  }
-  if (status?.active === true || detail !== "") {
-    return {
-      ...available(
-        "planning",
-        p.symbol(styles.activity, symbol, detail ? ` ${detail}` : "", {
-          primary: true,
-          source: symbols.get("planning") ?? symbols.get("default"),
-        }),
+      ...hidden(
+        id,
+        id === "planning"
+          ? "Planning is inactive"
+          : "No current artefact selection",
+        "idle",
       ),
       symbols: symbol,
     };
   }
-  return { ...hidden("planning", "No planning publication"), symbols: symbol };
+  const detail =
+    id === "planning" && !status
+      ? text(state.statuses.get(id))
+      : (status?.text ?? "");
+  const activePlan = id === "planning" && status?.active === true;
+  if (detail === "" && !activePlan) {
+    const reason =
+      id === "planning"
+        ? "No planning publication"
+        : "No artefact selection message";
+    return { ...hidden(id, reason), symbols: symbol };
+  }
+  return {
+    ...available(
+      id,
+      p.symbol(styles.activity, symbol, detail ? ` ${detail}` : "", {
+        primary: true,
+        source: symbols.get(id) ?? symbols.get("default"),
+      }),
+    ),
+    symbols: symbol,
+  };
 }
 function cost(u: FooterSnapshot["usage"]): string {
   return `${u.costFromProvider ? "$" : "≈$"}${u.cost.toFixed(2)}`;
@@ -1132,7 +1151,8 @@ export function readSegments(
           p.symbol(styles.activity, "", " pending", { primary: true }),
         )
       : hidden("pending", "No queued messages", "idle"),
-    planning: planning(state, p, symbols),
+    planning: statusWidget("planning", state, p, symbols),
+    artefacts: statusWidget("artefacts", state, p, symbols),
     ci:
       pr?.ci !== undefined && (pr.ci.failedCount ?? 0) > 0
         ? available(

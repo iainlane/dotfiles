@@ -392,6 +392,13 @@ export function createFooter({
     }
   };
 
+  const requestStatus = () => {
+    const sessionId = session?.state.sessionId;
+    if (sessionId !== undefined) {
+      events.emit("dotfiles:status:request:v1", { version: 1, sessionId });
+    }
+  };
+
   const start = (ctx: FooterUIContext) => {
     stop();
     connect();
@@ -417,12 +424,7 @@ export function createFooter({
     }
 
     const owner = session;
-    if (owner.state.sessionId !== undefined) {
-      events.emit("dotfiles:status:request:v1", {
-        version: 1,
-        sessionId: owner.state.sessionId,
-      });
-    }
+    requestStatus();
 
     ctx.ui.setFooter((tui, _theme, footerData) => {
       const layout = layoutCache(owner, ctx, "fallback");
@@ -547,6 +549,7 @@ export function createFooter({
   };
 
   const selectBranch = (ctx: FooterUIContext) => {
+    requestStatus();
     update(ctx, true);
   };
 

@@ -92,18 +92,11 @@ it.each([true, false])(
     });
     const planningBorder = `╰─ [P]${"─".repeat(111)} ─╯`;
     const emptyBorder = `╰─${" ".repeat(116)}─╯`;
-    const active = async (border: string) => {
-      expect(
-        await terminal.settled(
-          (screen) => screen.findLast((line) => line.startsWith("╰─ ")),
-          (screen) => {
-            expect(
-              screen.findLast((line) => line.startsWith("╭─ ")),
-            ).toBeDefined();
-          },
-        ),
-      ).toBe(border);
-    };
+    const expectBorder = (border: string) =>
+      terminal.until((screen) => {
+        expect(screen.findLast((line) => line.startsWith("╭─ "))).toBeDefined();
+        expect(screen.findLast((line) => line.startsWith("╰─ "))).toBe(border);
+      });
     const replace = async (command: string, reason: string, border: string) => {
       terminal.input(command + "\r");
       await terminal.until(
@@ -112,16 +105,16 @@ it.each([true, false])(
         },
         { poll: true },
       );
-      await active(border);
+      await expectBorder(border);
     };
-    await active(planningBorder);
+    await expectBorder(planningBorder);
     await replace("/reload", "reload", planningBorder);
     await replace("/new", "new", emptyBorder);
     await replace("/fixture-resume", "resume", planningBorder);
     terminal.input("/plan exit\r");
-    await active(emptyBorder);
+    await expectBorder(emptyBorder);
     await replace("/reload", "reload", emptyBorder);
     terminal.input("/plan\r");
-    await active(planningBorder);
+    await expectBorder(planningBorder);
   },
 );
