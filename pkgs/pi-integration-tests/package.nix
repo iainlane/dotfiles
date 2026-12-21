@@ -6,5 +6,5 @@
   pname = "pi-integration-tests";
   directory = ./.;
   pnpm = pnpm_10;
-  dependencyHash = "sha256-7+PNwlHKlkk9GMEAawxCHqKCF4N+VJtqAbb6rrHgj7E=";
+  dependencyHash = "sha256-7WeeLB88l/swMCwDFS2ONMPd3sSmWPxVxkE3fpIICOI=";
 }

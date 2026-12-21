@@ -10,7 +10,7 @@
   pname = "pi-session-footer";
   directory = ./.;
   pnpm = pnpm_10;
-  dependencyHash = "sha256-T+jvfmXk+jrid/OiZb/A78cwbxBkGu89Ked6B3k0lZ8=";
+  dependencyHash = "sha256-68jB8ohLrK/aWXrunJS/vKkl/yLGPBd2daIqznWBE2Q=";
   environment = {
     PI_TEST_HOST = "${pi}/bin/pi";
     PI_TEST_PRETTY = "${pi-pretty}/${pi-pretty.packageRoot}";
