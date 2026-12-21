@@ -3,7 +3,10 @@ import { readStatus } from "#footer/domain/status.ts";
 import { createSnapshot } from "#footer/domain/state.ts";
 import { layoutFooter } from "#test/support/layout.ts";
 import { CapturedFooter } from "#footer/ui/inspection/explanation.ts";
-import { loadSettings } from "#footer/configuration/settings.ts";
+import {
+  loadSettings,
+  resolveSettings,
+} from "#footer/configuration/settings.ts";
 
 const snapshot = {
   version: 1,
@@ -72,6 +75,7 @@ it("renders semantic planning with the configured icon and no native duplicate",
   });
   expect(Object.fromEntries(settings.symbols)).toStrictEqual({
     planning: "[P]",
+    artefacts: "▧",
     "pi-lens-lsp": "󰅩",
     default: "◇",
     ["__proto__"]: "@",
@@ -84,6 +88,98 @@ it("renders semantic planning with the configured icon and no native duplicate",
       .planning.state,
   ).toBe("idle");
   expect(frame.readings.planning.parts[0]?.variants[0]).toBe("[P]");
+});
+const artefacts = {
+  ...snapshot,
+  version: 1,
+  source: "artefacts",
+  text: "1 artefact · v2",
+} as const;
+it.each([
+  ["rich", "▧ 1 artefact · v2"],
+  ["workflow", "▧ 1 artefact · v2"],
+  ["compact", ""],
+  ["minimal", ""],
+])(
+  "shows the selected artefact once in profiles that include it: %s",
+  (preset, expected) => {
+    const state = createSnapshot(1000, "/work");
+    state.cooperativeStatuses = new Map([["artefacts", artefacts]]);
+    state.statuses = new Map([["artefacts", "stale"]]);
+    const frame = layoutFooter(
+      state,
+      { top: 100, bottom: 100 },
+      {
+        settings: resolveSettings({ preset }),
+      },
+    );
+    expect({ top: frame.top.text, bottom: frame.bottom.text }).toStrictEqual({
+      top: " /work",
+      bottom: expected,
+    });
+  },
+);
+it.each([
+  undefined,
+  { ...artefacts, active: false },
+  { ...artefacts, text: 42 },
+  { ...artefacts, text: undefined },
+  { ...artefacts, text: "\u001B[31m\n" },
+])("hides Artefacts without a current selection message: %j", (raw) => {
+  const state = createSnapshot(1000, "/work");
+  state.statuses = new Map([["artefacts", "stale"]]);
+  const status = readStatus(raw);
+  if (status) {
+    state.cooperativeStatuses = new Map([[status.source, status]]);
+  }
+  const frame = layoutFooter(
+    state,
+    { top: 100, bottom: 100 },
+    {
+      settings: resolveSettings({ symbols: { artefacts: "[A]" } }),
+    },
+  );
+  expect(frame.bottom.text).toBe("");
+});
+it("keeps Artefacts out of extension messages when moved, restyled or removed", () => {
+  const state = createSnapshot(1000, "/work");
+  state.cooperativeStatuses = new Map([
+    ["artefacts", { ...artefacts, text: "3 artefacts" }],
+  ]);
+  state.statuses = new Map([["other", "working"]]);
+  const render = (visible: boolean) =>
+    layoutFooter(
+      state,
+      { top: 100, bottom: 100 },
+      {
+        settings: resolveSettings({
+          "top-left": visible
+            ? [
+                {
+                  id: "artefacts",
+                  symbol: { text: "[A]", colour: "accent" },
+                  colour: "success",
+                },
+              ]
+            : [],
+          "bottom-left": ["statuses"],
+          symbols: { artefacts: "A" },
+        }),
+      },
+    );
+  const moved = render(true);
+  const hidden = render(false);
+  expect({
+    moved: [moved.top.text, moved.bottom.text],
+    colours: moved.placements
+      .find(({ id }) => id === "artefacts")
+      ?.parts[0]?.runs.map(({ colour }) => colour),
+    hidden: [hidden.top.text, hidden.bottom.text],
+  }).toStrictEqual({
+    moved: ["[A] 3 artefacts", "◇ other: working"],
+    colours: ["accent", "success"],
+    hidden: ["", "◇ other: working"],
+  });
 });
 it("supports arbitrary cooperative source IDs, inactive suppression and detail updates", () => {
   const state = createSnapshot(1000, "/work");

@@ -33,14 +33,20 @@ A producer publishes semantic state on changes and answers replay requests only
 for the matching native session ID. It clears its publication and removes its
 request listener on shutdown.
 
-The footer requests snapshots at session start and accepts subsequent snapshots
-only for that session. Invalid or wrong-version input is ignored. Text is
-sanitised and bounded. Display labels are not parsed for meaning.
+The footer requests snapshots at session start and when the branch changes. It
+accepts updates only for the current session. It checks the protocol version and
+the structure of each update, sanitises the text and limits its length. It does
+not infer state from display labels.
 
 Planning publishes source `planning` with its real active flag. Active planning
 shows its configured symbol, followed by optional producer text. There is no
 inferred implementation phase. Inactive snapshots hide the status and suppress
 stale native messages for that source.
+
+Pi Artefacts publishes source `artefacts`. Its widget displays the selection
+count and, for a single artefact, the selected version. The widget requires an
+active publication with nonempty text. It ignores native status messages for
+this source. Removing the widget also keeps the count out of `statuses`.
 
 Cooperative source keys are excluded from generic duplicates even when their
 dedicated widget is disabled. Other cooperative sources use their configured

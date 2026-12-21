@@ -867,6 +867,25 @@ it.each(["rpc", "json", "print"] as const)(
   },
 );
 
+it("requests current status when the user switches branches", () => {
+  const h = harness();
+  h.context.sessionManager.getSessionId = () => "one";
+  const requests: unknown[] = [];
+  h.events.on("dotfiles:status:request:v1", (request) => {
+    requests.push(request);
+  });
+
+  h.footer.start(h.context);
+  h.footer.selectBranch(h.context);
+  h.footer.shutdown();
+  h.footer.selectBranch(h.context);
+
+  expect(requests).toStrictEqual([
+    { version: 1, sessionId: "one" },
+    { version: 1, sessionId: "one" },
+  ]);
+});
+
 it("requests structured status on every start, rejects cross-session events and clears on shutdown", () => {
   const h = harness();
   let id = "one";

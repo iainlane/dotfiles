@@ -16,6 +16,11 @@ with `/footer config`, or see what each field means with `/footer explain`.
 | Minimal  | Directory, Git and context.                                      |
 | Workflow | Work and attention, with quota at the bottom right.              |
 
+With Pi Artefacts installed, Rich and Workflow show what you can reopen with
+`/artefacts` on the current branch, for example `1 artefact · v2` or
+`3 artefacts`. Use **Widgets** in `/footer config` to move, style or remove
+**Artefacts**. The widget starts in **Bottom left**.
+
 The footer shortens routine detail before actionable warnings. Wider terminals
 restore the full values. Colours follow Pi's theme; symbols and labels also
 identify the state.

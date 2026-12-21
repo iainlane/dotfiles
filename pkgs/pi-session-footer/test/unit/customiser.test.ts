@@ -141,21 +141,24 @@ it("adds plain widgets, preserves explicit empty rows and resets only the edited
     stored: h.source,
   });
 });
-it("writes an explicit alias object from the symbol picker", () => {
-  const h = fixture();
-  h.choose("Extension symbols");
-  h.choose("planning");
-  h.choose("Symbol");
-  h.view.handleInput("git");
-  h.choose(" git");
-  expect({
-    document: h.transaction.document,
-    stored: h.store.load(),
-  }).toStrictEqual({
-    document: { preset: "rich", symbols: { planning: { alias: "git" } } },
-    stored: h.source,
-  });
-});
+it.each(["planning", "artefacts"])(
+  "sets the %s symbol before its first publication",
+  (source) => {
+    const h = fixture();
+    h.choose("Extension symbols");
+    h.choose(source);
+    h.choose("Symbol");
+    h.view.handleInput("git");
+    h.choose(" git");
+    expect({
+      document: h.transaction.document,
+      stored: h.store.load(),
+    }).toStrictEqual({
+      document: { preset: "rich", symbols: { [source]: { alias: "git" } } },
+      stored: h.source,
+    });
+  },
+);
 it("previews profiles on highlight and saves only at the root", () => {
   const h = fixture();
   h.choose("Profile");

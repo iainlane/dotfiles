@@ -42,6 +42,7 @@ const DESCRIPTIONS = {
   "agent-spent": "Cumulative tokens from active children",
   pending: "Pending messages",
   planning: "Planning",
+  artefacts: "Artefacts available with /artefacts on this branch",
   ci: "Failed checks",
   reviews: "Unresolved review threads",
   statuses: "Extension messages",

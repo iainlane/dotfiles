@@ -35,6 +35,7 @@ const workflow = [
   "agents",
   "pending",
   "planning",
+  "artefacts",
   "ci",
   "reviews",
   "statuses",

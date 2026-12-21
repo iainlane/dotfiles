@@ -108,6 +108,7 @@ it("does not reinsert excluded warnings or idle placeholders", () => {
       "agent-spent",
       "pending",
       "planning",
+      "artefacts",
       "ci",
       "reviews",
       "statuses",

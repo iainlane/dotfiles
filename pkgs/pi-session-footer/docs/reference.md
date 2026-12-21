@@ -42,6 +42,7 @@ main save action.
 | `tasks`, `blocked`, `agents`                             | Task progress, dependency-blocked tasks and child agents.               |
 | `agent-context`, `agent-spent`                           | Combined recent context and cumulative tokens for active children.      |
 | `pending`, `planning`, `statuses`                        | Queued messages, cooperative planning and extension messages.           |
+| `artefacts`                                              | Published artefacts available with `/artefacts` on this branch.         |
 | `quota`                                                  | Quota used and reset countdowns.                                        |
 | `cache`, `cost`, `auxiliary-cost`, `age`                 | Cache hit rate, session cost, separate auxiliary cost and session age.  |
 | `input`, `output`, `cache-read`, `cache-write`           | Recorded token totals.                                                  |
@@ -170,10 +171,10 @@ reduces decorative overhead before omitting actionable readings. Separator
 colour uses the theme's border role.
 
 `symbols` is keyed by extension/source ID. Values use the same literal and
-object forms as `symbol`. The defaults are `planning: "≡"` and `default: "◇"`;
-unknown source IDs are supported. These settings affect markers, not producer
-messages or protocols. Placement appearance overrides the corresponding
-decoration.
+object forms as `symbol`. The built-in symbols include `planning: "≡"`,
+`artefacts: "▧"` and `default: "◇"`. Unknown source IDs are supported. These
+settings affect markers, not producer messages or protocols. Placement
+appearance overrides the corresponding decoration.
 
 ## Saving and resetting
 
