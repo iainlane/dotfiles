@@ -10,7 +10,7 @@
   npmPackHook = callPackage ../build-support/npm-pack-hook.nix {};
 in
   upstreamPackage.overrideAttrs (finalAttrs: old: {
-    patches = (old.patches or []) ++ [./native-call-label.patch ./native-message-errors.patch];
+    patches = (old.patches or []) ++ [./native-call-label.patch ./native-message-errors.patch ./model-compaction-reserve.patch];
     buildInputs = (old.buildInputs or []) ++ lib.optionals stdenv.hostPlatform.isLinux [stdenv.cc.cc.lib];
     outputs = (old.outputs or ["out"]) ++ ["sdk" "tarball"];
     nativeBuildInputs = (old.nativeBuildInputs or []) ++ [npmPackHook];

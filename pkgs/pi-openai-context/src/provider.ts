@@ -8,7 +8,7 @@ import {
 } from "@earendil-works/pi-ai";
 import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
 import type { ContextCatalogue } from "./catalogue.ts";
-import { openaiBaseUrl, openaiProvider } from "./catalogue-client.ts";
+import { endpoints, type OpenAIProviderId } from "./catalogue-client.ts";
 import { classifyCredential } from "./credential.ts";
 import {
   adjustContext,
@@ -25,20 +25,23 @@ type Windows = ContextCatalogue["windows"];
 interface Projection {
   config: ModelConfigRead;
   windows: Windows;
-  clientId: string | undefined;
+  registrationId: string | undefined;
 }
 
 export class OpenAIContextProvider {
+  readonly id: OpenAIProviderId;
   readonly provider: Provider;
   private readonly modelsPath: string;
   private readonly catalogue: ContextCatalogue;
   private projection: Projection | undefined;
 
   constructor(
+    id: OpenAIProviderId,
     parent: Provider,
     modelsPath: string,
     catalogue: ContextCatalogue,
   ) {
+    this.id = id;
     this.modelsPath = modelsPath;
     this.catalogue = catalogue;
     const filterAllModels = parent.filterAllModels?.bind(parent);
@@ -75,40 +78,39 @@ export class OpenAIContextProvider {
   }
 
   async loadSavedWindows(): Promise<void> {
-    const config = await readModelConfig(this.modelsPath);
+    const config = await readModelConfig(this.modelsPath, this.id);
     if (
       config.kind !== "available" ||
-      (config.openai?.baseUrl ?? this.provider.baseUrl) !== openaiBaseUrl
+      (config.settings?.baseUrl ?? this.provider.baseUrl) !==
+        endpoints[this.id].baseUrl
     ) {
       return;
     }
-    const clientId = await this.catalogue.checkRegistration();
-    if (clientId !== undefined) {
+    const registrationId = await this.catalogue.checkRegistration();
+    if (registrationId !== undefined) {
       this.projection = {
         config,
-        windows: this.catalogue.windowsFor(clientId),
-        clientId,
+        windows: this.catalogue.windowsFor(registrationId),
+        registrationId,
       };
     }
   }
 
   manages(registry: Registry): boolean {
-    return (
-      registry.getRegisteredNativeProvider(openaiProvider) === this.provider
-    );
+    return registry.getRegisteredNativeProvider(this.id) === this.provider;
   }
 
   acceptsAccountWindows(registry: Registry): boolean {
     if (
       !this.manages(registry) ||
-      registry.getProvider(openaiProvider)?.baseUrl !== openaiBaseUrl ||
-      registry.getProviderAuthStatus(openaiProvider).source !== "stored"
+      registry.getProvider(this.id)?.baseUrl !== endpoints[this.id].baseUrl ||
+      registry.getProviderAuthStatus(this.id).source !== "stored"
     ) {
       return false;
     }
     const model = this.provider
       .getModels()
-      .find((entry) => isOpenAIResponsesModel(entry));
+      .find((entry) => isOpenAIResponsesModel(entry, this.id));
     return model !== undefined && registry.isUsingOAuth(model);
   }
 
@@ -120,7 +122,7 @@ export class OpenAIContextProvider {
     if (!isCurrent() || !this.manages(registry)) {
       return;
     }
-    const config = await readModelConfig(this.modelsPath);
+    const config = await readModelConfig(this.modelsPath, this.id);
     if (
       !isCurrent() ||
       !this.manages(registry) ||
@@ -130,9 +132,9 @@ export class OpenAIContextProvider {
     }
     const { errors } = await registry.refresh({
       allowNetwork: false,
-      providers: [openaiProvider],
+      providers: [this.id],
     });
-    const error = errors.get(openaiProvider);
+    const error = errors.get(this.id);
     if (error !== undefined && isCurrent()) {
       throw new Error("Pi could not refresh the OpenAI model registry.", {
         cause: error,
@@ -142,7 +144,7 @@ export class OpenAIContextProvider {
 
   unregister(registry: Registry): void {
     if (this.manages(registry)) {
-      registry.unregisterProvider(openaiProvider);
+      registry.unregisterProvider(this.id);
     }
   }
 
@@ -172,31 +174,31 @@ export class OpenAIContextProvider {
     if (context.allowNetwork || context.signal.aborted) {
       return;
     }
-    const config = await readModelConfig(this.modelsPath);
-    const credential = classifyCredential(context.credential);
+    const config = await readModelConfig(this.modelsPath, this.id);
+    const credential = classifyCredential(context.credential, this.id);
     let windows: Windows;
-    let clientId: string | undefined;
+    let registrationId: string | undefined;
     if (
       config.kind === "available" &&
-      context.baseUrl === openaiBaseUrl &&
+      context.baseUrl === endpoints[this.id].baseUrl &&
       credential.status === "present"
     ) {
       await this.catalogue.checkRegistration();
-      clientId = credential.credential.clientId;
-      windows = this.catalogue.windowsFor(clientId);
+      registrationId = credential.credential.registrationId;
+      windows = this.catalogue.windowsFor(registrationId);
     }
     await context.publish({
       update: () => {
-        this.projection = { config, windows, clientId };
+        this.projection = { config, windows, registrationId };
       },
     });
   }
 
   private matchesAccount(credential: Credential | undefined): boolean {
-    const stored = classifyCredential(credential);
+    const stored = classifyCredential(credential, this.id);
     return (
       stored.status === "present" &&
-      stored.credential.clientId === this.projection?.clientId
+      stored.credential.registrationId === this.projection?.registrationId
     );
   }
 
@@ -204,7 +206,7 @@ export class OpenAIContextProvider {
     const projection = this.projection;
     if (
       projection?.config.kind !== "available" ||
-      !isOpenAIResponsesModel(model) ||
+      !isOpenAIResponsesModel(model, this.id) ||
       contextPolicy(projection.config, model.id).kind !== "automatic"
     ) {
       return model;
@@ -214,7 +216,7 @@ export class OpenAIContextProvider {
       return model;
     }
     const maxTokens =
-      projection.config.openai?.modelOverrides?.[model.id]?.maxTokens;
+      projection.config.settings?.modelOverrides?.[model.id]?.maxTokens;
     const baseline = maxTokens === undefined ? model : { ...model, maxTokens };
     return (
       adjustContext(baseline, { contextWindow }, "account", "registry") ?? model

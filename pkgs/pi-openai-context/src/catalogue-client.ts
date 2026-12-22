@@ -1,9 +1,25 @@
 import { Check } from "typebox/value";
 import type { AccountWindowsResult } from "./catalogue.ts";
-import { catalogueSchema, modelWindowSchema } from "./schemas.ts";
+import {
+  catalogueSchema,
+  modelWindowSchema,
+  positiveInteger,
+} from "./schemas.ts";
 
-export const openaiProvider = "openai";
-export const openaiBaseUrl = "https://api.openai.com/v1";
+export const endpoints = {
+  openai: {
+    baseUrl: "https://api.openai.com/v1",
+    api: "openai-responses",
+    catalogue: "/models",
+  },
+  "openai-codex": {
+    baseUrl: "https://chatgpt.com/backend-api",
+    api: "openai-codex-responses",
+    catalogue: "/codex/models?client_version=0.177.3",
+  },
+} as const;
+
+export type OpenAIProviderId = keyof typeof endpoints;
 
 export function readContextWindows(
   data: unknown,
@@ -15,19 +31,30 @@ export function readContextWindows(
   const windows = new Map<string, number>();
   for (const row of data.models) {
     if (Check(modelWindowSchema, row)) {
-      windows.set(row.slug, row.context_window);
+      const maximum = row.max_context_window;
+      windows.set(
+        row.slug,
+        Check(positiveInteger, maximum) ? maximum : row.context_window,
+      );
     }
   }
   return windows.size > 0 ? windows : undefined;
 }
 
 export async function readAccountWindows(
+  provider: OpenAIProviderId,
   token: string,
   signal: AbortSignal,
+  registrationId: string,
 ): Promise<AccountWindowsResult> {
   try {
-    const response = await fetch(`${openaiBaseUrl}/models`, {
-      headers: { Authorization: `Bearer ${token}` },
+    const { baseUrl, catalogue } = endpoints[provider];
+    const headers = new Headers({ Authorization: `Bearer ${token}` });
+    if (provider === "openai-codex") {
+      headers.set("ChatGPT-Account-Id", registrationId);
+    }
+    const response = await fetch(baseUrl + catalogue, {
+      headers,
       redirect: "error",
       signal,
     });

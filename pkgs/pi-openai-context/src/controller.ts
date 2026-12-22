@@ -8,6 +8,7 @@ import type {
   ContextCatalogue,
   ResolveAccountToken,
 } from "./catalogue.ts";
+import type { OpenAIProviderId } from "./catalogue-client.ts";
 import {
   adjustContext,
   isOpenAIResponsesModel,
@@ -38,6 +39,7 @@ export interface ContextModelSession extends Pick<
 }
 
 interface ControllerOptions {
+  provider: OpenAIProviderId;
   catalogue: Pick<
     ContextCatalogue,
     | "prepare"
@@ -83,8 +85,7 @@ export class ContextController {
     }
     if (!ctx.acceptsAccountWindows()) {
       return {
-        error:
-          "Use /login openai to sign in with ChatGPT before refreshing the account catalogue.",
+        error: `Use /login ${this.options.provider} to sign in with ChatGPT before refreshing the account catalogue.`,
       };
     }
 
@@ -121,7 +122,7 @@ export class ContextController {
 
   async status(ctx: ContextModelSession): Promise<string> {
     const active = ctx.model;
-    if (!isOpenAIResponsesModel(active)) {
+    if (!isOpenAIResponsesModel(active, this.options.provider)) {
       return "Select an OpenAI Responses model to see its context window.";
     }
     const report = (...details: StatusField[]) => {
@@ -199,7 +200,8 @@ export class ContextController {
       ctx.model === model &&
       (boundary === "run-start" || ctx.isIdle());
     const policy =
-      isOpenAIResponsesModel(active) && ctx.managesModel(active.id)
+      isOpenAIResponsesModel(active, this.options.provider) &&
+      ctx.managesModel(active.id)
         ? await this.options.readPolicy(active.id)
         : ({ kind: "configured" } as const);
     if (!isCurrent()) {
@@ -236,7 +238,7 @@ export class ContextController {
       return;
     }
     let expectedModel = active;
-    if (isOpenAIResponsesModel(active)) {
+    if (isOpenAIResponsesModel(active, this.options.provider)) {
       const next = this.resolveModel(
         active,
         policy,

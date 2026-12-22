@@ -1,6 +1,7 @@
 import type { Api, Model } from "@earendil-works/pi-ai";
 import {
   getAgentDir,
+  SettingsManager,
   type ExtensionAPI,
   type ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
@@ -60,12 +61,14 @@ export default function openaiContextFixture(pi: ExtensionAPI): void {
 
   function verifyContext(ctx: ExtensionContext): void {
     assert.ok(baseline !== undefined && inactiveBaseline !== undefined);
+    const settings = SettingsManager.inMemory(pi.getSettings());
     const registry = ctx.modelRegistry.find("openai", baseline.id);
     const inactive = ctx.modelRegistry.find("openai", inactiveModelId);
     assert.deepEqual(
       {
         active: structuredClone(ctx.model),
         usageWindow: ctx.getContextUsage()?.contextWindow,
+        reserve: settings.getCompactionReserveTokens(ctx.model),
         registryWindow: registry?.contextWindow,
         inactive: structuredClone(inactive),
         registered:
@@ -81,6 +84,12 @@ export default function openaiContextFixture(pi: ExtensionAPI): void {
           maxTokens: explicit ? 40_000 : baseline.maxTokens,
         },
         usageWindow: expectedContext,
+        reserve:
+          explicit ||
+          expectedAccountWindow === undefined ||
+          expectedContext !== expectedAccountWindow
+            ? settings.getCompactionReserveTokens()
+            : Math.ceil(expectedAccountWindow / 10),
         registryWindow: expectedContext,
         inactive: {
           ...inactiveBaseline,

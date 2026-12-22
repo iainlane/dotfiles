@@ -59,6 +59,7 @@ function createSession(status = accountStatus) {
   };
   const createController = () =>
     new ContextController({
+      provider: "openai",
       catalogue: {
         async prepare() {
           catalogueEvents.dispatchEvent(new Event("prepare"));
