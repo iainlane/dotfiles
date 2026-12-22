@@ -12,7 +12,7 @@
   pname = "teamclaude-provision";
   directory = ./.;
   pnpm = pnpm_10;
-  dependencyHash = "sha256-PmY1dXi4/PSGf9S51JXCOPtObaSAhPLlhL0iTOC8+Bg=";
+  dependencyHash = "sha256-jlYZYnJxXUQWz3+phAuCVVOoEVWnLIBaGwjm6yah/gE=";
 
   # Node does not strip types from TypeScript files under node_modules.
   packageRoot = "lib/teamclaude-provision";
