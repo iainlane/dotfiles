@@ -164,7 +164,7 @@ packages:
     engines: {node: '>=22.19.0'}
 
   '@earendil-works/pi-coding-agent@file:.nix-providers/earendil-works-pi-coding-agent-1.10.0.tgz':
-    resolution: {integrity: sha512-zjnzwbaH4Kvn2bJ9gnH0ZvNyro2bcES/4a6PpzRHz2XfY/qXmwAdIcfwzI+XIpKsohBBVkD/npfcxaX79rPXow==, tarball: file:.nix-providers/earendil-works-pi-coding-agent-1.10.0.tgz}
+    resolution: {integrity: sha512-pNAwDYP5lx6z+WjFkO1HzAcr9TOwqbUeaSzeaw4hLZgvXhv8lCRX2kvhLefpgfoR/t/iCR6uBwkdCfII8nJL2A==, tarball: file:.nix-providers/earendil-works-pi-coding-agent-1.10.0.tgz}
     version: 1.10.0
     engines: {node: '>=22.19.0'}
     hasBin: true

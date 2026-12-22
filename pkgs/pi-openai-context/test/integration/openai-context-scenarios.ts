@@ -20,6 +20,7 @@ interface Scenario {
 
 const scenarios = {
   oauth: { expectedWindow: 510_000 },
+  codex: { expectedWindow: 872_000 },
   warm: { catalogue: "delayed", expectedWindow: 510_000 },
   "manual-refresh": {
     cachedWindow: { tokens: 530_000 },

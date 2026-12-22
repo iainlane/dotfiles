@@ -7,8 +7,8 @@ import {
 import { join } from "node:path";
 import { ContextCatalogue } from "./catalogue.ts";
 import {
-  openaiBaseUrl,
-  openaiProvider,
+  endpoints,
+  type OpenAIProviderId,
   readAccountWindows,
 } from "./catalogue-client.ts";
 import { ContextController, type ContextModelSession } from "./controller.ts";
@@ -26,50 +26,53 @@ function modelSession(
       return ctx.model;
     },
     isIdle: () => ctx.isIdle(),
-    managesModel(id) {
+    managesModel(modelId) {
       return (
         provider.manages(registry) &&
-        registry.find("openai", id)?.baseUrl === openaiBaseUrl
+        registry.findOfType("chat", provider.id, modelId)?.baseUrl ===
+          endpoints[provider.id].baseUrl
       );
     },
     acceptsAccountWindows: () => provider.acceptsAccountWindows(registry),
     publishAccountWindows: (windows, isCurrent) =>
       provider.synchronize(registry, windows, isCurrent),
     async resolveAccountToken() {
-      const auth = await registry.getProviderAuth(openaiProvider);
+      const auth = await registry.getProviderAuth(provider.id);
       return auth?.source === "OAuth" ? auth.auth.apiKey : undefined;
     },
   };
 }
 
-export default async function openaiContextExtension(
+async function registerProvider(
   pi: ExtensionAPI,
-): Promise<void> {
+  runtime: ModelRuntime,
+  id: OpenAIProviderId,
+): Promise<{
+  controller: ContextController;
+  provider: OpenAIContextProvider;
+} | null> {
+  const parent = runtime.getProvider(id);
+  if (parent === undefined) {
+    return null;
+  }
   const agentDir = getAgentDir();
   const authPath = join(agentDir, "auth.json");
   const modelsPath = join(agentDir, "models.json");
-  // The CLI runtime applies models.json to the registered wrapper.
-  const runtime = await ModelRuntime.create({
-    modelsPath: null,
-    refreshOnCreate: false,
-  });
-  const parent = runtime.getProvider(openaiProvider);
-  if (parent === undefined) {
-    return;
-  }
   const catalogue = new ContextCatalogue({
-    path: join(agentDir, "openai-context-cache.json"),
-    readCredential: () => readChatGptCredential(authPath),
-    readWindows: readAccountWindows,
+    path: join(agentDir, `${id}-context-cache.json`),
+    readCredential: () => readChatGptCredential(authPath, id),
+    readWindows: (token, signal, registrationId) =>
+      readAccountWindows(id, token, signal, registrationId),
     offline: process.env.PI_OFFLINE !== undefined,
   });
-  const provider = new OpenAIContextProvider(parent, modelsPath, catalogue);
+  const provider = new OpenAIContextProvider(id, parent, modelsPath, catalogue);
   await provider.loadSavedWindows();
   pi.registerProvider(provider.provider);
   const controller = new ContextController({
+    provider: id,
     catalogue,
     controls: pi,
-    readPolicy: (id) => readContextPolicy(modelsPath, id),
+    readPolicy: (modelId) => readContextPolicy(modelsPath, id, modelId),
   });
 
   pi.on("session_start", (_event, ctx) => {
@@ -89,16 +92,34 @@ export default async function openaiContextExtension(
     controller.cancel();
     provider.unregister(ctx.modelRegistry);
   });
+  return { controller, provider };
+}
 
+export default async function openaiContextExtension(
+  pi: ExtensionAPI,
+): Promise<void> {
+  // The CLI runtime applies models.json to the registered wrappers.
+  const runtime = await ModelRuntime.create({
+    modelsPath: null,
+    refreshOnCreate: false,
+  });
+  const [openai, codex] = await Promise.all([
+    registerProvider(pi, runtime, "openai"),
+    registerProvider(pi, runtime, "openai-codex"),
+  ]);
   pi.registerCommand("openai-context", {
     description: "Show or refresh OpenAI context limits",
     handler: async (args, ctx) => {
+      const target = ctx.model?.provider === "openai-codex" ? codex : openai;
+      if (target === null) {
+        ctx.ui.notify("The OpenAI provider is unavailable.", "warning");
+        return;
+      }
+      const { controller, provider } = target;
+      const session = modelSession(ctx, provider);
       const action = args.trim();
       if (action === "") {
-        ctx.ui.notify(
-          await controller.status(modelSession(ctx, provider)),
-          "info",
-        );
+        ctx.ui.notify(await controller.status(session), "info");
         return;
       }
       if (action !== "refresh") {
@@ -106,7 +127,7 @@ export default async function openaiContextExtension(
         return;
       }
 
-      const result = await controller.refresh(modelSession(ctx, provider));
+      const result = await controller.refresh(session);
       if (result === undefined) {
         return;
       }

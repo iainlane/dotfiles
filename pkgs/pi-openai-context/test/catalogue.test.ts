@@ -71,7 +71,7 @@ describe("readContextWindows", () => {
             {
               slug: "sol",
               context_window: 500_000,
-              max_context_window: 872_000,
+              max_context_window: invalid,
             },
             { slug: "invalid", context_window: invalid },
           ],
@@ -79,6 +79,28 @@ describe("readContextWindows", () => {
       ).toStrictEqual(windows);
     },
   );
+
+  it("prefers an advertised maximum and falls back to the default", () => {
+    expect(
+      readContextWindows({
+        models: [
+          {
+            slug: "astra",
+            context_window: 272_000,
+            max_context_window: 872_000,
+          },
+          { slug: "sol", context_window: 500_000 },
+          { slug: "other", context_window: 272_000, max_context_window: null },
+        ],
+      }),
+    ).toStrictEqual(
+      new Map([
+        ["astra", 872_000],
+        ["sol", 500_000],
+        ["other", 272_000],
+      ]),
+    );
+  });
 
   it.each([null, {}, { models: [] }, { models: [{ slug: "sol" }] }])(
     "rejects a catalogue without usable windows %s",
@@ -121,7 +143,7 @@ describe("ContextCatalogue", () => {
     const catalogue = new ContextCatalogue({
       path: cachePath,
       offline: true,
-      readCredential: () => readChatGptCredential(authPath),
+      readCredential: () => readChatGptCredential(authPath, "openai"),
       readWindows: unavailableCatalogue,
     });
     await refreshCatalogue(catalogue);
@@ -149,7 +171,7 @@ describe("ContextCatalogue", () => {
     });
     const catalogue = new ContextCatalogue({
       path: cachePath,
-      readCredential: () => classifyCredential(login()),
+      readCredential: () => classifyCredential(login(), "openai"),
       readWindows,
       offline: false,
     });
@@ -186,7 +208,7 @@ describe("ContextCatalogue", () => {
       const catalogue = new ContextCatalogue({
         path: cachePath,
         offline,
-        readCredential: () => classifyCredential(login()),
+        readCredential: () => classifyCredential(login(), "openai"),
         readWindows,
       });
       await refreshCatalogue(catalogue);
@@ -208,7 +230,7 @@ describe("ContextCatalogue", () => {
     const released = once(reply, "reply");
     const catalogue = new ContextCatalogue({
       path: cachePath,
-      readCredential: () => classifyCredential(credential),
+      readCredential: () => classifyCredential(credential, "openai"),
       readWindows: async (token) => {
         if (token === "token") {
           await released;
@@ -230,7 +252,7 @@ describe("ContextCatalogue", () => {
     let advertisedWindow = 510_000;
     const catalogue = new ContextCatalogue({
       path: cachePath,
-      readCredential: () => classifyCredential(login()),
+      readCredential: () => classifyCredential(login(), "openai"),
       readWindows: async () => ({
         windows: new Map([["sol", advertisedWindow]]),
       }),
@@ -258,7 +280,7 @@ describe("ContextCatalogue", () => {
     await writeCatalogue(cachePath, { ...account, refreshAfter: 350_001 });
     const catalogue = new ContextCatalogue({
       path: cachePath,
-      readCredential: () => classifyCredential(login()),
+      readCredential: () => classifyCredential(login(), "openai"),
       readWindows: async () => ({ windows: new Map([["sol", 620_000]]) }),
       offline: false,
     });
@@ -273,7 +295,7 @@ describe("ContextCatalogue", () => {
     const catalogue = new ContextCatalogue({
       path: cachePath,
       offline: true,
-      readCredential: () => classifyCredential(credential),
+      readCredential: () => classifyCredential(credential, "openai"),
       readWindows: unavailableCatalogue,
     });
 
@@ -303,7 +325,7 @@ describe("ContextCatalogue", () => {
     };
     const catalogue = new ContextCatalogue({
       path: cachePath,
-      readCredential: () => classifyCredential(login()),
+      readCredential: () => classifyCredential(login(), "openai"),
       readWindows: async () => result,
       offline: false,
     });
@@ -337,7 +359,8 @@ describe("ContextCatalogue", () => {
     await writeCatalogue(cachePath, account);
     const catalogue = new ContextCatalogue({
       path: cachePath,
-      readCredential: () => classifyCredential({ ...login(), expires: 1 }),
+      readCredential: () =>
+        classifyCredential({ ...login(), expires: 1 }, "openai"),
       readWindows: unavailableCatalogue,
       offline: false,
     });
@@ -358,7 +381,7 @@ describe("ContextCatalogue", () => {
   it("keeps a successful response in memory when the cache path is unwritable", async () => {
     const catalogue = new ContextCatalogue({
       path: join(directory, "missing", "cache.json"),
-      readCredential: () => classifyCredential(login()),
+      readCredential: () => classifyCredential(login(), "openai"),
       readWindows: async () => ({ windows: new Map([["sol", 510_000]]) }),
       offline: false,
     });

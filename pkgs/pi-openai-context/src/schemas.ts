@@ -1,6 +1,6 @@
 import { Type } from "typebox";
 
-const positiveInteger = Type.Integer({
+export const positiveInteger = Type.Integer({
   minimum: 1,
   maximum: Number.MAX_SAFE_INTEGER,
 });
@@ -8,7 +8,8 @@ const positiveInteger = Type.Integer({
 export const chatGptCredentialSchema = Type.Object({
   type: Type.Literal("oauth"),
   access: Type.String({ minLength: 1 }),
-  clientId: Type.String({ minLength: 1 }),
+  clientId: Type.Optional(Type.String()),
+  accountId: Type.Optional(Type.String()),
   expires: positiveInteger,
 });
 
@@ -19,6 +20,7 @@ export const catalogueSchema = Type.Object({
 export const modelWindowSchema = Type.Object({
   slug: Type.String({ minLength: 1 }),
   context_window: positiveInteger,
+  max_context_window: Type.Optional(Type.Unknown()),
 });
 
 export const cacheSchema = Type.Object({
@@ -44,5 +46,6 @@ const openaiConfigSchema = Type.Object({
 export const modelConfigSchema = Type.Object({
   providers: Type.Object({
     openai: Type.Optional(openaiConfigSchema),
+    "openai-codex": Type.Optional(openaiConfigSchema),
   }),
 });

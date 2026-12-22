@@ -45,6 +45,23 @@ if (mode === "reload") {
     JSON.stringify({ ...settings, extensions: [] }),
   );
 }
+if (mode === "codex") {
+  const authPath = join(agentDir, "auth.json");
+  const auth = parseRecord(await readFile(authPath, "utf8"));
+  await writeFile(
+    authPath,
+    JSON.stringify({
+      ...auth,
+      "openai-codex": {
+        type: "oauth",
+        access: "codex-token",
+        refresh: "fixture",
+        accountId: "fixture-account",
+        expires: 4_102_444_800_000,
+      },
+    }),
+  );
+}
 if (mode === "renewed") {
   const authPath = join(agentDir, "auth.json");
   const auth = parseRecord(await readFile(authPath, "utf8"));
@@ -165,12 +182,20 @@ const args = [
   "--no-mcp",
   "--no-skills",
   "--model",
-  mode === "warm" ? "anthropic/claude-sonnet-4-6" : `openai/${model}`,
+  mode === "warm"
+    ? "anthropic/claude-sonnet-4-6"
+    : mode === "codex"
+      ? "openai-codex/gpt-6.3-astra"
+      : `openai/${model}`,
   "--context-probe-mode",
   mode,
 ];
 await withOpenAIContextNetwork(
-  { agentDir, models: [model, inactiveModelId], catalogue: scenario.catalogue },
+  {
+    agentDir,
+    models: [model, inactiveModelId, "gpt-6.3-astra"],
+    catalogue: scenario.catalogue,
+  },
   ({ env, requests, advertiseAccountWindow }) =>
     withPiRpc(
       pi,
@@ -197,6 +222,27 @@ await withOpenAIContextNetwork(
               entry.provider === "openai" && entry.id === inactiveModelId,
           )?.contextWindow;
         };
+        if (mode === "codex") {
+          const active = await waitForWindow(async () => {
+            const state = await session.request({ type: "get_state" });
+            assert.ok(Check(modelStateSchema, state));
+            return state.model.contextWindow;
+          }, scenario.expectedWindow);
+          const openai = await waitForWindow(readInactiveWindow, 510_000);
+          const available = await session.request({
+            type: "get_available_models",
+          });
+          assert.ok(Check(availableModelsSchema, available));
+          const codex = available.models.find(
+            (entry) =>
+              entry.provider === "openai-codex" && entry.id === inactiveModelId,
+          )?.contextWindow;
+          assert.deepEqual(
+            { active, openai, codex },
+            { active: 872_000, openai: 510_000, codex: 872_000 },
+          );
+          return;
+        }
         if (mode === "manual-refresh") {
           const getCommands = await session.request({ type: "get_commands" });
           assert.ok(

@@ -18,20 +18,21 @@ export type AccountWindowsResult =
 export type ReadAccountWindows = (
   token: string,
   signal: AbortSignal,
+  registrationId: string,
 ) => Promise<AccountWindowsResult>;
 
 export type ResolveAccountToken = () => Promise<string | undefined>;
 
 export type CatalogueRefreshResult = { updated: true } | { error: string };
 type RefreshMode = "automatic" | "force";
-type AccountLogin = { grant: string; clientId: string };
+type AccountLogin = { grant: string; registrationId: string };
 
 const interrupted = {
   error: "The account catalogue request timed out or was cancelled.",
 };
 
-function grantKey(clientId: string): string {
-  return createHash("sha256").update(clientId).digest("hex");
+function grantKey(registrationId: string): string {
+  return createHash("sha256").update(registrationId).digest("hex");
 }
 
 async function waitForRefresh(
@@ -100,8 +101,8 @@ export class ContextCatalogue {
     return this.windows?.get(id);
   }
 
-  windowsFor(clientId: string): ReadonlyMap<string, number> | undefined {
-    return this.grant === grantKey(clientId) ? this.windows : undefined;
+  windowsFor(registrationId: string): ReadonlyMap<string, number> | undefined {
+    return this.grant === grantKey(registrationId) ? this.windows : undefined;
   }
 
   cancel(): void {
@@ -111,7 +112,7 @@ export class ContextCatalogue {
   }
 
   async checkRegistration(): Promise<string | undefined> {
-    return (await this.load())?.clientId;
+    return (await this.load())?.registrationId;
   }
 
   async refreshNow(
@@ -188,7 +189,7 @@ export class ContextCatalogue {
       return undefined;
     }
 
-    const grant = grantKey(result.credential.clientId);
+    const grant = grantKey(result.credential.registrationId);
     if (this.grant !== grant) {
       this.abortRefresh();
       this.grant = undefined;
@@ -212,7 +213,7 @@ export class ContextCatalogue {
         this.source = "saved";
       }
     }
-    return { grant, clientId: result.credential.clientId };
+    return { grant, registrationId: result.credential.registrationId };
   }
 
   private fetchIfDue(
@@ -251,7 +252,7 @@ export class ContextCatalogue {
     const current = await this.options.readCredential();
     return (
       current.status === "present" &&
-      grantKey(current.credential.clientId) === login.grant &&
+      grantKey(current.credential.registrationId) === login.grant &&
       (token === undefined || current.credential.access === token)
     );
   }
@@ -272,7 +273,11 @@ export class ContextCatalogue {
         };
       }
       signal.throwIfAborted();
-      return await this.options.readWindows(token, signal);
+      return await this.options.readWindows(
+        token,
+        signal,
+        login.registrationId,
+      );
     } catch {
       return signal.aborted
         ? interrupted

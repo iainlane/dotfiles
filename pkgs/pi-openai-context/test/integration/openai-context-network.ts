@@ -121,8 +121,9 @@ async function replyToCatalogue(
       : [
           ...options.models.map((slug) => ({
             slug,
-            context_window: options.catalogue === "small" ? 1 : accountWindow,
-            max_context_window: 872_000,
+            context_window: options.catalogue === "small" ? 1 : 272_000,
+            max_context_window:
+              options.catalogue === "small" ? null : accountWindow,
           })),
           { slug: "unknown-model", context_window: 700_000 },
         ];
@@ -161,7 +162,7 @@ export async function withOpenAIContextNetwork<T>(
       "-subj",
       "/CN=api.openai.com",
       "-addext",
-      "subjectAltName=DNS:api.openai.com,DNS:auth.openai.com",
+      "subjectAltName=DNS:api.openai.com,DNS:auth.openai.com,DNS:chatgpt.com",
     ],
     { stdio: ["ignore", "ignore", "pipe"] },
   );
@@ -178,6 +179,17 @@ export async function withOpenAIContextNetwork<T>(
       authorization: request.headers.authorization,
     });
 
+    if (
+      host === "chatgpt.com" &&
+      path === "/backend-api/codex/models" &&
+      request.method === "GET" &&
+      request.headers["chatgpt-account-id"] === "fixture-account" &&
+      request.headers.authorization === "Bearer codex-token" &&
+      request.url?.includes("client_version=") === true
+    ) {
+      void replyToCatalogue(response, options, 872_000);
+      return;
+    }
     if (
       host === "api.openai.com" &&
       path === "/v1/models" &&
@@ -228,6 +240,7 @@ export async function withOpenAIContextNetwork<T>(
     proxy.on("connect", (request, client, head) => {
       if (
         request.url !== "api.openai.com:443" &&
+        request.url !== "chatgpt.com:443" &&
         request.url !== "auth.openai.com:443"
       ) {
         client.end("HTTP/1.1 502 Bad Gateway\r\n\r\n");

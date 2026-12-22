@@ -1,0 +1,16 @@
+diff --git a/dist/core/settings-manager.js b/dist/core/settings-manager.js
+--- a/dist/core/settings-manager.js
++++ b/dist/core/settings-manager.js
+@@ -687,6 +687,12 @@
+         if (override !== undefined && (typeof override !== "number" || !Number.isSafeInteger(override) || override < 0)) {
+             throw new Error(`Invalid compaction.modelOverrides["${modelKey}"].${field} setting: ${String(override)}. Expected a non-negative safe integer.`);
+         }
++        if (field === "reserveTokens" && override === undefined) {
++            const reserve = model?.[Symbol.for("@dotfiles/pi-openai-context/context-adjustment")]?.reserveTokens;
++            if (Number.isSafeInteger(reserve) && reserve >= 0) {
++                return reserve;
++            }
++        }
+         return override ?? ordinary ?? DEFAULT_COMPACTION_TOKEN_SETTINGS[field];
+     }
+     getCompactionReserveTokens(model) {
