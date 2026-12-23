@@ -30,6 +30,7 @@ import {
   configureInterface,
   configureLocalMcp,
   configureProviders,
+  configureRemoteMcp,
   hasEmbeddingProvider,
   persistentSecret,
   readCredential,
@@ -828,26 +829,10 @@ export class NativeHostStack {
       this.monitor(superviseBridge(createWorker, this.signal, this.report)),
     );
 
-    const remoteMcp = structuredClone(manifest.mcpServers);
-
-    await Promise.all(
-      Object.entries(manifest.mcpHeaderFiles).map(async ([server, headers]) => {
-        if (Object.keys(headers).length === 0) {
-          return;
-        }
-
-        const resolved = await Promise.all(
-          Object.entries(headers).map(async ([header, source]) => [
-            header,
-            `${source.prefix}${await this.readCredential(source.file, "Generated service")}`,
-          ]),
-        );
-
-        remoteMcp[server] = {
-          ...remoteMcp[server],
-          headers: Object.fromEntries(resolved),
-        };
-      }),
+    const remoteMcp = await configureRemoteMcp(
+      manifest.mcpServers,
+      manifest.mcpHeaderFiles,
+      this.readCredential,
     );
 
     const localMcp = configureLocalMcp(
@@ -902,7 +887,7 @@ export class NativeHostStack {
       manifest.models,
     );
 
-    const mcpServers = { ...remoteMcp, ...localMcp.mcpServers };
+    const mcpServers = { ...remoteMcp.mcpServers, ...localMcp.mcpServers };
 
     await writePrivateJson(join(state, "librechat.json"), {
       version: "1.3.18",
@@ -1001,6 +986,7 @@ export class NativeHostStack {
       directory: join(state, "app"),
       environment: {
         ...providers.environment,
+        ...remoteMcp.environment,
         HOST: "127.0.0.1",
         PORT: String(ports.librechat),
         CONFIG_PATH: join(state, "librechat.json"),

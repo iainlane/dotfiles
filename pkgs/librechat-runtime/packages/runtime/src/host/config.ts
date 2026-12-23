@@ -1,3 +1,4 @@
+import type { HostManifest } from "#runtime/host/manifest";
 import { OllamaEndpointError } from "#runtime/platform/errors";
 import {
   readCredential,
@@ -14,6 +15,7 @@ export {
 import { randomBytes } from "node:crypto";
 import { link, mkdir, rm } from "node:fs/promises";
 import { dirname } from "node:path";
+import { z } from "zod";
 
 interface ChatPromptConfiguration {
   library: {
@@ -104,6 +106,58 @@ export function configureLocalMcp(
       allowedAddresses:
         servers.length === 0 ? [] : [`127.0.0.1:${controllerPort}`],
     },
+  };
+}
+
+const headersSchema = z.record(z.string(), z.string()).default({});
+
+interface RemoteMcpConfiguration {
+  mcpServers: HostManifest["mcpServers"];
+  environment: Record<string, string>;
+}
+
+export async function configureRemoteMcp(
+  servers: HostManifest["mcpServers"],
+  headerFiles: HostManifest["mcpHeaderFiles"],
+  readKey: CredentialReader = readCredential,
+): Promise<RemoteMcpConfiguration> {
+  const headers = await Promise.all(
+    Object.entries(headerFiles)
+      .flatMap(([server, sources]) =>
+        Object.entries(sources).map(([name, source]) => ({
+          server,
+          name,
+          source,
+        })),
+      )
+      .map(async ({ server, name, source }, index) => ({
+        server,
+        name,
+        prefix: source.prefix,
+        variable: `LIBRECHAT_MCP_HEADER_${index}`,
+        value: await readKey(source.file, "Generated service"),
+      })),
+  );
+
+  const mcpServers = structuredClone(servers);
+
+  for (const { server, name, prefix, variable } of headers) {
+    const configured = mcpServers[server];
+
+    mcpServers[server] = {
+      ...configured,
+      headers: {
+        ...headersSchema.parse(configured?.headers),
+        [name]: `${prefix}\${${variable}}`,
+      },
+    };
+  }
+
+  return {
+    mcpServers,
+    environment: Object.fromEntries(
+      headers.map(({ variable, value }) => [variable, value]),
+    ),
   };
 }
 

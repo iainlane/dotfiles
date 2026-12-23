@@ -11,6 +11,7 @@ import {
   configureChatPrompts,
   configureInterface,
   configureProviders,
+  configureRemoteMcp,
   persistentSecret,
   writePrivateJson,
 } from "#runtime/host/config";
@@ -105,6 +106,57 @@ describe("provider configuration", () => {
     await expect(
       configureProviders({ anthropicKeyFile: key }),
     ).rejects.toStrictEqual(error(key));
+  });
+});
+
+it("keeps MCP header credentials out of the LibreChat configuration", async () => {
+  const exaKey = join(directory, "exa");
+  const token = join(directory, "token");
+
+  await writeFile(exaKey, "exa-secret\n");
+  await writeFile(token, "token-secret\n");
+
+  expect(
+    await configureRemoteMcp(
+      {
+        exa: { type: "streamable-http", url: "https://exa.example/mcp" },
+        "private-docs": {
+          url: "https://docs.example/mcp",
+          headers: { "x-client": "librechat" },
+        },
+        public: { url: "https://public.example/mcp" },
+      },
+      {
+        exa: { "x-api-key": { file: exaKey, prefix: "" } },
+        "private-docs": {
+          Authorization: { file: token, prefix: "Bearer " },
+          "x-api-key": { file: exaKey, prefix: "" },
+        },
+        public: {},
+      },
+    ),
+  ).toStrictEqual({
+    mcpServers: {
+      exa: {
+        type: "streamable-http",
+        url: "https://exa.example/mcp",
+        headers: { "x-api-key": "${LIBRECHAT_MCP_HEADER_0}" },
+      },
+      "private-docs": {
+        url: "https://docs.example/mcp",
+        headers: {
+          "x-client": "librechat",
+          Authorization: "Bearer ${LIBRECHAT_MCP_HEADER_1}",
+          "x-api-key": "${LIBRECHAT_MCP_HEADER_2}",
+        },
+      },
+      public: { url: "https://public.example/mcp" },
+    },
+    environment: {
+      LIBRECHAT_MCP_HEADER_0: "exa-secret",
+      LIBRECHAT_MCP_HEADER_1: "token-secret",
+      LIBRECHAT_MCP_HEADER_2: "exa-secret",
+    },
   });
 });
 
