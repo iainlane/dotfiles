@@ -5,10 +5,12 @@ import {
   ConversationIdError,
   SessionBusyError,
   SessionClosingError,
+  WorkspaceRecoveryError,
   WorkspaceStartupCleanupError,
 } from "#runtime/platform/errors";
 import { beforeEach, expect, it } from "vitest";
 import {
+  restartNotice,
   SessionManager,
   type Guest,
   type GuestBackend,
@@ -63,6 +65,14 @@ class CheckpointInterruptedError extends Error {
   }
 }
 
+class BootFailedError extends Error {
+  constructor() {
+    super("The VM did not boot");
+
+    this.name = "BootFailedError";
+  }
+}
+
 class LeaseSaveError extends Error {
   constructor() {
     super("The session lease could not be saved");
@@ -103,6 +113,7 @@ class FakeGuestBackend implements GuestBackend {
   readonly workspaces = new Map<string, Workspace>();
   gate: BootGate | undefined;
   onBoot: (() => void) | undefined;
+  startFailure: Error | undefined;
   checkpointFailure: Error | undefined;
   stopFailure: Error | undefined;
 
@@ -112,6 +123,10 @@ class FakeGuestBackend implements GuestBackend {
     signal?: AbortSignal,
   ): Promise<Guest> {
     await this.gate?.pass(signal);
+
+    if (this.startFailure !== undefined) {
+      throw this.startFailure;
+    }
 
     const workspace = this.workspaces.get(session.runtimeId);
 
@@ -371,6 +386,118 @@ it("keeps a VM running when checkpointing fails", async () => {
   });
 
   await resumed.release();
+});
+
+it("restarts a quarantined workspace from its existing disk", async () => {
+  const sessions = manager();
+  const original = await sessions.register(userId, conversationId);
+  const first = await sessions.acquire(runtimeId);
+  await first.release();
+  clock = 101;
+  await sessions.sweep();
+  const resumed = await sessions.acquire(runtimeId);
+  await resumed.release();
+
+  await sessions.quarantine(runtimeId, "the VM exited", guest.bootId);
+
+  const quarantined = {
+    session: store.records.get(runtimeId),
+    workspace: structuredClone(backend.workspaces.get(runtimeId)),
+  };
+
+  const lease = await sessions.acquire(runtimeId);
+
+  expect({
+    quarantined,
+    session: store.records.get(runtimeId),
+    workspace: backend.workspaces.get(runtimeId),
+  }).toStrictEqual({
+    quarantined: {
+      session: {
+        ...original,
+        checkpoint: true,
+        lastUsed: 101,
+        quarantine: "the VM exited",
+      },
+      workspace: { vm: "stopped", checkpoint: true, restored: true },
+    },
+    session: {
+      ...original,
+      checkpoint: false,
+      lastUsed: 101,
+      quarantine: null,
+      resetReason: restartNotice("the VM exited"),
+    },
+    workspace: { vm: "running", checkpoint: true, restored: false },
+  });
+
+  await lease.release();
+});
+
+it("keeps a workspace quarantined until its VM restarts", async () => {
+  const sessions = manager();
+  const original = await sessions.register(userId, conversationId);
+  const lease = await sessions.acquire(runtimeId);
+  await lease.release();
+  await sessions.quarantine(runtimeId, "the VM exited", guest.bootId);
+  backend.startFailure = new BootFailedError();
+
+  await expect(sessions.acquire(runtimeId)).rejects.toStrictEqual(
+    new BootFailedError(),
+  );
+
+  expect({
+    session: store.records.get(runtimeId),
+    workspace: backend.workspaces.get(runtimeId),
+  }).toStrictEqual({
+    session: { ...original, quarantine: "the VM exited" },
+    workspace: { vm: "stopped", checkpoint: false, restored: false },
+  });
+});
+
+it("ignores a failure report from an earlier VM", async () => {
+  const sessions = manager();
+  const original = await sessions.register(userId, conversationId);
+  const lease = await sessions.acquire(runtimeId);
+
+  await sessions.quarantine(runtimeId, "the VM exited", "earlier-boot");
+
+  expect({
+    session: store.records.get(runtimeId),
+    workspace: backend.workspaces.get(runtimeId),
+  }).toStrictEqual({
+    session: original,
+    workspace: { vm: "running", checkpoint: false, restored: false },
+  });
+
+  await lease.release();
+});
+
+it("restarts a workspace whose MCP processes did not resume after a failed checkpoint", async () => {
+  const sessions = manager();
+  await sessions.register(userId, conversationId);
+  const first = await sessions.acquire(runtimeId);
+  await first.release();
+  const failure = new WorkspaceRecoveryError();
+  backend.checkpointFailure = failure;
+  clock = 101;
+
+  await expect(sessions.sweep()).rejects.toBe(failure);
+
+  const quarantine = store.records.get(runtimeId)?.quarantine;
+  const lease = await sessions.acquire(runtimeId);
+
+  expect({
+    quarantine,
+    recovered: store.records.get(runtimeId)?.quarantine,
+    workspace: backend.workspaces.get(runtimeId),
+  }).toStrictEqual({
+    quarantine: failure.message,
+    recovered: null,
+    workspace: { vm: "running", checkpoint: false, restored: false },
+  });
+
+  await lease.release();
 });
 
 it("extends retention on conversation activity and deletes expired work", async () => {

@@ -407,7 +407,7 @@ try {
     caCertificate: await readFile(join(root, "iron/ca.crt"), "utf8"),
     archiveToken: "fixture-archive-token-32-bytes-long",
     executionPublicKey: publicKey,
-    onFailure: async (_session, error) => {
+    onFailure: async (_session, _guest, error) => {
       failure = error;
     },
     onError: (error) => {

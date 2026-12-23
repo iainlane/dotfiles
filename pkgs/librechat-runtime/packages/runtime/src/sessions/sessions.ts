@@ -4,7 +4,6 @@ import {
   SessionClosingError,
   WorkspaceRecoveryError,
   WorkspaceStartupCleanupError,
-  WorkspaceQuarantinedError,
   ConversationPrincipalError,
   ConversationIdError,
   RuntimeNotRegisteredError,
@@ -78,6 +77,10 @@ export interface SessionLease {
   guest: Guest;
 
   release(): Promise<void>;
+}
+
+export function restartNotice(reason: string): string {
+  return `The VM stopped after a failure (${reason}) and restarted from its existing disk. Files in /work remain, except for writes shortly before the failure. Files in /mnt/data may be missing, and uploaded files there may have reverted to their originals. Processes that were running have ended, and the last command may have completed only partly.`;
 }
 
 export class SessionManager {
@@ -167,20 +170,17 @@ export class SessionManager {
   ): Promise<Guest> {
     signal?.throwIfAborted();
 
-    if (entry.session.quarantine !== null) {
-      throw new WorkspaceQuarantinedError();
-    }
-
     if (entry.guest !== undefined) {
       return entry.guest;
     }
 
     await this.cleanupPending(entry);
+    const failure = entry.session.quarantine;
     let guest: Guest;
     try {
       guest = await this.options.backend.start(
         entry.session,
-        entry.session.checkpoint,
+        failure === null && entry.session.checkpoint,
         signal,
       );
     } catch (error) {
@@ -202,6 +202,14 @@ export class SessionManager {
 
     entry.guest = guest;
     entry.guestLastUsed = this.now();
+
+    if (failure !== null) {
+      // The checkpoint is older than the disk. Restoring it after a controller
+      // crash would discard the files that this restart kept.
+      entry.session.checkpoint = false;
+      entry.session.quarantine = null;
+      entry.session.resetReason = restartNotice(failure);
+    }
 
     return guest;
   }
@@ -505,7 +513,7 @@ export class SessionManager {
       await this.options.backend.checkpoint(entry.session, entry.guest);
     } catch (error) {
       if (error instanceof WorkspaceRecoveryError) {
-        entry.session.quarantine = error.name;
+        entry.session.quarantine = error.message;
 
         await this.save(entry.session);
 
@@ -575,7 +583,11 @@ export class SessionManager {
     });
   }
 
-  async quarantine(runtimeId: string, reason: string): Promise<void> {
+  async quarantine(
+    runtimeId: string,
+    reason: string,
+    bootId: string,
+  ): Promise<void> {
     runtimeIdSchema.parse(runtimeId);
 
     await this.locked(runtimeId, async () => {
@@ -583,6 +595,10 @@ export class SessionManager {
 
       if (entry === undefined) {
         throw new QuarantineTargetError();
+      }
+
+      if (entry.guest?.bootId !== bootId) {
+        return;
       }
 
       await this.cleanupPending(entry);

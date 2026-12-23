@@ -10,7 +10,7 @@ export function workspaceReminder(session: Session): string {
     ...(session.quarantine === null
       ? []
       : [
-          "Workspace access is unavailable after a recovery failure. Ask the user to inspect the last checkpoint before resetting the workspace.",
+          `The VM stopped after a failure (${session.quarantine}). The next operation restarts it from its existing disk. Processes that were running have ended, and the last command may have completed only partly.`,
         ]),
     `Conversation workspace generation: ${session.generation}. ${session.resetReason}`,
     "Code Interpreter receives input files and delivers output files through /mnt/data, which does not permit direct execution of binaries or native extensions. Use the executable /work directory for projects and installed dependencies when it is available. Local MCP servers use the same Linux VM and filesystem. Host files and credentials are not mounted in the VM.",

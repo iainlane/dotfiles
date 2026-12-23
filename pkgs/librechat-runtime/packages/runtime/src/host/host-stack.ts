@@ -619,7 +619,7 @@ export class NativeHostStack {
       archiveToken: secrets.archive,
       executionPublicKey: executionKey.publicKey,
       onError: (error) => this.failure.resolve(error),
-      onFailure: async (session, error) => {
+      onFailure: async (session, guest, error) => {
         this.report(
           error,
           this.diagnostics.logger.with({
@@ -630,7 +630,8 @@ export class NativeHostStack {
 
         await this.sessions?.quarantine(
           session.runtimeId,
-          "The VM exited unexpectedly; inspect the last checkpoint before resetting it.",
+          "the VM exited unexpectedly",
+          guest.bootId,
         );
       },
     });

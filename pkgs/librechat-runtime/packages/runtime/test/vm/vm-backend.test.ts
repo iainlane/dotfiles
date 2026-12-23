@@ -19,7 +19,11 @@ import type {
   ManagedProcess,
   ProcessRunner,
 } from "#runtime/platform/processes";
-import { SessionManager, type Session } from "#runtime/sessions/sessions";
+import {
+  SessionManager,
+  type Guest,
+  type Session,
+} from "#runtime/sessions/sessions";
 
 const session: Session = {
   runtimeId: `rt_${"a".repeat(40)}`,
@@ -410,16 +414,20 @@ class FixtureHost {
   sessions: SessionManager | undefined;
   failure: unknown;
 
-  readonly onFailure = async (failed: Session): Promise<void> => {
-    await this.sessions?.quarantine(failed.runtimeId, "The VM exited");
+  readonly onFailure = async (failed: Session, guest: Guest): Promise<void> => {
+    await this.sessions?.quarantine(
+      failed.runtimeId,
+      "The VM exited",
+      guest.bootId,
+    );
   };
 
   readonly onError = (error: unknown): void => {
     this.failure = error;
   };
 
-  manage(vm: QemuBackend): void {
-    this.sessions = new SessionManager({
+  manage(vm: QemuBackend): SessionManager {
+    const sessions = new SessionManager({
       backend: vm,
       store: {
         load: async (id) => this.records.get(id),
@@ -433,6 +441,10 @@ class FixtureHost {
       retentionMs: 10000,
       now: () => 0,
     });
+
+    this.sessions = sessions;
+
+    return sessions;
   }
 }
 
@@ -795,9 +807,14 @@ it.each([
 
     const vm = backend();
 
-    host.manage(vm);
+    const sessions = host.manage(vm);
 
-    await vm.start(session, false);
+    if (registered) {
+      const lease = await sessions.acquireCodeRuntime(session.runtimeId);
+      await lease.release();
+    } else {
+      await vm.start(session, false);
+    }
 
     machine.process?.crash(new VmRestoreError());
 

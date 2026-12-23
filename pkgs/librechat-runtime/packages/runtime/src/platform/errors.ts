@@ -74,16 +74,6 @@ export class SessionOwnerError extends Error {
   }
 }
 
-export class WorkspaceQuarantinedError extends Error {
-  constructor() {
-    super(
-      "Conversation workspace is quarantined and requires operator recovery",
-    );
-
-    this.name = "WorkspaceQuarantinedError";
-  }
-}
-
 export class ConversationPrincipalError extends Error {
   constructor() {
     super("Conversation principal does not match the personal account");

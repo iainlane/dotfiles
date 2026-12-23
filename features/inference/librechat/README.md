@@ -237,9 +237,16 @@ The reset asks for confirmation, with No selected by default. Omit
 supply both `--conversation CONVERSATION_UUID` and `--yes`.
 
 The reset deletes workspace files, including unpushed work. The next reminder
-reports the new generation. A quarantined workspace requires operator inspection
-before this reset. Its files and checkpoint remain under
-`$XDG_DATA_HOME/librechat/sessions/RUNTIME_ID` until reset or expiry.
+reports the new generation.
+
+When a VM fails, the controller stops it and marks its workspace as quarantined.
+The next operation starts the VM again from its existing disk, without restoring
+the older snapshot. Files in `/work` remain, except for writes that had not
+reached the disk. The CodeAPI runner clears `/mnt/data` when it starts, so files
+there are lost. Running processes end. The next reminder describes the failure.
+If the VM cannot start again, the workspace stays quarantined and its disk
+remains under `$XDG_DATA_HOME/librechat/sessions/RUNTIME_ID` until reset or
+expiry.
 
 ## Operations
 

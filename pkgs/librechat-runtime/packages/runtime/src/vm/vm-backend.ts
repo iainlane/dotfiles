@@ -72,7 +72,7 @@ interface VmBackendOptions {
   archiveToken: string;
   executionPublicKey: string;
 
-  onFailure(session: Session, error: unknown): Promise<void>;
+  onFailure(session: Session, guest: Guest, error: unknown): Promise<void>;
 
   onError(error: unknown): void;
 
@@ -347,7 +347,7 @@ export class QemuBackend implements GuestBackend {
         throw new VmMcpStartupError();
       }
 
-      void this.watchProcess(session, process);
+      void this.watchProcess(session, guest, process);
 
       return guest;
     } catch (error) {
@@ -369,13 +369,14 @@ export class QemuBackend implements GuestBackend {
 
   private async watchProcess(
     session: Session,
+    guest: Guest,
     process: ManagedProcess,
   ): Promise<void> {
     try {
       await process.exited;
     } catch (error) {
       try {
-        await this.options.onFailure(session, error);
+        await this.options.onFailure(session, guest, error);
       } catch (failure) {
         this.options.onError(failure);
       }

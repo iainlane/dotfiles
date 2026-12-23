@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { QuarantineTargetError } from "#runtime/platform/errors";
 import { executionManifestPrincipal } from "#runtime/platform/identity";
 import type {
   BridgeAssignment,
@@ -17,7 +18,7 @@ interface SessionAccess {
 
   reset(runtimeId: string): Promise<void>;
 
-  quarantine(runtimeId: string, reason: string): Promise<void>;
+  quarantine(runtimeId: string, reason: string, bootId: string): Promise<void>;
 }
 
 export type ManifestClaims = Pick<
@@ -86,6 +87,7 @@ const bodySchema = z.looseObject({ execution_manifest: z.string().min(1) });
 
 export class ConversationRuntimeSupervisor implements RuntimeSupervisor {
   private readonly options: BridgeOptions;
+  private readonly boots = new Map<string, string>();
 
   constructor(options: BridgeOptions) {
     this.options = options;
@@ -150,6 +152,8 @@ export class ConversationRuntimeSupervisor implements RuntimeSupervisor {
       signal.throwIfAborted();
     }
 
+    this.boots.set(runtimeId, lease.guest.bootId);
+
     return {
       sessionId: runtimeId,
       release: () => lease.release(),
@@ -192,6 +196,12 @@ export class ConversationRuntimeSupervisor implements RuntimeSupervisor {
   }
 
   async quarantine(runtimeId: string, reason: string): Promise<void> {
-    await this.options.sessions.quarantine(runtimeId, reason);
+    const bootId = this.boots.get(runtimeId);
+
+    if (bootId === undefined) {
+      throw new QuarantineTargetError();
+    }
+
+    await this.options.sessions.quarantine(runtimeId, reason, bootId);
   }
 }
