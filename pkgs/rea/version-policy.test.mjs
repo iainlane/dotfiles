@@ -18,10 +18,10 @@ const { admitWakaruVersion } = await load(
 assert.equal(admitWakaruVersion("wakaru 2.0.0").version, "2.0.0");
 assert.equal(admitWakaruVersion("invalid").status, "unsupported");
 const { parseWiresharkVersion } = await load("pcap/PcapConfiguration.js");
-assert.equal(
-  parseWiresharkVersion("TShark (Wireshark) 5.0.0", "tshark"),
-  "TShark (Wireshark) 5.0.0",
-);
+for (const version of ["3.6.2", "5.0.0", "6.0.0"]) {
+  const banner = `TShark (Wireshark) ${version}`;
+  assert.equal(parseWiresharkVersion(banner, "tshark"), banner);
+}
 assert.equal(parseWiresharkVersion("invalid", "tshark"), null);
 const {
   ghidraReleaseAccepted,

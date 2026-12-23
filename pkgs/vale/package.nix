@@ -60,7 +60,7 @@ in
             "-X main.version=${finalAttrs.version}"
           ];
         })
-  ) .overrideAttrs (old: {
+  ).overrideAttrs (old: {
     passthru =
       (old.passthru or {})
       // {

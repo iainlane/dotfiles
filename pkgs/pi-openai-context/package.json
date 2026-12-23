@@ -21,8 +21,8 @@
   ],
   "devDependencies": {
     "@dotfiles/pi-integration-tests": "^0.1.0",
-    "@earendil-works/pi-ai": "1.10.0",
-    "@earendil-works/pi-coding-agent": "^1.10.0",
+    "@earendil-works/pi-ai": "1.11.0",
+    "@earendil-works/pi-coding-agent": "^1.11.0",
     "@types/node": "^24.19.5",
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.1.2000",

@@ -1,0 +1,136 @@
+--- a/extensions/discover.ts
++++ b/extensions/discover.ts
+@@ -117,8 +117,9 @@
+ }
+ 
+ /** Static per-id metadata: models-store.json cache first, models.json wins. */
+-export function collectStaticById(providerId: string): Record<string, Record<string, unknown>> {
+-	const byId: Record<string, Record<string, unknown>> = {};
++export function collectStaticModels(providerId: string) {
++	const chat: Record<string, Record<string, unknown>> = {};
++	const variants = new Map<string, Record<string, unknown> & { id: string }>();
+ 	const modelsJson = readJsonSafe(modelsJsonPath());
+ 	const staticProvider = (modelsJson?.providers as Record<string, Record<string, unknown>> | undefined)?.[providerId];
+ 	// Provider-level api/compat from models.json apply to BOTH static sources
+@@ -130,18 +131,19 @@
+ 	const hoist = (m: Record<string, unknown>): Record<string, unknown> => hoistProviderFields(m, staticProvider);
+ 	const store = readJsonSafe(modelsStorePath());
+ 	const storeModels = (store?.[providerId] as { models?: unknown[] } | undefined)?.models;
+-	for (const m of Array.isArray(storeModels) ? storeModels : []) {
+-		if (m && typeof m === "object" && typeof (m as { id?: unknown }).id === "string") {
+-			byId[(m as { id: string }).id] = hoist(m as Record<string, unknown>);
+-		}
+-	}
+ 	const jsonModels = (staticProvider as { models?: unknown[] } | undefined)?.models;
+-	for (const m of Array.isArray(jsonModels) ? jsonModels : []) {
+-		if (m && typeof m === "object" && typeof (m as { id?: unknown }).id === "string") {
+-			byId[(m as { id: string }).id] = hoist(m as Record<string, unknown>);
+-		}
+-	}
+-	return byId;
++	for (const source of [storeModels, jsonModels]) {
++		if (!Array.isArray(source)) continue;
++		for (const model of source) {
++			if (!isStaticModel(model)) continue;
++			if (model.type === "image" || model.type === "classifier") {
++				variants.set(`${model.type}:${model.id}`, model);
++			} else {
++				chat[model.id] = hoist(model);
++			}
++		}
++	}
++	return { chat, variants };
+ }
+ 
+ /**
+@@ -167,6 +169,10 @@
+ 		hoisted.compat = merged;
+ 	}
+ 	return hoisted;
++}
++
++function isStaticModel(value: unknown): value is Record<string, unknown> & { id: string } {
++	return isPlainObject(value) && typeof value.id === "string";
+ }
+ 
+ function isPlainObject(value: unknown): value is Record<string, unknown> {
+--- a/extensions/index.ts
++++ b/extensions/index.ts
+@@ -67,7 +67,7 @@
+ 	type CatalogData,
+ 	type CatalogManager,
+ } from "./catalog.ts";
+-import { buildCatalog, buildModelsUrl, collectStaticById, resolveApiKey, type ModelDef, type RefreshContext } from "./discover.ts";
++import { buildCatalog, buildModelsUrl, collectStaticModels, resolveApiKey, type ModelDef, type RefreshContext } from "./discover.ts";
+ 
+ /** Structural subset of pi's ExtensionAPI used by this extension. */
+ interface ExtensionAPI {
+@@ -153,6 +153,7 @@
+ 	rt: ProviderRuntime,
+ 	state: ExtensionState,
+ 	context: RefreshContext | undefined,
++	staticById = collectStaticModels(rt.id).chat,
+ ): Promise<{ models: ModelDef[]; outcomes: FilterOutcome[]; url: string; raw: unknown[]; staticCount: number; warnings: string[] }> {
+ 	const url = modelsUrlOf(rt.entry);
+ 	const key = context?.credential?.key ?? resolveApiKey(rt.id, rt.entry);
+@@ -190,7 +191,6 @@
+ 				? payload
+ 				: [];
+ 
+-	const staticById = collectStaticById(rt.id);
+ 	// Public catalog enrichment: soft-ensure (disk load + background refresh,
+ 	// never blocking on the network), then exact-normalized lookup per model.
+ 	const catalogView = rt.entry.catalog !== false ? ensureCatalogSoft(state.cat) : null;
+@@ -216,8 +216,8 @@
+ 	return { models: [...liveModels, ...staticModels], outcomes, url, raw: items, staticCount: staticModels.length, warnings };
+ }
+ 
+-function makeRefreshModels(rt: ProviderRuntime, state: ExtensionState): (context: RefreshContext) => Promise<ModelDef[] | undefined> {
+-	return async (context: RefreshContext) => {
++function makeRefreshModels(rt: ProviderRuntime, state: ExtensionState) {
++	const refreshChat = async (context: RefreshContext, staticById: ReturnType<typeof collectStaticModels>["chat"]): Promise<ModelDef[] | undefined> => {
+ 		if (context.allowNetwork === false) {
+ 			const cached = state.cache.providers[rt.id];
+ 			if (cached?.raw?.length) {
+@@ -225,7 +225,7 @@
+ 				const { liveModels, staticModels } = buildCatalog(cached.raw, {
+ 					entry: rt.entry,
+ 					filters: rt.filters,
+-					staticById: collectStaticById(rt.id),
++					staticById,
+ 					providerId: rt.id,
+ 					catalog: cachedView ? buildCatalogIndex(cachedView.data.models, cachedView.extraEntries) : undefined,
+ 				});
+@@ -243,7 +243,7 @@
+ 			return rt.lastModels;
+ 		}
+ 		try {
+-			const { models, outcomes, url, raw, staticCount } = await discoverOnce(rt, state, context);
++			const { models, outcomes, url, raw, staticCount } = await discoverOnce(rt, state, context, staticById);
+ 			rt.lastModels = models;
+ 			rt.lastSuccessAt = Date.now();
+ 			const summary = summarizeDrops(outcomes);
+@@ -273,7 +273,7 @@
+ 				const { liveModels, staticModels } = buildCatalog(cached.raw, {
+ 					entry: rt.entry,
+ 					filters: rt.filters,
+-					staticById: collectStaticById(rt.id),
++					staticById,
+ 					providerId: rt.id,
+ 					catalog: cachedView ? buildCatalogIndex(cachedView.data.models, cachedView.extraEntries) : undefined,
+ 				});
+@@ -297,6 +297,14 @@
+ 			}
+ 			throw err;
+ 		}
++	};
++
++	return async (context: RefreshContext) => {
++		const { chat, variants } = collectStaticModels(rt.id);
++		const models = await refreshChat(context, chat);
++		if (!models || rt.entry.mergeStatic !== "union") return models;
++		const extra = [...variants.values()].filter((model) => applyFilters(model.id, rt.filters, model).kept);
++		return [...models, ...extra];
+ 	};
+ }
+ 

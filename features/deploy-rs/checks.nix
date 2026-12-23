@@ -10,9 +10,10 @@
       _: node:
         node
         // {
-          profiles = lib.mapAttrs (_: profile:
-            profile // {path = builtins.unsafeDiscardStringContext "${profile.path}";})
-          node.profiles;
+          profiles =
+            lib.mapAttrs (_: profile:
+              profile // {path = builtins.unsafeDiscardStringContext "${profile.path}";})
+            node.profiles;
         }
     )
     nodes;

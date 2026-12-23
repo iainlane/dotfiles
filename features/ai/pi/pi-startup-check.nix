@@ -138,16 +138,16 @@
   ];
   allHomeFiles = piConfig.home.file // lib.mapAttrs' (path: file: lib.nameValuePair ".config/${path}" file) piConfig.xdg.configFile;
   installHomeFiles = lib.concatStringsSep "\n" (lib.mapAttrsToList (path: file:
-    if file.recursive or false
-    then ''
-      mkdir -p "$HOME/"${lib.escapeShellArg path}
-      ${pkgs.lndir}/bin/lndir -silent -ignorelinks ${file.source} "$HOME/"${lib.escapeShellArg path}
-    ''
-    else ''
-      mkdir -p "$HOME/"${lib.escapeShellArg (dirOf path)}
-      ln -s ${file.source or (pkgs.writeText (baseNameOf path) file.text)} "$HOME/"${lib.escapeShellArg path}
-    '')
-  allHomeFiles);
+      if file.recursive or false
+      then ''
+        mkdir -p "$HOME/"${lib.escapeShellArg path}
+        ${pkgs.lndir}/bin/lndir -silent -ignorelinks ${file.source} "$HOME/"${lib.escapeShellArg path}
+      ''
+      else ''
+        mkdir -p "$HOME/"${lib.escapeShellArg (dirOf path)}
+        ln -s ${file.source or (pkgs.writeText (baseNameOf path) file.text)} "$HOME/"${lib.escapeShellArg path}
+      '')
+    allHomeFiles);
   webAccessRoot = "${pkgs.pi-web-access}/${pkgs.pi-web-access.packageRoot}";
   subagentsRoot = "${pkgs.pi-subagents}/${pkgs.pi-subagents.packageRoot}";
   roleProbe = pkgs.writeText "pi-role-probe.ts" ''
@@ -255,11 +255,40 @@
           maxTokens: 4096,
           cost: { input: 1, output: 2, cacheRead: 0, cacheWrite: 0 },
         };
+        const image = {
+          type: "image",
+          id: alias.id,
+          name: "Sol Image",
+          provider: alias.provider,
+          api: "openrouter-chat-images",
+          baseUrl: alias.baseUrl,
+          input: ["image", "text"],
+          output: ["image"],
+          cost: alias.cost,
+        };
+        const classifier = {
+          type: "classifier",
+          id: alias.id,
+          name: "Sol Classifier",
+          provider: alias.provider,
+          api: "typesafe-system-one",
+          baseUrl: alias.baseUrl,
+          input: ["text"],
+          contextWindow: 8192,
+          cost: alias.cost,
+        };
+        const checkVariants = () => {
+          for (const variant of [image, classifier]) {
+            assert.deepStrictEqual(ctx.modelRegistry.findOfType(variant.type, "openrouter", alias.id), {
+              ...variant, headers: undefined,
+            });
+          }
+        };
         globalThis.fetch = async (url, options) => {
           const address = String(url);
           requests.push(address);
           if (address.startsWith("https://pi.dev/api/models/providers/openrouter")) {
-            return Response.json([alias], { headers: { "last-modified": "Fri, 01 Jan 2100 00:00:00 GMT" } });
+            return Response.json([alias, image, classifier], { headers: { "last-modified": "Fri, 01 Jan 2100 00:00:00 GMT" } });
           }
           if (address === "https://openrouter.ai/api/v1/models/user") {
             return new Response(null, { status: 404 });
@@ -285,6 +314,7 @@
           const result = await ctx.modelRegistry.refresh({ providers: ["openrouter"], allowNetwork: true, force: true });
           assert.deepStrictEqual([...result.errors], []);
           assert.ok(requests.includes("https://openrouter.ai/api/v1/models"));
+          checkVariants();
           const { type, ...aliasConfig } = alias;
           assert.deepStrictEqual(ctx.modelRegistry.find("openrouter", alias.id), {
             ...aliasConfig, headers: undefined, ctxSource: "static", maxSource: "static",
@@ -318,6 +348,7 @@
           assert.deepStrictEqual([...restored.errors], []);
           assert.deepStrictEqual(requests, []);
           assert.deepStrictEqual(ctx.modelRegistry.find("openrouter", model.id), model);
+          checkVariants();
           writeFileSync("live-models-probe-ok", "");
         } finally {
           globalThis.fetch = originalFetch;

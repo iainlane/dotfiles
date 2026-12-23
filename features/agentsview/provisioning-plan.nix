@@ -1,8 +1,9 @@
 {lib}: topology: let
   inherit (import ./common.nix {inherit lib;}) checkoutPath;
-  hosts = lib.filterAttrs (_: host:
-    host.archive.enable || host.server.enable || host.publishers != {})
-  topology.hosts;
+  hosts =
+    lib.filterAttrs (_: host:
+      host.archive.enable || host.server.enable || host.publishers != {})
+    topology.hosts;
 in {
   hosts =
     lib.mapAttrs (host: inventory: {

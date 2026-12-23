@@ -14,29 +14,29 @@
       database = "agentsview";
     };
   entries = lib.concatLists (lib.mapAttrsToList (host: inventory:
-    lib.optional (inventory.archive.enable && inventory.archive.publishing ? shared) {
-      name = host;
-      value = {
-        inherit host;
-        machine = host;
-        inherit (inventory.archive.publishing.shared) certificate;
-        passwordFile = "agentsview-postgres/${host}.yaml";
-        secretsFile = inventory.archive.secretsFile;
-        optional = false;
-        inherit (inventory) embeddings;
-      };
-    }
-    ++ lib.mapAttrsToList (_: publisher: {
-      name = publisher.machine;
-      value =
-        publisher
-        // {
+      lib.optional (inventory.archive.enable && inventory.archive.publishing ? shared) {
+        name = host;
+        value = {
           inherit host;
-          embeddings = null;
+          machine = host;
+          inherit (inventory.archive.publishing.shared) certificate;
+          passwordFile = "agentsview-postgres/${host}.yaml";
+          secretsFile = inventory.archive.secretsFile;
+          optional = false;
+          inherit (inventory) embeddings;
         };
-    })
-    inventory.publishers)
-  hosts);
+      }
+      ++ lib.mapAttrsToList (_: publisher: {
+        name = publisher.machine;
+        value =
+          publisher
+          // {
+            inherit host;
+            embeddings = null;
+          };
+      })
+      inventory.publishers)
+    hosts);
   identities = map (entry: entry.name) entries;
   keyFiles = map (entry: entry.value.secretsFile) entries;
   passwordFiles = map (entry: entry.value.passwordFile) entries;

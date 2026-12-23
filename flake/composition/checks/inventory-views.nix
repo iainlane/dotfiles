@@ -13,7 +13,8 @@
   };
 in
   {pkgs, ...}: {
-    inventory-views = assert actual.first == {model.peer = "second";};
-    assert lib.attrNames actual == ["first" "second"];
-      pkgs.runCommandLocal "inventory-views" {} ''touch "$out"'';
+    inventory-views =
+      assert actual.first == {model.peer = "second";};
+      assert lib.attrNames actual == ["first" "second"];
+        pkgs.runCommandLocal "inventory-views" {} ''touch "$out"'';
   }

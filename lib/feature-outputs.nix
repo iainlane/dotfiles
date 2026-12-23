@@ -118,14 +118,11 @@ in rec {
     selections = map (host: {
       inherit host;
       context = featureResolver.contextForHost host;
-      inherit
-        ((featureResolver.resolveSelection {
-          inherit (host) name;
-          context = featureResolver.contextForHost host;
-          inherit (host) features excludes;
-        }))
-        ordered
-        ;
+      inherit ((featureResolver.resolveSelection {
+        inherit (host) name;
+        context = featureResolver.contextForHost host;
+        inherit (host) features excludes;
+      })) ordered;
     }) (lib.attrValues nativeHosts);
     collect = class: selection:
       contributions {

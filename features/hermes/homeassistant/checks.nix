@@ -8,14 +8,15 @@
   ...
 }: let
   cfg = systemConfig.dotfiles.hermes;
-  settings = lib.filterAttrs (name: _:
-    builtins.elem name [
-      "_left_core_installed"
-      "_left_core_scoped"
-      "known_plugin_toolsets"
-      "platform_toolsets"
-    ])
-  cfg.settings;
+  settings =
+    lib.filterAttrs (name: _:
+      builtins.elem name [
+        "_left_core_installed"
+        "_left_core_scoped"
+        "known_plugin_toolsets"
+        "platform_toolsets"
+      ])
+    cfg.settings;
 in {
   "host-evaluation-hermes-homeassistant-${hostConfig.name}" = let
     hermes = pkgs.hermes-agent;

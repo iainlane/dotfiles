@@ -32,12 +32,13 @@
 
   # The host connects to every server that has a remote form, so the guest
   # runs only the servers that have just a stdio form.
-  localServers = lib.mapAttrs (name: server:
-    server.stdio
-    // lib.optionalAttrs (name == "playwright") {
-      args = (server.stdio.args or []) ++ ["--proxy-server" "http://10.0.2.100:3128"];
-    })
-  (lib.filterAttrs (_: server: server.remote == null && server.stdio != null) (harnesses.allowedFor "librechat" mcpServers));
+  localServers =
+    lib.mapAttrs (name: server:
+      server.stdio
+      // lib.optionalAttrs (name == "playwright") {
+        args = (server.stdio.args or []) ++ ["--proxy-server" "http://10.0.2.100:3128"];
+      })
+    (lib.filterAttrs (_: server: server.remote == null && server.stdio != null) (harnesses.allowedFor "librechat" mcpServers));
 
   workspaceUid = 200000;
   workspaceGid = 200000;

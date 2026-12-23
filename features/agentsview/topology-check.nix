@@ -60,15 +60,16 @@
     ];
   topology = aggregate fixtures;
   provisioning = import ./provisioning-plan.nix {inherit lib;};
-  privateFixtures = lib.mapAttrs (_: value:
-    value
-    // {
-      systemConfig = throw "Inventory forced a system configuration";
-      homeConfig = throw "Inventory forced a home configuration";
-      hostResults = throw "Inventory forced host results";
-      secrets = throw "Inventory forced a private source";
-    })
-  fixtures;
+  privateFixtures =
+    lib.mapAttrs (_: value:
+      value
+      // {
+        systemConfig = throw "Inventory forced a system configuration";
+        homeConfig = throw "Inventory forced a home configuration";
+        hostResults = throw "Inventory forced host results";
+        secrets = throw "Inventory forced a private source";
+      })
+    fixtures;
   throws = value: !(builtins.tryEval (builtins.deepSeq value true)).success;
   readiness = import ./publisher-readiness.nix;
   assertions = [
