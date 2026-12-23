@@ -1,7 +1,7 @@
 {
   "repository": "istupakov/parakeet-tdt-0.6b-v3-onnx",
   "version": "0.6b-v3",
-  "revision": "2b137ccbd5ba5421c1e1391a227af0ab94a9beb5",
+  "revision": "14bad591109f9512ad41f964d38c55b3c5d4a67e",
   "files": {
     "encoder-model.onnx": "sha256-gRB6aF/lMbWCGTB8xZ0QAo2SU8Zereeq+sT1wYJ8huk=",
     "encoder-model.onnx.data": "sha256-gbYvpbP1nB76OA9/jPetWLUkt3saekiFsPIVIS0PyUk=",
