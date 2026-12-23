@@ -674,7 +674,12 @@ def run(configuration: StartupConfiguration) -> None:
         fixtures.callback(stop, fixture_process)
         wait_for(fixture_process, ready.exists, "protocol fixture is ready")
         fixture = ProtocolFixture.model_validate_json(ready.read_text())
-        manifest.mcp_servers = {fixture.server_name: fixture.mcp_server}
+        manifest.mcp_servers = {
+            fixture.server_name: {
+                **manifest.mcp_servers[fixture.server_name],
+                **fixture.mcp_server,
+            }
+        }
         manifest.models["anthropic"] = fixture.model
         fixture_environment = {
             "ANTHROPIC_REVERSE_PROXY": fixture.origin,
@@ -831,8 +836,7 @@ def run(configuration: StartupConfiguration) -> None:
                             "deferred_tools": True,
                             "mcpSettings": {
                                 "allowedAddresses": [],
-                                "authorizationMode": "nonblocking",
-                                "initializationTimeoutMs": 30_000,
+                                "deferLoading": True,
                                 "catalogRecovery": {"discoveryTimeoutMs": 30_000},
                             },
                         }
@@ -896,7 +900,7 @@ def run(configuration: StartupConfiguration) -> None:
                                 stderr=output,
                                 check=True,
                             )
-                            LOG.info("nonblocking_mcp_flow_succeeded")
+                            LOG.info("mcp_sign_in_flow_succeeded")
                         if phase == "upgraded-restart":
                             verify_password_reset(
                                 configuration.runtime,

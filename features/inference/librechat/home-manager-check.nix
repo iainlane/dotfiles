@@ -138,7 +138,7 @@
       ./fixtures/meilisearch-1.55.0.tar.gz;
     fixtureCommand = [
       (lib.getExe pkgs.nodejs_24)
-      "${pkgs.librechat.src}/e2e/setup/mcp-nonblocking.mjs"
+      "${pkgs.librechat.src}/e2e/setup/mcp-oauth-on-use.mjs"
     ];
     fixturePackageRoot = "${pkgs.librechat}/lib/node_modules/LibreChat";
     command =

@@ -88,7 +88,7 @@ it.each([
 it("preserves the managed chat prompt and default in LibreChat configuration", () => {
   const prompts = configureChatPrompts("Ordinary chat instructions");
   const parsed: unknown = dataProvider.configSchema.parse({
-    version: "1.3.18",
+    version: "1.3.19",
     prompts,
   });
 
@@ -130,7 +130,7 @@ it("resolves the configured default prompt as chat instructions", async () => {
 it("preserves the ordinary-chat tool defaults in LibreChat configuration", () => {
   const configured = configureInterface(true, ["git", "cloudflare"]);
   const parsed: unknown = dataProvider.configSchema.parse({
-    version: "1.3.18",
+    version: "1.3.19",
     interface: configured,
   });
 
@@ -273,18 +273,37 @@ it.each([
   },
 );
 
-it("preserves the nonblocking MCP authorization mode that the host writes", () => {
+it("preserves the MCP sign-in and tool loading settings that the host writes", () => {
+  const settings = {
+    mcpServers: {
+      docs: {
+        type: "streamable-http",
+        url: "https://docs.example/mcp",
+        requiresOAuth: true,
+        startup: false,
+        oauthPrompt: "on_use",
+      },
+    },
+    mcpSettings: {
+      deferLoading: true,
+      catalogRecovery: { discoveryTimeoutMs: 30_000 },
+    },
+  };
   const parsed: unknown = dataProvider.configSchema.parse({
-    version: "1.3.18",
-    mcpSettings: { authorizationMode: "nonblocking" },
+    version: "1.3.19",
+    ...settings,
   });
   const result = z
-    .object({ mcpSettings: z.object({ authorizationMode: z.string() }) })
+    .object({
+      mcpServers: z.unknown(),
+      mcpSettings: z.object({
+        deferLoading: z.unknown(),
+        catalogRecovery: z.object({ discoveryTimeoutMs: z.unknown() }),
+      }),
+    })
     .parse(parsed);
 
-  expect(result).toStrictEqual({
-    mcpSettings: { authorizationMode: "nonblocking" },
-  });
+  expect(result).toStrictEqual(settings);
 });
 
 it.each<{ options: ProviderOptions; catalog: string; model: string }>([
@@ -323,11 +342,8 @@ it.each<{ options: ProviderOptions; catalog: string; model: string }>([
         model: agent.model,
         result: await Promise.resolve(
           api.validateAgentModel({
-            req: {},
-            res: {},
             agent,
-            modelsConfig: catalogs,
-            logViolation: async () => {},
+            getEndpointModels: async () => catalogs,
           }),
         ),
       })),

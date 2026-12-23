@@ -38,6 +38,7 @@
       // lib.optionalAttrs (server.remote.auth ? oauth) {
         requiresOAuth = true;
         startup = false;
+        oauthPrompt = "on_use";
       }
       // {
         headerFiles = lib.optionalAttrs (secret != null) {

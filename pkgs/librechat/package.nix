@@ -2,18 +2,18 @@
   upstreamPackage,
   fetchFromGitHub,
 }: let
-  baseVersion = "0.8.9-rc1";
-  revision = "d4f684b162cfdf6e86a948ef6ad36bba7aa2b21e";
+  baseVersion = "0.8.9";
+  revision = "bb5e74a3c66c6964c8facc9feef9e771ca19f8ad";
 in
   upstreamPackage.overrideAttrs (finalAttrs: previousAttrs: {
-    version = "${baseVersion}-unstable-2026-11-03";
+    version = "${baseVersion}-unstable-2026-12-23";
     src = fetchFromGitHub {
       owner = "iainlane";
       repo = "LibreChat";
       rev = revision;
-      hash = "sha256-eKozA1Rq3MTmVeYunRxxJMVFjYyu9dQBsjOSI/4bfbk=";
+      hash = "sha256-NH4rVa+PmAlXPlG0c+/Yx/kbQPcwSR5wHlT7dq+vyj0=";
     };
-    npmDepsHash = "sha256-0f0VaGBGxz/tI+8B4wSCGVyzlMH1yDDv9K0fWvDpjZ4=";
+    npmDepsHash = "sha256-goWUSomWWNvTMuxIcNtP3HhaRTEMtKIZqDRfT+xFzD8=";
     npmDeps = previousAttrs.npmDeps.overrideAttrs {
       name = "librechat-${baseVersion}-npm-deps";
       inherit (finalAttrs) src;

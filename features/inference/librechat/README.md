@@ -154,12 +154,12 @@ OAuth flow of a server with OAuth authentication. The guest runs its own servers
 that have only a stdio form. A host server that has only a stdio form is not
 offered unless the guest also selects it.
 
-LibreChat uses a release-based fork with `mcpSettings.authorizationMode` set to
-`nonblocking`. A server that requires authentication remains unavailable until
-the user connects it, without delaying ordinary inference. Discovery uses the
-server's tools after connection. Known tools use tool search and request sign-in
-when called if their credentials have expired. The shared MCP registry does not
-need duplicate tool catalogues or individual tool selections.
+An OAuth server asks the user to sign in when the agent first needs it, so a
+pending sign-in does not delay a chat that uses no tools from that server. Until
+the user signs in, the agent has a single tool that requests the sign-in. After
+an earlier connection, LibreChat offers the tools that it already knows, and
+calling one of them requests a new sign-in if the credentials have expired. MCP
+tools load through tool search unless an agent selects otherwise.
 
 Each skill's `runtimeDependencies` chooses its tools from the guest's Linux
 packages. AgentsView is replaced by a bounded, read-only host broker in the
@@ -331,18 +331,17 @@ does not activate services or download Ollama models onto a running host.
 
 ## Fork updates
 
-The [LibreChat fork] uses branch `fix/mcp-nonblocking-auth`, based on
-`v0.8.9-rc1`. Application changes belong in the fork checkout at
-`~/dev/random/typescript/LibreChat`. The overlay in `overlays/librechat.nix`
-fetches an immutable commit from the published fork; deployment does not depend
-on that local checkout or the current branch tip.
+The [LibreChat fork] is a series of commits on branch
+`rebase/ordinary-chat-prompts`, based on LibreChat's `main` branch. Application
+changes belong in a checkout of the fork. `pkgs/librechat/package.nix` fetches
+an immutable commit from the published fork; deployment does not depend on a
+local checkout or the current branch tip.
 
 Validate and review changes in the fork before publishing its branch. Update
-`revision` and the source hash in the overlay to the published commit, then run
+`revision` and the source hash in the package to the published commit, then run
 the LibreChat package and startup checks on Darwin and Linux. Keep the npm
 dependency hash when the dependency output is unchanged. A dependency update
-requires a new hash and package validation. The overlay disables the generic
-package updater because a release update must preserve or supersede the fork's
-authentication changes.
+requires a new hash and package validation. The package disables the generic
+updater because a release update must preserve or supersede the fork's changes.
 
 [LibreChat fork]: https://github.com/iainlane/LibreChat

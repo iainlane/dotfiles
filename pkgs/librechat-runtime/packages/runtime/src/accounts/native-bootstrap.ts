@@ -326,7 +326,7 @@ export async function bootstrapAccount(
   );
 
   await writePrivateJson(bootstrapConfiguration, {
-    version: "1.3.18",
+    version: "1.3.19",
     endpoints: { agents: {} },
   });
 

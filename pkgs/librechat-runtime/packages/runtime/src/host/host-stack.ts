@@ -890,7 +890,7 @@ export class NativeHostStack {
     const mcpServers = { ...remoteMcp.mcpServers, ...localMcp.mcpServers };
 
     await writePrivateJson(join(state, "librechat.json"), {
-      version: "1.3.18",
+      version: "1.3.19",
       cache: true,
       registration: { socialLogins: [] },
       interface: configureInterface(ragEnabled, Object.keys(mcpServers)),
@@ -934,8 +934,7 @@ export class NativeHostStack {
       mcpServers,
       mcpSettings: {
         ...localMcp.mcpSettings,
-        authorizationMode: "nonblocking",
-        initializationTimeoutMs: 30_000,
+        deferLoading: true,
         catalogRecovery: { discoveryTimeoutMs: 30_000 },
       },
     });
