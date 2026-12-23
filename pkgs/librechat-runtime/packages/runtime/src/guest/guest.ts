@@ -6,6 +6,7 @@ import { z } from "zod";
 import { mcpErrorResponse } from "#runtime/platform/errors";
 import { writePrivateFile } from "#runtime/platform/private-files";
 import { httpService } from "#runtime/http/http-server";
+import type { GuestDataDirectory } from "#runtime/guest/guest-data";
 import { GuestWorkspaceTrust } from "#runtime/guest/guest-trust";
 import { GuestServiceProcess } from "#runtime/guest/guest-service";
 import { SystemdService } from "#runtime/guest/systemd-service";
@@ -327,6 +328,7 @@ export class NodeGuestOperations implements GuestOperations {
   private readonly mcp: GuestServiceProcess;
   private readonly runner: GuestServiceProcess;
   private readonly runnerClient: GuestRunner;
+  private readonly data: Pick<GuestDataDirectory, "keep" | "restore">;
   private binding: GuestBinding | undefined;
 
   constructor(
@@ -334,6 +336,7 @@ export class NodeGuestOperations implements GuestOperations {
     processes: ProcessRunner,
     options: {
       fetch: typeof globalThis.fetch;
+      data: Pick<GuestDataDirectory, "keep" | "restore">;
       runner: GuestRunner;
       onError(error: unknown): void;
     },
@@ -345,6 +348,8 @@ export class NodeGuestOperations implements GuestOperations {
     this.fetch = options.fetch;
 
     this.runnerClient = options.runner;
+
+    this.data = options.data;
 
     this.onError = (error) => options.onError(error);
 
@@ -412,6 +417,8 @@ export class NodeGuestOperations implements GuestOperations {
       chmod("/run/librechat-guest/archive-token", 0o444),
     ]);
 
+    await this.data.keep();
+
     await this.runner.start(
       {
         executable: this.specification.runner,
@@ -440,6 +447,8 @@ export class NodeGuestOperations implements GuestOperations {
         }
 
         await response.arrayBuffer();
+
+        await this.data.restore();
       },
     );
 

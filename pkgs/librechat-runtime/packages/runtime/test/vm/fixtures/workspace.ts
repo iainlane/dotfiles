@@ -470,6 +470,17 @@ try {
     },
     { contents: "built-okinput bytes", clockClose: true },
   );
+  diagnostics.stage = "power-off";
+  await backend.shutdown(session, guest);
+  guest = undefined;
+  diagnostics.stage = "restart";
+  guest = await backend.start(session, false);
+  diagnostics.stage = "restarted-execution";
+  const restarted = await execute(
+    'set -eu\n/work/true\ntest "$(cat /work/boot-id)" != "$(cat /proc/sys/kernel/random/boot_id)"\nworkspace-built\ncat /mnt/data/result.txt\n',
+  );
+  assert.equal(restarted.run.stdout, "built-okinput bytes\n");
+  console.log("restart from the existing disk passed");
   if (failure !== undefined) {
     throw new WorkspaceBackgroundServiceError(failure);
   }

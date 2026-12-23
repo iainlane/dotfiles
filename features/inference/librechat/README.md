@@ -241,12 +241,13 @@ reports the new generation.
 
 When a VM fails, the controller stops it and marks its workspace as quarantined.
 The next operation starts the VM again from its existing disk, without restoring
-the older snapshot. Files in `/work` remain, except for writes that had not
-reached the disk. The CodeAPI runner clears `/mnt/data` when it starts, so files
-there are lost. Running processes end. The next reminder describes the failure.
-If the VM cannot start again, the workspace stays quarantined and its disk
-remains under `$XDG_DATA_HOME/librechat/sessions/RUNTIME_ID` until reset or
-expiry.
+the older snapshot. Files remain, except for writes that had not reached the
+disk. VMs created before this recovery existed lose the contents of `/mnt/data`,
+because their CodeAPI runner clears it at startup. CodeAPI can also replace an
+edited upload in `/mnt/data` with its original. Running processes end. The next
+reminder describes the failure. If the VM cannot start again, the workspace
+stays quarantined and its disk remains under
+`$XDG_DATA_HOME/librechat/sessions/RUNTIME_ID` until reset or expiry.
 
 The catalogue VM contains no user work. After a failure, the controller deletes
 it and creates another from the current guest image at the next MCP discovery.

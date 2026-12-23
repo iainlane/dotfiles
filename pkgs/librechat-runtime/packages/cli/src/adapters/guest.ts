@@ -33,6 +33,8 @@ export async function runGuest(
   await operational(GuestStartupError, async () => {
     const { guestHttpService, guestSpecificationSchema, NodeGuestOperations } =
       await import("@dotfiles/librechat-runtime/guest");
+    const { GuestDataDirectory } =
+      await import("@dotfiles/librechat-runtime/guest-data");
     const { GuestRunner } =
       await import("@dotfiles/librechat-runtime/guest-runner");
     const specification = guestSpecificationSchema.parse(
@@ -44,6 +46,7 @@ export async function runGuest(
     });
     const operations = new NodeGuestOperations(specification, processes, {
       fetch: effects.http,
+      data: GuestDataDirectory.local(),
       runner: GuestRunner.local(),
       onError,
     });

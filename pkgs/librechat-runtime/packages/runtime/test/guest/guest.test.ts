@@ -448,6 +448,7 @@ it("forwards application headers and body without connection-specific headers", 
       onError: () => {
         throw new UnexpectedGuestProcessError();
       },
+      data: { keep: async () => {}, restore: async () => {} },
       runner: new GuestRunner({
         connect: () => {
           throw new UnexpectedGuestProcessError();

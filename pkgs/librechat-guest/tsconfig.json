@@ -12,6 +12,9 @@
       "@dotfiles/librechat-runtime/guest": [
         "../librechat-runtime/packages/runtime/src/guest/guest.ts"
       ],
+      "@dotfiles/librechat-runtime/guest-data": [
+        "../librechat-runtime/packages/runtime/src/guest/guest-data.ts"
+      ],
       "@dotfiles/librechat-runtime/guest-runner": [
         "../librechat-runtime/packages/runtime/src/guest/guest-runner.ts"
       ],

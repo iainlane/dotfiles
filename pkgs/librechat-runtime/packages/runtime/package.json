@@ -54,6 +54,10 @@
       "types": "./dist/guest/guest.d.ts",
       "import": "./dist/guest/guest.js"
     },
+    "./guest-data": {
+      "types": "./dist/guest/guest-data.d.ts",
+      "import": "./dist/guest/guest-data.js"
+    },
     "./guest-runner": {
       "types": "./dist/guest/guest-runner.d.ts",
       "import": "./dist/guest/guest-runner.js"

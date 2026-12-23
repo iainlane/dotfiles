@@ -30,6 +30,9 @@ type WorkspaceStage =
   | "checkpoint"
   | "resume"
   | "resumed-execution"
+  | "power-off"
+  | "restart"
+  | "restarted-execution"
   | "cleanup";
 
 interface WorkspaceResponseFailure {

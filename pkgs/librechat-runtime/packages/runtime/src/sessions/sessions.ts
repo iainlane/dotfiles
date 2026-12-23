@@ -82,7 +82,7 @@ export interface SessionLease {
 }
 
 export function restartNotice(reason: string): string {
-  return `The VM stopped after a failure (${reason}) and restarted from its existing disk. Files in /work remain, except for writes shortly before the failure. Files in /mnt/data may be missing, and uploaded files there may have reverted to their originals. Processes that were running have ended, and the last command may have completed only partly.`;
+  return `The VM stopped after a failure (${reason}) and restarted from its existing disk. Files in /work remain, except for writes shortly before the failure. In VMs created by older versions, /mnt/data is now empty. An uploaded file edited in /mnt/data may revert to its original. Processes that were running have ended, and the last command may have completed only partly.`;
 }
 
 export class SessionManager {
