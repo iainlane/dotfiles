@@ -30,13 +30,10 @@
     featureResolver.modulesFor {
       class = "homeManager";
       inherit context;
-      inherit
-        ((featureResolver.closure {
-          inherit context;
-          features = [example];
-        }))
-        ordered
-        ;
+      inherit ((featureResolver.closure {
+        inherit context;
+        features = [example];
+      })) ordered;
     };
   assertions = [
     {
@@ -63,13 +60,10 @@
           map (entry: entry.identity) (featureResolver.contributionsFor {
             class = "homeManager";
             inherit context;
-            inherit
-              ((featureResolver.closure {
-                inherit context;
-                features = [example];
-              }))
-              ordered
-              ;
+            inherit ((featureResolver.closure {
+              inherit context;
+              features = [example];
+            })) ordered;
           });
       in
         lib.take 1 (identities linux) == lib.take 1 (identities host);
@@ -79,7 +73,10 @@
       pass =
         featureResolver.select linux [
           (when ({hostConfig}: hostConfig.name == "fixture") ["host"])
-          (when ({hostConfig ? null}: hostConfig == null) ["shared"])
+          (when ({
+            hostConfig ? null,
+          }:
+            hostConfig == null) ["shared"])
           (when ({systemConfig}: builtins.deepSeq systemConfig (throw "evaluated configuration was passed to selection")) ["invalid"])
         ]
         == ["shared"];
@@ -96,13 +93,10 @@
         featureResolver.modulesFor {
           class = "homeManager";
           context = linux;
-          inherit
-            ((featureResolver.closure {
-              features = owners;
-              context = linux;
-            }))
-            ordered
-            ;
+          inherit ((featureResolver.closure {
+            features = owners;
+            context = linux;
+          })) ordered;
         }
         == ["fragment" "fragment"];
     }

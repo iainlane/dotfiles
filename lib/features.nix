@@ -4,12 +4,12 @@
   isConditionalEntry = entry: lib.isAttrs entry && (entry._type or null) == "conditional-include";
   selectEntries = applies: context: owner: entries:
     lib.concatLists (lib.imap0 (index: value: let
-      identity = "${owner}/includes/${toString index}";
-    in
-      if isConditionalEntry value
-      then lib.optionals (applies context value.predicate) (selectEntries applies context identity value.includes)
-      else [{inherit identity value;}])
-    entries);
+        identity = "${owner}/includes/${toString index}";
+      in
+        if isConditionalEntry value
+        then lib.optionals (applies context value.predicate) (selectEntries applies context identity value.includes)
+        else [{inherit identity value;}])
+      entries);
   # `lib.systems.elaborate` is not memoised, and callers ask for the same few
   # platforms repeatedly.
   platforms = lib.genAttrs lib.systems.flakeExposed lib.systems.elaborate;

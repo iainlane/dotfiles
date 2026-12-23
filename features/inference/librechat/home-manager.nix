@@ -76,13 +76,14 @@
       inherit (cfg.models) ollama openrouter anthropic openai;
     };
     providers = {inherit (cfg) ollamaUrl openaiKeyFile anthropicKeyFile openrouterKeyFile;};
-    mcpServers = lib.mapAttrs (_: server:
-      (removeAttrs server ["headerFiles"])
-      // {
-        type = server.type or "streamable-http";
-        serverInstructions = server.serverInstructions or true;
-      })
-    nativeServers;
+    mcpServers =
+      lib.mapAttrs (_: server:
+        (removeAttrs server ["headerFiles"])
+        // {
+          type = server.type or "streamable-http";
+          serverInstructions = server.serverInstructions or true;
+        })
+      nativeServers;
     inherit (guest) localMcpServers;
     mcpHeaderFiles = lib.mapAttrs (_: server: server.headerFiles or {}) nativeServers;
     programs = {

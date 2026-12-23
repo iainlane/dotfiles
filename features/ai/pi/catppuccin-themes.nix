@@ -9,12 +9,13 @@
   hexVars = flavor:
     lib.mapAttrs (_: c: c.hex) palette.${flavor}.colors;
 
-  readableLatteVars = lib.mapAttrs' (name: color:
-    lib.nameValuePair "readable-${name}" ("#"
-      + lib.concatMapStrings (channel:
-        lib.fixedWidthString 2 "0" (lib.toLower (lib.toHexString (builtins.div (color.rgb.${channel} * 55) 100))))
-      ["r" "g" "b"]))
-  palette.latte.colors;
+  readableLatteVars =
+    lib.mapAttrs' (name: color:
+      lib.nameValuePair "readable-${name}" ("#"
+        + lib.concatMapStrings (channel:
+          lib.fixedWidthString 2 "0" (lib.toLower (lib.toHexString (builtins.div (color.rgb.${channel} * 55) 100))))
+        ["r" "g" "b"]))
+    palette.latte.colors;
 
   baseRoleMap = {
     inherit accent;

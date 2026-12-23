@@ -6,5 +6,5 @@
   npmRoot = ./npm-deps;
   description = "Live model discovery for Pi from provider endpoints";
 }).overrideAttrs {
-  patches = [./offline-refresh.patch ./openrouter-cache-pricing.patch];
+  patches = [./offline-refresh.patch ./openrouter-cache-pricing.patch ./model-types.patch];
 }

@@ -24,6 +24,11 @@ it.each([
   {
     tool: "write",
     args: { path: `@${directory}/draft.md` },
+    label: "Delegated heading",
+  },
+  {
+    tool: "write",
+    args: { path: "agent/plans/@draft.md" },
     label: "Updated plan",
   },
   {

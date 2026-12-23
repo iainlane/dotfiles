@@ -83,19 +83,20 @@ in {
         })
         ready;
 
-      templates = lib.mapAttrs' (_: publisher:
-        lib.nameValuePair publisher.environmentTemplate {
-          content = ''
-            AGENTSVIEW_PG_URL=${common.dsn {
-              inherit server;
-              inherit (publisher.identity) machine;
-              password = config.sops.placeholder.${publisher.passwordSecret};
-              certificate = publisher.identity.certificatePath;
-              key = config.sops.secrets.${publisher.keySecret}.path;
-            }}
-          '';
-        })
-      ready;
+      templates =
+        lib.mapAttrs' (_: publisher:
+          lib.nameValuePair publisher.environmentTemplate {
+            content = ''
+              AGENTSVIEW_PG_URL=${common.dsn {
+                inherit server;
+                inherit (publisher.identity) machine;
+                password = config.sops.placeholder.${publisher.passwordSecret};
+                certificate = publisher.identity.certificatePath;
+                key = config.sops.secrets.${publisher.keySecret}.path;
+              }}
+            '';
+          })
+        ready;
     };
   };
 }

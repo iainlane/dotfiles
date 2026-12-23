@@ -25,11 +25,12 @@ in
 
     global = lib.genAttrs globalDirectories (directory: lib.foldl' (tree: harness: lib.intersectAttrs (allowed harness) tree) skills (readersOf directory));
 
-    local = lib.mapAttrs (harness: reader:
-      if reader.globalDirectory == null
-      then allowed harness
-      else removeAttrs (allowed harness) (lib.attrNames global.${reader.globalDirectory}))
-    readers;
+    local =
+      lib.mapAttrs (harness: reader:
+        if reader.globalDirectory == null
+        then allowed harness
+        else removeAttrs (allowed harness) (lib.attrNames global.${reader.globalDirectory}))
+      readers;
 
     localDirectories = lib.filter (directory: directory != null) (lib.mapAttrsToList (_: reader: reader.localDirectory) readers);
 
@@ -39,13 +40,13 @@ in
       map (harness: "${harness} is not a harness. Use one of: ${lib.concatStringsSep ", " harnesses.names}.")
       (lib.subtractLists harnesses.names (lib.attrNames readers))
       ++ lib.concatLists (lib.mapAttrsToList (harness: reader:
-        map (name: "${harness} excludes the skill ${name}, which it is not allowed.")
-        (lib.subtractLists (lib.attrNames (permitted harness)) reader.exclude))
-      readers)
+          map (name: "${harness} excludes the skill ${name}, which it is not allowed.")
+          (lib.subtractLists (lib.attrNames (permitted harness)) reader.exclude))
+        readers)
       ++ lib.concatLists (lib.mapAttrsToList (harness: reader:
-        lib.optional (reader.localDirectory == null && local.${harness} != {})
-        "${harness} has no local skill directory for these skills: ${lib.concatStringsSep ", " (lib.attrNames local.${harness})}.")
-      readers)
+          lib.optional (reader.localDirectory == null && local.${harness} != {})
+          "${harness} has no local skill directory for these skills: ${lib.concatStringsSep ", " (lib.attrNames local.${harness})}.")
+        readers)
       ++ map (directory: "${directory} is both a global and a local skill directory.")
       (lib.intersectLists globalDirectories localDirectories)
       ++ map (directory: "More than one harness uses ${directory} as its local skill directory.")

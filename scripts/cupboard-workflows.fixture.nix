@@ -216,13 +216,14 @@ in {
   lazyScheduling = {
     count = builtins.length lazyTargets;
     selected = map (target: target.attr) lazyTargets;
-    checks = lib.mapAttrs (_:
-      lib.mapAttrs (_: check: {
-        isDerivation = lib.isDerivation check;
-        runOnce = check.ci.runOnce or false;
-        requiredFeatures = nixbuild.requiredFeatures check;
-        drvPathFails = !(builtins.tryEval check.drvPath).success;
-      }))
-    lazyChecks;
+    checks =
+      lib.mapAttrs (_:
+        lib.mapAttrs (_: check: {
+          isDerivation = lib.isDerivation check;
+          runOnce = check.ci.runOnce or false;
+          requiredFeatures = nixbuild.requiredFeatures check;
+          drvPathFails = !(builtins.tryEval check.drvPath).success;
+        }))
+      lazyChecks;
   };
 }

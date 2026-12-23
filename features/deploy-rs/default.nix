@@ -7,7 +7,6 @@
   inputs,
   lib,
   hostResults,
-  flakeContexts,
   featureResolver,
   ...
 }: let
@@ -15,7 +14,7 @@
     inherit lib hostResults;
     inherit (config.dotfiles) username;
     hosts = lib.filterAttrs (_: host: featureResolver.hasFeature host config.dotfiles.features.deploy-rs) config.dotfiles.hosts;
-    deployLibFor = system: flakeContexts.${system}.deployRs.lib;
+    deployLibFor = system: inputs.deploy-rs.lib.${system};
   };
 in {
   dotfiles.features.deploy-rs = {};
@@ -27,15 +26,13 @@ in {
     system,
     ...
   }: let
-    deployRs = import ../../lib/deploy-rs {inherit inputs system;};
+    deployRs = inputs.deploy-rs.packages.${system}.deploy-rs;
   in {
-    dotfiles.shared = {inherit deployRs;};
-
-    packages.deploy-rs = deployRs.deploy-rs;
+    packages.deploy-rs = deployRs;
 
     apps.deploy-rs = {
       type = "app";
-      program = lib.getExe deployRs.deploy-rs;
+      program = lib.getExe deployRs;
       meta.description = "Multi-profile Nix deployment tool";
     };
 

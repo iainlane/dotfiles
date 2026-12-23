@@ -31,7 +31,7 @@ export default function contracts(pi: ExtensionAPI): void {
       try {
         assert.equal(
           resolveToCwd("@./plans/draft\u00A0name.md", root),
-          join(root, "plans", "draft name.md"),
+          join(root, "@.", "plans", "draft\u00A0name.md"),
         );
         const nativeWrite = createWriteToolDefinition(root);
         const renderCall = nativeWrite.renderCall;

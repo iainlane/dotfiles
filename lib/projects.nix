@@ -22,12 +22,13 @@
     homeManagerModule = {pkgs-unstable, ...}: {
       programs.projectDirectories = {
         enable = true;
-        directories = lib.mapAttrs' (_: def:
-          lib.nameValuePair def.directory (
-            {shell = mkShell pkgs-unstable pkgs-unstable.stdenv.hostPlatform def;}
-            // lib.optionalAttrs (def ? extraPaths) {inherit (def) extraPaths;}
-          ))
-        projects;
+        directories =
+          lib.mapAttrs' (_: def:
+            lib.nameValuePair def.directory (
+              {shell = mkShell pkgs-unstable pkgs-unstable.stdenv.hostPlatform def;}
+              // lib.optionalAttrs (def ? extraPaths) {inherit (def) extraPaths;}
+            ))
+          projects;
       };
     };
   };

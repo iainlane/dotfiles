@@ -1,5 +1,6 @@
 # To update: nix run .#update-teamclaude
 {
+  coreutils,
   fetchFromGitHub,
   lib,
   makeWrapper,
@@ -19,6 +20,11 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   };
 
   nativeBuildInputs = [makeWrapper];
+
+  postPatch = lib.optionalString stdenvNoCC.hostPlatform.isLinux ''
+    substituteInPlace src/encryption-setup.js \
+      --replace-fail '/usr/bin/env' "${lib.getExe' coreutils "env"}"
+  '';
 
   dontBuild = true;
 

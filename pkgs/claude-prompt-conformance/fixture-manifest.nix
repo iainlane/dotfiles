@@ -17,20 +17,22 @@
       if value == "@baseRevision@"
       then case.repository.revision
       else value;
-    verification = map (check:
-      if isLocal
-      then check
-      else check // {command = map resolveRevision check.command;})
-    case.verification;
-    calibration = map (candidate:
-      candidate
-      // {
-        repository =
-          candidate.repository
-          // {revision = resolveRevision candidate.repository.revision;};
-        response = directory + "/${candidate.response}";
-      })
-    case.calibration;
+    verification =
+      map (check:
+        if isLocal
+        then check
+        else check // {command = map resolveRevision check.command;})
+      case.verification;
+    calibration =
+      map (candidate:
+        candidate
+        // {
+          repository =
+            candidate.repository
+            // {revision = resolveRevision candidate.repository.revision;};
+          response = directory + "/${candidate.response}";
+        })
+      case.calibration;
     declared =
       ["case.json" "task.txt" "repository"]
       ++ map (candidate: candidate.response) case.calibration;

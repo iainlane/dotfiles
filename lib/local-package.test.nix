@@ -3,7 +3,10 @@
   pkgs,
 }: let
   call = import ./local-package.nix {inherit lib;};
-  upstream = lib.makeOverridable ({extraPackages ? []}: pkgs.runCommand "override-fixture" {inherit extraPackages;} ''touch "$out"'') {};
+  upstream = lib.makeOverridable ({
+    extraPackages ? [],
+  }:
+    pkgs.runCommand "override-fixture" {inherit extraPackages;} ''touch "$out"'') {};
   modified = call {
     inherit pkgs;
     path = ./local-package.fixture.nix;

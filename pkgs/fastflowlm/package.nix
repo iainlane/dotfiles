@@ -57,6 +57,11 @@ in
       ./use-packaged-codecs.patch
     ];
 
+    postPatch = ''
+      substituteInPlace include/npu_utils/instr_utils/npu_cmd.hpp \
+        --replace-fail '#include <cstdint>' $'#include <climits>\n#include <cstdint>'
+    '';
+
     nativeBuildInputs = [
       autoPatchelfHook
       cmake
@@ -95,11 +100,6 @@ in
       (lib.cmakeFeature "TOKENIZERS_CPP_INCLUDE_PATH" "${tokenizers-cpp}/include")
     ];
 
-    postInstall = ''
-      install -Dm644 ${finalAttrs.src}/LICENSE_RUNTIME.txt ${finalAttrs.src}/LICENSE_BINARY.txt \
-        -t $out/share/licenses/fastflowlm
-    '';
-
     # Without XILINX_XRT, XRT looks for its driver plugins beside the shim in
     # the base `xrt` package, which does not contain the XDNA plugin.
     postFixup = ''
@@ -135,11 +135,7 @@ in
       homepage = "https://fastflowlm.com";
       downloadPage = "https://github.com/ROCm/FastFlowLM/releases";
       changelog = "https://github.com/ROCm/FastFlowLM/releases/tag/${finalAttrs.src.tag}";
-      # The prebuilt NPU binaries cannot be modified.
-      license = with lib.licenses; [
-        mit
-        unfree
-      ];
+      license = lib.licenses.mit;
       sourceProvenance = with lib.sourceTypes; [
         fromSource
         binaryNativeCode
