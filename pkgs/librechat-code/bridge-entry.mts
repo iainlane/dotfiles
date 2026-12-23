@@ -1,4 +1,7 @@
-export { BridgeWorker } from "../packages/code/src/worker.js";
+export {
+  BridgeWorker,
+  BridgeWorkspaceQuarantinedError,
+} from "../packages/code/src/worker.js";
 export type { BridgeAssignment } from "../packages/code/src/protocol.js";
 export type {
   RuntimeLease,

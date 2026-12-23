@@ -16,7 +16,10 @@ import { z } from "zod";
 import { startFileServer } from "#runtime/host/file-server";
 import { configuredPersonalAgents } from "#runtime/accounts/bootstrap";
 import { ArchiveBroker } from "#runtime/archive/archive";
-import { ConversationRuntimeSupervisor } from "#runtime/codeapi/bridge";
+import {
+  ConversationRuntimeSupervisor,
+  superviseBridge,
+} from "#runtime/codeapi/bridge";
 import {
   BridgeWorker,
   executionManifestBodySha256,
@@ -750,6 +753,10 @@ export class NativeHostStack {
       CODEAPI_INTERNAL_SERVICE_TOKEN: secrets.internal,
       CODEAPI_EGRESS_GRANT_SECRET: secrets.egress,
       CODEAPI_EXECUTION_MANIFEST_PRIVATE_KEY: executionKey.privateKey,
+      // The guest ends a command after SANDBOX_RUN_TIMEOUT, and CodeAPI must
+      // still be waiting then. The execution manifest is valid for at most 600
+      // seconds, which limits this value.
+      JOB_TIMEOUT: "480000",
       PTC_MODE: "replay",
     };
 
@@ -800,22 +807,26 @@ export class NativeHostStack {
       verifyManifest: (token) =>
         verifyExecutionManifestWithPublicKey(token, executionKey.publicKey),
       bodyDigest: executionManifestBodySha256,
-    });
-
-    const worker = new BridgeWorker({
-      codeApiUrl: `http://127.0.0.1:${ports.codeApi}/v1`,
-      token: secrets.bridge,
-      workerId: "librechat-local",
-      runtimeSupervisor: supervisor,
-      capabilities: {
-        statefulWorkspace: true,
-        sandboxProfile: "nsjail",
-        runtimes: ["bash", "python", "node", "bun-js", "bun-ts"],
-      },
       onError: this.report,
     });
 
-    this.monitors.push(this.monitor(worker.run(this.signal)));
+    const createWorker = () =>
+      new BridgeWorker({
+        codeApiUrl: `http://127.0.0.1:${ports.codeApi}/v1`,
+        token: secrets.bridge,
+        workerId: "librechat-local",
+        runtimeSupervisor: supervisor,
+        capabilities: {
+          statefulWorkspace: true,
+          sandboxProfile: "nsjail",
+          runtimes: ["bash", "python", "node", "bun-js", "bun-ts"],
+        },
+        onError: this.report,
+      });
+
+    this.monitors.push(
+      this.monitor(superviseBridge(createWorker, this.signal, this.report)),
+    );
 
     const remoteMcp = structuredClone(manifest.mcpServers);
 

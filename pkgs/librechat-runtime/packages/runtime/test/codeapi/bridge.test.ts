@@ -1,5 +1,6 @@
 import { StatusCodes } from "http-status-codes";
 import {
+  BridgeWorkspaceQuarantinedError,
   ExecutionManifestError,
   type BridgeAssignment,
 } from "@dotfiles/librechat-code-bridge";
@@ -9,6 +10,8 @@ import {
   BridgeBodyDigestError,
   BridgeManifestError,
   BridgeOwnerError,
+  BridgeRunnerError,
+  superviseBridge,
   type ManifestClaims,
 } from "#runtime/codeapi/bridge";
 import {
@@ -43,7 +46,10 @@ it("matches the opaque principal observed from the CodeAPI egress gateway", () =
 class FixtureRuntimes {
   readonly vms = new Set<string>();
   readonly leases = new Set<SessionLease>();
+  readonly quarantined: { id: string; reason: string; bootId: string }[] = [];
 
+  quarantineFailure: Error | undefined;
+  respond: ((request: Request) => Promise<Response>) | undefined;
   whileStarting: () => void = () => {};
   whenReady: () => void = () => {};
 
@@ -83,7 +89,12 @@ class FixtureRuntimes {
     this.vms.delete(id);
   }
 
-  async quarantine(id: string): Promise<void> {
+  async quarantine(id: string, reason: string, bootId: string): Promise<void> {
+    if (this.quarantineFailure !== undefined) {
+      throw this.quarantineFailure;
+    }
+
+    this.quarantined.push({ id, reason, bootId });
     this.vms.delete(id);
   }
 
@@ -92,6 +103,10 @@ class FixtureRuntimes {
 
     if (vm === undefined) {
       return new Response(null, { status: StatusCodes.BAD_GATEWAY });
+    }
+
+    if (this.respond !== undefined) {
+      return await this.respond(request);
     }
 
     return Response.json({
@@ -120,6 +135,8 @@ const manifestError = new ExecutionManifestError(
 
 let runtimes: FixtureRuntimes;
 
+let reported: unknown[];
+
 let supervisor: ConversationRuntimeSupervisor;
 
 beforeEach(() => {
@@ -130,6 +147,8 @@ beforeEach(() => {
   };
 
   runtimes = new FixtureRuntimes();
+
+  reported = [];
 
   supervisor = new ConversationRuntimeSupervisor({
     userId,
@@ -143,6 +162,9 @@ beforeEach(() => {
       return claims;
     },
     bodyDigest: () => "body-digest",
+    onError: (error) => {
+      reported.push(error);
+    },
   });
 });
 
@@ -258,3 +280,151 @@ it.each([
     expect(runtimes.state()).toStrictEqual({ vms, leases: [] });
   },
 );
+
+class ConnectionLostError extends Error {
+  constructor() {
+    super("The VM closed the connection");
+
+    this.name = "ConnectionLostError";
+  }
+}
+
+const cancelled = new DOMException("Assignment cancelled", "AbortError");
+
+interface CommandFailure {
+  failure: string;
+  respond: () => Promise<Response>;
+  cancel?: boolean;
+  reason: string;
+  cause: Error;
+}
+
+it.each<CommandFailure>([
+  {
+    failure: "the connection to the VM failed",
+    respond: async () => {
+      throw new ConnectionLostError();
+    },
+    reason: "the connection to the VM was lost during a command",
+    cause: new ConnectionLostError(),
+  },
+  {
+    failure: "the command was cancelled",
+    respond: async () => {
+      throw cancelled;
+    },
+    cancel: true,
+    reason: "a command was cancelled before it finished",
+    cause: cancelled,
+  },
+  {
+    failure: "the command was cancelled as it finished",
+    respond: async () => Response.json({}),
+    cancel: true,
+    reason: "a command was cancelled before it finished",
+    cause: cancelled,
+  },
+  ...[
+    { status: StatusCodes.INTERNAL_SERVER_ERROR, error: "runner failed" },
+    { status: StatusCodes.TOO_MANY_REQUESTS, error: "runner busy" },
+    { status: StatusCodes.CONFLICT, error: "session_workspace_dirty" },
+  ].map(({ status, error }) => ({
+    failure: `the runner returned ${status} ${error}`,
+    respond: async () => Response.json({ error }, { status }),
+    reason: `the command runner returned HTTP ${status}`,
+    cause: new BridgeRunnerError(status, error),
+  })),
+])(
+  "quarantines only the conversation's VM when $failure",
+  async ({ respond, cancel = false, reason, cause }) => {
+    runtimes.respond = respond;
+    const controller = new AbortController();
+    const lease = await supervisor.acquire(assignment);
+
+    if (cancel) {
+      controller.abort(cancelled);
+    }
+
+    const response = await lease.execute({
+      body: "{}",
+      headers: {},
+      signal: controller.signal,
+    });
+
+    await lease.release();
+
+    expect({
+      status: response.status,
+      body: JSON.parse(response.body) as unknown,
+      quarantined: runtimes.quarantined,
+      reported,
+      state: runtimes.state(),
+    }).toStrictEqual({
+      status: StatusCodes.FAILED_DEPENDENCY,
+      body: {
+        error: `The command may have completed only partly: ${reason}. The next operation restarts the VM from its existing disk.`,
+      },
+      quarantined: [{ id: runtimeId, reason, bootId: "boot" }],
+      reported: [cause],
+      state: { vms: [], leases: [] },
+    });
+  },
+);
+
+it("reports a failed quarantine after releasing the lease", async () => {
+  runtimes.quarantineFailure = new ConnectionLostError();
+  runtimes.respond = async () =>
+    new Response(null, { status: StatusCodes.INTERNAL_SERVER_ERROR });
+  const lease = await supervisor.acquire(assignment);
+  await lease.execute({ body: "{}", headers: {} });
+
+  await expect(lease.release()).rejects.toBe(runtimes.quarantineFailure);
+
+  expect(runtimes.state()).toStrictEqual({ vms: [runtimeId], leases: [] });
+});
+
+it("keeps the VM running when the runner rejects a command", async () => {
+  const rejection = { message: "Unsupported language" };
+  runtimes.respond = async () =>
+    Response.json(rejection, { status: StatusCodes.BAD_REQUEST });
+  const lease = await supervisor.acquire(assignment);
+
+  const response = await lease.execute({ body: "{}", headers: {} });
+
+  await lease.release();
+
+  expect({
+    status: response.status,
+    body: JSON.parse(response.body) as unknown,
+    state: runtimes.state(),
+  }).toStrictEqual({
+    status: StatusCodes.BAD_REQUEST,
+    body: rejection,
+    state: { vms: [runtimeId], leases: [] },
+  });
+});
+
+it("replaces a worker that stopped after quarantining a workspace", async () => {
+  const quarantine = new BridgeWorkspaceQuarantinedError("ambiguous result");
+  const fatal = new ConnectionLostError();
+  const failures: Error[] = [quarantine, fatal];
+
+  await expect(
+    superviseBridge(
+      () => ({
+        run: async () => {
+          throw failures.shift() ?? new Error("Unexpected worker");
+        },
+      }),
+      new AbortController().signal,
+      (error) => {
+        reported.push(error);
+      },
+    ),
+  ).rejects.toBe(fatal);
+
+  expect({ reported, failures }).toStrictEqual({
+    reported: [quarantine],
+    failures: [],
+  });
+});
