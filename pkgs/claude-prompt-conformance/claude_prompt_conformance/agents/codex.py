@@ -784,6 +784,7 @@ def codex_isolated_features() -> dict[str, bool]:
     """Disable extension and model-visible tools outside the evidence MCP."""
 
     return {
+        "analytics_plan_history": False,
         "api_key_cyber_access_programs": False,
         "api_key_model_discovery": False,
         "apps": False,
@@ -792,6 +793,7 @@ def codex_isolated_features() -> dict[str, bool]:
         "browser_use": False,
         "browser_use_external": False,
         "browser_use_full_cdp_access": False,
+        "chatgpt_account_switching": False,
         # Models with `tool_mode: code_mode_only` lose access to the evidence
         # MCP tools if the code-mode host is disabled.
         "code_mode_host": True,

@@ -1583,6 +1583,7 @@ def test_codex_judge_uses_bespoke_mcp_and_shared_auth(
             "personality": "none",
             "default_permissions": "conformance_judge",
             "features": {
+                "analytics_plan_history": False,
                 "api_key_cyber_access_programs": False,
                 "api_key_model_discovery": False,
                 "apps": False,
@@ -1591,6 +1592,7 @@ def test_codex_judge_uses_bespoke_mcp_and_shared_auth(
                 "browser_use": False,
                 "browser_use_external": False,
                 "browser_use_full_cdp_access": False,
+                "chatgpt_account_switching": False,
                 "code_mode_host": True,
                 "codex_apps_mcp_2026_07_28": False,
                 "computer_use": False,
