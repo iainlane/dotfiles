@@ -27,6 +27,8 @@ end
 
 vim.opt.rtp:prepend(lazypath)
 
+require("config.loader")
+
 require("lazy").setup({
   spec = {
     { "LazyVim/LazyVim", import = "lazyvim.plugins" },

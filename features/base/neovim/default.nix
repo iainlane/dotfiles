@@ -1,3 +1,6 @@
 {
-  dotfiles.features.base.neovim.homeManager = ./home-manager.nix;
+  dotfiles.features.base.neovim = {
+    homeManager = ./home-manager.nix;
+    checks = ./loader-check.nix;
+  };
 }
