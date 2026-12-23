@@ -80,6 +80,13 @@ class StopFailedError extends Error {
   }
 }
 
+class UnrequestedExitError extends Error {
+  constructor() {
+    super("QEMU exited without a request from the host");
+    this.name = "UnrequestedExitError";
+  }
+}
+
 class SnapshotFailedError extends Error {
   constructor() {
     super("snapshot failed");
@@ -116,7 +123,7 @@ interface Failure {
 }
 
 class FakeQemu implements ManagedProcess {
-  state: "running" | "stopped" = "running";
+  state: "running" | "stopped" | "powered off" = "running";
   paused: boolean;
   private readonly exit = Promise.withResolvers<void>();
   private readonly machine: FakeMachine;
@@ -139,8 +146,17 @@ class FakeQemu implements ManagedProcess {
       throw this.machine.stopFailure;
     }
 
+    if (!this.running()) {
+      return;
+    }
+
     this.state = "stopped";
     this.exit.resolve();
+  }
+
+  powerOff(): void {
+    this.state = "powered off";
+    this.exit.reject(new UnrequestedExitError());
   }
 
   crash(error: unknown): void {
@@ -156,6 +172,7 @@ class FakeMachine implements VmFiles {
   readonly durations = new Map<string, number>();
   cancellation: { stage: string; abort(): void } | undefined;
   stalls = false;
+  ignoresPowerOff = false;
   readonly stalled = Promise.withResolvers<void>();
   stopFailure: Error | undefined;
   snapshotFailure: Error | undefined;
@@ -342,6 +359,8 @@ class FakeMachine implements VmFiles {
         guest.mcp = "stopped";
 
         return this.failure(path) ?? new Response(null);
+      case "/control/shutdown":
+        return this.failure(path) ?? this.powerOff();
       case "/runner/api/v2/session/checkpoint":
         if (guest.mcp === "running") {
           return new Response(null, { status: StatusCodes.CONFLICT });
@@ -372,6 +391,14 @@ class FakeMachine implements VmFiles {
 
   private restore(guest: GuestState, workspace: string): Response {
     guest.workspace = workspace;
+
+    return new Response(null);
+  }
+
+  private powerOff(): Response {
+    if (!this.ignoresPowerOff) {
+      this.process?.powerOff();
+    }
 
     return new Response(null);
   }
@@ -826,6 +853,50 @@ it.each([
       records: [...host.records.values()],
       failure: host.failure,
     }).toStrictEqual({ records, failure });
+  },
+);
+
+it.each([
+  { outcome: "powers off a responsive guest", process: "powered off" },
+  {
+    outcome: "stops a guest that cannot be reached",
+    unreachable: true,
+    process: "stopped",
+  },
+  {
+    outcome: "stops a guest that does not power off",
+    ignoresPowerOff: true,
+    process: "stopped",
+  },
+])(
+  "$outcome without reporting a failure",
+  async ({ unreachable = false, ignoresPowerOff = false, process }) => {
+    host.records.set(session.runtimeId, session);
+    machine.ignoresPowerOff = ignoresPowerOff;
+
+    if (unreachable) {
+      machine.failures.set("/control/shutdown", {
+        mode: "transport",
+        error: new GuestUnreachableError(),
+      });
+    }
+
+    const vm = backend();
+    const sessions = host.manage(vm);
+    const lease = await sessions.acquireCodeRuntime(session.runtimeId);
+    await lease.release();
+
+    await vm.shutdown(session, lease.guest);
+
+    await new Promise<void>((resolve) => {
+      setImmediate(resolve);
+    });
+
+    expect({
+      process: machine.process?.state,
+      records: [...host.records.values()],
+      failure: host.failure,
+    }).toStrictEqual({ process, records: [session], failure: undefined });
   },
 );
 

@@ -24,7 +24,10 @@ const controlTimeouts = {
   bind: 120_000,
   resume: 480_000,
   quiesce: 150_000,
+  shutdown: 10_000,
 };
+
+const powerOffTimeout = 15_000;
 
 export class VmStartupCleanupError extends WorkspaceStartupCleanupError {
   override readonly name = "VmStartupCleanupError";
@@ -144,6 +147,7 @@ export class QemuBackend implements GuestBackend {
   private readonly options: VmBackendOptions;
   private readonly processes = new Map<string, ManagedProcess>();
   private readonly snapshotCapable = new Set<string>();
+  private readonly poweringOff = new Set<string>();
   private readonly boots = new Map<
     string,
     Awaited<ReturnType<VmFiles["prepare"]>>
@@ -375,11 +379,17 @@ export class QemuBackend implements GuestBackend {
     try {
       await process.exited;
     } catch (error) {
+      if (this.poweringOff.has(guest.bootId)) {
+        return;
+      }
+
       try {
         await this.options.onFailure(session, guest, error);
       } catch (failure) {
         this.options.onError(failure);
       }
+    } finally {
+      this.poweringOff.delete(guest.bootId);
     }
   }
 
@@ -448,6 +458,48 @@ export class QemuBackend implements GuestBackend {
 
       throw error;
     }
+  }
+
+  /**
+   * Powers off the guest so that it writes its cached data to disk. A guest
+   * that does not power off in time is stopped as by {@link stop}.
+   */
+  async shutdown(session: Session, guest: Guest): Promise<void> {
+    const process = this.processes.get(guest.bootId);
+
+    if (process === undefined) {
+      throw new VmProcessMissingError();
+    }
+
+    if (process.running()) {
+      this.poweringOff.add(guest.bootId);
+      await this.powerOff(guest, process);
+    }
+
+    await this.stop(session, guest);
+  }
+
+  private async powerOff(guest: Guest, process: ManagedProcess): Promise<void> {
+    try {
+      const response = await this.control(guest, "shutdown");
+      await response.body?.cancel();
+
+      if (!response.ok) {
+        return;
+      }
+    } catch {
+      return;
+    }
+
+    const deadline = new AbortController();
+
+    await Promise.allSettled([
+      Promise.race([
+        process.exited,
+        this.options.delay(powerOffTimeout, deadline.signal),
+      ]),
+    ]);
+    deadline.abort();
   }
 
   async stop(_session: Session, guest: Guest): Promise<void> {

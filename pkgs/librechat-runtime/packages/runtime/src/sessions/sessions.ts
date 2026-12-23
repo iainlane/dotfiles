@@ -44,6 +44,8 @@ export interface GuestBackend {
 
   stop(session: Session, guest: Guest): Promise<void>;
 
+  shutdown(session: Session, guest: Guest): Promise<void>;
+
   remove(session: Session): Promise<void>;
 }
 
@@ -607,7 +609,7 @@ export class SessionManager {
       await this.save(entry.session);
 
       if (entry.guest !== undefined) {
-        await this.options.backend.stop(entry.session, entry.guest);
+        await this.options.backend.shutdown(entry.session, entry.guest);
         delete entry.guest;
       }
     });

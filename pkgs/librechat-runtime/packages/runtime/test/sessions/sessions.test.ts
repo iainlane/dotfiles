@@ -104,7 +104,7 @@ class BootGate {
 }
 
 interface Workspace {
-  vm: "running" | "stopped";
+  vm: "running" | "stopped" | "powered off";
   checkpoint: boolean;
   restored: boolean;
 }
@@ -170,6 +170,12 @@ class FakeGuestBackend implements GuestBackend {
     }
 
     workspace.vm = "stopped";
+  }
+
+  async shutdown(session: Session): Promise<void> {
+    const workspace = this.running(session);
+
+    workspace.vm = "powered off";
   }
 
   async remove(session: Session): Promise<void> {
@@ -419,7 +425,7 @@ it("restarts a quarantined workspace from its existing disk", async () => {
         lastUsed: 101,
         quarantine: "the VM exited",
       },
-      workspace: { vm: "stopped", checkpoint: true, restored: true },
+      workspace: { vm: "powered off", checkpoint: true, restored: true },
     },
     session: {
       ...original,
@@ -451,7 +457,7 @@ it("keeps a workspace quarantined until its VM restarts", async () => {
     workspace: backend.workspaces.get(runtimeId),
   }).toStrictEqual({
     session: { ...original, quarantine: "the VM exited" },
-    workspace: { vm: "stopped", checkpoint: false, restored: false },
+    workspace: { vm: "powered off", checkpoint: false, restored: false },
   });
 });
 

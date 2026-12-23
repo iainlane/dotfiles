@@ -70,6 +70,10 @@ class FixtureBackend implements GuestBackend {
     this.running.delete(session.runtimeId);
   }
 
+  async shutdown(session: Session): Promise<void> {
+    await this.stop(session);
+  }
+
   async remove(): Promise<void> {}
 }
 
