@@ -653,7 +653,7 @@ export class NativeHostStack {
       token: secrets.controller,
       servers: new Set(manifest.localMcpServers),
       sessions,
-      catalogue: () => sessions.acquireCodeRuntime(catalogueId),
+      catalogue: () => sessions.acquireDisposable(catalogueId),
       catalogueRunning: (signal) =>
         sessions.acquireRunning(catalogueId, signal),
       forward: async (guest, server, request) => {

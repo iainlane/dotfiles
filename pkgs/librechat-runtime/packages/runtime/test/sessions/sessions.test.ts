@@ -461,6 +461,53 @@ it("keeps a workspace quarantined until its VM restarts", async () => {
   });
 });
 
+it.each([
+  { state: "a quarantined", quarantined: true },
+  { state: "a healthy", quarantined: false },
+])(
+  "rebuilds a disposable workspace only after a failure: $state workspace",
+  async ({ quarantined }) => {
+    const sessions = manager();
+    const first = await sessions.acquireDisposable(runtimeId);
+    await first.release();
+    clock = 101;
+    await sessions.sweep();
+    const resumed = await sessions.acquireDisposable(runtimeId);
+    await resumed.release();
+    const original = structuredClone(store.records.get(runtimeId));
+
+    if (quarantined) {
+      await sessions.quarantine(runtimeId, "the VM exited", guest.bootId);
+    }
+
+    const lease = await sessions.acquireDisposable(runtimeId);
+
+    expect({
+      session: store.records.get(runtimeId),
+      workspace: backend.workspaces.get(runtimeId),
+    }).toStrictEqual({
+      session: {
+        ...original,
+        ...(quarantined
+          ? {
+              generation: 2,
+              checkpoint: false,
+              resetReason:
+                "The workspace was rebuilt after a failure (the VM exited).",
+            }
+          : {}),
+      },
+      workspace: {
+        vm: "running",
+        checkpoint: !quarantined,
+        restored: !quarantined,
+      },
+    });
+
+    await lease.release();
+  },
+);
+
 it("ignores a failure report from an earlier VM", async () => {
   const sessions = manager();
   const original = await sessions.register(userId, conversationId);

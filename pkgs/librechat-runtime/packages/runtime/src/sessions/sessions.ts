@@ -345,6 +345,39 @@ export class SessionManager {
     return await this.leaseRuntime(runtimeId, true, signal);
   }
 
+  /**
+   * Leases a workspace that contains no user work. After a failure, the
+   * workspace is deleted and created again from the current guest image.
+   */
+  async acquireDisposable(
+    runtimeId: string,
+    signal?: AbortSignal,
+  ): Promise<SessionLease> {
+    runtimeIdSchema.parse(runtimeId);
+
+    await this.locked(runtimeId, async () => {
+      signal?.throwIfAborted();
+
+      if (this.closing) {
+        throw new SessionClosingError();
+      }
+
+      const entry = await this.load(runtimeId);
+      const failure = entry?.session.quarantine;
+
+      if (entry === undefined || typeof failure !== "string") {
+        return;
+      }
+
+      await this.discard(entry);
+
+      entry.session.resetReason = `The workspace was rebuilt after a failure (${failure}).`;
+      await this.save(entry.session);
+    });
+
+    return await this.acquireCodeRuntime(runtimeId, signal);
+  }
+
   private async leaseRuntime(
     runtimeId: string,
     allowUnbound: boolean,
@@ -446,6 +479,20 @@ export class SessionManager {
     };
   }
 
+  private async discard(entry: SessionEntry): Promise<void> {
+    if (entry.guest !== undefined) {
+      await this.options.backend.stop(entry.session, entry.guest);
+      delete entry.guest;
+    }
+
+    await this.cleanupPending(entry);
+    await this.options.backend.remove(entry.session);
+
+    entry.session.generation += 1;
+    entry.session.checkpoint = false;
+    entry.session.quarantine = null;
+  }
+
   private async expire(entry: SessionEntry): Promise<void> {
     if (
       entry.session.expired ||
@@ -455,20 +502,8 @@ export class SessionManager {
       return;
     }
 
-    if (entry.guest !== undefined) {
-      await this.options.backend.stop(entry.session, entry.guest);
-      delete entry.guest;
-    }
-
-    await this.cleanupPending(entry);
-    await this.options.backend.remove(entry.session);
-    entry.session.generation += 1;
-
-    entry.session.checkpoint = false;
-
+    await this.discard(entry);
     entry.session.expired = true;
-
-    entry.session.quarantine = null;
 
     entry.session.resetReason =
       "The previous workspace expired and was deleted, including unpushed work.";
@@ -564,18 +599,7 @@ export class SessionManager {
         throw new SessionBusyError();
       }
 
-      if (entry.guest !== undefined) {
-        await this.options.backend.stop(entry.session, entry.guest);
-        delete entry.guest;
-      }
-
-      await this.cleanupPending(entry);
-      await this.options.backend.remove(entry.session);
-      entry.session.generation += 1;
-
-      entry.session.checkpoint = false;
-
-      entry.session.quarantine = null;
+      await this.discard(entry);
 
       entry.session.lastUsed = this.now();
 

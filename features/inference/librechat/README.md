@@ -248,6 +248,9 @@ If the VM cannot start again, the workspace stays quarantined and its disk
 remains under `$XDG_DATA_HOME/librechat/sessions/RUNTIME_ID` until reset or
 expiry.
 
+The catalogue VM contains no user work. After a failure, the controller deletes
+it and creates another from the current guest image at the next MCP discovery.
+
 ## Operations
 
 On Linux, use `systemctl --user status librechat` and
