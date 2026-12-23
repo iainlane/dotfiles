@@ -3,7 +3,7 @@
 # catalogue to every class module as the `modelCatalog` special argument, and
 # its `defaults` as `defaultModels`.
 {lib, ...}: let
-  anthropic.opus = "claude-opus-5-5";
+  anthropic.opus = "claude-opus-5-6";
   google.geminiPro = "Gemini 3.1 Pro (High)";
   openai = {
     astra = "gpt-6.3-astra";
