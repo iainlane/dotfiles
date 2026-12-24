@@ -6,51 +6,25 @@ import type { PlanningToolCall } from "./policy.ts";
 
 export const planningAgents = ["planning-explore", "planning-plan"] as const;
 
+// pi-subagents 0.91: `subagent` only starts children, with `context` and
+// `timeoutMs` as top-level fields. Status, wait, stop and reply are their
+// own tools, governed by researchReaders in policy.ts.
 const launchSchema = Type.Object(
   {
     agent: Type.Union(planningAgents.map((agent) => Type.Literal(agent))),
     task: Type.String({ minLength: 1 }),
     model: Type.Optional(Type.String()),
     cwd: Type.Optional(Type.String()),
+    context: Type.Optional(Type.Literal("fresh")),
+    label: Type.Optional(Type.String({ minLength: 1, maxLength: 80 })),
+    timeoutMs: Type.Optional(Type.Integer({ minimum: 1 })),
     async: Type.Optional(Type.Boolean()),
     output: Type.Optional(Type.Literal(false)),
     options: Type.Optional(
       Type.Object(
         {
-          context: Type.Optional(Type.Literal("fresh")),
           artifacts: Type.Optional(Type.Literal(false)),
           mission: Type.Optional(Type.Literal(false)),
-          timeoutMs: Type.Optional(Type.Integer({ minimum: 1 })),
-          thinking: Type.Optional(
-            Type.Union(
-              ["off", "minimal", "low", "medium", "high", "xhigh", "max"].map(
-                (level) => Type.Literal(level),
-              ),
-            ),
-          ),
-        },
-        { additionalProperties: false },
-      ),
-    ),
-  },
-  { additionalProperties: false },
-);
-const controlSchema = Type.Object(
-  {
-    action: Type.Union(
-      ["list", "get", "status", "guide", "doctor", "stop", "interrupt"].map(
-        (action) => Type.Literal(action),
-      ),
-    ),
-    agent: Type.Optional(Type.String()),
-    id: Type.Optional(Type.String()),
-    options: Type.Optional(
-      Type.Object(
-        {
-          topic: Type.Optional(Type.String()),
-          view: Type.Optional(Type.String()),
-          index: Type.Optional(Type.Integer({ minimum: 0 })),
-          lines: Type.Optional(Type.Integer({ minimum: 1 })),
         },
         { additionalProperties: false },
       ),
@@ -62,9 +36,6 @@ const controlSchema = Type.Object(
 export function subagentPolicy(
   event: PlanningToolCall,
 ): { block: true; reason: string } | undefined {
-  if (Check(controlSchema, event.input)) {
-    return undefined;
-  }
   if (!Check(launchSchema, event.input)) {
     return {
       block: true,
@@ -73,9 +44,9 @@ export function subagentPolicy(
     };
   }
   event.input.output = false;
+  event.input.context = "fresh";
   event.input.options = {
     ...event.input.options,
-    context: "fresh",
     artifacts: false,
     mission: false,
   };

@@ -20,7 +20,14 @@ export const researchReaders = [
   "tool_search",
   ...mcpResourceReaders,
   "todo",
-  "bg_wait",
+  // pi-subagents 0.91 control tools for a session's own descendants:
+  // list agents, check status, wait, stop and answer child questions.
+  // Steering, resuming and workflows stay blocked below.
+  "subagent_agents",
+  "subagent_status",
+  "subagent_wait",
+  "subagent_stop",
+  "subagent_reply",
   "web_enable",
   "pi_lens_activate_tools",
   "lsp_navigation",
@@ -142,9 +149,7 @@ export async function planningPolicy(
       : block(`Only the active plan may be edited: ${store.path}`);
   }
   if (
-    ["ask_user", "subagents_enable", "submit_plan", "enter_plan_mode"].includes(
-      event.toolName,
-    )
+    ["ask_user", "submit_plan", "enter_plan_mode"].includes(event.toolName)
   ) {
     return undefined;
   }

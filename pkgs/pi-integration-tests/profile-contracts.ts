@@ -250,7 +250,6 @@ export default function profileContracts(
           fanoutChild: false,
           depth: 1,
           fast: false,
-          waitTool: { enabled: false },
         },
         hooks: [
           {

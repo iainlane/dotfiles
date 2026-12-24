@@ -2420,10 +2420,11 @@ it.each([
   ["lsp_navigation", { operation: "executeCommand", apply: false }],
   ["ast_grep_replace", { apply: false }],
   ["todo", { action: "list" }],
-  ["bg_wait", {}],
-  ["subagent", { action: "status", id: "run" }],
-  ["subagent", { action: "guide", options: { topic: "tool-reference" } }],
-  ["subagent", { action: "stop", id: "run" }],
+  ["subagent_agents", {}],
+  ["subagent_status", { id: "run" }],
+  ["subagent_wait", {}],
+  ["subagent_stop", { ids: ["run"] }],
+  ["subagent_reply", { replyTo: "question", message: "Use the fixture." }],
 ] satisfies [string, Record<string, unknown>][])(
   "permits research through %s in the parent and child",
   async (toolName, input) => {
@@ -2433,6 +2434,27 @@ it.each([
       parent: await f.call(toolName, input),
       child: researchPolicy({ toolName, input }),
     }).toStrictEqual({ parent: undefined, child: undefined });
+  },
+);
+
+it.each([
+  ["subagent_steer", { id: "run", message: "Change direction." }],
+  ["subagent_resume", { id: "run", message: "Continue." }],
+  ["subagent_workflow", { name: "review" }],
+  ["subagent_schedule", {}],
+] satisfies [string, Record<string, unknown>][])(
+  "blocks %s in the parent and child",
+  async (toolName, input) => {
+    const f = fixture();
+    await f.command("");
+    const blocked = {
+      block: true,
+      reason: `${toolName} is unavailable during planning. Use read-only investigation tools and keep implementation for after plan approval.`,
+    };
+    expect({
+      parent: await f.call(toolName, input),
+      child: researchPolicy({ toolName, input }),
+    }).toStrictEqual({ parent: blocked, child: blocked });
   },
 );
 
@@ -2489,7 +2511,8 @@ it.each([undefined, true, false])(
         task: "Inspect the API.",
         ...(async === undefined ? {} : { async }),
         output: false,
-        options: { context: "fresh", artifacts: false, mission: false },
+        context: "fresh",
+        options: { artifacts: false, mission: false },
       },
     });
   },
@@ -2499,7 +2522,10 @@ it.each([
   { agent: "worker", task: "Change the project." },
   { agent: "planning-explore", task: "Inspect.", output: "project.ts" },
   { agent: "planning-explore", task: "Inspect.", worktree: true },
+  { agent: "planning-explore", task: "Inspect.", context: "fork" },
   { agent: "planning-explore", task: "Inspect.", options: { context: "fork" } },
+  { tasks: [{ agent: "planning-explore", task: "Inspect." }] },
+  { agent: "planning-explore", task: "Inspect.", action: "status" },
   {
     agent: "planning-explore",
     task: "Inspect.",
