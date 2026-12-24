@@ -76,6 +76,10 @@ it("requires stable research tools without copying dynamic MCP resources or pare
     "read",
     "codemode",
     "tool_search",
+    "subagent_status",
+    "subagent_wait",
+    "subagent_steer",
+    "subagent_workflow",
     "list_mcp_resources",
     "list_mcp_resource_templates",
     "read_mcp_resource",
@@ -96,7 +100,15 @@ it("requires stable research tools without copying dynamic MCP resources or pare
   ).toStrictEqual(
     ["planning-explore", "planning-plan"].map((name) => ({
       name,
-      tools: ["read", "codemode", "tool_search", "bash", "subagent"],
+      tools: [
+        "read",
+        "codemode",
+        "tool_search",
+        "subagent_status",
+        "subagent_wait",
+        "bash",
+        "subagent",
+      ],
     })),
   );
 });

@@ -43,9 +43,9 @@ Return your recommendation directly in your response. End with a section titled 
 };
 const researchInstructions = `This is a read-only research task. Do not create, modify, delete, move or copy files, including temporary files. Do not run shell commands or MCP actions that change system state. Use bash only for inspection, such as git status, git log and git diff. Native permissions govern shell and MCP execution; tool availability is not a read-only sandbox.
 
-Use the available code-navigation, web and documentation tools. You may delegate focused research to planning-explore or planning-plan through native subagent calls. Descendants inherit the same planning guards and native runtime limits. Supply the requirements, constraints and relevant findings in each fresh-context brief. Choose a positive options.timeoutMs per call when needed; planning does not assign a timeout.
+Use the available code-navigation, web and documentation tools. You may delegate focused research to planning-explore or planning-plan through native subagent calls. Descendants inherit the same planning guards and native runtime limits. Supply the requirements, constraints and relevant findings in each fresh-context brief. Choose a positive timeoutMs per call when needed; planning does not assign a timeout.
 
-Background execution is the default; use async:false when you must wait for a result. Continue independent investigation while children run. Use native status and cancellation controls, and collect descendant results with bg_wait before returning your report; child runtimes have no automatic completion notifier.
+Background execution is the default; use async:false when you must wait for a result. Continue independent investigation while children run. Use subagent_status and subagent_stop, answer descendant questions with subagent_reply, and collect descendant results with subagent_wait before returning your report; child runtimes have no automatic completion notifier.
 
 The parent owns user questions, the final recommendation, plan edits and approval requests. Return questions to the parent. Do not ask the user directly or begin implementation.`;
 

@@ -180,8 +180,11 @@
         assert.ok(pi.getAllTools().some(tool => tool.name === "request_manual_approval"));
         assert.ok(!pi.getAllTools().some(tool => ["apply_patch", "planning_research"].includes(tool.name)));
         assert.equal(pi.getAllTools().find(tool => tool.name === "submit_plan")?.exposure, "model-only");
-        for (const name of ["subagents_enable", "subagent", "bg_wait"]) {
-          assert.ok(pi.getAllTools().some(tool => tool.name === name));
+        for (const name of ["subagent", "subagent_agents", "subagent_status", "subagent_steer", "subagent_resume", "subagent_stop", "subagent_wait", "subagent_reply", "subagent_workflow", "contact_supervisor"]) {
+          assert.ok(pi.getAllTools().some(tool => tool.name === name), name);
+        }
+        for (const name of ["subagents_enable", "bg_wait", "subagent_supervisor"]) {
+          assert.ok(!pi.getAllTools().some(tool => tool.name === name), name);
         }
         const roles = provider => discoverAgents(process.cwd(), "user", provider, { globalNpmRoot: null }).agents
           .filter(agent => ["reviewer", "researcher"].includes(agent.name))

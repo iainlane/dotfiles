@@ -10,11 +10,10 @@ import {
 it.each([undefined, 123, 2_000_000])(
   "preserves the native caller's timeout choice: %s",
   (timeoutMs) => {
-    const options = timeoutMs === undefined ? {} : { timeoutMs };
     const input = {
       agent: "planning-explore",
       task: "Inspect the code",
-      options,
+      ...(timeoutMs === undefined ? {} : { timeoutMs }),
     };
 
     expect({
@@ -25,10 +24,10 @@ it.each([undefined, 123, 2_000_000])(
       input: {
         agent: "planning-explore",
         task: "Inspect the code",
+        ...(timeoutMs === undefined ? {} : { timeoutMs }),
         output: false,
+        context: "fresh",
         options: {
-          ...options,
-          context: "fresh",
           artifacts: false,
           mission: false,
         },

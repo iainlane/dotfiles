@@ -51,9 +51,11 @@ import {
   userText,
 } from "./fixtures/faux.ts";
 
+// Codemode is active in these children, so of the nine pi-subagents 0.91
+// tools only `subagent` and `subagent_wait` are declared to the model; the
+// rest are script-only. `contact_supervisor` is declared alongside them.
 const nativeResearchTools = [
   "bash",
-  "bg_wait",
   "codemode",
   "contact_supervisor",
   "find",
@@ -61,6 +63,7 @@ const nativeResearchTools = [
   "ls",
   "read",
   "subagent",
+  "subagent_wait",
 ];
 const mcpResearchTools = [...nativeResearchTools, "tool_search"].toSorted();
 const mcpScript = `text('MCP_RESULT=' + JSON.stringify({resources:await tools.list_mcp_resources({server:'fixture'}),templates:await tools.list_mcp_resource_templates({server:'fixture'}),document:await tools.read_mcp_resource({server:'fixture',uri:'fixture://document'})}));`;
@@ -1033,7 +1036,22 @@ it.each<{ mode: string; sessions: (plan: string) => TranscriptStep[][] }>([
         tools: launch.effectiveToolAllowlist,
         required: launch.requiredExtensions.map(({ id }) => id),
       }).toStrictEqual({
-        tools: ["read", "write", "bash", "ask_user", "subagent"],
+        // `subagent` in an agent's tools stands for the nine 0.91 tools.
+        tools: [
+          "read",
+          "write",
+          "bash",
+          "ask_user",
+          "subagent",
+          "subagent_agents",
+          "subagent_status",
+          "subagent_steer",
+          "subagent_resume",
+          "subagent_stop",
+          "subagent_wait",
+          "subagent_reply",
+          "subagent_workflow",
+        ],
         required: ["planning-policy"],
       });
     } finally {
