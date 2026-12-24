@@ -218,10 +218,9 @@ each fresh context. Planning agents run in the background by default; set
 `async:false` when the parent must wait for a result. Native completion
 notifications let the parent continue independent investigation while children
 run. Use `subagent_status`, `subagent_wait`, `subagent_stop` and
-`subagent_reply` to follow, collect, cancel and answer children. Planning
-does not set a default research-job timeout. Callers can choose `timeoutMs`
-on native `subagent` calls; omitted values follow native pi-subagents
-policy.
+`subagent_reply` to follow, collect, cancel and answer children. Planning does
+not set a default research-job timeout. Callers can choose `timeoutMs` on native
+`subagent` calls; omitted values follow native pi-subagents policy.
 
 Research children can delegate focused subtasks to either planning role through
 `subagent`. Descendants inherit the research restrictions, required policy

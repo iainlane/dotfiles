@@ -148,9 +148,7 @@ export async function planningPolicy(
       ? undefined
       : block(`Only the active plan may be edited: ${store.path}`);
   }
-  if (
-    ["ask_user", "submit_plan", "enter_plan_mode"].includes(event.toolName)
-  ) {
+  if (["ask_user", "submit_plan", "enter_plan_mode"].includes(event.toolName)) {
     return undefined;
   }
   return researchPolicy(event);
