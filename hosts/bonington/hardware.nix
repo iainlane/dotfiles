@@ -9,7 +9,11 @@
   ];
 
   boot = {
-    kernelPackages = pkgs.linuxPackages_latest;
+    # Pin to 7.3 until the CrowdStrike Falcon sensor supports kernel 7.4.
+    # Sensor 8.11.0-19508 fails to load its BPF probes on 7.4 and reports
+    # "BPF program-load error" (rfm-state=true, code 0xE00400AD), which the
+    # falcon-kernel-bonington check catches.
+    kernelPackages = pkgs.linuxPackages_7_3;
 
     initrd.availableKernelModules = [
       "nvme"
