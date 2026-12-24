@@ -51,9 +51,9 @@ import {
   userText,
 } from "./fixtures/faux.ts";
 
-// Codemode is active in these children, so of the nine pi-subagents 0.91
-// tools only `subagent` and `subagent_wait` are declared to the model; the
-// rest are script-only. `contact_supervisor` is declared alongside them.
+// `subagent` in a role's tools expands to all nine pi-subagents 0.91 tools
+// in the child, declared alongside `contact_supervisor`. The planning
+// policy still blocks steering, resuming and workflows when called.
 const nativeResearchTools = [
   "bash",
   "codemode",
@@ -63,7 +63,14 @@ const nativeResearchTools = [
   "ls",
   "read",
   "subagent",
+  "subagent_agents",
+  "subagent_reply",
+  "subagent_resume",
+  "subagent_status",
+  "subagent_steer",
+  "subagent_stop",
   "subagent_wait",
+  "subagent_workflow",
 ];
 const mcpResearchTools = [...nativeResearchTools, "tool_search"].toSorted();
 const mcpScript = `text('MCP_RESULT=' + JSON.stringify({resources:await tools.list_mcp_resources({server:'fixture'}),templates:await tools.list_mcp_resource_templates({server:'fixture'}),document:await tools.read_mcp_resource({server:'fixture',uri:'fixture://document'})}));`;
@@ -639,10 +646,14 @@ const researchOutput = scriptOutput(
   "fixture:ast_grep_replace",
   "Error: Only previews are available before plan approval.",
 );
+// pi-subagents 0.91 appends a resume hint naming the finished run.
+const resumeHint: unknown = expect.stringMatching(
+  /^Run ([0-9a-f]{8}) is done\. To continue it: subagent_resume\(\{id:"\1", message\}\)$/u,
+);
 const delegated = (plan: string): TranscriptStep[] => [
   ...entered(plan),
   call(planningTools, "research-fixture"),
-  result("research-fixture", [inOrder("Offline fixture report")]),
+  result("research-fixture", [inOrder("Offline fixture report"), resumeHint]),
   report(planningTools),
 ];
 const refusedMutation: TranscriptStep[] = [
@@ -752,7 +763,10 @@ it.each<{ mode: string; sessions: (plan: string) => TranscriptStep[][] }>([
       delegated(plan),
       nestedResearch("Return the offline fixture report.", [
         call(extendedResearchTools, "nested-research"),
-        result("nested-research", [inOrder("Offline fixture report")]),
+        result("nested-research", [
+          inOrder("Offline fixture report"),
+          resumeHint,
+        ]),
       ]),
       nestedResearch("Inspect the nested research fixture.", [
         call(extendedResearchTools, "depth-limit"),
