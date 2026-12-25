@@ -6,7 +6,7 @@
     pname = "pi-openai-context";
     directory = ./.;
     pnpm = pnpm_10;
-    dependencyHash = "sha256-OK6SyCbPjjMtcQssOBksN42jmsiKjO2iFqFrd6tbCK8=";
+    dependencyHash = "sha256-UmkG04sPW6SRDwQXuLIUQ+UUhn/3b1NvKngmDM5bwVc=";
 
     passthru.tests.integration = callPackage ./integration-test.nix {inherit package;};
     meta.description = "Apply ChatGPT account context windows to OpenAI models in Pi";
