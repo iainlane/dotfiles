@@ -29,7 +29,7 @@
     "@earendil-works/pi-coding-agent": "^1.11.0",
     "@earendil-works/pi-tui": "1.11.0",
     "@types/node": "^24.19.5",
-    "oxlint": "^1.98.0",
+    "oxlint": "^1.99.0",
     "oxlint-tsgolint": "^7.1.2000",
     "pi-subagents": "file:.nix-providers/pi-subagents-0.91.0.tgz",
     "syncpack": "^15.6.0",

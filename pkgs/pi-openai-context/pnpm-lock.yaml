@@ -26,7 +26,7 @@ importers:
         specifier: ^24.19.5
         version: 24.19.5
       oxlint:
-        specifier: ^1.98.0
+        specifier: ^1.99.0
         version: 1.99.0(oxlint-tsgolint@7.1.2000)
       oxlint-tsgolint:
         specifier: ^7.1.2000
@@ -143,7 +143,7 @@ packages:
     engines: {node: '>=6.9.0'}
 
   '@dotfiles/pi-integration-tests@file:.nix-providers/dotfiles-pi-integration-tests-0.1.0.tgz':
-    resolution: {integrity: sha512-BcLoSNR8PQ4TJPMnXfCbaMwNpL1nVEWJv1gsTU5tMNjn8snnZvT+QU+eYEju7Qlh8GfuIkMXzvKzbiANtrgMIQ==, tarball: file:.nix-providers/dotfiles-pi-integration-tests-0.1.0.tgz}
+    resolution: {integrity: sha512-wVBVv0jND0pyGAh1vPrGXEq3WmzBOjC0Rpaxevg5L8XsPPpFcOX7LkM2UkY7tabyXLHm57VSTulhiZXlikZKCA==, tarball: file:.nix-providers/dotfiles-pi-integration-tests-0.1.0.tgz}
     version: 0.1.0
 
   '@earendil-works/pi-agent-core@1.11.0':
