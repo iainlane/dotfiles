@@ -28,6 +28,7 @@ in {
       features.agentsview.embeddings
       features.agentsview-server
       features.base
+      features.base.ssh.server
       features.containers
       features.deploy-rs
       features.dex
@@ -49,6 +50,8 @@ in {
       pkgs,
       ...
     }: {
+      services.openssh.authorizedKeysFiles = ["%h/.ssh/authorized_keys2"];
+
       environment.etc."networkd-dispatcher/routable.d/50-tailscale".source = pkgs.writeShellScript "tailscale-udp-gro" ''
         ${pkgs.ethtool}/bin/ethtool -K eth0 rx-udp-gro-forwarding on rx-gro-list off
       '';

@@ -101,7 +101,43 @@
     };
     failures = ["These SSH destination names are used by more than one host: shared"];
   };
+
+  firstKey = "${hostKey} first";
+  secondKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFwhTBVOtztHlHOmO0KO/VQcD8d7TgvNyH3QlLBjI9Yc second";
+  sshFeature = import ./default.nix {
+    inherit lib;
+    config.dotfiles.features.base.ssh = {};
+    hostInventories = {
+      first.ssh = inventory {
+        loginKeyFiles = [(builtins.toFile "first.pub" (firstKey + "\n"))];
+      };
+      second.ssh = inventory {
+        loginKeyFiles = [(builtins.toFile "duplicate.pub" firstKey) (builtins.toFile "second.pub" secondKey)];
+      };
+      server.ssh = inventory {destination.enable = true;};
+    };
+  };
+
+  authorizedKeys = sshFeature.dotfiles.features.base.ssh.server.systemManager {
+    hostInventory = inventory {destination.enable = true;};
+    username = "fixture";
+  };
+  loginKeys = {
+    byHost = sshFeature.flake.sshLoginKeys;
+    users = authorizedKeys.users.users;
+  };
+  expectedLoginKeys = {
+    byHost = {
+      first = [firstKey];
+      second = [firstKey secondKey];
+      server = [];
+    };
+    users.fixture.openssh.authorizedKeys.keys = [firstKey secondKey];
+  };
 in {
   ssh-destinations = assert lib.assertMsg (actual == expected) "SSH destinations render differently from the expected Host blocks.";
     pkgs.runCommandLocal "ssh-destinations" {} "touch $out";
+
+  ssh-authorized-keys = assert lib.assertMsg (loginKeys == expectedLoginKeys) "System Manager must authorise each registered SSH login key once.";
+    pkgs.runCommandLocal "ssh-authorized-keys" {} "touch $out";
 }

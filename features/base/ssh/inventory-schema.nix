@@ -5,6 +5,12 @@
 }: let
   algorithmList = lib.types.nullOr (lib.types.nonEmptyListOf (lib.types.strMatching "[a-zA-Z0-9][a-zA-Z0-9@._+-]*"));
 in {
+  options.ssh.loginKeyFiles = lib.mkOption {
+    type = lib.types.listOf lib.types.path;
+    default = [];
+    description = "Public key files for this machine to log in to hosts with base.ssh.authorizedKeys.";
+  };
+
   options.ssh.destination = {
     enable = lib.mkEnableOption "an SSH `Host` block for this machine on every host with `base.ssh.hosts`";
 

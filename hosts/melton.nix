@@ -4,6 +4,7 @@ in {
   dotfiles.hosts.melton = {
     hostname = "melton.local";
     inventoryModule.agentsview.archive.publishing.shared.certificate = ./melton/agentsview.pem;
+    inventoryModule.ssh.loginKeyFiles = [./melton/ssh-login.pub];
     os = "darwin";
     arch = "aarch64";
     motd = halls.melton;
