@@ -20,10 +20,11 @@ cat >"$MISE_SYSTEM_CONFIG_FILE" <<'TOML'
 [tool_alias]
 node = { backend = "asdf:node", versions = { lts = "2.0.0" } }
 go = "asdf:go"
+golangci-lint = "asdf:golangci-lint"
 python = "asdf:python"
 TOML
 
-for tool in node go python; do
+for tool in node go golangci-lint python; do
 	plugin="$XDG_DATA_HOME/mise/plugins/$tool"
 	mkdir -p "$plugin/bin"
 	printf '#!/usr/bin/env bash\necho profile\n' >"$HOME/profile/bin/$tool"
@@ -53,8 +54,6 @@ BASH
 	chmod +x "$plugin/bin/"* "$HOME/profile/bin/$tool" "$HOME/dev-shell/bin/$tool"
 done
 
-export PATH="$HOME/profile/bin:$PATH"
-
 expect() {
 	if [[ $1 != $2 ]]; then
 		print -u2 -r -- "Expected: $1"
@@ -63,8 +62,28 @@ expect() {
 	fi
 }
 
+go_project="$HOME/work/go-shell"
+mkdir -p "$go_project"
+cp "$MISE_TEST_GO_ENVRC" "$go_project/.envrc"
+"$MISE_TEST_DIRENV" allow "$go_project"
+"$MISE_TEST_DIRENV" exec "$go_project" bash -eu -c '
+  version=$(go env GOVERSION)
+  [[ $(go tool compile -V) == "compile version $version" ]]
+  [[ $(golangci-lint version) == *"built with $version "* ]]
+'
+
+export PATH="$HOME/profile/bin:$PATH"
 eval "$("$MISE_TEST_MISE" activate zsh)"
 expect 'node:2.0.0 go:2.0.0 python:2.0.0' "$(node) $(go) $(python)"
+
+eval "$("$MISE_TEST_DIRENV" hook zsh)"
+printf 'go 1.0.0\ngolangci-lint 1.0.0\n' >"$go_project/.tool-versions"
+cd "$go_project"
+_mise_hook_precmd
+expect 'go:1.0.0 golangci-lint:1.0.0' "$(go version) $(golangci-lint version)"
+cd "$HOME/work"
+expect 'go:2.0.0 golangci-lint:2.0.0' "$(go version) $(golangci-lint version)"
+
 for format in toml tool-versions node go python; do
 	project="$HOME/work/$format"
 	mkdir -p "$project"
@@ -103,7 +122,6 @@ mkdir -p "$project"
 printf 'PATH_add %s\n' "$HOME/dev-shell/bin" >"$project/.envrc"
 printf '3.0.0\n' >"$project/.nvmrc"
 "$MISE_TEST_DIRENV" allow "$project"
-eval "$("$MISE_TEST_DIRENV" hook zsh)"
 cd "$project"
 expect dev-shell "$(node)"
 _mise_hook_precmd

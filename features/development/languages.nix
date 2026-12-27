@@ -62,19 +62,16 @@ in {
   config.dotfiles = {
     direnvLanguages = {
       go.fragments = [
-        (pkgs: let
-          # Use the Go toolchain from golangci-lint so
-          # the linter's bundled `golang.org/x/tools` never lags behind the
-          # toolchain that runs `go list`.
-          inherit (pkgs.golangci-lint) go;
-        in {
+        (pkgs: {
           packages = [
-            go
             pkgs.gopls
             pkgs.gotools
-            pkgs.golangci-lint
             pkgs.delve
           ];
+
+          shellHook = ''
+            export PATH="$PATH:${lib.makeBinPath [pkgs.golangci-lint.go pkgs.golangci-lint]}"
+          '';
         })
       ];
 

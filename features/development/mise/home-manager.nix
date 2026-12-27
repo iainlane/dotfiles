@@ -12,6 +12,7 @@
     globalConfig = {
       tools = {
         go = "latest";
+        golangci-lint = "latest";
         node = "lts";
         python = "latest";
       };
