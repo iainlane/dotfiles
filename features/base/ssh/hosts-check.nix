@@ -3,20 +3,22 @@
   pkgs,
   ...
 }: let
-  inventory = destination: {
-    ssh.destination =
-      {
-        enable = false;
-        hostName = "unused";
-        aliases = [];
-      }
-      // destination;
-  };
-
-  evaluate = hostInventories:
+  inventory = settings:
     (lib.evalModules {
+      specialArgs.hostConfig.hostname = "unused";
+      modules = [./inventory-schema.nix {ssh = settings;}];
+    }).config.ssh;
+
+  destination = settings: (inventory {destination = settings;}).destination;
+
+  hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINDYu/tqrSXrIyEYO3NEAhfZXgZqFTYJa3YBy7W9T8pg";
+  knownHosts = pkgs.writeText "ssh-known-hosts" "server.example,server.local ${hostKey}\n";
+
+  evaluate = destinations:
+    (lib.evalModules {
+      specialArgs = {inherit pkgs;};
       modules = [
-        (import ./hosts.nix {inherit lib hostInventories;})
+        (import ./hosts.nix {inherit lib destinations;})
         {
           options = {
             assertions = lib.mkOption {type = lib.types.listOf lib.types.raw;};
@@ -29,22 +31,40 @@
     }).config;
 
   rendered = evaluate {
-    server = inventory {
+    server = destination {
       enable = true;
       hostName = "server.example";
       aliases = ["alias"];
+      addresses = ["server.local"];
+      hostKeyFile = builtins.toFile "host.pub" (hostKey + "\n");
+      algorithms = {
+        keyExchange = ["mlkem768x25519-sha256" "sntrup761x25519-sha512"];
+        hostKey = ["ssh-ed25519"];
+      };
     };
-    laptop = inventory {};
+    plain = destination {
+      enable = true;
+      hostName = "plain";
+    };
+    legacy = destination {
+      enable = true;
+      hostName = "legacy";
+      algorithms.hostKey = ["ssh-ed25519"];
+      algorithms.keyExchange = null;
+    };
+    laptop = destination {};
   };
 
   clashing = evaluate {
-    first = inventory {
+    first = destination {
       enable = true;
+      hostName = "first";
       aliases = ["shared"];
     };
-    second = inventory {
+    second = destination {
       enable = true;
-      aliases = ["shared"];
+      hostName = "second";
+      addresses = ["SHARED"];
     };
   };
 
@@ -54,14 +74,29 @@
   };
 
   expected = {
-    settings = {
+    settings = let
       server = {
-        HostName = "server.example";
+        KexAlgorithms = "mlkem768x25519-sha256,sntrup761x25519-sha512";
+        HostKeyAlgorithms = "ssh-ed25519";
+        GlobalKnownHostsFile = toString knownHosts;
+        StrictHostKeyChecking = "yes";
         User = "fixture";
       };
-      alias = {
-        HostName = "server.example";
+    in {
+      server = server // {HostName = "server.example";};
+      alias = server // {HostName = "server.example";};
+      "server.example" = server // {HostName = "server.example";};
+      "server.local" = server // {HostName = "server.local";};
+      plain = {
+        HostName = "plain";
         User = "fixture";
+        HostKeyAlgorithms = "ssh-mldsa44-ed25519";
+        KexAlgorithms = "mlkem768x25519-sha256";
+      };
+      legacy = {
+        HostName = "legacy";
+        User = "fixture";
+        HostKeyAlgorithms = "ssh-ed25519";
       };
     };
     failures = ["These SSH destination names are used by more than one host: shared"];

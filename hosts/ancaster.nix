@@ -13,6 +13,11 @@ in {
       archive.publishing.shared.certificate = ./ancaster/agentsview.pem;
       publishers.hermes.certificate = ./ancaster/agentsview-hermes.pem;
     };
+    inventoryModule.ssh.destination = {
+      enable = true;
+      addresses = ["ancaster.home.orangesquash.org.uk" "ancaster.local" "ancaster.tetra-herring.ts.net"];
+      hostKeyFile = ./ancaster/ssh-host.pub;
+    };
     os = "generic-linux";
     arch = "aarch64";
     motd = halls.ancaster;
