@@ -1,5 +1,5 @@
 #!/usr/bin/env nix-shell
-#!nix-shell -i bash -p bash coreutils findutils openssl sops yq-go
+#!nix-shell -i bash -p age bash coreutils findutils openssl sops yq-go
 #!nix-shell -I nixpkgs=flake:nixpkgs
 # shellcheck shell=bash
 
