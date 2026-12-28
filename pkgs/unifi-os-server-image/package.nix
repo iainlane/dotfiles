@@ -2,6 +2,8 @@
 # OCI archive. Extract the archive at build time.
 {
   lib,
+  callPackage,
+  quadletNix,
   stdenvNoCC,
   fetchurl,
   binwalk,
@@ -61,7 +63,11 @@ in
       runHook postInstall
     '';
 
-    passthru = {
+    passthru = let
+      integration = callPackage ./test.nix {inherit quadletNix;};
+    in {
+      inherit integration;
+      tests.smoke = integration.clean;
       # The tag of the image in the archive. The quadlet that loads the archive
       # names the image by this tag. Both the tag and the installer URLs come
       # from `sources.json`, so the quadlet selects the image unpacked from

@@ -28,42 +28,14 @@ in {
       ...
     }: let
       cfg = config.dotfiles.unifi;
-
-      imagePath = pkgs.unifi-os-server-image;
-
-      imageName = "unifi-os";
-      network = config.virtualisation.quadlet.networks.unifinet.ref;
-
-      volumes = import ./volumes.nix;
-
-      uuidBuilder = pkgs.writeShellApplication {
-        name = "unifi-build-uuid-env";
-        runtimeInputs = with pkgs; [coreutils util-linux gnugrep];
-        text = builtins.readFile ./build-uuid-env.bash;
-      };
-
-      unifiContainer = import ./container.nix {
-        inherit cfg network quadlet volumes;
-        inherit (imagePath) firmwarePlatform;
-        serverVersion = imagePath.version;
-        image = config.virtualisation.quadlet.images.${imageName}.ref;
-        uuidBuilder = "${uuidBuilder}/bin/unifi-build-uuid-env";
-      };
     in {
       imports = [./options.nix];
 
       config = {
-        virtualisation.quadlet = {
-          networks.unifinet = {};
-
-          volumes = lib.genAttrs (map (mount: mount.volume) volumes) (_: {});
-
-          images.${imageName}.imageConfig = {
-            image = "docker-archive:${imagePath}/image.tar";
-            tag = "localhost/${imagePath.imageTag}";
-          };
-
-          containers.unifi-os = unifiContainer;
+        virtualisation.quadlet = import ./quadlet.nix {
+          inherit cfg lib pkgs quadlet;
+          imagePath = pkgs.unifi-os-server-image;
+          units = config.virtualisation.quadlet;
         };
       };
     };
