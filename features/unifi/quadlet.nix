@@ -17,6 +17,12 @@
     text = builtins.readFile ./build-uuid-env.bash;
   };
 
+  migration = pkgs.writeShellApplication {
+    name = "unifi-migrate60";
+    runtimeInputs = [(units.podmanPackage or pkgs.podman)];
+    text = builtins.readFile ./migrate60.bash;
+  };
+
   unifiContainer = import ./container.nix {
     inherit cfg network quadlet volumes;
     inherit (imagePath) firmwarePlatform;
@@ -34,5 +40,10 @@ in {
     tag = "localhost/${imagePath.imageTag}";
   };
 
-  containers.unifi-os = unifiContainer;
+  containers.unifi-os = lib.recursiveUpdate unifiContainer {
+    serviceConfig.ExecStartPre =
+      unifiContainer.serviceConfig.ExecStartPre
+      ++ ["${lib.getExe migration} ${imagePath} localhost/${imagePath.imageTag}"];
+    containerConfig.healthStartupCmd = "test -f /persistent/.migrated60 && " + unifiContainer.containerConfig.healthStartupCmd;
+  };
 }

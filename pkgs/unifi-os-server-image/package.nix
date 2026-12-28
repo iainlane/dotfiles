@@ -7,6 +7,7 @@
   stdenvNoCC,
   fetchurl,
   binwalk,
+  python3,
   gnutar,
   jq,
   unzip,
@@ -27,6 +28,7 @@ in
 
     nativeBuildInputs = [
       binwalk
+      python3
       gnutar
       jq
       unzip
@@ -59,6 +61,22 @@ in
       mkdir -p "$out"
       cp extracted/image.tar "$out/image.tar"
       cp extracted/image-tag "$out/image-tag"
+
+      mkdir "$out/migrate60"
+      python3 - "$src" "$out/migrate60" <<'PYTHON'
+      import pathlib
+      import sys
+      import zipfile
+
+      with zipfile.ZipFile(sys.argv[1]) as bundle:
+          for src, dest in [
+              ("dpkg.status", "dpkg-status"),
+              ("debian.keyring", "debian-archive-keyring.gpg"),
+              ("uof.updater", "uof-updater"),
+          ]:
+              (pathlib.Path(sys.argv[2]) / dest).write_bytes(bundle.read("trixie." + src))
+      PYTHON
+      chmod +x "$out/migrate60/uof-updater"
 
       runHook postInstall
     '';
