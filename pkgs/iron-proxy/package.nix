@@ -6,15 +6,15 @@
 }:
 buildGoLatestModule (finalAttrs: {
   pname = "iron-proxy";
-  version = "0.65.0";
+  version = "0.66.1";
   src = fetchFromGitHub {
     owner = "paradigmxyz";
     repo = "iron-proxy";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-sUFoME4jhS8G/uBawj383pXeLhN7os/52pveukoN86k=";
+    hash = "sha256-dvSwcHcZDasNHbu9kejtrRSJThwDcwC96sHB94ARDXM=";
   };
   proxyVendor = true;
-  vendorHash = "sha256-NlRUbMmwcLevg6hhS3p26ZzXOy6Svya5JKuAjHXoqM0=";
+  vendorHash = "sha256-k/utODvMkqkc7YG7AU8jatqm866EYEJWgVSxOa0IKlo=";
   subPackages = ["cmd/iron-proxy"];
   ldflags = ["-s" "-w"];
   checkFlags = ["-short"];

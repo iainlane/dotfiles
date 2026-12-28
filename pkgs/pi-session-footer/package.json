@@ -21,7 +21,7 @@
     "test:integration": "node scripts/prepare-fixtures.ts && vitest run --project integration"
   },
   "dependencies": {
-    "pi-prs": "^0.7.1"
+    "pi-prs": "^0.8.0"
   },
   "devDependencies": {
     "@earendil-works/pi-agent-core": "1.12.0",
