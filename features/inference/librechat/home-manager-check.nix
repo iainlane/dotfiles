@@ -179,22 +179,23 @@
     }) ["qwen3:4b" "qwen3-embedding:0.6b"];
   };
 in {
-  librechat-startup =
+  librechat-startup = let
+    integration = pkgs.callPackage ../../../lib/integration.nix {};
+    name = "librechat-startup";
+    command = "${python}/bin/python3 ${./startup-test.py} ${startupConfiguration}";
+  in
     if darwin
     then
-      pkgs.runCommand "librechat-startup" {
-        nativeBuildInputs = [python];
-        __darwinAllowLocalNetworking = true;
-      } ''
-        python3 ${./startup-test.py} ${startupConfiguration}
-        touch "$out"
-      ''
+      integration.sandbox {
+        inherit name;
+        env.__darwinAllowLocalNetworking = true;
+        scenario.verify = _: command;
+      }
     else
       # MongoDB's allocator needs sysfs. A plain Linux build sandbox omits sysfs.
-      pkgs.testers.runNixOSTest {
-        name = "librechat-startup";
-        nodes.machine = {lib, ...}: {
-          networking.useDHCP = false;
+      integration.vm {
+        inherit name;
+        node = {
           users.users.fixture = {
             isNormalUser = true;
             uid = 1000;
@@ -202,15 +203,10 @@ in {
           virtualisation = {
             memorySize = 4096;
             cores = 2;
-            vlans = lib.mkForce [];
-            qemu.networkingOptions = lib.mkForce ["-nic none"];
           };
         };
-        testScript = ''
-          machine.start()
-          # Unlike succeed, wait_for_unit always enforces a time limit.
-          machine.succeed("systemctl start multi-user.target")
-          machine.succeed("su - fixture -c '${python}/bin/python3 ${./startup-test.py} ${startupConfiguration}'")
+        scenario.verify = _: ''
+          machine.succeed("su - fixture -c '${command}'")
         '';
       };
 

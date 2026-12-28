@@ -1,12 +1,12 @@
 {
-  testers,
+  callPackage,
   larapaper-image,
 }: let
   libraries = larapaper-image.larapaper.webLibraries;
 in
-  testers.runNixOSTest {
+  (callPackage ../../lib/integration.nix {}).vm {
     name = "larapaper";
-    nodes.machine = {pkgs, ...}: {
+    node = {pkgs, ...}: {
       virtualisation = {
         podman.enable = true;
         memorySize = 4096;
@@ -21,13 +21,14 @@ in
         };
       };
     };
-    testScript = ''
-      start_all()
+    scenario.install = ''
       machine.succeed("ip address add 192.168.50.2/32 dev lo")
       machine.succeed("podman load -i ${larapaper-image}")
       machine.succeed("printf 'APP_KEY=base64:%s\\n' $(openssl rand -base64 32) > /run/larapaper.env")
       machine.succeed("podman run -d --name larapaper --network host --cap-drop ALL --security-opt no-new-privileges --env-file /run/larapaper.env -e APP_URL=http://192.168.50.2:8080 -v larapaper-database:/var/lib/larapaper/database -v larapaper-storage:/var/lib/larapaper/storage/app/public/images/generated localhost/larapaper:${larapaper-image.imageTag}")
       machine.wait_until_succeeds("curl --fail http://127.0.0.1:8080/up")
+    '';
+    scenario.verify = _: ''
       for path in [
           "/login",
           "/css/2.3.7/plugins.css",
