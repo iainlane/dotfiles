@@ -50,6 +50,11 @@ in {
       pkgs,
       ...
     }: {
+      sops.age = {
+        keyFile = "/var/lib/sops-nix/key.txt";
+        generateKey = true;
+      };
+
       environment.etc."networkd-dispatcher/routable.d/50-tailscale".source = pkgs.writeShellScript "tailscale-udp-gro" ''
         ${pkgs.ethtool}/bin/ethtool -K eth0 rx-udp-gro-forwarding on rx-gro-list off
       '';
