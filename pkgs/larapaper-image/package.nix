@@ -24,6 +24,9 @@
   app = "${larapaper}/share/php/larapaper";
   inherit (larapaper) php;
   libraries = larapaper.webLibraries;
+  browser = chromium.override {
+    commandLineArgs = "--enable-unsafe-swiftshader";
+  };
   fonts = makeFontsConf {
     fontDirectories = [
       noto-fonts
@@ -190,7 +193,7 @@ in
         "PUPPETEER_DOCKER=true"
         "PUPPETEER_MODE=local"
         "PUPPETEER_SKIP_DOWNLOAD=true"
-        "PUPPETEER_EXECUTABLE_PATH=${lib.getExe chromium}"
+        "PUPPETEER_EXECUTABLE_PATH=${lib.getExe browser}"
         "FONTCONFIG_FILE=${fonts}"
         "HOME=/tmp"
         "XDG_CACHE_HOME=/tmp/cache"

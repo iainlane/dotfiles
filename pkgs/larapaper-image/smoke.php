@@ -92,6 +92,15 @@ if ($image->getImageWidth() !== 800 || $image->getImageHeight() !== 480) {
 $probe = Blade::render(<<<'BLADE'
 <x-trmnl::screen deviceVariant="v2">
     <div style="position: absolute; top: 0; left: 0; width: 160px; height: 160px; background: var(--framework-text-primary)"></div>
+    <canvas id="webgl" width="360" height="160" style="position: absolute; top: 0; left: 200px"></canvas>
+    <script>
+        const gl = document.getElementById('webgl').getContext('webgl2', { preserveDrawingBuffer: true });
+        const info = gl?.getExtension('WEBGL_debug_renderer_info');
+        if (info && gl.getParameter(info.UNMASKED_RENDERER_WEBGL).includes('SwiftShader')) {
+            gl.clearColor(0, 0, 0, 1);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+        }
+    </script>
 </x-trmnl::screen>
 BLADE);
 $model = DeviceModel::query()->where('name', 'v2')->firstOrFail();
@@ -102,4 +111,9 @@ if ([$pixel['r'], $pixel['g'], $pixel['b']] !== [0, 0, 0]) {
     throw new RuntimeException('The production renderer did not load framework colours');
 }
 
-echo "Scaled tables, local fonts, production rendering, Chromium and Imagick passed\n";
+$pixel = $processed->getImagePixelColor(500, 100)->getColor();
+if ([$pixel['r'], $pixel['g'], $pixel['b']] !== [0, 0, 0]) {
+    throw new RuntimeException('The production renderer did not draw the WebGL 2 canvas with SwiftShader');
+}
+
+echo "Scaled tables, local fonts, production rendering, Chromium, SwiftShader and Imagick passed\n";
