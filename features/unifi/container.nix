@@ -64,6 +64,7 @@ in {
     healthStartupSuccess = 1;
 
     notify = "healthy";
+    stopTimeout = 120;
 
     environments = {
       APP_MODEL = "UOSSERVER";
@@ -93,5 +94,6 @@ in {
     RuntimeDirectory = runtimeDirectory;
     ExecStartPre = ["${uuidBuilder}"];
     TimeoutStartSec = "15min";
+    TimeoutStopSec = 180;
   };
 }
