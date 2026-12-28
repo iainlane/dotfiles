@@ -26,6 +26,7 @@ in {
         checks = ./authorized-keys-check.nix;
         includes = [config.dotfiles.features.base.ssh];
         systemManager = {
+          config,
           hostInventory,
           username,
           ...
@@ -33,8 +34,10 @@ in {
           users.users.${username}.openssh.authorizedKeys.keys = lib.unique (lib.concatLists (lib.attrValues loginKeys));
 
           programs.ssh.setXAuthLocation = true;
+          systemd.services.ssh-system-manager.reloadTriggers = [config.environment.etc."ssh/sshd_config".source];
           services.openssh = {
             enable = true;
+            authorizedKeysInHomedir = false;
             hostKeys = [
               {
                 path = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
@@ -50,8 +53,7 @@ in {
               KexAlgorithms = hostInventory.ssh.destination.algorithms.keyExchange;
               Ciphers = ["aes256-gcm@openssh.com"];
               Macs = ["hmac-sha2-512-etm@openssh.com"];
-              PubkeyAcceptedAlgorithms = "ssh-mldsa44-ed25519,rsa-sha2-512";
-              RequiredRSASize = 3072;
+              PubkeyAcceptedAlgorithms = "ssh-mldsa44-ed25519";
             };
           };
         };

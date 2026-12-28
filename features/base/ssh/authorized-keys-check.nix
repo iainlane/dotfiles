@@ -14,9 +14,10 @@
   actual = {
     inherit (keys) mode;
     hostKeys = map (key: key.type) ssh.hostKeys;
-    inherit (ssh.settings) KexAlgorithms Ciphers PubkeyAcceptedAlgorithms RequiredRSASize;
+    inherit (ssh.settings) KexAlgorithms Ciphers PubkeyAcceptedAlgorithms;
     managedByHome = homeConfig.home.file ? ".ssh/authorized_keys";
-    readsSystemKeys = lib.elem "/etc/ssh/authorized_keys.d/%u" ssh.authorizedKeysFiles;
+    inherit (ssh) authorizedKeysFiles;
+    reloadTriggers = map toString systemConfig.systemd.services.ssh-system-manager.reloadTriggers;
     inherit (ssh.settings) StrictModes PasswordAuthentication KbdInteractiveAuthentication;
   };
   expected = {
@@ -24,10 +25,10 @@
     hostKeys = ["mldsa44-ed25519"];
     KexAlgorithms = ["mlkem768x25519-sha256"];
     Ciphers = ["aes256-gcm@openssh.com"];
-    PubkeyAcceptedAlgorithms = "ssh-mldsa44-ed25519,rsa-sha2-512";
-    RequiredRSASize = 3072;
+    PubkeyAcceptedAlgorithms = "ssh-mldsa44-ed25519";
     managedByHome = false;
-    readsSystemKeys = true;
+    authorizedKeysFiles = ["/etc/ssh/authorized_keys.d/%u"];
+    reloadTriggers = [(toString etc."ssh/sshd_config".source)];
     StrictModes = true;
     PasswordAuthentication = false;
     KbdInteractiveAuthentication = false;

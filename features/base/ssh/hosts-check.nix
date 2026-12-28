@@ -119,6 +119,7 @@
   };
 
   authorizedKeys = sshFeature.dotfiles.features.base.ssh.server.systemManager {
+    config = {};
     hostInventory = inventory {destination.enable = true;};
     username = "fixture";
   };
