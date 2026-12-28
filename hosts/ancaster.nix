@@ -47,12 +47,14 @@ in {
 
     systemModule = {
       config,
+      lib,
       pkgs,
       ...
     }: {
       sops.age = {
         keyFile = "/var/lib/sops-nix/key.txt";
         generateKey = true;
+        sshKeyPaths = lib.mkForce [];
       };
 
       environment.etc."networkd-dispatcher/routable.d/50-tailscale".source = pkgs.writeShellScript "tailscale-udp-gro" ''
