@@ -346,12 +346,18 @@ cp "${common_library}" "${real_repo}/scripts/lib/just-common.bash"
 
 "${real_age_keygen}" -o "${age_key}" >/dev/null
 recipient="$("${real_age_keygen}" -y "${age_key}")"
+"${real_age_keygen}" -o "${test_dir}/recovery.txt" 2>/dev/null
+recovery="$("${real_age_keygen}" -y "${test_dir}/recovery.txt")"
 
 cat >"${real_secrets}/.sops.yaml" <<SOPS_CONFIG_EOF
+recovery: &recovery
+  age:
+    - ${recovery}
 creation_rules:
   - path_regex: ^fixture/user-agentsview\\.yaml$
     key_groups:
-      - age:
+      - merge: [*recovery]
+        age:
           - ${recipient}
   - path_regex: ^fixture/new-user\\.yaml$
     key_groups:
@@ -424,6 +430,9 @@ set -e
 
 cp "${test_dir}/cert-a.pem" "${real_editable}/hosts/fixture/agentsview.pem"
 run_real_generator >/dev/null
+[[ "$(yq '.creation_rules[-1].key_groups[0].merge[0] | alias' "${real_secrets}/.sops.yaml")" == recovery ]]
+[[ "$(yq '.creation_rules[-1].key_groups[0].age | length' "${real_secrets}/.sops.yaml")" == 1 ]]
+SOPS_AGE_KEY_FILE="${test_dir}/recovery.txt" "${real_sops}" decrypt "${real_secrets}/agentsview-postgres/fixture.yaml" >/dev/null
 [[ "$(cd "${real_secrets}" && SOPS_AGE_KEY_FILE="${age_key}" "${real_sops}" decrypt --extract '["agentsview_client_key"]' fixture/user-agentsview.yaml)" == "$(cat "${test_dir}/key-a.pem")" ]]
 before="$(real_snapshot)"
 run_real_generator >/dev/null

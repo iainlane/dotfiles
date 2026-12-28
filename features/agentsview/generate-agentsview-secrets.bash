@@ -94,14 +94,14 @@ creation_rule_for() {
     " .sops.yaml
 }
 
-age_recipients_for() {
-	local path="${1}"
-	creation_rule_for "${path}" | jq -ce '
-        select((.key_groups | length) == 1 and
-               (.key_groups[0] | keys) == ["age"] and
-               (.key_groups[0].age | length) > 0) |
-        .key_groups[0].age
-    ' || die "No single age key group covers ${path}."
+age_recipients() {
+	jq -ce '
+        def recipients:
+            if keys - ["age", "merge"] != [] then error("Expected an age group") end |
+            (.age // []) + [.merge[]? | recipients[]];
+        select((.key_groups | length) == 1) |
+        .key_groups[0] | recipients | unique | select(length > 0)
+    ' || die "No single age key group covers ${1}."
 }
 
 check_password_recipients() {
@@ -131,20 +131,18 @@ add_password_rule() {
 	local password_file="${1}"
 	local recipient_source="${2}"
 	local server_recipient_source="${3}"
-	local client_recipients server_recipients required rule
+	local client_recipients server_recipients required rule expected
 
-	client_recipients="$(age_recipients_for "${recipient_source}")"
-	server_recipients="$(age_recipients_for "${server_recipient_source}")"
+	client_recipients="$(creation_rule_for "${recipient_source}" | age_recipients "${recipient_source}")"
+	server_recipients="$(creation_rule_for "${server_recipient_source}" | age_recipients "${server_recipient_source}")"
 	required="$(jq -cn --argjson client "${client_recipients}" --argjson server "${server_recipients}" '$client + $server | unique')"
 	rule="$(creation_rule_for "${password_file}")"
 
 	if [[ "${rule}" != null ]]; then
-		jq -e --argjson required "${required}" '
-            (.key_groups | length) == 1 and
-            (.key_groups[0] | keys) == ["age"] and
-            ($required - .key_groups[0].age | length) == 0
-        ' <<<"${rule}" >/dev/null || die "The first creation rule for ${password_file} must include the client and server age recipients."
-		check_password_recipients "${password_file}" "$(jq -c '.key_groups[0].age' <<<"${rule}")"
+		expected="$(age_recipients "${password_file}" <<<"${rule}")"
+		jq -e --argjson required "${required}" '($required - . | length) == 0' <<<"${expected}" >/dev/null ||
+			die "The first creation rule for ${password_file} must include the client and server age recipients."
+		check_password_recipients "${password_file}" "${expected}"
 		echo "    .sops.yaml already covers ${password_file}"
 		return 0
 	fi
@@ -152,11 +150,14 @@ add_password_rule() {
 	local password_regex
 	password_regex="$(jq -nr --arg path "${password_file}" '$path | "^" + gsub("(?<character>[.^$*+?()\\[\\]{}|\\\\])"; "\\\(.character)") + "$"')"
 	PASSWORD_REGEX="${password_regex}" SOURCE_PATH="${recipient_source}" SERVER_PATH="${server_recipient_source}" yq -i "
-	    (.creation_rules | map(select(.path_regex as \$regex | strenv(SOURCE_PATH) | test(\$regex))) | .[0].key_groups[0].age) as \$client |
-	    (.creation_rules | map(select(.path_regex as \$regex | strenv(SERVER_PATH) | test(\$regex))) | .[0].key_groups[0].age) as \$server |
+	    (.creation_rules | map(select(.path_regex as \$regex | strenv(SOURCE_PATH) | test(\$regex))) | .[0].key_groups[0]) as \$client |
+	    (.creation_rules | map(select(.path_regex as \$regex | strenv(SERVER_PATH) | test(\$regex))) | .[0].key_groups[0]) as \$server |
 	    .creation_rules += [{
 	        \"path_regex\": strenv(PASSWORD_REGEX),
-	        \"key_groups\": [{\"age\": ((\$client + \$server) | unique)}]
+	        \"key_groups\": [{
+	            \"age\": (((\$client.age // []) + (\$server.age // [])) | unique),
+	            \"merge\": (((\$client.merge // []) + (\$server.merge // [])) | unique)
+	        } | with_entries(select(.value | length > 0))]
 	    }]
 	" .sops.yaml
 	check_password_recipients "${password_file}" "${required}"
