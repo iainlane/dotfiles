@@ -57,10 +57,12 @@ in
         failures = lib.filter (assertion: !assertion.pass) assertions;
         report = lib.concatMapStringsSep "\n" (assertion: assertion.name) failures;
       in {
-        checks.package-outputs = assert import ../../../lib/local-package.test.nix {inherit lib pkgs;};
-          pkgs.runCommandLocal "package-outputs" {inherit report;} ''
-            if [ -n "$report" ]; then printf '%s\n' "$report" >&2; exit 1; fi
-            touch "$out"
-          '';
+        checks.package-outputs =
+          assert import ../../../lib/integration.test.nix {inherit lib;};
+          assert import ../../../lib/local-package.test.nix {inherit lib pkgs;};
+            pkgs.runCommandLocal "package-outputs" {inherit report;} ''
+              if [ -n "$report" ]; then printf '%s\n' "$report" >&2; exit 1; fi
+              touch "$out"
+            '';
       }
     ).checks

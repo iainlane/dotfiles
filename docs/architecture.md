@@ -394,6 +394,30 @@ the `local-packages` aggregate of discovered local packages. A package can set
 `passthru.ci.aggregatePackage` to build a smaller variant in that aggregate. The
 individual package output still provides the full package.
 
+Use `lib/integration.nix` for integration tests. The VM runner starts a NixOS
+machine without a network interface apart from loopback. The sandbox runner
+executes shell commands in a Nix build. Both run the optional `install` and
+`populate` steps before `verify null`. If the scenario defines `restart`, the
+runner verifies the state again after the restart.
+
+To test upgrades, expose `scenario`, `clean` and `upgradeFrom` in
+`passthru.integration` and register `clean` in `passthru.tests`. The scenario
+opts in by defining `populate`. It also supplies the package version and an
+`install` step that can replace an existing installation. See
+`pkgs/unifi-os-server-image/test.nix`.
+
+Run `./scripts/test-upgrades.bash BASE [CANDIDATE]` with Git revisions. The
+candidate defaults to `HEAD`. Pull requests and merge groups compare the base
+with the proposed merge. Each revision uses its own lock file and the secrets
+stub. The runner selects packages from the base when their clean test derivation
+changes. Pass the same revision twice to test every opted-in package against
+itself.
+
+The candidate's `upgradeFrom` runs the base scenario in a fresh VM or sandbox,
+then installs the candidate over the populated state. Only the base runs
+`populate`. The candidate's `verify` receives the previous version, including
+after a restart. Any data migration belongs in the normal installation path.
+
 Each package declares `passthru.maintenance.source`: `input`, `release`, `pin`,
 `repository` or `derived`. Input-following packages specify `inputs`; derived
 packages specify provider packages in `dependencies`. Manual pins require a
