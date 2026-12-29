@@ -2,9 +2,6 @@
 #
 # The `debian` child configures the Debian, Ubuntu and GNOME project
 # directories on generic-linux hosts.
-#
-# `ai.claude-code.teamclaude` and `ai.cloudflare-mcp` configure options that
-# `ai` declares, so `home` includes them only on a host that has `ai`.
 {
   config,
   featureResolver,
