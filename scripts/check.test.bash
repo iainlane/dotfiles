@@ -107,3 +107,13 @@ for failure in duplicate failed-shard missing-target; do
 done
 
 printf 'A complete manifest passes; duplicate targets, failed shards and incomplete shards are rejected.\n'
+
+printf '#!%s\nexit 1\n' "${BASH}" >"${test_dir}/bin/git"
+chmod +x "${test_dir}/bin/git"
+
+actual="$(DOTFILES_IETS="echo" bash "${source_root}/scripts/check-prompt-conformance.bash" .#fixture)"
+expected='--iets-option fix-hashes never build --builder daemon .#fixture --option allow-import-from-derivation false'
+if [[ "${actual}" != "${expected}" ]]; then
+	printf 'Expected prompt build: %s\nActual prompt build: %s\n' "${expected}" "${actual}" >&2
+	exit 1
+fi

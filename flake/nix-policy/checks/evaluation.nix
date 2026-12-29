@@ -5,6 +5,7 @@
       ../../../justfile
       ../../../scripts/check-evaluation.bash
       ../../../scripts/check-evaluation.test.bash
+      ../../../scripts/check-prompt-conformance.bash
       ../../../scripts/check.test.bash
       ../../../scripts/evaluation-shards.nix
       ../../../flake/fixtures/evaluation.nix
