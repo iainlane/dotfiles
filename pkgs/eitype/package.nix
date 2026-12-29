@@ -1,5 +1,6 @@
 # To update: nix run .#update-eitype
 {
+  coreutils,
   fetchFromGitHub,
   lib,
   libxkbcommon,
@@ -19,6 +20,14 @@ rustPlatform.buildRustPackage (finalAttrs: {
   };
 
   cargoHash = "sha256-9X5x7HmIH6lTpef1t3EGA18Np+ZN+lKywXXupNisuUc=";
+
+  # The fake-desktop test script sleeps via /bin/sleep, which does not
+  # exist in the build sandbox, so the script exits at once instead of
+  # never answering and the timing assertion fails.
+  postPatch = ''
+    substituteInPlace tests/fake_eis.rs \
+      --replace-fail '/bin/sleep' '${coreutils}/bin/sleep'
+  '';
 
   nativeBuildInputs = [pkg-config];
   buildInputs = [libxkbcommon];
