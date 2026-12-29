@@ -1737,17 +1737,17 @@
     },
     "nixpkgs_26": {
       "locked": {
-        "lastModified": 1787498568,
-        "narHash": "sha256-9i/VTdusq/+NM/tz+J1Re+ojkMB8MBf0QshnYfzHz30=",
-        "owner": "NixOS",
+        "lastModified": 1797493581,
+        "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
+        "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "56c02bc00adcf003215cc4bd996d6efaf4cff188",
+        "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
         "type": "github"
       },
       "original": {
-        "owner": "NixOS",
+        "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "56c02bc00adcf003215cc4bd996d6efaf4cff188",
+        "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
         "type": "github"
       }
     },
@@ -2157,11 +2157,11 @@
         "nixpkgs": "nixpkgs_26"
       },
       "locked": {
-        "lastModified": 1798459887,
-        "narHash": "sha256-RmfV7PYTrLEgL8Cd2AKv5m5rSmeWAJEJ/34IJyLQeKE=",
+        "lastModified": 1798567190,
+        "narHash": "sha256-88xJbaI841MGrkZA9NUqdRqRIqZSFxrdCKzjpB1OURI=",
         "ref": "refs/heads/main",
-        "rev": "b65bb57fa8a787fc11beb99c5473d13c76394b7a",
-        "revCount": 79,
+        "rev": "c590d07848426515330a29ba36af2d110ca95bfb",
+        "revCount": 82,
         "type": "git",
         "url": "ssh://git@github.com/iainlane/dotfiles-secrets"
       },
