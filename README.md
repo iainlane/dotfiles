@@ -244,11 +244,11 @@ does the final `nix flake check` for schema validation and native builds.
 
 [iets]: https://github.com/numtide/iets
 
-Pre-commit evaluates every system and Home Manager profile. It compares native
-check and package derivation paths with those for `HEAD` and builds new or
-changed targets. The staged formatter runs treefmt and Statix. The
-repository-wide formatting checks stay in `./just check`. The hook skips the
-`local-packages` aggregate because it includes unchanged packages.
+Pre-commit evaluates every system and Home Manager profile. It compares
+derivation paths with those for `HEAD` and builds new or changed native checks
+and packages from `pkgs/`. This excludes installer images, which can include a
+host's entire system. The staged formatter runs treefmt and Statix. The
+repository-wide formatting checks stay in `./just check`.
 
 Run `./just check-staged --plan` to preview the builds when all tracked edits
 are staged. The hook caches manifests by Git tree. The first run also evaluates

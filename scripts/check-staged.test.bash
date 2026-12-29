@@ -14,8 +14,14 @@ manifest="$(nix eval --store dummy:// --raw --file "${root}/scripts/commit-targe
 			statix = throw "full-tree lint";
 		};
 		checks.other = throw "non-native check";
+		legacyPackages.native.localPackages = {
+			app = {};
+			suite = {};
+			unavailable = throw "unsupported platform";
+		};
 		packages.native = {
 			app.drvPath = "app.drv";
+			installer = throw "installer image";
 			suite = {
 				drvPath = throw "benchmark fixtures";
 				passthru.ci.aggregatePackage.drvPath = "catalogue.drv";

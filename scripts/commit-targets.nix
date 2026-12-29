@@ -18,7 +18,6 @@ system: outputs: let
 
   # The preceding treefmt hook runs both tools on staged files.
   checks = removeAttrs outputs.checks.${system} ["treefmt" "statix"];
-  # Building the aggregate would also build every unchanged local package.
-  packages = removeAttrs outputs.packages.${system} ["local-packages"];
+  packages = builtins.intersectAttrs outputs.legacyPackages.${system}.localPackages outputs.packages.${system};
 in
   builtins.toJSON (builtins.listToAttrs (targets "checks" checks ++ targets "packages" packages))
