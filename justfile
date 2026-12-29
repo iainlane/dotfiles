@@ -6,6 +6,8 @@
 # it before each linewise recipe runs.
 set shell := ["bash", "-c", "ulimit -n 4096; set -euo pipefail; [ -n \"${GITHUB_TOKEN:-}\" ] || unset GITHUB_TOKEN; eval \"$1\"", "-"]
 
+set lazy
+
 # GitHub token for private repo access (appended to NIX_CONFIG for all recipes)
 
 gh-token := `gh auth token 2>/dev/null || true`
@@ -21,7 +23,7 @@ secrets_repo := "git+ssh://git@github.com/iainlane/dotfiles-secrets"
 # Primary user account, taken from `flake.username` so the home deploy profile
 # and the installer agree with the configuration
 
-username := `nix eval --raw .#.username`
+username := `./scripts/check-evaluation.bash --raw .#.username`
 
 # Path to the system profile
 
@@ -151,8 +153,7 @@ fmt *args:
 
 # Evaluate all systems and build checks for the native system
 check *args:
-    ./scripts/check-evaluation.bash
-    ./scripts/check-evaluation.bash --raw .#.checks --apply 'checks: builtins.deepSeq (builtins.mapAttrs (_: builtins.mapAttrs (_: check: check.drvPath)) checks) "All checks evaluated.\n"'
+    ./scripts/check-evaluation.bash --all-checks
     NIX_CONFIG="${NIX_CONFIG:-}"$'\n'"$(<lib/nix/evaluation.conf)" nix flake check {{ args }} --option allow-import-from-derivation false
 
 # Lint: format and check the flake

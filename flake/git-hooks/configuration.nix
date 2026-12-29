@@ -1,8 +1,14 @@
 {inputs, ...}: {
   imports = [inputs.git-hooks-nix.flakeModule];
 
-  perSystem = {pkgs, ...}: let
+  perSystem = {
+    pkgs,
+    config,
+    ...
+  }: let
     inherit (pkgs) lib;
+
+    withIets = "${lib.getExe' pkgs.coreutils "env"} DOTFILES_IETS=${lib.getExe config.packages.iets}";
 
     # A failing linter stops the remaining hooks. Run the fixers first so a
     # linter failure cannot skip them, and the slow checks last.
@@ -65,7 +71,7 @@
             nix-format = {
               enable = true;
               name = "nix fmt";
-              entry = "nix fmt";
+              entry = lib.getExe config.treefmt.build.wrapper;
               language = "system";
               require_serial = true;
             };
@@ -73,7 +79,7 @@
             flake-check = {
               enable = true;
               name = "nix flake check";
-              entry = "${lib.getExe pkgs.just} check";
+              entry = "${withIets} ${lib.getExe pkgs.just} check";
               language = "system";
               pass_filenames = false;
               after = fixers ++ linters;
@@ -82,7 +88,7 @@
             prompt-conformance = {
               enable = true;
               name = "prompt conformance Python checks";
-              entry = "./scripts/check-prompt-conformance.bash .#claude-prompt-conformance.slowTests.python";
+              entry = "${withIets} ./scripts/check-prompt-conformance.bash .#claude-prompt-conformance.slowTests.python";
               language = "system";
               pass_filenames = false;
               always_run = true;

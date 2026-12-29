@@ -6,21 +6,29 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 evaluation_config="$(<"${script_dir}/../lib/nix/evaluation.conf")"
 export NIX_CONFIG="${NIX_CONFIG:-}"$'\n'"${evaluation_config}"
 
-if [[ "$#" -gt 0 && ! ("$#" -eq 1 && "$1" == --manifest) ]]; then
-	exec nix eval "$@" --option allow-import-from-derivation false
+evaluator=nix
+if [[ -z "${CI:-}" && -n "${DOTFILES_IETS:-}" ]]; then
+	evaluator="${DOTFILES_IETS}"
+	export IETS_NIX_FALLBACK=never
 fi
+
+if [[ "$#" -eq 2 && "$1" == --raw && "$2" == .#.* ]]; then
+	exec "${evaluator}" eval "$@" --option allow-import-from-derivation false
+fi
+
+case "$*" in
+'' | --manifest | --all-checks) ;;
+*) exec nix eval "$@" --option allow-import-from-derivation false ;;
+esac
 
 scratch="$(mktemp -d)"
 trap 'rm -rf "${scratch}"' EXIT
 
-shard_expression="$(<"${script_dir}/evaluation-shards.nix")"
-evaluate_shard() {
-	nix eval --raw .#.cupboardOutputs \
-		--apply "(${shard_expression}) { shard = $1; }" \
-		--option allow-import-from-derivation false
+evaluate() {
+	"${evaluator}" eval --raw ".#.evaluation.$1" --option allow-import-from-derivation false
 }
 
-evaluate_shard null >"${scratch}/inventory"
+evaluate inventory >"${scratch}/inventory"
 if [[ ! -s "${scratch}/inventory" ]]; then
 	printf 'The evaluation inventory is empty.\n' >&2
 	exit 1
@@ -40,7 +48,7 @@ while IFS= read -r shard; do
 		exit 1
 	fi
 
-	evaluate_shard "\"${shard}\"" || {
+	evaluate "shards.${shard}" || {
 		status=$?
 		printf 'Evaluation shard failed: %s\n' "${shard}" >&2
 		exit "${status}"
@@ -53,9 +61,8 @@ if [[ "$(<"${scratch}/evaluated")" != "$(<"${scratch}/inventory")" ]]; then
 	exit 1
 fi
 
-if [[ "$#" -eq 0 ]]; then
-	printf 'Evaluation passed.\n'
-	exit 0
-fi
-
-cut -f 2,3 "${scratch}/manifest"
+case "${1:-}" in
+--manifest) cut -f 2,3 "${scratch}/manifest" ;;
+--all-checks) evaluate remainingChecks ;;
+*) printf 'Evaluation passed.\n' ;;
+esac

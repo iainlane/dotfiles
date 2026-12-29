@@ -238,6 +238,12 @@ project. Nix still provides `gopls`, `gotools` and Delve.
 Run `./just fmt` to check and fix formatting errors, `./just check` to run
 broader static analysis, and `./just lint` to run them both.
 
+The development shell and `./just` use [iets] to cache local evaluation across
+edits. Run `DOTFILES_IETS= ./just check` to compare with Nix. CI uses Nix, as
+does the final `nix flake check` for schema validation and native builds.
+
+[iets]: https://github.com/numtide/iets
+
 A pre-commit hook also runs the Python checks for the [prompt conformance
 suite][prompt-conformance], which measures how a change to this repository's
 assembled agent prompt affects real repository work. The hook requests a build

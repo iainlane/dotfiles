@@ -126,6 +126,8 @@
       flake = false;
     };
 
+    iets.url = "github:numtide/iets";
+
     just-sublime = {
       url = "github:nk9/just_sublime";
       flake = false;

@@ -58,6 +58,10 @@ case "${status}" in
 	exit 0
 	;;
 1)
+	if [[ -z "${CI:-}" && -n "${DOTFILES_IETS:-}" && "$#" -eq 1 ]]; then
+		export IETS_NIX_FALLBACK=never IETS_FIX_HASHES=never
+		exec "${DOTFILES_IETS}" build --builder daemon "$1" --option allow-import-from-derivation false
+	fi
 	exec nix build --no-link "$@"
 	;;
 *)

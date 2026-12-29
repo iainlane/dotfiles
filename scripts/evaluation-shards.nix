@@ -1,4 +1,7 @@
-{shard}: targets: let
+{
+  targets,
+  checks,
+}: let
   inherit (builtins) attrNames concatStringsSep elemAt genList groupBy length listToAttrs match substring;
 
   hasPrefix = prefix: text: substring 0 (builtins.stringLength prefix) text == prefix;
@@ -19,19 +22,19 @@
     else "x86_64-linux-checks";
 
   groups = groupBy shardFor targets;
-  checks = groups.x86_64-linux-checks or [];
+  linuxChecks = groups.x86_64-linux-checks or [];
   chunkSize = 48;
   checkShards = genList (index: let
     offset = index * chunkSize;
-    remaining = length checks - offset;
+    remaining = length linuxChecks - offset;
   in {
     name = "x86_64-linux-checks-${toString offset}";
-    value = genList (i: elemAt checks (offset + i)) (
+    value = genList (i: elemAt linuxChecks (offset + i)) (
       if remaining < chunkSize
       then remaining
       else chunkSize
     );
-  }) (builtins.div (length checks + chunkSize - 1) chunkSize);
+  }) (builtins.div (length linuxChecks + chunkSize - 1) chunkSize);
 
   shards = removeAttrs groups ["x86_64-linux-checks"] // listToAttrs checkShards;
 
@@ -53,7 +56,21 @@
         )
         + "\n")
       shards.${name});
-in
-  if shard == null
-  then concatStringsSep "" (map (rows false) (attrNames shards))
-  else rows true shard
+
+  planned = listToAttrs (map (target: {
+      name = target.rootSuffix;
+      value = true;
+    })
+    targets);
+  remaining =
+    builtins.mapAttrs (system:
+      builtins.mapAttrs (name: check:
+        if planned ? ${"${system}/checks-${name}"}
+        then null
+        else check.drvPath))
+    checks;
+in {
+  inventory = concatStringsSep "" (map (rows false) (attrNames shards));
+  shards = builtins.mapAttrs (name: _: rows true name) shards;
+  remainingChecks = builtins.deepSeq remaining "All checks evaluated.\n";
+}

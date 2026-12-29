@@ -44,10 +44,10 @@ printf 'Source reads pass; uncached and cached derivation reads are rejected.\n'
 shard_expression="$(<"${evaluation_script%/*}/evaluation-shards.nix")"
 evaluate() {
 	bash "${evaluation_script}" "${options[@]}" --raw --file "${fixture}" "$1" \
-		--apply "(${shard_expression}) { shard = $2; }"
+		--apply "targets: ((${shard_expression}) { inherit targets; checks = {}; }).$2"
 }
 
-inventory="$(evaluate targets null)"
+inventory="$(evaluate targets inventory)"
 expected="$(
 	printf '%s\t%s\n' \
 		system-aarch64-darwin aarch64-darwin/darwin-host \
@@ -69,11 +69,23 @@ if [[ "${inventory}" != "${expected}" ]]; then
 	exit 1
 fi
 
-[[ "$(evaluate ifdTarget null)" == "$(printf 'x86_64-linux-checks-0\tx86_64-linux/checks-ifd')" ]]
-if output="$(evaluate ifdTarget '"x86_64-linux-checks-0"' 2>&1)"; then
+[[ "$(evaluate ifdTarget inventory)" == "$(printf 'x86_64-linux-checks-0\tx86_64-linux/checks-ifd')" ]]
+if output="$(evaluate ifdTarget shards.x86_64-linux-checks-0 2>&1)"; then
 	printf 'A shard accepted cached import-from-derivation:\n%s\n' "${output}" >&2
 	exit 1
 fi
 [[ "${output}" == *'allow-import-from-derivation'* ]]
 
 printf 'The inventory selects the expected shards without forcing derivation paths.\n'
+
+remaining_checks() {
+	bash "${evaluation_script}" "${options[@]}" --raw --file "${fixture}" targets \
+		--apply "targets: ((${shard_expression}) { inherit targets; checks.aarch64-linux = { $1 }; }).remainingChecks"
+}
+
+remaining_checks 'example = throw "duplicate evaluation";' >/dev/null
+if output="$(remaining_checks 'omitted = throw "missing check";' 2>&1)"; then
+	printf 'A check outside the CI plan was skipped.\n' >&2
+	exit 1
+fi
+[[ "${output}" == *'missing check'* ]]

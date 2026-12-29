@@ -20,5 +20,6 @@ exec nix shell \
 	nixpkgs#sops \
 	nixpkgs#ssh-to-age \
 	nixpkgs#yq-go \
+	.#iets \
 	.#nh \
-	--command just "$@"
+	--command env DOTFILES_IETS="${DOTFILES_IETS-iets}" just "$@"

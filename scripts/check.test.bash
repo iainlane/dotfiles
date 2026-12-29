@@ -8,7 +8,7 @@ trap 'rm -rf "${test_dir}"' EXIT
 
 mkdir -p "${test_dir}/bin" "${test_dir}/scripts" "${test_dir}/lib/nix"
 cp "${source_root}/justfile" "${test_dir}/justfile"
-cp "${source_root}/scripts/check-evaluation.bash" "${source_root}/scripts/evaluation-shards.nix" "${test_dir}/scripts/"
+cp "${source_root}/scripts/check-evaluation.bash" "${test_dir}/scripts/"
 cp "${source_root}/lib/nix/evaluation.conf" "${test_dir}/lib/nix/"
 
 # The Linux build sandbox has no /usr/bin/env.
@@ -21,21 +21,13 @@ printf '#!%s\n' "${BASH}" >"${test_dir}/bin/nix"
 cat >>"${test_dir}/bin/nix" <<'EOF'
 set -euo pipefail
 
-if [[ "${1}" == eval && "${3}" == .#.username ]]; then
-	printf 'fixture\n'
-	exit 0
-fi
-
 [[ "${NIX_CONFIG}" == *'allow-import-from-derivation = false'* ]]
 
 if [[ "${1}" == eval ]]; then
 	[[ "${*: -3}" == '--option allow-import-from-derivation false' ]]
-	if [[ "${3}" != .#.cupboardOutputs ]]; then
-		printf 'evaluate %s\n' "${3}" >>"${CHECK_TEST_LOG}"
-		exit 0
-	fi
-	case "${5}" in
-	*'shard = null;'*)
+	printf '%s ' "${0##*/}" >>"${CHECK_TEST_LOG}"
+	case "${3}" in
+	.#.evaluation.inventory)
 		printf 'inventory\n' >>"${CHECK_TEST_LOG}"
 		printf 'system-aarch64-linux\taarch64-linux/checks-first\n'
 		if [[ "${CHECK_TEST_MODE:-}" == duplicate ]]; then
@@ -44,7 +36,7 @@ if [[ "${1}" == eval ]]; then
 		printf 'system-aarch64-linux\taarch64-linux/checks-second\n'
 		printf 'x86_64-linux-packages\tx86_64-linux/packages\n'
 		;;
-	*'shard = "system-aarch64-linux";'*)
+	.#.evaluation.shards.system-aarch64-linux)
 		printf 'shard system-aarch64-linux\n' >>"${CHECK_TEST_LOG}"
 		[[ "${CHECK_TEST_MODE:-}" != failed-shard ]] || exit 17
 		printf 'system-aarch64-linux\taarch64-linux/checks-first\t/nix/store/first.drv\n'
@@ -52,40 +44,53 @@ if [[ "${1}" == eval ]]; then
 			printf 'system-aarch64-linux\taarch64-linux/checks-second\t/nix/store/second.drv\n'
 		fi
 		;;
-	*'shard = "x86_64-linux-packages";'*)
+	.#.evaluation.shards.x86_64-linux-packages)
 		printf 'shard x86_64-linux-packages\n' >>"${CHECK_TEST_LOG}"
 		printf 'x86_64-linux-packages\tx86_64-linux/packages\t/nix/store/packages.drv\n'
 		;;
+	.#.evaluation.remainingChecks) printf 'remaining checks\n' >>"${CHECK_TEST_LOG}" ;;
 	*) exit 2 ;;
 	esac
 	exit 0
 fi
 
+[[ "${0##*/}" == nix ]]
 printf '%s\n' "$*" >>"${CHECK_TEST_LOG}"
 EOF
 chmod +x "${test_dir}/bin/gh" "${test_dir}/bin/nix"
 
-PATH="${test_dir}/bin:${PATH}" \
-	CHECK_TEST_LOG="${test_dir}/commands" \
+ln -s nix "${test_dir}/bin/iets"
+export PATH="${test_dir}/bin:${PATH}"
+export CHECK_TEST_LOG="${test_dir}/commands"
+export DOTFILES_IETS="${test_dir}/bin/iets"
+unset CI
+
+check_commands() {
+	local evaluator="$1"
+	: >"${CHECK_TEST_LOG}"
 	just --justfile "${test_dir}/justfile" --working-directory "${test_dir}" \
-	check --keep-going
+		check --keep-going
 
-actual="$(<"${test_dir}/commands")"
-expected='inventory
-shard system-aarch64-linux
-shard x86_64-linux-packages
-evaluate .#.checks
-flake check --keep-going --option allow-import-from-derivation false'
+	local actual expected
+	actual="$(<"${CHECK_TEST_LOG}")"
+	expected="${evaluator} inventory
+${evaluator} shard system-aarch64-linux
+${evaluator} shard x86_64-linux-packages
+${evaluator} remaining checks
+flake check --keep-going --option allow-import-from-derivation false"
 
-if [[ "${actual}" != "${expected}" ]]; then
-	printf 'Expected check commands:\n%s\nActual check commands:\n%s\n' "${expected}" "${actual}" >&2
-	exit 1
-fi
+	if [[ "${actual}" != "${expected}" ]]; then
+		printf 'Expected check commands:\n%s\nActual check commands:\n%s\n' "${expected}" "${actual}" >&2
+		exit 1
+	fi
+}
+
+check_commands iets
+CI=true check_commands nix
+DOTFILES_IETS='' check_commands nix
 
 printf 'All systems are evaluated; only native checks are built.\n'
 
-export PATH="${test_dir}/bin:${PATH}"
-export CHECK_TEST_LOG="${test_dir}/commands"
 manifest="$(bash "${test_dir}/scripts/check-evaluation.bash" --manifest)"
 expected="$(printf '%s\t%s\n' \
 	aarch64-linux/checks-first /nix/store/first.drv \

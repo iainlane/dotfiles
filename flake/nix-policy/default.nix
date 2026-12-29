@@ -13,7 +13,23 @@
   caches = import ./checks/caches.nix {inherit lib;};
 in {
   imports = [./settings.nix];
-  perSystem = {
+  options.flake.evaluation = lib.mkOption {
+    readOnly = true;
+    type = lib.types.submodule {
+      options = {
+        inventory = lib.mkOption {type = lib.types.str;};
+        shards = lib.mkOption {type = lib.types.lazyAttrsOf lib.types.str;};
+        remainingChecks = lib.mkOption {type = lib.types.str;};
+      };
+    };
+  };
+
+  config.flake.evaluation = import ../../scripts/evaluation-shards.nix {
+    targets = config.flake.cupboardOutputs;
+    inherit (config.flake) checks;
+  };
+
+  config.perSystem = {
     pkgs,
     system,
     ...
