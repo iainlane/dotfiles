@@ -244,12 +244,20 @@ does the final `nix flake check` for schema validation and native builds.
 
 [iets]: https://github.com/numtide/iets
 
-A pre-commit hook also runs the Python checks for the [prompt conformance
-suite][prompt-conformance], which measures how a change to this repository's
-assembled agent prompt affects real repository work. The hook requests a build
-only when the commit touches an input to the checks, such as the instructions
-and output styles under `features/ai/`, the flake inputs, or the suite itself.
-Unchanged build inputs reuse the cached result.
+Pre-commit evaluates every system and Home Manager profile. It compares native
+check and package derivation paths with those for `HEAD` and builds new or
+changed targets. The staged formatter runs treefmt and Statix. The
+repository-wide formatting checks stay in `./just check`. The hook skips the
+`local-packages` aggregate because it includes unchanged packages.
+
+Run `./just check-staged --plan` to preview the builds when all tracked edits
+are staged. The hook caches manifests by Git tree. The first run also evaluates
+the parent revision if its manifest is missing.
+
+For packages with a `passthru.ci.aggregatePackage`, pre-commit builds the same
+variant as `local-packages`. For the [prompt conformance
+suite][prompt-conformance], the catalogue runner depends on the Python checks
+and omits the benchmark toolchains.
 
 [prompt-conformance]: pkgs/claude-prompt-conformance/README.md
 

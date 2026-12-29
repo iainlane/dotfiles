@@ -13,6 +13,7 @@ exec nix shell \
 	nixpkgs#age \
 	nixpkgs#coreutils \
 	nixpkgs#gh \
+	nixpkgs#jq \
 	nixpkgs#just \
 	nixpkgs#mkpasswd \
 	nixpkgs#nvd \

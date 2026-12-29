@@ -78,21 +78,12 @@
 
             flake-check = {
               enable = true;
-              name = "nix flake check";
-              entry = "${withIets} ${lib.getExe pkgs.just} check";
+              name = "Evaluate profiles and build changed Nix targets";
+              entry = "${withIets} ${lib.getExe pkgs.just} check-staged";
+              always_run = true;
               language = "system";
               pass_filenames = false;
               after = fixers ++ linters;
-            };
-
-            prompt-conformance = {
-              enable = true;
-              name = "prompt conformance Python checks";
-              entry = "${withIets} ./scripts/check-prompt-conformance.bash .#claude-prompt-conformance.slowTests.python";
-              language = "system";
-              pass_filenames = false;
-              always_run = true;
-              after = ["flake-check"];
             };
           }
         ];

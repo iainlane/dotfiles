@@ -19,7 +19,8 @@ selects the platform adapter and concrete clients. Unit tests inject fakes for
 every backend capability and compare complete domain structures. Platform tests
 compare complete Seatbelt profiles and Bubblewrap commands.
 
-Pre-commit builds `claude-prompt-conformance.slowTests.python`, which runs Ruff,
+Pre-commit builds the catalogue runner when its derivation changes. The runner
+depends on `claude-prompt-conformance.slowTests.python`, which runs Ruff,
 BasedPyright, pytest, and import checks while building the Python package. Its
 source includes only the Python code, tests and package metadata, so changes to
 prompts, model defaults or fixtures reuse the cached package.

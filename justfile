@@ -156,6 +156,16 @@ check *args:
     ./scripts/check-evaluation.bash --all-checks
     NIX_CONFIG="${NIX_CONFIG:-}"$'\n'"$(<lib/nix/evaluation.conf)" nix flake check {{ args }} --option allow-import-from-derivation false
 
+# Evaluate host profiles and build changed native outputs. Pass --plan to list them.
+[positional-arguments]
+check-staged *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    ulimit -n 4096
+    [ -n "${GITHUB_TOKEN:-}" ] || unset GITHUB_TOKEN
+    system="$(nix eval --raw --impure --expr builtins.currentSystem)"
+    exec ./scripts/check-staged.bash "$system" "$@"
+
 # Lint: format and check the flake
 lint: fmt check
 
