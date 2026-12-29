@@ -158,8 +158,10 @@ in
     name = "larapaper";
     contents = [dockerTools.caCertificates dockerTools.binSh coreutils];
     extraCommands = ''
-      mkdir -p etc var/lib/larapaper/database var/lib/larapaper/storage/app/public/images/generated tmp var/www
+      mkdir -p etc usr/bin var/lib/larapaper/database var/lib/larapaper/storage/app/public/images/generated tmp var/www
       chmod 1777 tmp
+      # Browsershot 5.6 starts Node through /usr/bin/env.
+      ln -s ${coreutils}/bin/env usr/bin/env
       ln -s ${app} var/www/html
       printf 'root:x:0:0:root:/root:/bin/sh\nwww-data:x:82:82:www-data:/tmp:/bin/sh\n' > etc/passwd
       printf 'root:x:0:\nwww-data:x:82:\n' > etc/group
