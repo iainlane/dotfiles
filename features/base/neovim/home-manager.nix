@@ -16,6 +16,15 @@
     inherit pkgs pkgs-stable pkgs-unstable;
   };
 
+  mermaid =
+    if pkgs.stdenv.hostPlatform.isDarwin
+    then
+      pkgs.writeShellScriptBin "mmdc" ''
+        export PUPPETEER_EXECUTABLE_PATH=${pkgs.playwright-driver.components.chromium-headless-shell}/chrome-headless-shell-mac-arm64/chrome-headless-shell
+        exec ${lib.getExe pkgs.mermaid-cli} "$@"
+      ''
+    else pkgs.mermaid-cli;
+
   normaliseLspEntry = packageName: spec: let
     entry =
       if spec == null
@@ -45,6 +54,9 @@
 in {
   imports = [./plugin-specs.nix];
 
+  dotfiles.neovim.plugins.tree-sitter-norg.package =
+    pkgs.neovimUtils.grammarToPlugin pkgs.tree-sitter-grammars.tree-sitter-norg;
+
   programs.neovim = {
     enable = true;
     defaultEditor = true;
@@ -54,11 +66,15 @@ in {
     extraPackages = lib.unique (
       (with pkgs; [
         clang
+        ghostscript
         go-jsonnet
         gnumake
+        imagemagick
         lua5_1
         luarocks
+        mermaid
         nodejs
+        tectonic
         tree-sitter
       ])
       ++ map (entry: entry.pkg) lspEntries
