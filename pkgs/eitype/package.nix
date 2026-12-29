@@ -9,16 +9,16 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "eitype";
-  version = "0.2.3";
+  version = "0.3.0";
 
   src = fetchFromGitHub {
     owner = "Adam-D-Lewis";
     repo = "eitype";
     tag = finalAttrs.version;
-    hash = "sha256-5V7thFxsTE06KivANWALrBcKxKJ7fBJP67ygGs1gJQM=";
+    hash = "sha256-FtJc183hChxipc8nP4aXtqsFFAnq31i1M6yxR4PqmiI=";
   };
 
-  cargoHash = "sha256-UpZPDQQWqrbmcDIhemX3XLIlulfvGdaTCbEMmRjS8bI=";
+  cargoHash = "sha256-9X5x7HmIH6lTpef1t3EGA18Np+ZN+lKywXXupNisuUc=";
 
   nativeBuildInputs = [pkg-config];
   buildInputs = [libxkbcommon];

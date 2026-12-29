@@ -16,7 +16,7 @@
   gh,
   python3,
 }: let
-  version = "0.52.2";
+  version = "0.53.0";
   php = php84.buildEnv {
     extensions = {
       enabled,
@@ -33,15 +33,15 @@
     src = fetchFromGitHub {
       owner = "usetrmnl";
       repo = "larapaper";
-      rev = "92888a1fdea2f34bc3be5ea49c0631bc93f4fab5";
-      hash = "sha256-Oos7N6IuTKsldRbI0o3n0/1ZqDMiOyEMT9sKdgrvKDg=";
+      rev = "e48b15183d1edd62e46863c8ab8dcd9480eafe63";
+      hash = "sha256-+T0zNW6/b83mHSXxIfO2zP03JhAyJ6DsIYKDzTMViO4=";
     };
     patches = [./recipe-chart-assets.patch];
   };
   composerVendor = php.mkComposerVendor {
     pname = "larapaper";
     inherit version src;
-    vendorHash = "sha256-eFppnUEkTv/tdWq5Z8T8QhJJ9QA7NTzpwvInRiMg5XM=";
+    vendorHash = "sha256-o8t5lebhs6T8IpLfhLqucGCQv2I8cQ5BQpFWX40QykM=";
     postBuild = ''
       find vendor -type d -name .git -prune -exec rm -rf {} +
     '';

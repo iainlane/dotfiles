@@ -6,12 +6,12 @@
 }:
 pythonPackages.buildPythonPackage (finalAttrs: {
   pname = "agentmail";
-  version = "2.0.42";
+  version = "2.0.44";
   pyproject = true;
 
   src = fetchPypi {
     inherit (finalAttrs) pname version;
-    hash = "sha256-/9NKwtb/ASWyoumS4Enz2wnLgGJqtyejOj1sZSRHUD4=";
+    hash = "sha256-aiNLCOfBGZn7pW+QgsJ5ep6Kul/Q0CBpXHBriimi1a4=";
   };
 
   # agentmail 2.0.1 accidentally places project metadata inside
