@@ -2,14 +2,10 @@
   lib,
   pkgs,
   ...
-}: let
-  paths = {
-    rustel = lib.getExe pkgs.rustel;
-    rustelNvim = pkgs.rustel-neovim;
+}: {
+  dotfiles.neovim.plugins.rustel = {
+    package = pkgs.rustel-neovim;
+    spec = ./neovim.lua;
+    args.rustel = lib.getExe pkgs.rustel;
   };
-  toLua = lib.generators.toLua {};
-in {
-  dotfiles.neovim.lazyPluginSpecs.rustel = ''
-    return dofile(${toLua ./neovim.lua})(${toLua paths})
-  '';
 }

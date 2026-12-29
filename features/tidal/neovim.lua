@@ -1,7 +1,7 @@
-return function(paths)
+return function(dir, paths)
 	return {
 		name = "tidal.nvim",
-		dir = paths.tidalNvim,
+		dir = dir,
 		lazy = false,
 		dependencies = {
 			{

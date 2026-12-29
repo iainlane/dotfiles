@@ -1,8 +1,8 @@
-return function(paths)
+return function(dir, paths)
 	return {
 		{
 			name = "rustel-neovim",
-			dir = paths.rustelNvim,
+			dir = dir,
 			main = "rustel",
 			lazy = false,
 			opts = { command = paths.rustel },

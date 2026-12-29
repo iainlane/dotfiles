@@ -1,4 +1,4 @@
-local spec = dofile(arg[1])({ rustelNvim = arg[2], rustel = arg[3] })
+local spec = dofile(arg[1])(arg[2], { rustel = arg[3] })
 local player = spec[1]
 vim.opt.runtimepath:prepend(player.dir)
 vim.cmd("filetype plugin on")
