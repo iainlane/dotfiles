@@ -21,6 +21,7 @@ in {
         (when features.ai [
           features.ai.claude-code.teamclaude
           features.ai.cloudflare-mcp
+          features.ai.fastmail-mcp
         ])
         features.base.ssh.hosts
         features.git
