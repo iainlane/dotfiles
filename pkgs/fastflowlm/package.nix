@@ -36,7 +36,7 @@
 in
   stdenv.mkDerivation (finalAttrs: {
     pname = "fastflowlm";
-    version = "1.0.17";
+    version = "1.0.18";
 
     __structuredAttrs = true;
     strictDeps = true;
@@ -47,7 +47,7 @@ in
       tag = "v${finalAttrs.version}";
       # v1.0.11 builds flm_xgrammar from the third_party/xgrammar submodule.
       fetchSubmodules = true;
-      hash = "sha256-1aCCyRGYyCzSe7LSSjp8P+kzFFI6OMxC74sB0FHCrCg=";
+      hash = "sha256-tsE0T5U4kfzQQIEBVfyLkvKCZ1KcbzD7lo4psIhY/W0=";
     };
 
     sourceRoot = "${finalAttrs.src.name}/src";
