@@ -155,7 +155,7 @@
     };
 
     mcp-nixos = {
-      url = "github:utensils/mcp-nixos/v3.2.2";
+      url = "github:utensils/mcp-nixos/v3.2.4";
     };
 
     nix-darwin = {

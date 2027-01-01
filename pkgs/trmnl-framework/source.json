@@ -1,6 +1,6 @@
 {
-  "version": "3.4.11",
-  "hash": "sha256-k77APc+Ugv8SnLSm+SBqktz5BnaeRYagizsY30K6Dic=",
+  "version": "3.4.12",
+  "hash": "sha256-a3AUlMTOe2eIhCJLF1Cm6jOmIEYCakmU9bkBeCf24ck=",
   "legacy": [
     {
       "version": "3.3.2",
@@ -13,6 +13,10 @@
     {
       "version": "3.4.10",
       "hash": "sha256-dWAftBV8VqfWmgSF2rO7fMNv7iZ7i6EvOULrEUMqyBM="
+    },
+    {
+      "version": "3.4.11",
+      "hash": "sha256-k77APc+Ugv8SnLSm+SBqktz5BnaeRYagizsY30K6Dic="
     },
     {
       "version": "3.4.2",
