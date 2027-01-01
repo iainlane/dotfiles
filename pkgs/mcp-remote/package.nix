@@ -16,13 +16,13 @@
 in
   stdenv.mkDerivation (finalAttrs: {
     pname = "mcp-remote";
-    version = "0.20.0";
+    version = "0.21.4";
 
     src = fetchFromGitHub {
       owner = "punkpeye";
       repo = "mcp-remote";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-EJc0isGq4QIU+uc7KvirgNAHHlgH+on6MHZfNGCUqbc=";
+      hash = "sha256-4kPPbj/ZZUYGLgeCOKMYMp/6MPtYjDD3/Xmxg6xD+DM=";
     };
 
     pnpmDeps = fetchPnpmDeps {
